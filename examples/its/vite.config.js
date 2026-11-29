@@ -6,7 +6,7 @@ export default defineConfig({
 
   plugins: [
     babel({
-      include: /[\\/]src[\\/].*\.(js|ijs|ts|its)$/,
+      include: /[\\/]src[\\/].*\.(ijs|its)$/,
 
       babelConfig: {
         presets: [

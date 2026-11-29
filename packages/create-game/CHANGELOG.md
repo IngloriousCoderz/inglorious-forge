@@ -1,5 +1,15 @@
 # @inglorious/create-game
 
+## 1.6.0
+
+### Minor Changes
+
+- IngloriousScript is the default template: `ijs` comes first and is preselected, followed by `its`, `js`, `ts` and `minimal`. The StackBlitz starter games now use `ijs` and `its` too.
+
+### Patch Changes
+
+- The `ijs` and `its` templates run IngloriousScript only on `.ijs` and `.its` files. Plain `.js` and `.ts` files are no longer transformed, so their arithmetic is not wrapped in runtime vector checks.
+
 ## 1.5.3
 
 ### Patch Changes

@@ -8,7 +8,7 @@ Every template starts as a small, complete game: move with the arrow keys, WASD,
 
 ## Try it online
 
-The `js` and `ts` templates run on StackBlitz, with nothing to install: open the [JavaScript](https://stackblitz.com/github/IngloriousCoderz/inglorious-forge/tree/main/stackblitz/game?file=src/game.js) or the [TypeScript](https://stackblitz.com/github/IngloriousCoderz/inglorious-forge/tree/main/stackblitz/game-ts?file=src/game.ts) one. Both come with the agent skills installed.
+The `ijs` and `its` templates run on StackBlitz, with nothing to install: open the [IngloriousScript](https://stackblitz.com/github/IngloriousCoderz/inglorious-forge/tree/main/stackblitz/game?file=src/game.ijs) or the [IngloriousScript with TypeScript](https://stackblitz.com/github/IngloriousCoderz/inglorious-forge/tree/main/stackblitz/game-ts?file=src/game.its) one. Both come with the agent skills installed.
 
 ## Usage
 
@@ -19,7 +19,7 @@ pnpm create @inglorious/game
 The CLI asks for:
 
 1. The project name.
-2. A template.
+2. A template: IngloriousScript (`ijs`), the default, adds vector math to JavaScript; `its` does the same for TypeScript.
 3. Whether to make the game an installable, offline-ready PWA.
 4. Whether to ship it to the app stores, which adds Capacitor for Android and iOS, and then the app id.
 5. Whether to add agent skills for coding agents.
@@ -29,13 +29,13 @@ The `minimal` template asks only the first two.
 Flags answer the questions up front, so the CLI can run without prompts:
 
 ```bash
-pnpm create @inglorious/game my-game --template=js --pwa --mobile --app-id=com.example.mygame --skills
+pnpm create @inglorious/game my-game --template=ijs --pwa --mobile --app-id=com.example.mygame --skills
 ```
 
 | Flag                      | Answers                                                                            |
 | ------------------------- | ---------------------------------------------------------------------------------- |
 | `<name>`                  | The project name, and the folder it is created in                                  |
-| `--template=<template>`   | `js`, `ts`, `ijs`, `its` or `minimal`                                              |
+| `--template=<template>`   | `ijs` (the default), `its`, `js`, `ts` or `minimal`                                |
 | `--app-name=<name>`       | The name players see; by default the project name in words (`my-game` → `My Game`) |
 | `--pwa`, `--no-pwa`       | PWA support                                                                        |
 | `--mobile`, `--no-mobile` | Capacitor for Android and iOS                                                      |
@@ -72,7 +72,7 @@ The game gets [Capacitor](https://capacitorjs.com/) and [@inglorious/capacitor](
 
 ### Agent skills
 
-Saying yes runs the [skills CLI](https://skills.sh) in the new project. It asks which coding agents to install for, and installs the [Inglorious Forge skills](https://github.com/IngloriousCoderz/inglorious-forge/tree/main/docs/forge/.well-known/agent-skills) for games: `forge`, `forge-best-practices`, `store`, `utils`, `engine` and `engine-best-practices`. If the install fails, the CLI prints the command to retry it. The StackBlitz versions of the `js` and `ts` templates come with the same skills installed: in `.agents/skills` and `.claude/skills`, and listed in `.bolt/prompt` for Bolt.
+Saying yes runs the [skills CLI](https://skills.sh) in the new project. It asks which coding agents to install for, and installs the [Inglorious Forge skills](https://github.com/IngloriousCoderz/inglorious-forge/tree/main/docs/forge/.well-known/agent-skills) for games: `forge`, `forge-best-practices`, `store`, `utils`, `engine` and `engine-best-practices`. If the install fails, the CLI prints the command to retry it. The StackBlitz versions of the `ijs` and `its` templates come with the same skills installed: in `.agents/skills` and `.claude/skills`, and listed in `.bolt/prompt` for Bolt.
 
 ## After scaffolding
 

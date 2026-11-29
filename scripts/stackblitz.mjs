@@ -118,22 +118,23 @@ const PROJECTS = {
   },
   game: {
     skills: GAME_SKILLS,
-    file: "src/game.js",
-    template: "packages/create-game/templates/js",
+    file: "src/game.ijs",
+    template: "packages/create-game/templates/ijs",
     title: "Inglorious Game",
-    description: "An Inglorious Engine game, ready to run on StackBlitz",
+    description:
+      "An Inglorious Engine game in IngloriousScript, ready to run on StackBlitz",
     create: "pnpm create @inglorious/game",
-    overrides: { "vite.config.js": gameViteConfig("js") },
+    overrides: { "vite.config.js": gameViteConfig("ijs") },
   },
   "game-ts": {
     skills: GAME_SKILLS,
-    file: "src/game.ts",
-    template: "packages/create-game/templates/ts",
+    file: "src/game.its",
+    template: "packages/create-game/templates/its",
     title: "Inglorious Game (TypeScript)",
     description:
-      "An Inglorious Engine game in TypeScript, ready to run on StackBlitz",
-    create: "pnpm create @inglorious/game --template=ts",
-    overrides: { "vite.config.js": gameViteConfig("ts") },
+      "An Inglorious Engine game in IngloriousScript with TypeScript, ready to run on StackBlitz",
+    create: "pnpm create @inglorious/game --template=its",
+    overrides: { "vite.config.js": gameViteConfig("its") },
   },
 }
 

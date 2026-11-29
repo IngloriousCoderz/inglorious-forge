@@ -8,7 +8,7 @@ A JavaScript game engine written with global state, immutability, and pure funct
 
 The fastest way to start a new Inglorious Engine project is by using the official scaffolding tool.
 
-Run the following command in your terminal and follow the prompts to create a new game from a variety of templates (including plain JavaScript, TypeScript, and IngloriousScript):
+Run the following command in your terminal and follow the prompts to create a new game from a variety of templates. IngloriousScript, JavaScript with vector math, is the default; plain JavaScript, TypeScript and IngloriousScript with TypeScript are there too:
 
 ```bash
 pnpm create @inglorious/game

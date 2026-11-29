@@ -1,15 +1,15 @@
+/// <reference path="../types/globals.d.ts" />
 import type { GameConfig } from "@inglorious/engine"
 import {
   controlTypes,
   createControlEntities,
 } from "@inglorious/engine/behaviors/input/controls.js"
-import { v } from "@inglorious/utils/v.js"
 
-import { HEIGHT, MARGIN, ROUND_SECONDS, WIDTH } from "./constants.ts"
-import Coin, { createCoin } from "./types/coin.ts"
-import Game from "./types/game.ts"
-import Player from "./types/player.ts"
-import Score from "./types/score.ts"
+import { HEIGHT, MARGIN, ROUND_SECONDS, WIDTH } from "./constants"
+import Coin, { createCoin } from "./types/coin.its"
+import Game from "./types/game.its"
+import Player from "./types/player.its"
+import Score from "./types/score.its"
 
 export default {
   types: {

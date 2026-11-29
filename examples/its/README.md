@@ -57,7 +57,7 @@ We use `vite-plugin-babel` to transform IngloriousScript syntax. The `.its` exte
 export default defineConfig({
   plugins: [
     babel({
-      include: /[\\/]src[\\/].*\.(js|ijs|ts|its)$/,
+      include: /[\\/]src[\\/].*\.(ijs|its)$/,
       babelConfig: {
         presets: [
           "@inglorious/inglorious-script",

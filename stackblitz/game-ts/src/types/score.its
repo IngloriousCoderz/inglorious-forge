@@ -1,6 +1,6 @@
 import { renderText } from "@inglorious/renderer-2d/text.js"
 
-import { POINTS_PER_LEVEL } from "@/constants.ts"
+import { POINTS_PER_LEVEL } from "@/constants"
 import type { GameEntity, ScoreType } from "#types"
 
 const Score: ScoreType = {

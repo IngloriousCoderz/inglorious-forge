@@ -1,3 +1,12 @@
+import { Config } from "./config.js"
+
+const OPERATOR_BY_HELPER = Object.fromEntries(
+  Object.entries(Config).map(([operator, { helperName }]) => [
+    helperName,
+    operator,
+  ]),
+)
+
 /**
  * Checks if a Babel AST node could potentially be a vector at runtime.
  * This is a permissive check - when in doubt, it returns true to allow
@@ -108,7 +117,18 @@ export function isCertainlyVector(node, scope) {
     node.callee.type === "Identifier" &&
     node.callee.name.startsWith("__")
   ) {
-    return true
+    // A helper stands for an operation that only might involve vectors (`x - Math.floor(x)`
+    // becomes `__vectorSubtract(...)`): it is certainly a vector only if the operation
+    // on its operands would be.
+    const operator = OPERATOR_BY_HELPER[node.callee.name]
+    if (!operator) {
+      return true
+    }
+    const [left, right] = node.arguments
+    return isCertainlyVector(
+      { type: "BinaryExpression", operator, left, right },
+      scope,
+    )
   }
 
   if (node.type === "Identifier") {

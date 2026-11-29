@@ -37,6 +37,14 @@ import { SKILLS } from "./lib/skills.js"
 import { addPwaSupport, writeViteConfig } from "./lib/vite.js"
 
 const TEMPLATES = {
+  ijs: {
+    title: "IngloriousScript (JS)",
+    description: "A JS superset with built-in vector math (recommended)",
+  },
+  its: {
+    title: "IngloriousScript (TS)",
+    description: "A TS superset with built-in vector math",
+  },
   js: {
     title: "JavaScript",
     description: "A vanilla JavaScript setup with Vite and Vitest",
@@ -44,14 +52,6 @@ const TEMPLATES = {
   ts: {
     title: "TypeScript",
     description: "A TypeScript setup with Vite and Vitest",
-  },
-  ijs: {
-    title: "IngloriousScript (JS)",
-    description: "A JS superset with built-in vector math",
-  },
-  its: {
-    title: "IngloriousScript (TS)",
-    description: "A TS superset with built-in vector math",
   },
   minimal: {
     title: "Minimal",

@@ -1,8 +1,7 @@
 import { renderCircle } from "@inglorious/renderer-2d/shapes/circle.js"
 import { random } from "@inglorious/utils/math/rng.js"
-import { v } from "@inglorious/utils/v.js"
 
-import { HEIGHT, MARGIN, WIDTH } from "@/constants.ts"
+import { HEIGHT, MARGIN, WIDTH } from "@/constants"
 import type { CoinEntity, CoinType } from "#types"
 
 const Coin: CoinType = {

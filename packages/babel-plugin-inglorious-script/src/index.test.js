@@ -621,3 +621,21 @@ const doubled = getVector().map(x => x * 2);`
 
   expect(transform(code)).toMatchSnapshot()
 })
+
+test("it should not mistake a scalar operation on a call for a vector", () => {
+  const code = `function weights(x) {
+  const fraction = x - Math.floor(x);
+  return [1 - fraction, fraction * 2, fraction / 2];
+}`
+
+  expect(() => transform(code)).not.toThrow()
+})
+
+test("it should still throw when an operation on a call is certainly a vector", () => {
+  const code = `const offset = v(1, 2) - v(0, 1);
+const result = 1 - offset;`
+
+  expect(() => transform(code)).toThrow(
+    "Cannot subtract a vector and a non-vector.",
+  )
+})

@@ -1,5 +1,11 @@
 # @inglorious/babel-plugin-inglorious-script
 
+## 1.4.5
+
+### Patch Changes
+
+- No more "Cannot subtract a vector and a non-vector" on plain numbers: an operation on a function call, such as `const fraction = x - Math.floor(x)`, was taken for a certain vector once transformed, so `1 - fraction` failed to compile. A transformed operation now counts as a vector only when its operands certainly are.
+
 ## 1.4.4
 
 ### Patch Changes

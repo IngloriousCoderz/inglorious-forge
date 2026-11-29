@@ -6,10 +6,10 @@ description: Scaffolding new Inglorious Engine game projects with create-game.
 # @inglorious/create-game
 
 ```bash
-pnpm create @inglorious/game my-game --template=js --pwa --mobile --app-id=com.example.mygame --skills
+pnpm create @inglorious/game my-game --template=ijs --pwa --mobile --app-id=com.example.mygame --skills
 ```
 
-Without flags it prompts. Flags: `--template=js|ts|ijs|its|minimal`, `--app-name=`, `--pwa`/`--no-pwa`, `--mobile`/`--no-mobile`, `--app-id=` (reverse domain), `--skills`/`--no-skills`. `minimal` takes none but the template.
+Without flags it prompts. Flags: `--template=ijs|its|js|ts|minimal` (`ijs`, IngloriousScript, is the default and the recommended choice for games), `--app-name=`, `--pwa`/`--no-pwa`, `--mobile`/`--no-mobile`, `--app-id=` (reverse domain), `--skills`/`--no-skills`. `minimal` takes none but the template.
 
 Every template is a playable coin-collecting game in `src/game.*` (in `ts` and `its`, each type has its own file in `src/types/` and its TypeScript types in `types/`, imported from `#types`; types, entities, `modernControls()`, `clamped()`, `findCollision`, `renderText`, keyboard, gamepad and touch input) with tests in `test/` using `createGame` from `@inglorious/engine/test.js`.
 

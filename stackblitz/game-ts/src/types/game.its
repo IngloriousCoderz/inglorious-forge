@@ -1,4 +1,4 @@
-import { ROUND_SECONDS } from "@/constants.ts"
+import { ROUND_SECONDS } from "@/constants"
 import type { GameType } from "#types"
 
 const Game: GameType = {

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
-  "description": "An Inglorious Engine game, ready to run on StackBlitz",
+  "description": "An Inglorious Engine game in IngloriousScript, ready to run on StackBlitz",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
@@ -19,8 +19,10 @@
     "@inglorious/utils": "latest"
   },
   "devDependencies": {
+    "@inglorious/babel-preset-inglorious-script": "latest",
     "jsdom": "^31.0.1",
     "vite": "^8.3.8",
+    "vite-plugin-babel": "^1.7.3",
     "vitest": "^5.1.1"
   },
   "stackblitz": {

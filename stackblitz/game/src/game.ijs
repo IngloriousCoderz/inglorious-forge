@@ -8,13 +8,7 @@ import { findCollision } from "@inglorious/engine/collision/detection.js"
 import { renderCircle } from "@inglorious/renderer-2d/shapes/circle.js"
 import { renderText } from "@inglorious/renderer-2d/text.js"
 import { random } from "@inglorious/utils/math/rng.js"
-import { v } from "@inglorious/utils/v.js"
-import {
-  add,
-  magnitude,
-  setMagnitude,
-  subtract,
-} from "@inglorious/utils/vector.js"
+import { magnitude, setMagnitude } from "@inglorious/utils/vector.js"
 
 const WIDTH = 800
 const HEIGHT = 600
@@ -190,7 +184,7 @@ function randomPosition() {
 }
 
 function followTarget(entity, dt) {
-  const toTarget = subtract(entity.target, entity.position)
+  const toTarget = entity.target - entity.position
   const step = Math.min(magnitude(toTarget), entity.maxSpeed * dt)
-  if (step) entity.position = add(entity.position, setMagnitude(toTarget, step))
+  if (step) entity.position += setMagnitude(toTarget, step)
 }

@@ -38,7 +38,6 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # Editor directories and files
-.vscode/*
 .idea
 .DS_Store
 *.suo

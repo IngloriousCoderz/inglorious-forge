@@ -17,14 +17,14 @@ const ALIAS = `  resolve: {
 const BABEL_PLUGINS = {
   ijs: `babel({
       include: "src/**",
-      filter: /\\.(js|ijs)$/,
+      filter: /\\.ijs$/,
       babelConfig: {
         presets: ["@inglorious/inglorious-script"],
       },
     })`,
   its: `babel({
       include: "src/**",
-      filter: /\\.(js|ijs|ts|its)$/,
+      filter: /\\.(ijs|its)$/,
       babelConfig: {
         presets: [
           "@inglorious/inglorious-script",

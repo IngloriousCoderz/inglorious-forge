@@ -3,10 +3,8 @@ import { clamped } from "@inglorious/engine/behaviors/physics/clamped.js"
 import { findCollision } from "@inglorious/engine/collision/detection.js"
 import { renderCircle } from "@inglorious/renderer-2d/shapes/circle.js"
 import {
-  add,
   magnitude,
   setMagnitude,
-  subtract,
   type Vector3,
 } from "@inglorious/utils/vector.js"
 
@@ -41,7 +39,9 @@ const Player: PlayerType = {
 export default [Player, modernControls(), clamped()]
 
 function followTarget(entity: PlayerEntity, target: Vector3, dt: number) {
-  const toTarget = subtract(target, entity.position)
+  // @ts-expect-error - IngloriousScript operators are transformed by Babel
+  const toTarget: Vector3 = target - entity.position
   const step = Math.min(magnitude(toTarget), entity.maxSpeed * dt)
-  if (step) entity.position = add(entity.position, setMagnitude(toTarget, step))
+  // @ts-expect-error - IngloriousScript operators are transformed by Babel
+  if (step) entity.position += setMagnitude(toTarget, step)
 }

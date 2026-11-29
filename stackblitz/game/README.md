@@ -25,7 +25,7 @@ With `devMode: true` on the `game` entity, the [Redux DevTools](https://github.c
 
 ## How it works
 
-- `src/game.js` is the whole game: `types` say how each kind of thing behaves, `entities` are the things in the game.
+- `src/game.ijs` is the whole game: `types` say how each kind of thing behaves, `entities` are the things in the game.
 - A type is a set of event handlers. `update` runs every frame with the seconds since the last one; any other name answers an event sent with `api.notify(name, payload)`, like `coinCollect`.
 - Types compose: the player is its own handlers plus `modernControls()` (moves with the input) and `clamped()` (stays on screen).
 - `createControlEntities` maps keys, gamepad buttons and taps to the event names the types listen for.
@@ -37,3 +37,7 @@ Ideas to make it yours: add an enemy that chases the player, a power-up that slo
 
 - [Engine documentation](https://inglorious-engine.vercel.app/)
 - [Example games](https://github.com/IngloriousCoderz/inglorious-forge/tree/main/examples/games)
+
+## IngloriousScript
+
+`.ijs` files are JavaScript with vector math: `entity.position += entity.velocity * dt` adds and scales vectors made with `v(x, y, z)`, which needs no import. See [@inglorious/babel-plugin-inglorious-script](https://www.npmjs.com/package/@inglorious/babel-plugin-inglorious-script).
