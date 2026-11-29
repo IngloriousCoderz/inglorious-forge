@@ -17,7 +17,7 @@ import { createBoard, toString } from "@inglorious/utils/data-structures/board.j
 import { magnitude, sum, subtract, clamp, ZERO_VECTOR, UNIT_VECTOR } from "@inglorious/utils/math/vector.js";
 import { mod, snap } from "@inglorious/utils/math/number.js";
 import { lerp } from "@inglorious/utils/math/linear-interpolation.js";
-import { random } from "@inglorious/utils/math/rng.js";
+import { random, createRng } from "@inglorious/utils/math/rng.js";
 import { toRange, toRadians, toDegrees } from "@inglorious/utils/math/trigonometry.js";
 import { decide } from "@inglorious/utils/algorithms/decision-tree.js";
 import { findPath } from "@inglorious/utils/algorithms/path-finding.js";
@@ -35,7 +35,8 @@ Namespace form: `import { algorithms, dataStructures, functions, math, physics, 
 - `sum`/`subtract` take any number of vectors.
 - `get(obj, "a.b.0.c")`, `set` mutates, `produce(obj, draft => ...)`, `extend` immutable deep merge, `merge` mutable, `defaults`.
 - `serialize`/`deserialize`: event wire format (multiplayer).
-- `random()` float 0–1, `random(1, 6)` integer, `random(0.5, 1.5)` float.
+- `random()` float 0–1, `random(1, 6)` integer, `random(0.5, 1.5)` float. Uses `Math.random`.
+- `createRng(seed)` has its own `random`/`choose`/`randomBinomial`, same draws for the same seed. Keep `getState()` (four numbers) in the game state; resume with `createRng({ state })` or `setState`.
 - `decide({ test: (ctx) => "branch", branch: () => ... }, ctx)`.
 - `findPath({ nodes: { a: [0, 0] }, arcs: [{ from, to, cost }] }, "a", "c")`.
 - `readJSON(key, fallback, storage = localStorage)` never throws; `writeJSON` returns `false` if not written.

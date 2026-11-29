@@ -242,6 +242,27 @@ describe("updateStrategy", () => {
     expect(rejections[0].message).toMatch(/after an async operation/)
   })
 
+  test("copy on dispatch keeps typed arrays in devMode", () => {
+    const store = createStore({
+      types: {
+        Field: {
+          grow(entity) {
+            entity.values[0] += 1
+          },
+        },
+      },
+      entities: { field: { type: "Field", values: new Float32Array(4) } },
+      updateStrategy: "copy-on-dispatch",
+      devMode: true,
+    })
+
+    store.notify("grow")
+    store.notify("grow")
+
+    expect(store.getEntity("field").values).toBeInstanceOf(Float32Array)
+    expect(store.getEntity("field").values[0]).toBe(2)
+  })
+
   test("rejects an unsupported update strategy", () => {
     expect(() => createCounterStore("immutable")).toThrow(TypeError)
     expect(() => createCounterStore("immutable")).toThrow(

@@ -1,5 +1,13 @@
 # @inglorious/store
 
+## 12.9.5
+
+### Patch Changes
+
+- In `devMode`, freezing the state no longer throws on an entity holding a typed array (such as a `Float32Array` field of a simulation): typed arrays cannot be frozen, so they are left writable.
+- Updated dependencies
+  - @inglorious/utils@5.5.0
+
 ## 12.9.4
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.5.0
+
+### Minor Changes
+
+- Add `createRng(seed)` to `math/rng.js`: a seeded generator with its own `random`, `choose` and `randomBinomial`, which draw the same numbers for the same seed. `getState()` returns four plain numbers to keep in the game state, and `setState(state)` or `createRng({ state })` carries on from them, for replays and rewinds.
+
 ## 5.4.4
 
 ### Patch Changes

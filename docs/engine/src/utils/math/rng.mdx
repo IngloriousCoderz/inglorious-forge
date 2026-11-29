@@ -1,6 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 
-import { choose, random, randomBinomial } from '@inglorious/utils/math/rng'
+import { choose, createRng, random, randomBinomial } from '@inglorious/utils/math/rng'
 
 <Meta title="Utils/Math/Rng" />
 
@@ -43,3 +43,17 @@ If the two parameters are floats, the random number will be a float in the range
 Generates a random number in the range `(-1, 1)` (minus one excluded, one excluded), with probability following the [Binomial Distribution](https://en.wikipedia.org/wiki/Binomial_distribution).
 
 <code>randomBinomial() == {randomBinomial()}</code>&nbsp;
+
+## Create Rng
+
+Creates a generator with its own `random`, `choose` and `randomBinomial`, which draw the same numbers every time for the same seed. Use it when a game must replay: simulations, tests, rewinds.
+
+<code>createRng(42).random() == {createRng(42).random()}</code>&nbsp;
+
+Its state is four plain numbers. `getState()` returns them; keep them in the game state, and `setState(state)` or `createRng({ state })` carries on from there.
+
+```javascript
+const rng = createRng(42)
+const state = rng.getState()
+rng.random(1, 6) == createRng({ state }).random(1, 6)
+```

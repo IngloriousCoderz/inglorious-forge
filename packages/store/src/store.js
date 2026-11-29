@@ -775,12 +775,18 @@ function overlay(entities, before) {
 }
 
 /**
- * Freezes an object and everything it holds.
+ * Freezes an object and everything it holds. Typed arrays cannot be frozen, so they
+ * are left writable.
  * @param {unknown} value
  * @returns {unknown} The value.
  */
 function deepFreeze(value) {
-  if (value === null || typeof value !== "object" || Object.isFrozen(value)) {
+  if (
+    value === null ||
+    typeof value !== "object" ||
+    ArrayBuffer.isView(value) ||
+    Object.isFrozen(value)
+  ) {
     return value
   }
   Object.freeze(value)
