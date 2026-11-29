@@ -49,7 +49,7 @@
     "@inglorious/web": "workspace:*",
     "prettier": "^3.10.1",
     "typescript": "~7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.15.0",
   "engines": {
