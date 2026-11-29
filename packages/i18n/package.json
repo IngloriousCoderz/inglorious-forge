@@ -40,13 +40,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "i18next": "^27.2.4"
+    "i18next": "^27.2.9"
   },
   "devDependencies": {
     "@inglorious/eslint-config": "workspace:*",
     "@inglorious/store": "workspace:*",
     "prettier": "^3.10.1",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.15.0",
   "engines": {
