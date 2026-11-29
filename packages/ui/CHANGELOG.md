@@ -1,5 +1,11 @@
 # @inglorious/ui
 
+## 9.21.1
+
+### Patch Changes
+
+- A remote `Combobox` shows a term added with `isCreatable` as typed, not as `Add "term"`, and `valueSet` drops the chosen options the new value no longer holds.
+
 ## 9.21.0
 
 ### Minor Changes

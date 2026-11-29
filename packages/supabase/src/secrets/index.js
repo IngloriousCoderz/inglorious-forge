@@ -28,8 +28,10 @@ export function pushVaultSecrets({
     project_url: projectUrl,
     service_role_key: serviceRoleKey(ref, cli),
   }
+  // The CLI asks before it changes a hosted project, and refuses when it
+  // cannot ask: running this command is the answer.
   withSecretFile("secrets.sql", vaultSql(secrets), (file) =>
-    cli(["db", "query", "--linked", "--file", file]),
+    cli(["db", "query", `--remote=${ref}`, "--yes", "--file", file]),
   )
   return { ref, names: Object.keys(secrets) }
 }
@@ -63,12 +65,13 @@ export function pushFunctionSecrets({
   withSecretFile(
     "secrets.env",
     `${lines.map(([line]) => line).join("\n")}\n`,
-    (file) => cli(["secrets", "set", "--project-ref", ref, "--env-file", file]),
+    (file) =>
+      cli(["secrets", "set", `--remote=${ref}`, "--yes", "--env-file", file]),
   )
 
   // Supabase only ever shows a secret's SHA-256, which is enough to compare.
   const listed = JSON.parse(
-    cli(["secrets", "list", "--project-ref", ref, "-o", "json"]),
+    cli(["secrets", "list", `--remote=${ref}`, "-o", "json"]),
   )
   const remote = new Map(
     (listed.secrets ?? listed).map(({ name, value }) => [name, value]),

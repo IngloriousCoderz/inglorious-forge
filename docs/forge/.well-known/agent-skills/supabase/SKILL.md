@@ -59,7 +59,7 @@ const types = {
 
 ## Secrets
 
-CLI `inglorious-supabase` (after `supabase link`): `secrets [NAME...]` runs `supabase secrets set --env-file` with `supabase/functions/.env` (all, or the names given), then compares `secrets list` SHA-256 fingerprints with the local values (`ok`/`DIFF`, exit 1 on a difference); `vault` upserts `project_url` and the legacy `service_role_key` (from `supabase projects api-keys`) into Vault for `pg_net` calls to functions. Values go through a 0600 temp file, never argv. create-app: `secrets:push`, `vault:push`.
+CLI `inglorious-supabase` (after `supabase link`, Supabase CLI 3+, passes `--yes` and `--remote=<ref>`): `secrets [NAME...]` runs `supabase secrets set --env-file` with `supabase/functions/.env` (all, or the names given), then compares `secrets list` SHA-256 fingerprints with the local values (`ok`/`DIFF`, exit 1 on a difference); `vault` upserts `project_url` and the legacy `service_role_key` (from `supabase projects api-keys`) into Vault for `pg_net` calls to functions. Values go through a 0600 temp file, never argv. create-app: `secrets:push`, `vault:push`.
 
 ## CAPTCHA
 

@@ -1175,6 +1175,28 @@ describe("remote combobox", () => {
     })
   })
 
+  it("shows a term added as typed", () => {
+    const entity = remote({ isCreatable: true })
+
+    Combobox.searchChange(entity, "Villa Artimino")
+    const [added] = visibleOptions(entity)
+    Combobox.optionSelect(entity, added)
+
+    expect(entity.selectedValue).toBe("Villa Artimino")
+    expect(label(entity)).toBe("Villa Artimino")
+  })
+
+  it("forgets the chosen options a value set from outside replaces", () => {
+    const entity = remote()
+
+    Combobox.optionsSet(entity, places)
+    Combobox.optionSelect(entity, places[0])
+    Combobox.valueSet(entity, "Firenze")
+
+    expect(entity.selectedOptions).toEqual([])
+    expect(label(entity)).toBe("Firenze")
+  })
+
   it("still filters a combobox that is not remote", () => {
     expect(
       visibleOptions({ options: places, searchTerm: "artimino villa" }),

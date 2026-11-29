@@ -47,7 +47,12 @@ describe("secrets", () => {
       names: ["project_url", "service_role_key"],
     })
     const [, query] = cli.calls
-    expect(query.args.slice(0, 3)).toEqual(["db", "query", "--linked"])
+    expect(query.args.slice(0, 4)).toEqual([
+      "db",
+      "query",
+      `--remote=${REF}`,
+      "--yes",
+    ])
     expect(query.file).toContain(
       `vault.create_secret('https://${REF}.supabase.co', 'project_url')`,
     )
@@ -73,6 +78,7 @@ describe("secrets", () => {
       { name: "RESEND_KEY", isSame: false },
     ])
     const set = cli.calls.find(({ args }) => args[1] === "set")
+    expect(set.args).toContain("--yes")
     expect(set.file).toBe("FCM_SERVICE_ACCOUNT='{\"a\":1}'\nRESEND_KEY=re_1\n")
   })
 

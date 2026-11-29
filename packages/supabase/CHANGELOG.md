@@ -1,5 +1,11 @@
 # @inglorious/supabase
 
+## 0.14.0
+
+### Minor Changes
+
+- `inglorious-supabase vault` and `secrets` need the Supabase CLI 3 or later. They pass it `--yes`, since it refuses to change a hosted project when it cannot ask, and `--remote=<ref>` in place of the deprecated `--linked` and `--project-ref`.
+
 ## 0.13.4
 
 ### Patch Changes

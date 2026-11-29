@@ -28,7 +28,7 @@ export function linkedProject(cwd) {
  */
 export function serviceRoleKey(ref, cli = supabaseCli) {
   const keys = JSON.parse(
-    cli(["projects", "api-keys", "--project-ref", ref, "-o", "json"]),
+    cli(["projects", "api-keys", `--remote=${ref}`, "-o", "json"]),
   )
   const key = keys.find(
     ({ name, type }) => name === "service_role" && type === "legacy",

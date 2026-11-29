@@ -267,7 +267,7 @@ Turn on CAPTCHA protection only once every client sends tokens: apps in the stor
 
 ## Secrets
 
-The `inglorious-supabase` command sets a linked project's secrets (after `supabase link`), with the Supabase CLI:
+The `inglorious-supabase` command sets a linked project's secrets (after `supabase link`), with the Supabase CLI, version 3 or later:
 
 ```json
 {
@@ -281,7 +281,7 @@ The `inglorious-supabase` command sets a linked project's secrets (after `supaba
 - `inglorious-supabase secrets` sets the Edge Function secrets in `supabase/functions/.env`, then reads back the fingerprints Supabase keeps of them and prints `ok` or `DIFF` for each, failing on a difference. Name some to set only those: `inglorious-supabase secrets FCM_SERVICE_ACCOUNT`.
 - `inglorious-supabase vault` stores `project_url` and the legacy `service_role_key` in Vault, for SQL that calls Edge Functions with `pg_net`, such as a trigger that sends a push. The key comes from the Supabase CLI's login, so it is never written down.
 
-Both write the values to a private temporary file for the Supabase CLI, never to its arguments, and delete it afterwards.
+Both write the values to a private temporary file for the Supabase CLI, never to its arguments, and delete it afterwards. Running either is the confirmation the CLI asks for before it changes a hosted project: they pass it `--yes`.
 
 ## Edge Functions
 

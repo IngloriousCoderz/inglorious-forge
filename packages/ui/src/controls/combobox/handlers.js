@@ -101,14 +101,14 @@ export function optionSelect(entity, option, api) {
       entity.selectedOptions = (entity.selectedOptions ?? []).filter(
         (selected) => values.includes(getOptionValue(selected)),
       )
-      if (index === -1) entity.selectedOptions.push(normalizedOption)
+      if (index === -1) entity.selectedOptions.push(asChosen(normalizedOption))
     }
     notifyChange(entity, api)
     return
   }
 
   entity.selectedValue = optionValue
-  if (entity.isRemote) entity.selectedOptions = [normalizedOption]
+  if (entity.isRemote) entity.selectedOptions = [asChosen(normalizedOption)]
   close(entity)
   notifyChange(entity, api)
 }
@@ -182,6 +182,12 @@ export function focusSet(entity, index) {
 export function valueSet(entity, value) {
   if (entity.isMulti) entity.selectedValue = [...(value ?? [])]
   else entity.selectedValue = value === "" ? null : (value ?? null)
+  if (entity.isRemote) {
+    const values = [entity.selectedValue].flat()
+    entity.selectedOptions = (entity.selectedOptions ?? []).filter((option) =>
+      values.includes(getOptionValue(option)),
+    )
+  }
   entity.searchTerm = ""
   entity.focusedIndex = NONE
 }
@@ -210,6 +216,11 @@ export function optionsSet(entity, options) {
  */
 export function errorSet(entity, error) {
   entity.error = error ?? null
+}
+
+// A term added shows as typed, not as the option that offered to add it.
+function asChosen(option) {
+  return option.isCreated ? { ...option, label: String(option.value) } : option
 }
 
 function notifyChange(entity, api) {
