@@ -2027,6 +2027,9 @@ importers:
       '@inglorious/renderer-2d':
         specifier: workspace:*
         version: link:../../../packages/renderer-2d
+      '@inglorious/store':
+        specifier: workspace:*
+        version: link:../../../packages/store
       '@inglorious/utils':
         specifier: workspace:*
         version: link:../../../packages/utils
@@ -2058,6 +2061,9 @@ importers:
       '@inglorious/renderer-2d':
         specifier: workspace:*
         version: link:../../../packages/renderer-2d
+      '@inglorious/store':
+        specifier: workspace:*
+        version: link:../../../packages/store
       '@inglorious/utils':
         specifier: workspace:*
         version: link:../../../packages/utils

@@ -15,6 +15,7 @@
   "dependencies": {
     "@inglorious/engine": "latest",
     "@inglorious/renderer-2d": "latest",
+    "@inglorious/store": "latest",
     "@inglorious/utils": "latest"
   },
   "devDependencies": {

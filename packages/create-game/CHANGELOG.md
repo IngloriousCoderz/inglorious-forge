@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.5.2
+
+### Patch Changes
+
+- The `js` and `ijs` templates list `@inglorious/store` among their dependencies, as `ts` and `its` already did, so a new game can import `fsm` and `scenes` from it.
+
 ## 1.5.1
 
 ### Patch Changes

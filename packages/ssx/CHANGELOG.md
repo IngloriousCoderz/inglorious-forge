@@ -1,5 +1,11 @@
 # @inglorious/ssx
 
+## 2.6.0
+
+### Minor Changes
+
+- `@inglorious/store` is now a peer dependency, as it already is for web, react-store, server and ui. List it in your own `package.json` (`pnpm add @inglorious/store`): the game or site and the framework then share one copy of the store, and importing `fsm`, `scenes` or `patch` from `@inglorious/store` works under pnpm's strict `node_modules`. npm and pnpm install missing peers on their own, so existing projects keep working.
+
 ## 2.5.3
 
 ### Patch Changes

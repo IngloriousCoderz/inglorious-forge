@@ -49,7 +49,7 @@ SSX renders your entity-based web apps to HTML on the server, then hydrates them
 ### Installation
 
 ```bash
-pnpm add @inglorious/ssx @inglorious/web
+pnpm add @inglorious/ssx @inglorious/store @inglorious/web
 ```
 
 ### Create Your First Site

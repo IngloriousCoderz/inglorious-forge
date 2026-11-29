@@ -9,6 +9,8 @@ Load only the skills the task needs. When writing or reviewing code, also load [
 
 [store](../store/SKILL.md) is the backbone: standalone, with [react-store](../react-store/SKILL.md), or owned by [web](../web/SKILL.md) (UI), [engine](../engine/SKILL.md) (games) or [server](../server/SKILL.md) (multiplayer).
 
+Every package built on the store is given it as a peer dependency, so an app or game always lists `@inglorious/store` in its own `package.json`, next to web, engine, ssx, server or react-store.
+
 | Goal | Skill |
 | --- | --- |
 | Start, deploy or release an app | [app-recipe](../app-recipe/SKILL.md) |

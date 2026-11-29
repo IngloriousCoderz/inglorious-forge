@@ -16,6 +16,14 @@ pnpm create @inglorious/game
 
 This sets up a small playable game with a development server and tests, and can make it an installable PWA or an Android and iOS app with Capacitor.
 
+To add the engine to an existing project, install the store with it:
+
+```bash
+pnpm add @inglorious/engine @inglorious/store @inglorious/renderer-2d
+```
+
+The engine creates the store for you, but the store is your game's: it is a peer dependency, so the engine and your code (`fsm`, `scenes`, `patch`) share one copy.
+
 ## Features
 
 - **Functional & Data-Oriented**: Uses a single, immutable state object as the source of truth, inspired by functional programming principles.
@@ -426,9 +434,8 @@ Because building things is fun! This project is as much an exploration of softwa
 
 The core engine relies on a few key, lightweight packages:
 
-- [mutative](https://www.npmjs.com/package/mutative): For enabling ergonomic immutable updates with structural sharing.
 - [@inglorious/utils](https://www.npmjs.com/package/@inglorious/utils): A collection of small, pure utility functions for things like vector math and data manipulation.
-- [@inglorious/store](https://www.npmjs.com/package/@inglorious/store): The environment-agnostic core state management library.
+- [@inglorious/store](https://www.npmjs.com/package/@inglorious/store) (peer dependency, install it yourself): The environment-agnostic core state management library, which uses [mutative](https://www.npmjs.com/package/mutative) for ergonomic immutable updates with structural sharing.
 
 ## Quick Start Example
 

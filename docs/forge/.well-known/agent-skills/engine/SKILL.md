@@ -7,6 +7,8 @@ description: "@inglorious/engine: 2D game loop on @inglorious/store - y-up coord
 
 Testing: [engine-best-practices](../engine-best-practices/SKILL.md). Events, fsm, scenes, patch: [store](../store/SKILL.md).
 
+`@inglorious/store` is a peer dependency: list it in the game's `package.json` next to the engine (`pnpm add @inglorious/engine @inglorious/store @inglorious/renderer-2d`). The engine creates the store; the game imports `fsm`, `scenes` and `patch` from the same copy.
+
 ```javascript
 import { Engine } from "@inglorious/engine/core/engine";
 import { createRenderer } from "@inglorious/renderer-2d";
