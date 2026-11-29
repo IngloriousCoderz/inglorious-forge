@@ -4,16 +4,20 @@
  * @typedef {import("../../types/math/circle").Circle} Circle
  */
 
+import { v } from "../v.js"
 import {
   distance,
+  divide,
   dot,
   magnitude,
+  multiply,
   setMagnitude,
   subtract,
   sum,
 } from "./vector.js"
 
 const BEFORE_SEGMENT = 0
+const ONE_PIECE = 1
 
 /**
  * Calculates the coefficients [a, b, c] of the line equation ax + bz + c = 0
@@ -71,4 +75,34 @@ export function distanceFromPoint(segment, point) {
  */
 export function intersectsCircle(segment, circle) {
   return distanceFromPoint(segment, circle.position) <= circle.radius
+}
+
+/**
+ * Cuts a segment into equal pieces no longer than `maxLength`, end to end from
+ * `from` to `to`: for spreading an effect evenly along a drag, a beam or a path,
+ * however far apart its ends are. A segment of no length has no pieces.
+ * @param {Segment} segment - The segment defined by its start (`from`) and end (`to`) points.
+ * @param {number} maxLength - The longest a piece may be.
+ * @returns {Segment[]} The pieces, in order.
+ */
+export function split(segment, maxLength) {
+  const { from, to } = segment
+  const length = distance(to, from)
+  if (!length) return []
+
+  const pieces = Math.max(ONE_PIECE, Math.ceil(length / maxLength))
+  const step = divide(subtract(to, from), pieces)
+  const result = []
+
+  for (let piece = 0; piece < pieces; piece++) {
+    result.push({
+      from: sum(from, multiply(step, piece)),
+      to:
+        piece === pieces - ONE_PIECE
+          ? v(...to)
+          : sum(from, multiply(step, piece + ONE_PIECE)),
+    })
+  }
+
+  return result
 }

@@ -1,5 +1,17 @@
 # @inglorious/engine
 
+## 24.4.0
+
+### Minor Changes
+
+- The `ticks` system keeps its rate whatever the frame rate. Each turn covers exactly `1 / fps` seconds and leftover time carries on to the next frame, where it used to be thrown away (at 30 turns a second on frames of 0.016 s, a world turned about 21 times a second). A frame that covers several intervals notifies several turns, up to `maxPerFrame` (64 by default); time beyond that is dropped. `game.timeScale` runs the clock faster or slower: 4 is four times as fast, 0 holds it.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/utils@5.6.0
+  - @inglorious/store@12.9.5
+
 ## 24.3.0
 
 ### Minor Changes

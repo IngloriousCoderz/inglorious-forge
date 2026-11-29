@@ -19,5 +19,8 @@ export function closestPoint(segment: Segment, point: Point): Point
 /** Calculates the shortest distance from a point to a segment. */
 export function distanceFromPoint(segment: Segment, point: Point): number
 
+/** Cuts a segment into equal pieces no longer than `maxLength`, in order; none for a segment of no length. */
+export function split(segment: Segment, maxLength: number): Segment[]
+
 /** Checks whether a segment intersects a circle. */
 export function intersectsCircle(segment: Segment, circle: Circle): boolean

@@ -7,6 +7,7 @@ import {
   coefficients,
   distanceFromPoint,
   intersectsCircle,
+  split,
 } from "./segment.js"
 
 expect.extend({
@@ -181,4 +182,31 @@ test("it should prove that a segment that reaches outside of a circle does not i
   }
 
   expect(intersectsCircle(segment, circle)).toBe(false)
+})
+
+test("it should cut a segment into equal pieces no longer than asked, end to end", () => {
+  const segment = { from: v(0, 0, 0), to: v(100, 0, 50) }
+
+  const pieces = split(segment, 20)
+
+  expect(pieces).toHaveLength(Math.ceil(Math.hypot(100, 50) / 20))
+  expect(pieces[0].from).toStrictEqual(v(0, 0, 0))
+  expect(pieces.at(-1).to).toStrictEqual(v(100, 0, 50))
+  for (let piece = 1; piece < pieces.length; piece++) {
+    expect(pieces[piece].from[0]).toBeCloseTo(pieces[piece - 1].to[0])
+    expect(pieces[piece].from[2]).toBeCloseTo(pieces[piece - 1].to[2])
+  }
+  for (const { from, to } of pieces) {
+    expect(Math.hypot(to[0] - from[0], to[2] - from[2])).toBeLessThanOrEqual(20)
+  }
+})
+
+test("it should keep a short segment whole", () => {
+  const segment = { from: v(1, 0, 1), to: v(4, 0, 5) }
+
+  expect(split(segment, 10)).toStrictEqual([segment])
+})
+
+test("it should give no pieces for a segment of no length", () => {
+  expect(split({ from: v(3, 0, 3), to: v(3, 0, 3) }, 10)).toStrictEqual([])
 })

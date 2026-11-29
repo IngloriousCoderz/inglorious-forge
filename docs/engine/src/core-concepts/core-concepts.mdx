@@ -229,6 +229,12 @@ const game = {
 // ...where each behavior handles `tick(entity, elapsed, api)`.
 ```
 
+Each turn covers exactly a tenth of a second here, and leftover time carries on to the
+next frame, so the world keeps its rate whatever the screen's; a frame long enough for
+several turns gets several. Set `timeScale` on the `game` entity to run the clock faster
+(4 for four times as fast) or hold it (0); `maxPerFrame` (64) caps how many turns one
+frame may take, so a world that cannot keep up slows down instead of freezing.
+
 It is also much cheaper for a large world. An entity with `atFps` is still handed every
 `update` to keep its own time, so every one of them is written to on every frame; an
 entity that only handles `tick` is left alone until the world turns. The clock stops

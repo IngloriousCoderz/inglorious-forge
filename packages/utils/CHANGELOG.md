@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.6.0
+
+### Minor Changes
+
+- Add `data-structures/field.js`, for a number that varies smoothly over an area (heat, a current, a scent): `createGrid(width, depth, columns)` lays square cells over it, `createField` stores one value per cell in a `Float64Array`, `sample(field, grid, x, z)` reads any point by bilinear interpolation, and `cellsInCircle` gives the cells a brush or a source covers, weighted from its centre. Add `split(segment, maxLength)` to `math/segment.js`, which cuts a segment into equal pieces, to spread an effect evenly along a drag.
+
 ## 5.5.0
 
 ### Minor Changes

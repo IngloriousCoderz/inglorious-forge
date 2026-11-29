@@ -1,6 +1,7 @@
 export * as array from "./array"
 export * as board from "./board"
 export * as boolean from "./boolean"
+export * as field from "./field"
 export * as heap from "./heap"
 export * as object from "./object"
 export * as set from "./set"

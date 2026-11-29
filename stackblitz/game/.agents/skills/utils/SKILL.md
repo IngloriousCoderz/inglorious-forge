@@ -14,6 +14,7 @@ import { get, set, clone, produce, serialize, deserialize } from "@inglorious/ut
 import { extend, merge, defaults } from "@inglorious/utils/data-structures/object.js";
 import { ensureArray, contains, remove } from "@inglorious/utils/data-structures/array.js";
 import { createBoard, toString } from "@inglorious/utils/data-structures/board.js";
+import { createGrid, createField, sample, cellsInCircle } from "@inglorious/utils/data-structures/field.js";
 import { magnitude, sum, subtract, clamp, ZERO_VECTOR, UNIT_VECTOR } from "@inglorious/utils/math/vector.js";
 import { mod, snap } from "@inglorious/utils/math/number.js";
 import { lerp } from "@inglorious/utils/math/linear-interpolation.js";
@@ -37,6 +38,8 @@ Namespace form: `import { algorithms, dataStructures, functions, math, physics, 
 - `serialize`/`deserialize`: event wire format (multiplayer).
 - `random()` float 0–1, `random(1, 6)` integer, `random(0.5, 1.5)` float. Uses `Math.random`.
 - `createRng(seed)` has its own `random`/`choose`/`randomBinomial`, same draws for the same seed. Keep `getState()` (four numbers) in the game state; resume with `createRng({ state })` or `setState`.
+- Board vs field: a board holds discrete things per cell; a field holds a number that varies smoothly over an area (`Float64Array`, row-major like a board), read anywhere with `sample(field, grid, x, z)` (bilinear). `createGrid(width, depth, columns)` makes square cells; `cellsInCircle` gives weighted cells for brushes and sources.
+- `split({ from, to }, maxLength)` in `math/segment.js` cuts a segment into equal pieces, to spread an effect along a drag or a beam.
 - `decide({ test: (ctx) => "branch", branch: () => ... }, ctx)`.
 - `findPath({ nodes: { a: [0, 0] }, arcs: [{ from, to, cost }] }, "a", "c")`.
 - `readJSON(key, fallback, storage = localStorage)` never throws; `writeJSON` returns `false` if not written.

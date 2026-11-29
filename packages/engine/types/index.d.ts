@@ -64,6 +64,8 @@ export interface GameEntity extends BaseEntity {
   /** Draws collision gizmos; `C` toggles it. */
   debug?: boolean
   paused?: boolean
+  /** How fast the `ticks` clock runs: 1 when absent, 4 four times as fast, 0 holds it. */
+  timeScale?: number
   /** Stops the engine after the current frame. */
   quit?: boolean
   /** Draws images without smoothing. */
