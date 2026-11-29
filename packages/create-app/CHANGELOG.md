@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.33.2
+
+### Patch Changes
+
+- Recommend the lit-plugin VS Code extension in every template
+
 ## 1.33.1
 
 ### Patch Changes

@@ -15,6 +15,8 @@ my-app/
 │   └── workflows/
 │       └── store-release.yml   # with --ci
 ├── .husky/                  # pre-commit lint, pre-push tests
+├── .vscode/
+│   └── extensions.json      # recommends the lit-html editor extension
 ├── public/
 │   ├── logo.png             # the icon, splash screen and PWA icons start here
 │   └── sw-push.js           # with --push
@@ -61,6 +63,10 @@ import { entities } from "./entities"
 ```
 
 Moving a file leaves its `@/` imports as they are, and there is no `../../../` to count. `vite.config` sets up the alias (SSX sets it up itself), `tsconfig.json` or `jsconfig.json` tells the editor, and in the `minimal` template the import map does both. `#types` needs no setup: TypeScript reads `imports` from `package.json`, and Vite never sees it, since type imports are gone before it bundles. `types/` stays at the project root, apart from the code.
+
+## Editor
+
+Every template has `.vscode/extensions.json`, which recommends [lit-plugin](https://marketplace.visualstudio.com/items?itemName=runem.lit-plugin): VS Code offers to install it when you open the project, and it highlights, completes and checks the HTML inside `` html`...` `` templates. The JSX and Vue syntaxes use it too, for the generated pieces that stay in lit-html.
 
 ## How the app starts
 
