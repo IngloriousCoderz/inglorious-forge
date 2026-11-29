@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.33.3
+
+### Patch Changes
+
+- New projects come with a `.prettierignore` that leaves `pnpm-lock.yaml` alone, so the pre-commit hook and `pnpm format` no longer rewrite the lockfile in a format pnpm then rewrites back.
+
 ## 1.33.2
 
 ### Patch Changes

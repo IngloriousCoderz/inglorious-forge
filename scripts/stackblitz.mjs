@@ -43,6 +43,7 @@ const EXIT_OUTDATED = 1
 const SKIPPED_FILES = new Set([
   "eslint.config.js",
   "eslint.config.ts",
+  ".prettierignore",
   ".prettierrc.yml",
   "vercel.json",
 ])
