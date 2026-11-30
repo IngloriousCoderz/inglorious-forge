@@ -90,13 +90,13 @@ describe("the controls on the screen", () => {
 
   test("reset puts the board back to how it started", () => {
     game.step(20 * A_FRAME)
-    const wandered = livingCells(game)
+    const wandered = lowestRow(game)
 
     game.notify("entityPress", "reset")
     game.step(2 * A_FRAME)
 
     expect(game.entity("board").generation).toBeLessThanOrEqual(2)
-    expect(livingCells(game)).toBeLessThan(wandered)
+    expect(lowestRow(game)).toBeLessThan(wandered)
   })
 
   test("the readout says how the world is getting on", () => {
@@ -198,10 +198,10 @@ describe("the sliders on the screen", () => {
   })
 })
 
-/** How many cells there are on the board. */
-function livingCells(game) {
-  return Object.values(game.state()).filter((entity) => entity.type === "Cell")
-    .length
+/** The lowest row a cell lives in: how far the glider has walked down the board. */
+function lowestRow(game) {
+  const { alive, columns } = game.entity("board")
+  return Math.floor(alive.findLastIndex(Boolean) / columns)
 }
 
 /** Every animal in the world, of one kind if asked. */

@@ -5,9 +5,13 @@ import {
   createControlEntities,
 } from "@inglorious/engine/behaviors/input/controls.js"
 import { mappings } from "@inglorious/engine/behaviors/input/mappings.js"
-import { particle } from "@inglorious/engine/behaviors/particles.js"
+import {
+  createParticles,
+  particles,
+} from "@inglorious/engine/behaviors/particles.js"
 import { renderFps } from "@inglorious/renderer-2d/fps.js"
 import { renderImage } from "@inglorious/renderer-2d/image/image.js"
+import { renderParticles } from "@inglorious/renderer-2d/particles.js"
 import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle.js"
 import { scenes } from "@inglorious/store/scenes"
 import { v } from "@inglorious/utils/v.js"
@@ -132,9 +136,8 @@ export default {
     Ball: [...Ball, gizmos],
     Brick: [Brick, gizmos],
 
-    // The debris a brick throws off. One of these is emitted per particle of a burst, so
-    // they are pooled rather than added and taken away by hand.
-    Particle: [{ render: renderImage }, particle()],
+    // The debris a brick throws off: one entity for every piece, held in a typed pool.
+    Particles: [{ render: renderParticles }, particles()],
     Paddle: [...Paddle, gizmos],
     Heart,
     Title,
@@ -204,6 +207,16 @@ export default {
       // so it is the game's to carry rather than the levelmaker's to guess.
       level: 1,
     },
+
+    // Drawn over the bricks and under the paddle. Every burst is 64 pieces and lasts at
+    // most a second, so even a ball breaking a brick a frame stays within the capacity.
+    debris: createParticles({
+      id: "debris",
+      capacity: 4096,
+      size: v(8, 8, 0),
+      layer: 0.5,
+      image: { id: "particle", imageSize: [8, 8] },
+    }),
 
     images: {
       type: "Images",

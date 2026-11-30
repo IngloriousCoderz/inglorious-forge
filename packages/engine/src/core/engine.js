@@ -17,7 +17,6 @@ import { game } from "../behaviors/game.js"
 import { images } from "../behaviors/images.js"
 import { coreEvents } from "./core-events.js"
 import { Loop } from "./loops/index.js"
-import { entityPoolMiddleware } from "./middlewares/entity-pool/entity-pool-middleware.js"
 import { assertTypesAreDeclared } from "./types.js"
 
 /**
@@ -63,8 +62,6 @@ export class Engine {
     this._devMode = devMode
 
     const middlewares = []
-
-    middlewares.push(entityPoolMiddleware())
 
     const multiplayer = this._config.entities.game?.multiplayer
     if (multiplayer) {

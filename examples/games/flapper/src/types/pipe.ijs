@@ -7,6 +7,10 @@ import { BIRD_WIDTH, HEIGHT } from "@/constants"
 const X = 0
 const Y = 1
 
+// Every pipe gets an id of its own, never reused, so a pipe being taken away can never
+// be mistaken for the one that replaces it.
+let nextPipe = 0
+
 // The side a pipe sits against decides both how it is anchored and which way it
 // faces, because the texture carries its cap on top and only the pipe hanging
 // from the ceiling is mirrored. Keeping the two together in one lookup is what
@@ -34,9 +38,9 @@ export const Pipe = {
       api.notify("pipeScored")
     }
 
-    // Recycled once the whole pipe has left the screen on the left.
+    // Taken away once the whole pipe has left the screen on the left.
     if (entity.position[X] + 70 / 2 <= 0) {
-      api.notify("despawn", entity)
+      api.notify("remove", entity.id)
     }
   },
 }
@@ -54,7 +58,8 @@ export function spawnPipePair(api, gapY) {
 function spawnPipe(api, side, altitude) {
   const { anchor, flipY } = SIDES[side]
 
-  api.notify("spawn", {
+  api.notify("add", {
+    id: `pipe-${nextPipe++}`,
     type: "Pipe",
     side,
     scored: false,
@@ -74,9 +79,9 @@ function spawnPipe(api, side, altitude) {
 }
 
 export function clearPipes(api) {
-  api.getAllActivePoolEntities().forEach((entity) => {
+  Object.values(api.getEntities()).forEach((entity) => {
     if (entity.type === "Pipe") {
-      api.notify("despawn", entity)
+      api.notify("remove", entity.id)
     }
   })
 }

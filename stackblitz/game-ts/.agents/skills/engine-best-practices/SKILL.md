@@ -28,7 +28,7 @@ test("begins the serve on a third press", () => {
 });
 ```
 
-Game API: `entity(id)`, `state()`, `pooled(type?)`, `check(condition, description)`, `playedSounds`, `notify(event, ...args)`, `step(frames)`, `advance(seconds)`, `press(code)`, `hold(code, frames)`. Extra moves: `createGame(config, { dropTheBall() { ... return this.step(1) } })`.
+Game API: `entity(id)`, `state()`, `check(condition, description)`, `playedSounds`, `notify(event, ...args)`, `step(frames)`, `advance(seconds)`, `press(code)`, `hold(code, frames)`. Extra moves: `createGame(config, { dropTheBall() { ... return this.step(1) } })`.
 
 - One game per test, made in `beforeEach`. Given/when/then.
 - `advance(seconds)`, never `step(seconds * 60)`.

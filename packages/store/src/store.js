@@ -139,9 +139,10 @@ export function createStore({
 
     try {
       if (updateStrategy === STRUCTURAL_SHARING) {
-        state = create(state, (root) => drain(writeThrough(root)), {
-          enableAutoFreeze: devMode,
-        })
+        state = create(state, (root) => drain(writeThrough(root)))
+        // Frozen here rather than by Mutative, which throws on a typed array with
+        // elements. What the update left alone was frozen already and is skipped.
+        if (devMode) deepFreeze(state)
       } else {
         const draft = copyOnDispatch(state)
         drain(draft)

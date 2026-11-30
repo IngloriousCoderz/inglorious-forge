@@ -100,4 +100,32 @@ describe("Flapper", () => {
       "and shows what it came to",
     )
   })
+
+  test("sends pipes the bird crashes into, and clears them for the next round", () => {
+    game.step(4)
+    game.press("Enter")
+    while (game.entity("game").state !== "play") game.step()
+
+    // Held high, out of the gap: only a pipe can bring it down.
+    let frames = 0
+    while (game.entity("game").state === "play" && frames++ < 2000) {
+      game.entity("bird").position[1] = 280
+      game.entity("bird").velocity[1] = 0
+      game.step()
+    }
+
+    game.check(game.entity("game").state === "score", "a pipe ends the round")
+    game.check(pipes(game).length > 0, "with the pipes still on the screen")
+
+    game.step(200)
+    game.press("Enter")
+    game.step()
+
+    game.check(pipes(game).length === 0, "which go when a new round begins")
+  })
 })
+
+/** The pipes in play. */
+function pipes(game) {
+  return Object.values(game.state()).filter(({ type }) => type === "Pipe")
+}

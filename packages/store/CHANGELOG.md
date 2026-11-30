@@ -1,5 +1,13 @@
 # @inglorious/store
 
+## 12.9.6
+
+### Patch Changes
+
+- In `devMode`, the structural-sharing strategy no longer throws "Cannot freeze array buffer views with elements" when an entity holds a typed array: the state is frozen by the store, which leaves typed arrays writable, rather than by Mutative.
+- Updated dependencies
+  - @inglorious/utils@5.7.0
+
 ## 12.9.5
 
 ### Patch Changes

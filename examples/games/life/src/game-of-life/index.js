@@ -1,9 +1,6 @@
 import { createLifeGame } from "@/game.js"
-import { createGrid, place } from "@/grid.js"
 
-import { WRAPS } from "./constants.js"
-import { generations } from "./systems/generations.js"
-import { createCell } from "./types/cell.js"
+import { lifeBoard, livingCells, seed } from "./board.js"
 
 /**
  * Three patterns that between them show most of what Conway's rules do: the blinker
@@ -23,8 +20,8 @@ const PATTERNS = [
     [15, 31],
   ],
   [
-    [20, 50],
-    [21, 51],
+    [20, 51],
+    [21, 52],
     [22, 50],
     [22, 51],
     [22, 52],
@@ -34,80 +31,23 @@ const PATTERNS = [
 /**
  * Conway's Game of Life.
  *
- * Nothing here decides what happens to a cell. A generation runs on the board as a whole
- * and every cell's fate is settled at the same moment, which is the one thing this world
- * needs that foxes and rabbits never do.
+ * A cell has no identity and nothing to do on its own: whether it lives is the
+ * board's decision, taken for every square at once. So cells are not entities. The
+ * board is the one entity, holding a typed array with a byte per square, and a
+ * generation is a loop over it. This is how to keep any crowd handled as a whole
+ * (particles, a sand pile, a swarm), while things that act on their own and that the
+ * player tells apart stay entities, as the foxes and rabbits do.
  *
  * A Conway world is its rules plus where the cells start, so the starting cells are an
  * argument rather than a fixed arrangement: that is what lets the same world be set up
  * with one pattern on it while being worked out, and with three on it to be looked at.
  */
 export function createGameOfLife({ patterns = PATTERNS, fps } = {}) {
-  const grid = createGrid({ wrap: WRAPS })
-
   return createLifeGame({
     fps,
-    systems: [generations(grid)],
-
-    types: {
-      Cell: createCell(),
-      Board: [restarting(grid, patterns)],
-    },
-
-    entities: seed(grid, patterns),
-
-    readout: (entities) => {
-      const { generation = 0 } = entities.board
-      return `Generation ${generation} - ${countCells(entities)} cells`
-    },
+    types: { Board: [lifeBoard(patterns)] },
+    board: { generation: 0, alive: seed(patterns) },
+    readout: ({ board }) =>
+      `Generation ${board.generation} - ${livingCells(board)} cells`,
   })
-}
-
-/** Puts the starting cells on the board, skipping any square already taken. */
-function seed(grid, patterns) {
-  const cells = {}
-
-  for (const pattern of patterns) {
-    for (const [row, column] of pattern) {
-      const cell = place(grid, "Cell", row, column)
-
-      if (cell) {
-        cells[cell.id] = cell
-      }
-    }
-  }
-
-  return cells
-}
-
-/**
- * Puts the board back to how it started.
- *
- * The squares are freed before the new cells are put down, because a square will not
- * take a cell while it still holds the old one -- which is the same rule that made a
- * dying animal vacate before its successor arrived.
- */
-function restarting(grid, patterns) {
-  return {
-    reset(board, event, api) {
-      for (const [id, cell] of Object.entries(api.getEntities())) {
-        if (cell.type !== "Cell") continue
-
-        grid.vacate(cell.row, cell.column)
-        api.notify("remove", id)
-      }
-
-      for (const cell of Object.values(seed(grid, patterns))) {
-        api.notify("add", cell)
-      }
-
-      board.generation = 0
-    },
-  }
-}
-
-/** How many cells are alive. */
-function countCells(entities) {
-  return Object.values(entities).filter((entity) => entity.type === "Cell")
-    .length
 }

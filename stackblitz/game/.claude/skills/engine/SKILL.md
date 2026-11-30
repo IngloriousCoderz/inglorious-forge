@@ -1,6 +1,6 @@
 ---
 name: engine
-description: "@inglorious/engine: 2D game loop on @inglorious/store - y-up coordinates, anchors, update/deltaTime, pause/quit, scenes and mappings, images, sprites, audio, particles, collision, pooling, IngloriousScript."
+description: "@inglorious/engine: 2D game loop on @inglorious/store - y-up coordinates, anchors, update/deltaTime, pause/quit, scenes and mappings, images, sprites, audio, particles and crowds, collision, IngloriousScript."
 ---
 
 # @inglorious/engine
@@ -33,7 +33,7 @@ Set it on the entity, not on `image`. A collision shape may have its own `anchor
 
 ## Events
 
-- Built-ins: `update` (deltaTime in seconds), `add`, `remove`, `pause`, `resume`, `quit`, `stateChange`, `spawn`, `despawn`.
+- Built-ins: `update` (deltaTime in seconds), `add`, `remove`, `pause`, `resume`, `quit`, `stateChange`.
 - Game events are broadcast and name their subject: `playerJump`, `enemyDestroy`.
 - Notified events are queued for the next pass. A pass sees the world as it was before it: be told a change and keep your own count (`remove` → `bricksLeft -= 1`), don't re-query.
 - `create`/`destroy` reach only their entity; `add`/`remove` broadcast. Release in `destroy` whatever `create` took (DOM listeners).
@@ -92,22 +92,38 @@ api.notify("soundStop", "music");
 
 ## Particles
 
-```javascript
-import { emitBurst } from "@inglorious/engine/behaviors/particles.js";
+All particles of one look are one entity holding a typed-array pool (`entity.particles`), not one entity each.
 
+```javascript
+import { createParticles, emitBurst, particles } from "@inglorious/engine/behaviors/particles.js";
+import { renderParticles } from "@inglorious/renderer-2d/particles.js";
+
+types: { Particles: [{ render: renderParticles }, particles()] },
+entities: {
+  debris: createParticles({ id: "debris", capacity: 1024, size: v(8, 8, 0), layer: LAYER_PARTICLE,
+    image: { id: "particle", imageSize: [8, 8] } }), // no image: squares of `size`
+},
+
+// in any handler
 emitBurst(api, {
-  count: 64, position: v(100, 100, 0), spread: v(10, 10, 0), size: v(8, 8, 0),
+  into: "debris", count: 64, position: v(100, 100, 0), spread: v(10, 10, 0),
   lifetime: [0.5, 1], tint: "rgb(99, 155, 255)", acceleration: [v(-15, -80, 0), v(15, 0, 0)],
-  layer: LAYER_PARTICLE, image: { id: "particle", imageSize: [8, 8] },
+  velocity, opacity,
 });
 ```
 
-Acceleration corners are y-up (negative falls). The particle type needs a renderer plus the `particle` behaviour.
+- `into` is the particles entity's id (`"particles"` by default); `emitBurst` notifies `#<into>:particlesBurst`. `burst(entity, params)` does it directly.
+- Look (`image`, `size`, `layer`, `anchor`) is per entity; per burst: position, spread, velocity, acceleration (drawn per axis between two corners; y-up, negative falls), lifetime range, opacity (fades to 0 over the life), tint. Another look → another particles entity.
+- Bursts past `capacity` emit what fits. Read in tests: `game.entity("debris").particles.count`, `.x[i]`, `.life[i]`; colour is `entity.tints[pool.tint[i]]`; `particleOpacity(pool, i)`.
 
-## Collision and pooling
+## Crowds
+
+Entities are for what is addressed one at a time (behaviours, events, collisions, ids). A crowd handled only as a whole (swarm, bullets without behaviours, board cells) goes in one entity as a pool: `createPool` / `addTo` / `removeFrom` from `@inglorious/utils/data-structures/pool.js` (see the utils skill). The entity updates it in a loop (from last to first when removing) and draws it in one `render`. Typed arrays survive the config merge and the store; under the default structural sharing they change in place (time travel won't show past crowds): use `updateStrategy: "copy-on-dispatch"` when past states matter. There is no entity pooling: short-lived entities are `add`ed (with a unique `id`) and `remove`d.
+
+## Collision
 
 - `collisions: { hitbox: { shape: "rectangle" } }` or `solid: true` (a rectangle of `size`; never implied by `size`).
-- `api.notify("spawn", { type: "Bullet", ... })` reuses pooled entities; `api.notify("despawn", entity)` recycles. Pooled entities aren't in `getState()`: use `api.findCollision(entity, entities?, group?)` and `store.extras.getAllActivePoolEntities()` (`getEntityPoolsStats()` in dev).
+- `findCollision(entity, api.getEntities(), group?)` from `@inglorious/engine/collision/detection.js`.
 
 ## Systems
 

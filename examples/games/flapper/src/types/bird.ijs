@@ -1,3 +1,4 @@
+import { findCollision } from "@inglorious/engine/collision/detection.js"
 import { renderImage } from "@inglorious/renderer-2d/image/image.js"
 import { v } from "@inglorious/utils/v.js"
 
@@ -30,7 +31,7 @@ export const Bird = {
 
     const hasCrashed =
       entity.position[Y] < 16 - 1 + 24 / 2 ||
-      api.findCollision(entity, api.getEntities())
+      findCollision(entity, api.getEntities())
 
     if (hasCrashed) {
       api.notify("birdHit")

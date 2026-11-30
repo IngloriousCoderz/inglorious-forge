@@ -1,0 +1,72 @@
+import {
+  createParticles,
+  emitBurst,
+  particles,
+} from "@inglorious/engine/behaviors/particles.js"
+import { renderParticles } from "@inglorious/renderer-2d/particles.js"
+import { renderText } from "@inglorious/renderer-2d/text.js"
+import { v } from "@inglorious/utils/v.js"
+
+const EVERY = 0.05 // seconds between bursts
+const COLORS = ["#ffd166", "#ef476f", "#06d6a0", "#118ab2"]
+
+// A fountain: a burst of sparks every twentieth of a second, thrown up and pulled down.
+// The sparks are a pool inside the `sparks` entity, not entities of their own.
+export default {
+  types: {
+    Fountain: [
+      {
+        update(entity, dt, api) {
+          entity.timer += dt
+          if (entity.timer < EVERY) return
+          entity.timer -= EVERY
+          entity.bursts++
+
+          emitBurst(api, {
+            into: "sparks",
+            count: 20,
+            position: entity.position,
+            spread: v(4, 0, 0),
+            velocity: v(0, 0, 420),
+            acceleration: [v(-150, 0, -450), v(150, 0, -300)],
+            lifetime: [1, 2],
+            tint: COLORS[entity.bursts % COLORS.length],
+          })
+        },
+      },
+    ],
+
+    Particles: [{ render: renderParticles }, particles()],
+
+    Count: [
+      { render: renderText },
+      {
+        update(entity, dt, api) {
+          const { count } = api.getEntity("sparks").particles
+          entity.value = `Sparks: ${count}`
+        },
+      },
+    ],
+  },
+
+  entities: {
+    game: { backgroundColor: "#1d1f33" },
+
+    fountain: {
+      type: "Fountain",
+      position: v(400, 0, 100),
+      timer: 0,
+      bursts: 0,
+    },
+
+    // No image: each spark is a square of `size` in its burst's colour.
+    sparks: createParticles({ id: "sparks", capacity: 2048, size: v(3, 3, 0) }),
+
+    count: {
+      type: "Count",
+      position: v(0, 0, 600),
+      color: "white",
+      layer: 1,
+    },
+  },
+}

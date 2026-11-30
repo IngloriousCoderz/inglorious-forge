@@ -11,10 +11,6 @@ export interface TestGame {
   /** One entity, by id, typed as `TEntity`. */
   entity<TEntity extends BaseEntity = Entity>(id: string): Stored<TEntity>
   state(): EntitiesState
-  /** The pooled entities in play, of one type or all. */
-  pooled<TEntity extends BaseEntity = Entity>(
-    typeName?: string,
-  ): Stored<TEntity>[]
   notify(event: string, payload?: unknown): this
   /** Runs frames. Defaults to one. */
   step(frames?: number): this

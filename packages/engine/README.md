@@ -208,17 +208,16 @@ test that inherits from the one before it can only be run in one order.
 
 ### The game under test
 
-|                                                |                                                                          |
-| ---------------------------------------------- | ------------------------------------------------------------------------ |
-| `game.entity(id)`                              | one entity, by the name the game knows it by                             |
-| `game.state()`                                 | the lot, for keys and for `Object.keys`                                  |
-| `game.pooled(type?)`                           | the pooled entities in play — drawn from a pool rather than in the state |
-| `game.check(condition, description)`           | assert, in a failure that says what it was about                         |
-| `game.playedSounds`                            | the sounds the game reached for, in order                                |
-| `game.notify(event, ...args)`                  | the one way anything is said to it                                       |
-| `game.step(frames)`                            | run frames                                                               |
-| `game.advance(seconds)`                        | run for a length of time                                                 |
-| `game.press(code)` / `game.hold(code, frames)` | tap a key / hold it down                                                 |
+|                                                |                                                  |
+| ---------------------------------------------- | ------------------------------------------------ |
+| `game.entity(id)`                              | one entity, by the name the game knows it by     |
+| `game.state()`                                 | the lot, for keys and for `Object.keys`          |
+| `game.check(condition, description)`           | assert, in a failure that says what it was about |
+| `game.playedSounds`                            | the sounds the game reached for, in order        |
+| `game.notify(event, ...args)`                  | the one way anything is said to it               |
+| `game.step(frames)`                            | run frames                                       |
+| `game.advance(seconds)`                        | run for a length of time                         |
+| `game.press(code)` / `game.hold(code, frames)` | tap a key / hold it down                         |
 
 `advance` is there because a test that waits something out is waiting for a lifetime, and
 a lifetime is in seconds. Converting that to frames by hand means assuming how many frames
@@ -357,7 +356,7 @@ This engine is the product of countless hours of coding, smartly paired with AI 
 
 Now, let's talk performance. The critique often has two parts: garbage collection (GC) pressure from immutability, and cache performance compared to modern engines.
 
-1.  **Garbage Collection**: The concern is that creating new objects on every state change will flood the GC. This is mitigated by **structural sharing** (via Mutative). We don't deep-clone the state; only the changed data paths create new objects. For the most extreme cases (e.g., a bullet hell), the engine provides a dedicated **entity pooling system** as a pragmatic escape hatch, eliminating GC pressure in performance hotspots.
+1.  **Garbage Collection**: The concern is that creating new objects on every state change will flood the GC. This is mitigated by **structural sharing** (via Mutative). We don't deep-clone the state; only the changed data paths create new objects. For the most extreme cases (thousands of particles, a swarm), a crowd is kept in one entity as a pool of typed arrays (`@inglorious/utils/data-structures/pool.js`): nothing is allocated per member, and the engine's particles work this way.
 
 2.  **Cache Performance & ECS**: The other critique is that modern engines like Unity or Godot use an Entity-Component-System (ECS) architecture to avoid deep object graphs (`player.inventory.getItem()`) and achieve better cache performance. **This is absolutely correct!** Those engines solve this problem very well.
 
@@ -375,7 +374,7 @@ This is a frequent point of confusion, so let's clarify. The engine uses [Data-D
 
 - **Data-Oriented Design (DOD)**: This is a lower-level implementation strategy focused on CPU cache performance, common in ECS architectures. It involves organizing data in contiguous memory blocks (e.g., an array of all positions, an array of all velocities) to minimize cache misses during iteration.
 
-This engine does **not** implement a strict DOD memory layout. However, by centralizing all entities into a single, flat object, we get a pragmatic, "almost-DOD" benefit. We leverage the JavaScript engine's highly optimized internal object layout, which is significantly more cache-friendly than chasing pointers through a deeply nested OOP graph.
+This engine does **not** impose a DOD memory layout on every entity. By centralizing all entities into a single, flat object, we get a pragmatic, "almost-DOD" benefit; and where it really counts, a crowd kept as a pool of typed arrays (one per property) is a true struct-of-arrays layout. We leverage the JavaScript engine's highly optimized internal object layout, which is significantly more cache-friendly than chasing pointers through a deeply nested OOP graph.
 
 **"Functional programming is just painful to read and write."**
 
@@ -410,7 +409,7 @@ True, disciplined developers favor composition in any paradigm. The difference i
 
 This critique usually misunderstands how modern immutability works. The engine uses structural sharing (via Mutative), which means we're not deep-copying the entire game state on every change. It's incredibly efficient.
 
-That said, we're pragmatic. For performance-critical scenarios like a bullet hell with thousands of short-lived objects, we provide an **entity pooling** system as an escape hatch. But for 99% of game logic, we believe the massive benefits of a predictable, testable, and debuggable state (hello, time-travel debugging!) are a worthwhile trade-off for a negligible performance cost.
+That said, we're pragmatic. For performance-critical scenarios like thousands of short-lived particles, the crowd is kept in one entity as a pool of typed arrays rather than as thousands of entities. But for 99% of game logic, we believe the massive benefits of a predictable, testable, and debuggable state (hello, time-travel debugging!) are a worthwhile trade-off for a negligible performance cost.
 
 **"My favorite OOP engine can do all this too!"**
 

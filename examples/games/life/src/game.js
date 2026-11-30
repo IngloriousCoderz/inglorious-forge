@@ -61,6 +61,7 @@ export function createLifeGame({
   systems = [],
   types,
   entities,
+  board = {},
   readout,
   parameters,
   sliders = [],
@@ -99,6 +100,7 @@ export function createLifeGame({
         rows: BOARD_ROWS,
         columns: BOARD_COLUMNS,
         position: [0, 0, 0],
+        ...board,
       },
 
       mouse: createMouseEntity({ cursor: "arrow", color: "white" }),

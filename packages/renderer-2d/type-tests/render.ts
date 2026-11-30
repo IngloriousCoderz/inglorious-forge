@@ -1,4 +1,8 @@
 import type { Entity, GameConfig, GameType } from "@inglorious/engine"
+import {
+  createParticles,
+  particles,
+} from "@inglorious/engine/behaviors/particles.js"
 import { Engine } from "@inglorious/engine/core/engine.js"
 import { v } from "@inglorious/utils/v.js"
 import type { Vector3 } from "@inglorious/utils/vector.js"
@@ -6,6 +10,7 @@ import type { Vector3 } from "@inglorious/utils/vector.js"
 import { createRenderer } from "../types"
 import { flippedHorizontally } from "../types/image/flags"
 import { renderImage } from "../types/image/image"
+import { renderParticles } from "../types/particles"
 import { renderCircle } from "../types/shapes/circle"
 import { renderRectangle } from "../types/shapes/rectangle"
 import { renderText, text } from "../types/text"
@@ -39,6 +44,7 @@ const game = {
     Label: text({ value: "Hello", size: 20 }),
     Wall: [{ render: renderRectangle }],
     Hero: [{ render: renderImage }],
+    Particles: [{ render: renderParticles }, particles()],
   },
   entities: {
     game: { type: "Game", size: v(800, 600) },
@@ -48,6 +54,7 @@ const game = {
       position: v(0, 0, 0),
       image: { id: "hero", imageSize: [32, 32] },
     },
+    sparks: createParticles({ id: "sparks", size: v(2, 2, 0) }),
   },
 } satisfies GameConfig
 

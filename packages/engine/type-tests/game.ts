@@ -16,7 +16,11 @@ import {
   createControlEntities,
 } from "../types/behaviors/input/controls"
 import { createMouseEntity, mouse } from "../types/behaviors/input/mouse"
-import { emitBurst, particle } from "../types/behaviors/particles"
+import {
+  createParticles,
+  emitBurst,
+  particles,
+} from "../types/behaviors/particles"
 import { clamped } from "../types/behaviors/physics/clamped"
 import { button } from "../types/behaviors/ui/button"
 import { slider } from "../types/behaviors/ui/slider"
@@ -44,11 +48,11 @@ const Round: GameType<RoundEntity> = {
 
 const Player: GameType<PlayerEntity> = {
   update(entity, _dt, api: GameApi) {
-    const coin = api.findCollision(entity)
-    if (coin) api.notify("coinCollect", coin.id)
-
-    const pooled = api.getAllActivePoolEntities()
-    if (pooled.length) emitBurst(api, { count: 3, position: entity.position })
+    const coin = findCollision(entity, api.getEntities())
+    if (coin) {
+      api.notify("coinCollect", coin.id)
+      emitBurst(api, { into: "sparks", count: 3, position: entity.position })
+    }
   },
 }
 
@@ -59,13 +63,14 @@ const config = {
     Mouse: [mouse()],
     Round,
     Player: [Player, modernControls({ maxSpeed: 300 }), clamped(), atFps(10)],
-    Particle: [particle()],
+    Particles: [particles()],
     Button: [button()],
     Slider: [slider({ max: 10, step: 1 })],
   },
   entities: {
     ...createControlEntities({ ArrowLeft: "moveLeft", Space: "restart" }),
     mouse: createMouseEntity({ cursor: "arrow" }),
+    sparks: createParticles({ id: "sparks", capacity: 64, size: v(2, 2, 0) }),
     game: { type: "Round", size: v(800, 600), state: "play", timeLeft: 30 },
   },
   systems: [ticks({ fps: 10 })],

@@ -34,7 +34,19 @@ const whiteLines = (state) =>
       entity.color !== "rgb(103, 255, 255)",
   )
 
-const debrisOf = (game) => game.pooled("Particle")
+/** The debris in play, one plain object per piece, read out of the particles' pool. */
+const debrisOf = (game) => {
+  const debris = game.entity("debris")
+  const pool = debris.particles
+  return Array.from({ length: pool.count }, (_, i) => ({
+    tint: debris.tints[pool.tint[i]],
+    startOpacity: pool.opacity[i],
+    position: [pool.x[i], pool.y[i], pool.z[i]],
+    acceleration: [pool.ax[i], pool.ay[i], pool.az[i]],
+    life: pool.life[i],
+    layer: debris.layer,
+  }))
+}
 
 const scoreOf = (hp) => brickTierOf(hp) * 200 + brickColourOf(hp) * 25
 
@@ -989,7 +1001,7 @@ describe("Breakout", () => {
     game.state()[dustBrick].hp = 8
 
     game.check(
-      game.pooled("Particle").length === 0,
+      debrisOf(game).length === 0,
       "a level on its own throws off no debris",
     )
 
@@ -998,7 +1010,7 @@ describe("Breakout", () => {
     game.entity("ball").velocity = [0, 0, 0]
     game.step(1)
 
-    const debris = game.pooled("Particle")
+    const debris = debrisOf(game)
     game.check(
       debris.length === 64,
       `a brick hit throws off ${64} pieces (${debris.length})`,
@@ -1050,10 +1062,10 @@ describe("Breakout", () => {
     game.entity("ball").position = [212, 40, 0]
     game.entity("ball").velocity = [0, 0, 0]
 
-    const longestLife = Math.max(...game.pooled("Particle").map((p) => p.life))
+    const longestLife = Math.max(...debrisOf(game).map((p) => p.life))
     game.advance(longestLife + A_MARGIN)
     game.check(
-      game.pooled("Particle").length === 0,
+      debrisOf(game).length === 0,
       "and gone again once they have lived their time",
     )
   })
@@ -1074,7 +1086,7 @@ describe("Breakout", () => {
     game.step(1)
     const lowTier = debrisOf(game).map((p) => p.startOpacity)
 
-    const longestLife = Math.max(...game.pooled("Particle").map((p) => p.life))
+    const longestLife = Math.max(...debrisOf(game).map((p) => p.life))
     game.advance(longestLife + A_MARGIN)
 
     const [higher] = bricks.slice(1)

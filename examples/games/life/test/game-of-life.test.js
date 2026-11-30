@@ -187,7 +187,7 @@ describe("Conway's Game of Life", () => {
   })
 })
 
-/** Every living cell, as `row,column`, in the order the board holds them. */
+/** Every living cell, as `row,column`, sorted. */
 function living(game) {
   return cells(game)
     .map(({ row, column }) => `${row},${column}`)
@@ -204,9 +204,19 @@ test("the board turns at its own rate rather than at the loop's", () => {
   expect(cells(game)).toHaveLength(0)
 })
 
-/** Every living cell in the world. */
+/** Every living cell on the board, as its row and column. */
 function cells(game) {
-  return Object.values(game.state()).filter((entity) => entity.type === "Cell")
+  const { alive, columns } = game.entity("board")
+  const found = []
+  alive.forEach((cell, square) => {
+    if (cell) {
+      found.push({
+        row: Math.floor(square / columns),
+        column: square % columns,
+      })
+    }
+  })
+  return found
 }
 
 /** The cells that are left, told apart from the ones that were expected. */

@@ -59,15 +59,6 @@ test("it should draw things on separate layers in the order they are numbered", 
   expect(rendered(calls)).toEqual(["back", "front"])
 })
 
-test("it should draw something from the pool as if it were in the world", () => {
-  const { calls } = drawing({
-    entities: {},
-    pooled: [anEntity("pooled", [0, 0])],
-  })
-
-  expect(rendered(calls)).toEqual(["pooled"])
-})
-
 test("it should follow the camera when the game is not being developed", () => {
   const { calls } = drawing({
     entities: { camera: aCamera([100, 0, 200]) },
@@ -133,13 +124,12 @@ function rendered(calls) {
 }
 
 /** What one update of the world asks a canvas to do. */
-function drawing({ entities = {}, game = aGame(), pooled = [] } = {}) {
+function drawing({ entities = {}, game = aGame() } = {}) {
   const { calls, ctx } = createContext()
   const system = renderingSystem({ getContext: () => ctx })
 
   system.update({ game, ...entities }, 0, {
     getType: () => ({ render: aRenderer() }),
-    getAllActivePoolEntities: () => pooled,
     getEntity: () => game,
   })
 

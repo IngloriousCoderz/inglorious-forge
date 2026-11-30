@@ -30,7 +30,7 @@
     },
     {
       "name": "engine",
-      "description": "@inglorious/engine: 2D game loop on @inglorious/store - y-up coordinates, anchors, update/deltaTime, pause/quit, scenes and mappings, images, sprites, audio, particles, collision, pooling, IngloriousScript.",
+      "description": "@inglorious/engine: 2D game loop on @inglorious/store - y-up coordinates, anchors, update/deltaTime, pause/quit, scenes and mappings, images, sprites, audio, particles and crowds, collision, IngloriousScript.",
       "files": [
         "SKILL.md"
       ]

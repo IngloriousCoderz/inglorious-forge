@@ -1,0 +1,74 @@
+import { Canvas, Meta, Source } from '@storybook/addon-docs/blocks'
+import * as Crowds from './crowds.stories'
+import entities from './entities?raw'
+import pool from './pool?raw'
+import particles from './particles?raw'
+
+<Meta of={Crowds} />
+
+# Crowds and Particles
+
+Most things in a game are entities: the player, an enemy, a button, the score. Each one has a type, answers events and can be looked up by id. That is the right shape for anything the game or the player deals with one at a time.
+
+Some things come in crowds: a thousand sparks, a swarm, the cells of a board, the bubbles below. Nothing addresses one of them on its own; they are moved, counted and drawn as a whole. For those, the engine's advice is to keep the **whole crowd in one entity**, as a **pool**: one typed array per property (`x`, `z`, `vx`...), from `@inglorious/utils/data-structures/pool.js`. A frame then walks a few arrays instead of thousands of entities, and nothing is allocated or thrown away while it runs.
+
+A rule of thumb: if a thing needs its own behaviours, events or collisions, make it an entity, even if there are a few hundred. If it is one of many alike and only the crowd matters, put it in a pool.
+
+## A Crowd of Entities
+
+A thousand bubbles, each an entity, added with `add` and taken away with `remove` when it leaves the screen. Simple, and fine at this size; but every bubble is an object the store copies and the renderer sorts.
+
+<Canvas of={Crowds.Entities} />
+
+<Source dark code={entities} />
+
+## The Same Crowd in a Pool
+
+The same bubbles in a single `Bubbles` entity. `createPool(capacity, schema)` makes one typed array per property, with room for `capacity` bubbles; `addTo(pool)` adds one and returns its index (-1 when full), with every property reset; `removeFrom(pool, i)` takes one out by moving the last bubble into its place.
+
+Two things follow from that move:
+
+- **Indexes are not stable.** A bubble's index changes when another one is removed. If something has to recognise a member of the crowd later, give the pool an `id` property. `removeFrom` returns the index the moved member had, so anything that refers to members by index can follow it.
+- **Loop from last to first when removing.** The member moved into the gap has then already been visited.
+
+A property can take several slots per member (`{ type: Uint8Array, stride: 24 }`, such as a genome) or start at a value other than 0 (`{ type: Int32Array, fill: -1 }`). The pool is a plain object of numbers and typed arrays, so `structuredClone` copies it and the store keeps it like any other entity property.
+
+<Canvas of={Crowds.Pool} />
+
+<Source dark code={pool} />
+
+## Particles
+
+Particles are the commonest crowd, so the engine ships one ready-made, in `@inglorious/engine/behaviors/particles.js`:
+
+- `createParticles({ id, capacity, image, size, layer })` makes the entity, with an empty pool in `entity.particles`. What every particle shares (its image, size and layer) is said once, here. Without an `image`, each particle is a square of `size`.
+- `particles()` is its behaviour: each particle drifts under its acceleration, fades from its starting opacity to nothing over its lifetime, and leaves the pool when it is over.
+- `renderParticles` from `@inglorious/renderer-2d/particles.js` draws them, tinting the image with each particle's colour.
+- `emitBurst(api, { into, count, position, spread, velocity, acceleration, lifetime, opacity, tint })` sends a burst to the particles entity whose id is `into` (`"particles"` by default). Each particle draws its own lifetime between the two in `lifetime`, its own acceleration between the two vectors in `acceleration`, axis by axis, and its own starting place within `spread` of `position`. A burst past the entity's `capacity` emits only the particles that fit.
+
+```javascript
+types: {
+  Particles: [{ render: renderParticles }, particles()],
+},
+entities: {
+  debris: createParticles({
+    id: "debris",
+    size: v(8, 8, 0),
+    layer: 0.5,
+    image: { id: "particle", imageSize: [8, 8] },
+  }),
+},
+
+// Anywhere in a handler:
+emitBurst(api, { into: "debris", count: 64, position, tint: "rgb(99, 155, 255)" })
+```
+
+A different look (another image, another layer) is another particles entity, with its own id.
+
+<Canvas of={Crowds.Particles} />
+
+<Source dark code={particles} />
+
+## Crowds and the State
+
+A pool lives inside the game state, so it is saved, restored and tested like the rest of it: a test reads `game.entity("debris").particles.count`. One caveat: with the store's default update strategy (structural sharing), typed arrays are changed in place rather than copied, so an earlier state shares them with the current one. That makes no difference to a running game, but time travel in the devtools will not show a crowd as it was. When every past state matters, as in a replay or a deterministic simulation, create the game with `updateStrategy: "copy-on-dispatch"`, which copies each entity before an event changes it.

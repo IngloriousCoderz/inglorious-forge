@@ -66,21 +66,6 @@ export function createGame(gameConfig, extendWith = {}) {
     entity: (id) => engine._store.getEntity(id),
     state: () => engine._store.getState(),
 
-    /**
-     * The pooled entities of a type that are in play right now.
-     *
-     * Pooled entities live outside the store's state -- they are drawn from a pool and put
-     * back rather than being added and removed -- so one is not read by looking up an id.
-     *
-     * @param {string} [typeName] - Which type of pooled entity to answer with.
-     * @returns {Object[]} The entities currently in play.
-     */
-    pooled(typeName) {
-      const active = engine._store.extras.getAllActivePoolEntities()
-
-      return typeName ? active.filter(({ type }) => type === typeName) : active
-    },
-
     /** The one way anything is said to the game. */
     notify(event, ...args) {
       engine._store.notify(event, ...args)

@@ -39,7 +39,6 @@ export function renderingSystem(canvas) {
       }
 
       Object.values(worldEntities)
-        .concat(api.getAllActivePoolEntities())
         .filter(({ position }) => position)
         .toSorted(drawOrder)
         .forEach((entity) => {

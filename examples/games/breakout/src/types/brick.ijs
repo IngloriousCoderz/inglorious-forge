@@ -87,6 +87,7 @@ function knockOff(entity, api) {
   const tier = brickTierOf(entity.hp)
 
   emitBurst(api, {
+    into: "debris",
     count: 64,
     position: v(
       entity.position[X] + width / HALF,
@@ -94,14 +95,11 @@ function knockOff(entity, api) {
       NO_DEPTH,
     ),
     spread,
-    size: v(8, 8, NO_DEPTH),
     lifetime: [0.5, 1],
     // Downwards in the original, which counts from the top of the screen. This world
     // counts from the floor, so falling is the smaller of the two.
     acceleration: [v(-15, fall, NO_DEPTH), v(15, NO_DEPTH, NO_DEPTH)],
     opacity: (55 / 255) * (tier + ONE),
-    layer: 0.5,
     tint: BRICK_COLORS[brickColourOf(entity.hp)],
-    image: { id: "particle", imageSize: [8, 8] },
   })
 }

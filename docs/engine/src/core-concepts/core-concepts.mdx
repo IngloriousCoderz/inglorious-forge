@@ -172,11 +172,11 @@ This immutable approach provides a major performance benefit, especially for ren
 
 This is orders of magnitude faster than the deep, recursive comparisons required to detect changes in a mutable state tree, and it's the secret behind the performance of modern web frameworks like React.
 
-### Pragmatic Optimizations: Entity Pooling
+### Pragmatic Optimizations: Crowds in Typed Arrays
 
-While immutability is the default and preferred approach, the engine's philosophy is pragmatic. For extremely high-frequency, short-lived objects (e.g., hundreds of bullets per second), the overhead of even fast immutable updates can add up.
+While immutability is the default and preferred approach, the engine's philosophy is pragmatic. Thousands of things that are only ever handled as a whole (particles, a swarm, the cells of a board) do not need to be thousands of entities.
 
-In these specific, performance-critical scenarios, the engine provides a built-in entity pooling system. This advanced pattern acts as an "escape hatch" for when raw performance is the absolute top priority, allowing you to manage a pool of mutable entities outside the main immutable state tree without compromising the stability and predictability of the rest of your game state. You can see a complete implementation of this pattern in the **[Entity Pooling docs](/docs/engine-pooling--docs)**.
+For those, keep the whole crowd in one entity, as a pool of typed arrays (one per property) from `@inglorious/utils/data-structures/pool.js`. The crowd stays in the game state, so it is saved and tested like everything else, while a frame walks a few arrays instead of thousands of objects. The engine's particles are built this way. See the **[Crowds docs](/docs/engine-crowds--docs)**.
 
 ## Fixed Framerate
 

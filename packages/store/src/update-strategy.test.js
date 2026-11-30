@@ -242,6 +242,39 @@ describe("updateStrategy", () => {
     expect(rejections[0].message).toMatch(/after an async operation/)
   })
 
+  test.each(["structural-sharing", "copy-on-dispatch"])(
+    "%s keeps typed arrays writable in devMode",
+    (updateStrategy) => {
+      const store = createStore({
+        types: {
+          Crowd: {
+            grow(entity) {
+              entity.pool.x[0] += 1
+              entity.pool.count++
+            },
+          },
+        },
+        entities: {
+          crowd: {
+            type: "Crowd",
+            pool: { count: 0, x: new Float64Array(4) },
+          },
+        },
+        updateStrategy,
+        devMode: true,
+      })
+
+      store.notify("grow")
+      store.notify("grow")
+
+      const { pool } = store.getEntity("crowd")
+      expect(pool.x).toBeInstanceOf(Float64Array)
+      expect(pool.x[0]).toBe(2)
+      expect(pool.count).toBe(2)
+      expect(Object.isFrozen(pool)).toBe(true)
+    },
+  )
+
   test("copy on dispatch keeps typed arrays in devMode", () => {
     const store = createStore({
       types: {

@@ -15,6 +15,9 @@ import { extend, merge, defaults } from "@inglorious/utils/data-structures/objec
 import { ensureArray, contains, remove } from "@inglorious/utils/data-structures/array.js";
 import { createBoard, toString } from "@inglorious/utils/data-structures/board.js";
 import { createGrid, createField, sample, cellsInCircle } from "@inglorious/utils/data-structures/field.js";
+import { createPool, addTo, removeFrom } from "@inglorious/utils/data-structures/pool.js";
+import { createSpatialIndex, indexPoints, countNear, findNear } from "@inglorious/utils/data-structures/spatial-index.js";
+import { scratch } from "@inglorious/utils/data-structures/scratch.js";
 import { magnitude, sum, subtract, clamp, ZERO_VECTOR, UNIT_VECTOR } from "@inglorious/utils/math/vector.js";
 import { mod, snap } from "@inglorious/utils/math/number.js";
 import { lerp } from "@inglorious/utils/math/linear-interpolation.js";
@@ -39,6 +42,9 @@ Namespace form: `import { algorithms, dataStructures, functions, math, physics, 
 - `random()` float 0–1, `random(1, 6)` integer, `random(0.5, 1.5)` float. Uses `Math.random`.
 - `createRng(seed)` has its own `random`/`choose`/`randomBinomial`, same draws for the same seed. Keep `getState()` (four numbers) in the game state; resume with `createRng({ state })` or `setState`.
 - Board vs field: a board holds discrete things per cell; a field holds a number that varies smoothly over an area (`Float64Array`, row-major like a board), read anywhere with `sample(field, grid, x, z)` (bilinear). `createGrid(width, depth, columns)` makes square cells; `cellsInCircle` gives weighted cells for brushes and sources.
+- Crowds (thousands of particles or agents) as a pool, one typed array per property: `createPool(capacity, { x: Float64Array, genome: { type: Uint8Array, stride: 24 }, host: { type: Int32Array, fill: -1 } })`, read as `pool.x[i]`. `addTo(pool)` returns the new index (-1 when full) with every slot at its `fill`; `removeFrom(pool, i)` moves the last thing into `i` and returns its old index, so references by index can follow. Indexes are not stable: keep an id property. A plain object, so `structuredClone` and the store copy it; keep the whole crowd in one entity rather than one entity per thing.
+- `createSpatialIndex()` once, then `indexPoints(index, x, z, count, width, depth, bucketSize)` every tick (buffers reused); `countNear(index, x, z, radius, limit)` and `findNear(index, x, z, radius, accept)` (returns the point's place in `x`/`z`, or -1) only look at the buckets the circle touches.
+- `scratch(name, length, Type = Float64Array)`: a typed array reused across calls for the same name, length and type; not state, fill it before reading it.
 - `split({ from, to }, maxLength)` in `math/segment.js` cuts a segment into equal pieces, to spread an effect along a drag or a beam.
 - `decide({ test: (ctx) => "branch", branch: () => ... }, ctx)`.
 - `findPath({ nodes: { a: [0, 0] }, arcs: [{ from, to, cost }] }, "a", "c")`.

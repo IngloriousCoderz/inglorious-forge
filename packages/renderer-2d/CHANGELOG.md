@@ -1,5 +1,18 @@
 # @inglorious/renderer-2d
 
+## 22.3.0
+
+### Minor Changes
+
+- Particles are a crowd in one entity instead of one pooled entity each, and the entity pool middleware is gone. `createParticles({ id, capacity, image, size, layer })` makes a `Particles` entity holding a typed-array pool (`entity.particles`, from `@inglorious/utils/data-structures/pool.js`); `particles()` moves and fades its particles and takes bursts; `emitBurst(api, { into, ... })` sends a burst to the entity with that id, and `burst(entity, params)` adds one directly. A burst no longer carries `size`, `layer`, `image` or `type`: they belong to the entity. `renderParticles` in `@inglorious/renderer-2d/particles.js` draws them, tinting the image or filling squares. Removed: the `spawn` and `despawn` events, `api.getAllActivePoolEntities`, `api.findCollision` (import `findCollision` from `@inglorious/engine/collision/detection.js`), `getEntityPoolsStats`, `game.pooled` in `@inglorious/engine/test`, and the `particle()` behaviour. Short-lived entities are `add`ed and `remove`d; crowds handled as a whole go in a pool.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @inglorious/engine@24.6.0
+  - @inglorious/utils@5.7.0
+
 ## 22.2.0
 
 ### Minor Changes

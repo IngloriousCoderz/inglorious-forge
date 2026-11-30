@@ -74,25 +74,11 @@ export interface GameEntity extends BaseEntity {
   multiplayer?: MultiplayerMiddlewareConfig
 }
 
-/** The api the engine hands every handler: the store's, and the entity pools'. */
-export interface GameApi<
+/** The api the engine hands every handler: the store's. */
+export type GameApi<
   TEntity extends BaseEntity = BaseEntity,
   TState extends EntitiesState<TEntity> = EntitiesState<TEntity>,
-> extends Api<TEntity, TState> {
-  /** The pooled entities in play, from `spawn`. */
-  getAllActivePoolEntities: () => Stored<Entity>[]
-  /** The first entity that collides with `entity`, pooled ones included. */
-  findCollision: (
-    entity: Entity,
-    entities?: Record<string, Entity>,
-    collisionGroup?: string,
-  ) => Stored<Entity> | undefined
-  /** How many entities each pool holds, in `devMode`. */
-  getEntityPoolsStats?: () => Record<
-    string,
-    { active: number; inactive: number }
-  >
-}
+> = Api<TEntity, TState>
 
 /** An event handler: the entity, the event's payload and the api. */
 export type EventHandler<

@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.7.0
+
+### Minor Changes
+
+- Add three data structures for simulations with thousands of things, all built on typed arrays. `data-structures/pool.js` keeps a crowd as one typed array per property: `createPool(capacity, schema)`, where a property may take several slots per thing (`stride`) or start at a value other than 0 (`fill`); `addTo(pool)` adds a thing with every slot reset, and `removeFrom(pool, index)` moves the last thing into its place and returns the index it had, so references can follow. The pool is a plain object, so `structuredClone` and the store copy it. `data-structures/spatial-index.js` finds the points near a point without comparing every pair: `indexPoints` sorts points into square buckets, reusing the buffers of a `createSpatialIndex()`, and `countNear` and `findNear` only look at the buckets a circle touches. `data-structures/scratch.js` hands out typed arrays reused from one call to the next, to spare the garbage collector.
+
 ## 5.6.0
 
 ### Minor Changes
