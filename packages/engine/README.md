@@ -286,9 +286,9 @@ A renderer checks the entity it draws: `renderText` wants a font size, so a type
 
 ## Documentation
 
-The best way to get started is with the official documentation, which includes a **[Quick Start Guide](https://inglorious-engine.vercel.app/?path=/docs/quick-start--docs)**.
+The best way to get started is with the official documentation, which includes a **[Quick Start Guide](https://inglorious.dev/engine/?path=/docs/quick-start--docs)**.
 
-Full documentation is available at: **[https://inglorious-engine.vercel.app/](https://inglorious-engine.vercel.app/)**
+Full documentation is available at: **[https://inglorious.dev/engine/](https://inglorious.dev/engine/)**
 
 ## Why Functional Programming?
 

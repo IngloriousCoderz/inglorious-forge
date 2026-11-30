@@ -1066,7 +1066,7 @@ Created by [Matteo Antony Mistretta](https://github.com/IngloriousCoderz)
 
 ## Support
 
-- 📖 [Documentation](https://inglorious-engine.vercel.app)
+- 📖 [Documentation](https://inglorious.dev/ssx)
 - 💬 [Discord Community](https://discord.gg/Byx85t2eFp)
 - 🐛 [Issue Tracker](https://github.com/IngloriousCoderz/inglorious-forge/issues)
 - 📧 [Email Support](mailto:antony.mistretta@gmail.com)

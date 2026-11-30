@@ -9,6 +9,7 @@
     "url": "git+https://github.com/IngloriousCoderz/inglorious-forge.git",
     "directory": "packages/ui"
   },
+  "homepage": "https://inglorious.dev/ui/",
   "bugs": {
     "url": "https://github.com/IngloriousCoderz/inglorious-forge/issues"
   },

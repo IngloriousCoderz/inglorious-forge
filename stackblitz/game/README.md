@@ -2,7 +2,7 @@
 
 > Running on StackBlitz with the latest published packages, and the Inglorious agent skills installed for coding agents. To start a project of your own, run `pnpm create @inglorious/game`.
 
-A game made with the [Inglorious Engine](https://inglorious-engine.vercel.app/), scaffolded by [@inglorious/create-game](https://www.npmjs.com/package/@inglorious/create-game).
+A game made with the [Inglorious Engine](https://inglorious.dev/engine/), scaffolded by [@inglorious/create-game](https://www.npmjs.com/package/@inglorious/create-game).
 
 It starts as a small, complete game: collect coins before the time runs out. Every coin is worth as many points as your level, and every 5 points takes you up a level. Move with the arrow keys, WASD, a gamepad or a finger; press Space, the gamepad's A button or tap to play again.
 
@@ -35,7 +35,7 @@ Ideas to make it yours: add an enemy that chases the player, a power-up that slo
 
 ## Learn more
 
-- [Engine documentation](https://inglorious-engine.vercel.app/)
+- [Engine documentation](https://inglorious.dev/engine/)
 - [Example games](https://github.com/IngloriousCoderz/inglorious-forge/tree/main/examples/games)
 
 ## IngloriousScript

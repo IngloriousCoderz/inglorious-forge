@@ -174,4 +174,4 @@ Outside a store, pass them explicitly: `fsm<DoorEntity, AppApi>({ ... })`. A lis
 - multi-step flows: wizards, checkouts, onboarding;
 - editors that are viewing, editing or saving;
 - media players, drag and drop, anything with modes;
-- the screens of a game, which is where it comes from — see [Inglorious Engine](https://inglorious.dev/engine).
+- the screens of a game, which is where it comes from — see [Inglorious Engine](https://inglorious.dev/engine/).

@@ -9,7 +9,7 @@
     "url": "git+https://github.com/IngloriousCoderz/inglorious-forge.git",
     "directory": "packages/renderer-react-dom"
   },
-  "homepage": "https://inglorious-engine.vercel.app/",
+  "homepage": "https://inglorious.dev/engine/",
   "bugs": {
     "url": "https://github.com/IngloriousCoderz/inglorious-forge/issues"
   },

@@ -29,7 +29,7 @@ Matteo Antony Mistretta, Inglorious Coderz
 
 ## Inglorious Engine
 
-![engine logo](https://inglorious-engine.vercel.app/logo.png)
+![engine logo](https://inglorious.dev/engine/logo.png)
 
 - I created **Inglorious Engine**, a headless, functional game engine in JS, to explore some of these ideas.
 - Today, I want to share a different way of thinking about a common problem: managing state.
@@ -428,6 +428,6 @@ The engine's state management is inspired by Redux, but it's not a direct copy. 
 
 ## Thank You & Q&A
 
-- **Docs:** https://inglorious-engine.vercel.app/
+- **Docs:** https://inglorious.dev/engine/
 - **Source:** https://github.com/IngloriousCoderz/inglorious-forge
 - **Contact/Socials:** https://www.linkedin.com/in/antonymistretta/

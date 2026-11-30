@@ -358,7 +358,7 @@ const { value } = useEntity("myCounter")
 const doubled = useSelector((state) => state.myCounter.value * 2)
 ```
 
-For complete TypeScript examples, see the [@inglorious/store TypeScript documentation](https://www.npmjs.com/package/@inglorious/store#-type-safety).
+For complete TypeScript examples, see the [@inglorious/store TypeScript documentation](https://inglorious.dev/store/api/reference#type-safety-typescript).
 
 ---
 
@@ -371,7 +371,7 @@ A: Yes! The `Provider` and `useSelector` are compatible. You can gradually migra
 A: Yes! It works anywhere `react-redux` works.
 
 **Q: Can I use Redux middleware?**  
-A: Use Inglorious Store middleware instead. See [@inglorious/store docs](https://www.npmjs.com/package/@inglorious/store).
+A: Use Inglorious Store middleware instead. See [@inglorious/store docs](https://inglorious.dev/store/).
 
 **Q: Do I need TypeScript?**  
 A: Not at all! The library works great with plain JavaScript. TypeScript support is completely optional.
