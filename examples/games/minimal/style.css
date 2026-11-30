@@ -20,10 +20,8 @@ canvas {
   cursor: none;
 
   @media (orientation: landscape) and (pointer: coarse) {
-    canvas {
-      width: auto;
-      height: 100vh;
-    }
+    width: auto;
+    height: 100vh;
   }
 }
 

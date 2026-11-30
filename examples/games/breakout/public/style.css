@@ -20,17 +20,12 @@ body {
   color: #fff;
 }
 
+/* Fill the window up to 1280x720, keeping the game's aspect ratio inside it
+   (letterboxed): with "height: auto", max-height squashed the canvas whenever
+   the width was capped too, stretching the game sideways. */
 canvas {
-  max-width: 1280px;
-  max-height: 720px;
-  width: 100vw;
-  height: auto;
+  width: min(100vw, 1280px);
+  height: min(100vh, 720px);
+  object-fit: contain;
   cursor: none;
-}
-
-@media (orientation: landscape) and (pointer: coarse) {
-  canvas {
-    width: auto;
-    height: 100vh;
-  }
 }

@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.6.2
+
+### Patch Changes
+
+- Keep the game's aspect ratio on screens wider than 1280px: the templates' canvas was stretched to 16:9 there
+
 ## 1.6.1
 
 ### Patch Changes
