@@ -211,3 +211,25 @@ test("a collision offset moves the shape without moving the sprite", () => {
     ),
   )
 })
+
+test("of overlapping things, it finds the one drawn on top", () => {
+  const pointer = {
+    position: v(400, 0, 300),
+    collisions: { hitbox: { shape: "point" } },
+  }
+  const veil = {
+    layer: 2,
+    position: v(400, 0, 300),
+    size: v(800, 0, 600),
+    collisions: { hitbox: { shape: "rectangle" } },
+  }
+  const button = {
+    layer: 3,
+    position: v(400, 0, 290),
+    size: v(200, 0, 40),
+    collisions: { hitbox: { shape: "rectangle" } },
+  }
+
+  expect(findCollision(pointer, { button, veil })).toBe(button)
+  expect(findCollision(pointer, { veil, button })).toBe(button)
+})

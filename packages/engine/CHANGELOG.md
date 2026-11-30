@@ -1,5 +1,13 @@
 # @inglorious/engine
 
+## 24.5.0
+
+### Minor Changes
+
+- Buttons light up and work with a finger: `hover()` announces `entityHoverStart` and `entityHoverEnd`, `button()` keeps `hovered` from them and is pressed by `entityTouchStart`/`entityTouchEnd` as well as the mouse, and the new `pressable()` notifies a button's `action` when it is pressed
+- `hover()` shows the hand only over entities that answer `entityPress`: a hitbox that only blocks the pointer, such as a veil behind a dialog, keeps the arrow
+- What the pointer lands on is what is drawn on top: `findCollision` now looks in the reverse of the drawing order, by `layer` first, instead of by position alone, so a button over a full-screen veil is found before the veil. The order is shared as `drawOrder` in `@inglorious/engine/core/draw-order.js`, which `renderer-2d` draws by
+
 ## 24.4.0
 
 ### Minor Changes

@@ -1,26 +1,8 @@
-import { button } from "@inglorious/engine/behaviors/ui/button.js"
+import { button, pressable } from "@inglorious/engine/behaviors/ui/button.js"
 import { slider } from "@inglorious/engine/behaviors/ui/slider.js"
 import { renderButton } from "@inglorious/renderer-2d/form/button.js"
 import { renderSlider } from "@inglorious/renderer-2d/form/slider.js"
 import { renderText } from "@inglorious/renderer-2d/text.js"
-
-/**
- * A button that says what it did rather than doing it.
- *
- * The state machine owns the looking-pressed part, and takes over `entityPress`
- * entirely, so a button cannot listen for the press itself. It listens instead for the
- * state machine announcing that it moved -- which is what that announcement is for, and
- * what lets one Button type serve every button in a game.
- */
-export function pressable() {
-  return {
-    stateChange(entity, { entityId, to }, api) {
-      if (entityId === entity.id && to === "pressed") {
-        api.notify(entity.action)
-      }
-    },
-  }
-}
 
 export function buttonType() {
   return [

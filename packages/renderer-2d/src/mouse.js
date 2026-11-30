@@ -38,6 +38,32 @@ export function renderMouse(entity, ctx) {
   ctx.restore()
 }
 
+/**
+ * Shows the pointer as the system's own cursor instead of drawing one.
+ *
+ * The same `cursor` the game writes on its mouse (`"arrow"`, `"hand"`, `"crosshair"`),
+ * set on the canvas rather than painted on it. The system cursor moves as soon as the
+ * hand does, while a drawn one trails a frame behind, and it is the size and shape the
+ * player chose for their computer. Use it in place of `renderMouse`, on a canvas whose
+ * stylesheet does not hide the cursor.
+ *
+ * @param {object} entity - The mouse.
+ * @param {CanvasRenderingContext2D} ctx - The context of the canvas to set it on.
+ */
+export function renderSystemCursor(entity, ctx) {
+  const style = ctx.canvas?.style
+  if (!style) return
+
+  const cursor = SYSTEM_CURSORS[entity.cursor ?? ARROW] ?? ""
+  if (style.cursor !== cursor) style.cursor = cursor
+}
+
+const SYSTEM_CURSORS = {
+  [CROSSHAIR]: "crosshair",
+  [ARROW]: "",
+  [HAND]: "pointer",
+}
+
 const cursors = {
   [CROSSHAIR]: drawCrosshair,
   [ARROW]: drawArrow,

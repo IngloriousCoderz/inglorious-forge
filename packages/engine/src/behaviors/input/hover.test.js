@@ -12,7 +12,11 @@ describe("a hovering pointer", () => {
 
   beforeEach(() => {
     game = createGame({
-      types: { Mouse: [mouse(), hover()], Button: {} },
+      types: {
+        Mouse: [mouse(), hover()],
+        Button: { entityPress() {} },
+        Veil: {},
+      },
       entities: {
         game: { type: "Game", size: [800, 600] },
         mouse: createMouseEntity({ cursor: "arrow" }),
@@ -22,12 +26,24 @@ describe("a hovering pointer", () => {
           size: [100, 0, 50],
           solid: true,
         },
+        veil: {
+          type: "Veil",
+          position: OFF_THE_BUTTON,
+          size: [100, 0, 50],
+          solid: true,
+        },
       },
     })
   })
 
-  test("it is an arrow when it is over nothing", () => {
+  test("it stays an arrow over something that only blocks", () => {
     game.notify("mouseMove", OFF_THE_BUTTON).step()
+
+    expect(game.entity("mouse").cursor).toBe("arrow")
+  })
+
+  test("it is an arrow when it is over nothing", () => {
+    game.notify("mouseMove", [100, 0, 500]).step()
 
     expect(game.entity("mouse").cursor).toBe("arrow")
   })
@@ -63,7 +79,11 @@ describe("a hovering pointer", () => {
 
   test("a mouse with no cursor of its own gets the resting one", () => {
     game = createGame({
-      types: { Mouse: [mouse(), hover()], Button: {} },
+      types: {
+        Mouse: [mouse(), hover()],
+        Button: { entityPress() {} },
+        Veil: {},
+      },
       entities: {
         game: { type: "Game", size: [800, 600] },
         mouse: createMouseEntity(),
@@ -86,5 +106,40 @@ describe("a hovering pointer", () => {
     game.notify("mouseMove", OFF_THE_BUTTON).step()
 
     expect(game.entity("mouse").cursor).toBe("crosshair")
+  })
+
+  test("it tells what it goes over and off", () => {
+    const told = []
+    const listen = (name) => (entity, id) => told.push([name, id])
+    const game = createGame({
+      types: {
+        Mouse: [mouse(), hover()],
+        Button: { entityPress() {} },
+        Listener: {
+          entityHoverStart: listen("start"),
+          entityHoverEnd: listen("end"),
+        },
+      },
+      entities: {
+        game: { type: "Game", size: [800, 600] },
+        mouse: createMouseEntity({ cursor: "arrow" }),
+        button: {
+          type: "Button",
+          position: ON_THE_BUTTON,
+          size: [100, 0, 50],
+          solid: true,
+        },
+        listener: { type: "Listener" },
+      },
+    })
+
+    game.notify("mouseMove", ON_THE_BUTTON).step()
+    game.notify("mouseMove", ON_THE_BUTTON).step()
+    game.notify("mouseMove", OFF_THE_BUTTON).step()
+
+    expect(told).toEqual([
+      ["start", "button"],
+      ["end", "button"],
+    ])
   })
 })

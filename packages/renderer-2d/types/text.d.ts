@@ -19,12 +19,27 @@ export interface TextEntity
   size?: number
   /** Pixels between lines. Defaults to the size. */
   lineHeight?: number
+  /** Such as `"bold"`. */
+  weight?: string
+  /** Lines longer than this wrap at spaces, or shrink with `fit`. */
+  maxWidth?: number
+  /** With `maxWidth`, shrink the text until its longest line fits instead of wrapping. */
+  fit?: boolean
+  /** The smallest `fit` shrinks to. Defaults to 1. */
+  minSize?: number
 }
 
 export function renderText(
   entity: TextEntity,
   ctx: CanvasRenderingContext2D,
 ): void
+
+/** Splits a text into lines no wider than `maxWidth` in the context's current font. */
+export function wrapLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[]
 
 /** A type that draws text, starting from `params`. */
 export function text(params?: TextParams): {

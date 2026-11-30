@@ -18,16 +18,36 @@ test("it should take the size it was given", () => {
   expect(drawing({ size: A_SIZE }).box.right).toBe(40)
 })
 
-test("it should be black while it is not pressed", () => {
-  expect(
-    callsTo(drawing({ size: A_SIZE, state: "idle" }), "fillStyle")[0],
-  ).toEqual(["fillStyle", "black"])
+test("it should be tinted faintly with its colour at rest", () => {
+  const calls = drawing({ size: A_SIZE, color: "gold" })
+
+  expect(callsTo(calls, "fillStyle")[0]).toEqual(["fillStyle", "gold"])
+  expect(callsTo(calls, "globalAlpha")[0]).toEqual(["globalAlpha", 0.15])
 })
 
-test("it should go white while it is pressed", () => {
+test("it should light up while the pointer is over it", () => {
   expect(
-    callsTo(drawing({ size: A_SIZE, state: "pressed" }), "fillStyle")[0],
-  ).toEqual(["fillStyle", "white"])
+    callsTo(drawing({ size: A_SIZE, hovered: true }), "globalAlpha")[0],
+  ).toEqual(["globalAlpha", 0.35])
+})
+
+test("it should light up most while it is pressed", () => {
+  const calls = drawing({ size: A_SIZE, hovered: true, state: "pressed" })
+
+  expect(callsTo(calls, "globalAlpha")[0]).toEqual(["globalAlpha", 0.55])
+})
+
+test("it should paint its background under the tint", () => {
+  const calls = drawing({
+    size: A_SIZE,
+    color: "gold",
+    backgroundColor: "navy",
+  })
+
+  expect(callsTo(calls, "fillStyle").slice(0, 2)).toEqual([
+    ["fillStyle", "navy"],
+    ["fillStyle", "gold"],
+  ])
 })
 
 test("it should outline itself in the colour it was given", () => {
@@ -54,19 +74,14 @@ test("it should be drawn at a hundred by fifty when it is not given a size", () 
   expect([right, bottom]).toEqual([DEFAULT_SIZE[0] / 2, DEFAULT_SIZE[1] / 2])
 })
 
-test("it should write its label on it", () => {
-  const calls = drawing({ size: A_SIZE, label: "Pause" })
+test("it should write its label in bold in the middle", () => {
+  const calls = drawing({ size: A_SIZE, label: "Pause", labelSize: 15 })
 
   expect(callsTo(calls, "fillText")[0]).toEqual(["fillText", "Pause", 0, 0])
+  expect(callsTo(calls, "font")[0]).toEqual(["font", "bold 15px sans-serif"])
 })
 
-test("the label should sit in the middle of the button", () => {
-  const calls = drawing({ size: A_SIZE, label: "Pause", labelSize: 18 })
-
-  expect(callsTo(calls, "font")[0]).toEqual(["font", "18px sans-serif"])
-})
-
-test("it should write nothing when it has no label", () => {
+test("it should write nothing without a label", () => {
   expect(callsTo(drawing({ size: A_SIZE }), "fillText")).toEqual([])
 })
 

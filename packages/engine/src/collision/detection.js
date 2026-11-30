@@ -7,9 +7,9 @@ import * as segment from "@inglorious/utils/math/segment.js"
 import { filter } from "@inglorious/utils/object.js"
 import { add, zero } from "@inglorious/utils/vector.js"
 
+import { drawOrder } from "../core/draw-order.js"
 import { anchorOffset, shapeAnchor } from "../physics/anchor.js"
 
-const Z = 2
 const RECTANGLE = "rectangle"
 
 const Shape = {
@@ -22,7 +22,8 @@ const Shape = {
 }
 
 /**
- * Finds the first collision between a point and a list of entities.
+ * Finds the first collision between a point and a list of entities: the one drawn on
+ * top, when several overlap (the reverse of `drawOrder`).
  *
  * @param {Point} entity - The point to check for collisions.
  * @param {Options} options - Options for collision detection.
@@ -35,7 +36,7 @@ export function findCollision(entity, entities, collisionGroup = "hitbox") {
   )
 
   return Object.values(otherEntities)
-    .toSorted((a, b) => a.position[Z] - b.position[Z])
+    .toSorted((a, b) => drawOrder(b, a))
     .find((target) => collidesWith(entity, target, collisionGroup))
 }
 

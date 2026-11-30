@@ -5,6 +5,7 @@ const DEFAULT_TEXT_ALIGN = "left"
 const DEFAULT_VALUE = ""
 const TOP_BASELINE = "top"
 const DEFAULT_POSITION = 0
+const MIN_SIZE = 1
 const DEFAULT_PARAMS = {
   baseline: TOP_BASELINE,
   color: DEFAULT_COLOR,
@@ -17,33 +18,84 @@ const DEFAULT_PARAMS = {
 /**
  * Draws `entity.value`, one line per newline, from its position.
  *
+ * With `maxWidth`, lines longer than that wrap at spaces; with `fit` as well, the text
+ * shrinks instead, until its longest line fits, but no smaller than `minSize`: the way a
+ * title stays on one line whatever language it is in. `weight` makes it bold.
+ *
  * @param {object} entity - The entity being drawn.
  * @param {CanvasRenderingContext2D} ctx - The context to draw into.
  */
 export function renderText(entity, ctx) {
   const {
     size = DEFAULT_SIZE,
-    lineHeight = size,
     color = DEFAULT_COLOR,
     font = DEFAULT_FONT,
+    weight,
     textAlign = DEFAULT_TEXT_ALIGN,
     baseline = TOP_BASELINE,
     value = DEFAULT_VALUE,
+    maxWidth,
+    fit = false,
+    minSize = MIN_SIZE,
   } = entity
 
   ctx.save()
 
-  ctx.font = `${size}px ${font}`
   ctx.fillStyle = color
   ctx.textAlign = textAlign
   ctx.textBaseline = baseline
 
-  const tokens = value.split("\n")
-  tokens.forEach((token, index) => {
-    ctx.fillText(token, DEFAULT_POSITION, lineHeight * index)
+  let fontSize = size
+  ctx.font = fontOf(weight, fontSize, font)
+  let lines = value.split("\n")
+  if (maxWidth && fit) {
+    const widest = Math.max(...lines.map((line) => ctx.measureText(line).width))
+    if (widest > maxWidth) {
+      fontSize = Math.max(minSize, Math.floor((size * maxWidth) / widest))
+      ctx.font = fontOf(weight, fontSize, font)
+    }
+  } else if (maxWidth) {
+    lines = wrapLines(ctx, value, maxWidth)
+  }
+
+  const lineHeight = entity.lineHeight ?? fontSize
+  lines.forEach((line, index) => {
+    ctx.fillText(line, DEFAULT_POSITION, lineHeight * index)
   })
 
   ctx.restore()
+}
+
+/**
+ * Splits a text into lines no wider than `maxWidth` in the context's current font,
+ * breaking at spaces; each `\n` starts a new line, so a blank line starts a paragraph.
+ * A single word wider than that stays whole on its own line.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Measures the words.
+ * @param {string} text - What to split.
+ * @param {number} maxWidth - The widest a line may be.
+ * @returns {string[]} The lines.
+ */
+export function wrapLines(ctx, text, maxWidth) {
+  const lines = []
+  for (const paragraph of text.split("\n")) {
+    let line = ""
+    for (const word of paragraph.split(" ")) {
+      const next = line ? `${line} ${word}` : word
+      if (line && ctx.measureText(next).width > maxWidth) {
+        lines.push(line)
+        line = word
+      } else {
+        line = next
+      }
+    }
+    lines.push(line)
+  }
+  return lines
+}
+
+function fontOf(weight, size, font) {
+  return weight ? `${weight} ${size}px ${font}` : `${size}px ${font}`
 }
 
 /**

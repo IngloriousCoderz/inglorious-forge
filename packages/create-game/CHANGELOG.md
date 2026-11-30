@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.6.1
+
+### Patch Changes
+
+- The templates no longer hide the system cursor over the canvas: they draw none of their own, so the pointer disappeared
+
 ## 1.6.0
 
 ### Minor Changes

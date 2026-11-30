@@ -1,5 +1,21 @@
 # @inglorious/renderer-2d
 
+## 22.2.0
+
+### Minor Changes
+
+- `renderButton` has a new look: outlined in its `color` and tinted with it, faintly at rest, more while hovered and most while pressed, with a bold label and an optional `backgroundColor` underneath (it used to ignore `backgroundColor` and turn black or white)
+- `renderSystemCursor` shows the mouse's `cursor` as the system's own cursor on the canvas instead of drawing one: it follows the hand without a frame's delay and keeps the size and shape the player chose
+- `renderText` wraps lines at `maxWidth`, or with `fit` shrinks the text until it fits (no smaller than `minSize`), and takes a `weight` such as `"bold"`; `wrapLines` is exported for renderers that lay text out themselves
+
+### Patch Changes
+
+- What the pointer lands on is what is drawn on top: `findCollision` now looks in the reverse of the drawing order, by `layer` first, instead of by position alone, so a button over a full-screen veil is found before the veil. The order is shared as `drawOrder` in `@inglorious/engine/core/draw-order.js`, which `renderer-2d` draws by
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @inglorious/engine@24.5.0
+
 ## 22.1.1
 
 ### Patch Changes

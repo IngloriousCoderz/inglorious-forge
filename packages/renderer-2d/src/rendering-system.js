@@ -1,3 +1,4 @@
+import { drawOrder } from "@inglorious/engine/core/draw-order.js"
 import { pipe } from "@inglorious/utils/functions"
 import { to2D } from "@inglorious/utils/vector.js"
 
@@ -7,10 +8,6 @@ import { infiniteLoop } from "./infinite-loop.js"
 const ORIGIN = 0
 const DEFAULT_ZOOM = 1
 const HALF = 2
-
-const DEFAULT_LAYER = 0
-const Y = 1
-const Z = 2
 
 const augmentRender = pipe(absolutePosition, infiniteLoop)
 
@@ -44,12 +41,7 @@ export function renderingSystem(canvas) {
       Object.values(worldEntities)
         .concat(api.getAllActivePoolEntities())
         .filter(({ position }) => position)
-        .toSorted(
-          (a, b) =>
-            (a.layer ?? DEFAULT_LAYER) - (b.layer ?? DEFAULT_LAYER) ||
-            a.position[Y] - b.position[Y] ||
-            b.position[Z] - a.position[Z],
-        )
+        .toSorted(drawOrder)
         .forEach((entity) => {
           const type = api.getType(entity.type)
           const { render } = type

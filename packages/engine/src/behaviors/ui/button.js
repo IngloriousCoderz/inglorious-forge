@@ -10,23 +10,67 @@ import { fsm } from "@inglorious/store/behaviors/state-machine/fsm.js"
  * It announces that it was pressed the way any state machine does -- through
  * `stateChange` -- so whatever the button is *for* is said elsewhere rather than here:
  * a button knows how it looks, not what it does.
+ *
+ * While the pointer is over it, `hovered` is true (from `hover()` on the mouse), so it
+ * can light up.
+ *
+ * A finger presses it too, from `entityTouchStart` to `entityTouchEnd`: give it a
+ * `touch` collision as well as its `hitbox`, since that is what the touch looks for.
  */
 export function button() {
   return fsm({
     default: {
-      entityPress(entity, id) {
-        if (id !== entity.id) return
-
-        entity.state = "pressed"
-      },
+      entityPress: press,
+      entityTouchStart: press,
+      ...HOVER,
     },
 
     pressed: {
-      entityRelease(entity, id) {
-        if (id !== entity.id) return
-
-        entity.state = "default"
+      ...HOVER,
+      entityRelease: release,
+      entityTouchEnd(entity, { targetId }) {
+        release(entity, targetId)
       },
     },
   })
+}
+
+function press(entity, id) {
+  if (id !== entity.id) return
+
+  entity.state = "pressed"
+}
+
+function release(entity, id) {
+  if (id !== entity.id) return
+
+  entity.state = "default"
+}
+
+/**
+ * What a button is for: notifies its `action` when it is pressed. A behaviour next to
+ * `button()`, which only knows how a button looks.
+ *
+ * @example
+ * ```js
+ * types: { Button: [button(), pressable(), { render: renderButton }] }
+ * entities: { pause: { type: "Button", action: "togglePause", label: "Pause" } }
+ * ```
+ */
+export function pressable() {
+  return {
+    stateChange(entity, { entityId, to }, api) {
+      if (entityId === entity.id && to === "pressed") api.notify(entity.action)
+    },
+  }
+}
+
+const HOVER = {
+  entityHoverStart(entity, id) {
+    if (id === entity.id) entity.hovered = true
+  },
+
+  entityHoverEnd(entity, id) {
+    if (id === entity.id) entity.hovered = false
+  },
 }

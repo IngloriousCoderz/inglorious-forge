@@ -20,7 +20,6 @@ canvas {
   max-height: 720px;
   width: 100vw;
   height: auto;
-  cursor: none;
 }
 
 @media (orientation: landscape) and (pointer: coarse) {

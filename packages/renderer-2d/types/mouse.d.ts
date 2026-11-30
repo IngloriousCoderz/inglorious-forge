@@ -14,3 +14,9 @@ export function renderMouse(
   entity: CursorEntity,
   ctx: CanvasRenderingContext2D,
 ): void
+
+/** Shows `cursor` as the system's own cursor on the canvas, drawing nothing. */
+export function renderSystemCursor(
+  entity: CursorEntity,
+  ctx: CanvasRenderingContext2D,
+): void

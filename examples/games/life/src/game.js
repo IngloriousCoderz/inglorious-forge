@@ -6,7 +6,7 @@ import {
 } from "@inglorious/engine/behaviors/input/mouse.js"
 import { ticks } from "@inglorious/engine/systems/ticks.js"
 import { renderFps } from "@inglorious/renderer-2d/fps.js"
-import { renderMouse } from "@inglorious/renderer-2d/mouse.js"
+import { renderSystemCursor } from "@inglorious/renderer-2d/mouse.js"
 
 import {
   BOARD_COLUMNS,
@@ -78,7 +78,7 @@ export function createLifeGame({
     types: {
       Game: [pausable()],
       Board,
-      Mouse: [{ render: renderMouse }, mouse(), hover()],
+      Mouse: [{ render: renderSystemCursor }, mouse(), hover()],
       Fps: [{ render: renderFps }, fps()],
       Button: buttonType(),
       ...(sliders.length > 0 ? { Slider: sliderType(parameters) } : {}),

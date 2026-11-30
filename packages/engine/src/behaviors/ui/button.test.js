@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest"
 
 import { createGame } from "../../test.js"
-import { button } from "./button.js"
+import { button, pressable } from "./button.js"
 
 describe("a button", () => {
   let game
@@ -65,5 +65,56 @@ describe("a button", () => {
     game.step()
 
     expect(game.entity("one").state).toBe("default")
+  })
+
+  test("a finger presses it and lets it go", () => {
+    game.notify("entityTouchStart", "one")
+    game.step()
+    expect(game.entity("one").state).toBe("pressed")
+    expect(game.entity("two").state).toBe("default")
+
+    game.notify("entityTouchEnd", { targetId: "one", position: [400, 0, 300] })
+    game.step()
+    expect(game.entity("one").state).toBe("default")
+  })
+
+  test("knows when the pointer is over it", () => {
+    game.notify("entityHoverStart", "one")
+    game.step()
+    expect(game.entity("one").hovered).toBe(true)
+    expect(game.entity("two").hovered).toBeFalsy()
+
+    game.notify("entityPress", "one")
+    game.notify("entityHoverEnd", "one")
+    game.step()
+    expect(game.entity("one").hovered).toBe(false)
+  })
+})
+
+describe("a pressable button", () => {
+  test("notifies its action when pressed, and only then", () => {
+    const game = createGame({
+      types: {
+        Button: [button(), pressable()],
+        Counter: {
+          create(entity) {
+            entity.count = 0
+          },
+          bump(entity) {
+            entity.count += 1
+          },
+        },
+      },
+      entities: {
+        game: { type: "Game", size: [800, 600] },
+        one: { type: "Button", action: "bump" },
+        counter: { type: "Counter" },
+      },
+    })
+
+    game.notify("entityPress", "one").step()
+    game.notify("entityRelease", "one").step()
+
+    expect(game.entity("counter").count).toBe(1)
   })
 })

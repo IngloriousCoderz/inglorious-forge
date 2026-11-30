@@ -1,6 +1,6 @@
 import { expect, test } from "vitest"
 
-import { renderMouse } from "./mouse.js"
+import { renderMouse, renderSystemCursor } from "./mouse.js"
 import { callsTo, createContext } from "./test/canvas.js"
 
 const A_QUARTER_TURN = Math.PI / 2
@@ -131,3 +131,24 @@ function drawing(entity = {}) {
 
   return calls
 }
+
+test("the system cursor turns into a hand over something to press", () => {
+  const ctx = { canvas: { style: { cursor: "" } } }
+
+  renderSystemCursor({ cursor: "hand" }, ctx)
+  expect(ctx.canvas.style.cursor).toBe("pointer")
+
+  renderSystemCursor({ cursor: "arrow" }, ctx)
+  expect(ctx.canvas.style.cursor).toBe("")
+
+  renderSystemCursor({ cursor: "crosshair" }, ctx)
+  expect(ctx.canvas.style.cursor).toBe("crosshair")
+})
+
+test("the system cursor is the usual arrow when the mouse says nothing", () => {
+  const ctx = { canvas: { style: { cursor: "pointer" } } }
+
+  renderSystemCursor({}, ctx)
+
+  expect(ctx.canvas.style.cursor).toBe("")
+})
