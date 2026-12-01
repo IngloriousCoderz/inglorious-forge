@@ -1,5 +1,23 @@
 # @inglorious/engine
 
+## 24.8.0
+
+### Minor Changes
+
+- The `recorded()` behavior records an entity holding a deterministic simulation turned on `tick`, run by run with the player's inputs by turn, saves the session as a JSON file and plays one back, telling runs that end differently from the recording
+
+## 24.7.0
+
+### Minor Changes
+
+- `engine.notify(type, payload)` tells the game something from outside it, such as a file dropped on the page, without reaching into the store
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/utils@5.8.0
+  - @inglorious/store@12.9.6
+
 ## 24.6.0
 
 ### Minor Changes

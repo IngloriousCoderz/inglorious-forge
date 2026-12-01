@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.8.0
+
+### Minor Changes
+
+- Record and replay deterministic simulations: `createRecorder` and `isSession` in `data-structures/recorder.js` (runs with their inputs by turn, played back with a check that each ends where it did), `fingerprint` in `data-structures/object.js` (a hash of everything in a value), and `saveJSON` and `onDroppedJSON` in `files.js` (a JSON file downloaded, or dropped on the page)
+
 ## 5.7.0
 
 ### Minor Changes

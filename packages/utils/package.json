@@ -1,6 +1,6 @@
 {
   "name": "@inglorious/utils",
-  "version": "5.7.0",
+  "version": "5.8.0",
   "description": "A set of general-purpose utility functions designed with functional programming principles in mind.",
   "author": "Matteo Antony Mistretta <antony.mistretta@gmail.com> (https://ingloriouscoderz.it)",
   "license": "MIT",
@@ -125,6 +125,14 @@
     "./vector": {
       "types": "./types/math/vector.d.ts",
       "import": "./src/math/vector.js"
+    },
+    "./files.js": {
+      "types": "./types/files.d.ts",
+      "import": "./src/files.js"
+    },
+    "./files": {
+      "types": "./types/files.d.ts",
+      "import": "./src/files.js"
     },
     "./storage.js": {
       "types": "./types/storage.d.ts",

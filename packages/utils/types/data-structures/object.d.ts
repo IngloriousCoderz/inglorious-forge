@@ -156,6 +156,12 @@ export function get<T, Path extends string | null | undefined = string>(
   : PathValue<T, Extract<Path, string>> | undefined
 
 /**
+ * A hash of everything in a value, to tell whether two states are the same: equal
+ * values give the same number, different ones almost surely not.
+ */
+export function fingerprint(value: unknown): number
+
+/**
  * Checks whether a value is a plain object.
  */
 export function isObject(value: unknown): value is Record<string, unknown>

@@ -82,6 +82,15 @@ test("it should keep the built-in pause and resume events", () => {
   expect(engine.getState().game.paused).toBe(false)
 })
 
+test("it should take events from outside the game", () => {
+  const engine = new Engine(config())
+
+  engine.notify("pause")
+  engine.update(1 / 60)
+
+  expect(engine.getState().game.paused).toBe(true)
+})
+
 test("it should let the game override the default game size", () => {
   const engine = new Engine(config({ size: v(512, 0, 288) }))
 

@@ -23,6 +23,9 @@ export class Engine {
   /** The entities as they are now. */
   getState(): EntitiesState
 
+  /** Tells the game something from outside it; handled in the next frame. */
+  notify(type: string, payload?: unknown): void
+
   /** Runs a frame, `dt` seconds after the last one. */
   update(dt: number): void
 }

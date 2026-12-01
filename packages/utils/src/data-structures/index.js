@@ -5,6 +5,7 @@ import * as field from "./field.js"
 import * as heap from "./heap.js"
 import * as object from "./object.js"
 import * as pool from "./pool.js"
+import * as recorder from "./recorder.js"
 import * as scratch from "./scratch.js"
 import * as set from "./set.js"
 import * as spatialIndex from "./spatial-index.js"
@@ -19,6 +20,7 @@ export {
   heap,
   object,
   pool,
+  recorder,
   scratch,
   set,
   spatialIndex,

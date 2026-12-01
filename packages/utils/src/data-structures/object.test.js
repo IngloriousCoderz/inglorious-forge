@@ -9,6 +9,7 @@ import {
   extendWith,
   filter,
   find,
+  fingerprint,
   get,
   isDeepEqual,
   isObject,
@@ -673,4 +674,30 @@ test("it should pick only the given keys the source has", () => {
     c: undefined,
   })
   expect(pick(null, ["a"])).toEqual({})
+})
+
+test("it should fingerprint equal values alike and different ones apart", () => {
+  const state = () => ({
+    tick: 12,
+    agents: { x: new Float64Array([1.5, 2]), alive: new Uint8Array([1, 0]) },
+    rng: [1, 2, 3, 4],
+    name: "soup",
+    founder: null,
+  })
+  const reference = fingerprint(state())
+
+  expect(fingerprint(state())).toBe(reference)
+  expect(fingerprint(state())).toBeGreaterThanOrEqual(0)
+
+  const moved = state()
+  moved.agents.x[1] = 2.0000000001
+  expect(fingerprint(moved)).not.toBe(reference)
+
+  const renamed = state()
+  renamed.name = "soap"
+  expect(fingerprint(renamed)).not.toBe(reference)
+
+  expect(fingerprint([1, [2]])).not.toBe(fingerprint([[1], 2]))
+  expect(fingerprint({ a: 1 })).not.toBe(fingerprint({ b: 1 }))
+  expect(fingerprint(0)).not.toBe(fingerprint(-0))
 })

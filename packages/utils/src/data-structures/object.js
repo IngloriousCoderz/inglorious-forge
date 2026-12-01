@@ -219,6 +219,97 @@ export function get(obj, path, defaultValue = undefined) {
  * @param {*} value - The value to check.
  * @returns {boolean} True if the value is a plain object, false otherwise.
  */
+const FNV_OFFSET = 0x811c9dc5
+const FNV_PRIME = 0x01000193
+// marks for what has no bits of its own to hash
+const TRUE_MARK = 1
+const FALSE_MARK = 2
+const NULL_MARK = 3
+const LOW_WORD = 0
+const HIGH_WORD = 1
+const ONE_NUMBER = 1
+const FIRST_CHAR = 0
+const UNSIGNED = 0 // shifting by nothing reads the bits as unsigned
+const bits = new Float64Array(ONE_NUMBER)
+const words = new Uint32Array(bits.buffer)
+
+/**
+ * A number standing for the whole of a value: a hash (FNV-1a) of everything in it --
+ * numbers by their bits, strings, booleans, keys and nesting, the items of arrays and
+ * typed arrays -- so two values that differ anywhere almost surely differ in it.
+ *
+ * Made to tell whether a deterministic simulation reached the same state twice, as a
+ * replay must: cheap to keep (one number in place of the state) and to compare, and
+ * exact, where comparing a few chosen numbers misses what they do not cover. A random
+ * generator's state is not enough on its own, for one, when the same draws are made
+ * whatever happened.
+ *
+ * Keys are taken in their own order, which for state built by the same code is the
+ * same. Functions and `undefined` count as nothing, a `null` as a mark of its own;
+ * a structure that contains itself is not supported.
+ *
+ * @param {*} value - Plain data: objects, arrays, typed arrays, primitives.
+ * @returns {number} An unsigned 32-bit hash.
+ */
+export function fingerprint(value) {
+  let hash = FNV_OFFSET
+
+  const mix = (word) => {
+    hash = Math.imul(hash ^ word, FNV_PRIME) >>> UNSIGNED
+  }
+
+  const mixString = (string) => {
+    mix(string.length)
+    for (let index = FIRST_CHAR; index < string.length; index++) {
+      mix(string.charCodeAt(index))
+    }
+  }
+
+  const visit = (item) => {
+    switch (typeof item) {
+      case "number":
+        bits[LOW_WORD] = item
+        mix(words[LOW_WORD])
+        mix(words[HIGH_WORD])
+        return
+      case "string":
+        mixString(item)
+        return
+      case "boolean":
+        mix(item ? TRUE_MARK : FALSE_MARK)
+        return
+      case "bigint":
+        mixString(item.toString())
+        return
+      case "object":
+        break
+      default:
+        return
+    }
+
+    if (item === null) {
+      mix(NULL_MARK)
+      return
+    }
+
+    if (ArrayBuffer.isView(item) || Array.isArray(item)) {
+      mix(item.length)
+      for (const element of item) visit(element)
+      return
+    }
+
+    const keys = Object.keys(item)
+    mix(keys.length)
+    for (const key of keys) {
+      mixString(key)
+      visit(item[key])
+    }
+  }
+
+  visit(value)
+  return hash
+}
+
 /**
  * Whether two values are the same, all the way down.
  *

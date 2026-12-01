@@ -125,6 +125,18 @@ export class Engine {
   }
 
   /**
+   * Tells the game something from outside it, as its own entities would with
+   * `api.notify`: a file dropped on the page, a message from the host. The event is
+   * handled in the next frame, with the others.
+   *
+   * @param {string} type - The event.
+   * @param {*} [payload] - What comes with it.
+   */
+  notify(type, payload) {
+    this._store.notify(type, payload)
+  }
+
+  /**
    * Updates the game state.
    *
    * @param {number} dt - Delta time since the last update in milliseconds.
