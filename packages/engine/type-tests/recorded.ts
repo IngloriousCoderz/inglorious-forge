@@ -20,4 +20,5 @@ export const behavior = recorded<Sim, { seed: number }, { push: number }>({
   startsRun: ["reseed"],
   isPlayable: (session) => session.runs.every(({ about }) => about.seed > 0),
   format: "sim",
+  storageKey: "sim/session",
 })

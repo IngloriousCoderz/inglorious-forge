@@ -5,10 +5,18 @@ import { createRecorder, isSession } from "../core/recorder.js"
 const NO_TURNS = 0
 const STAMP_START = 0
 const STAMP_LENGTH = 19 // "2026-12-01T13:42:32", to the second
+const STORE_EVERY_MS = 5000
+// characters, well under the browsers' quota for local storage (5 MB and up)
+const STORE_LIMIT = 1_000_000
+const LAST_RUN = 1
+const NEVER = 0
+const NO_CHARACTERS = 0
 
 // One recorder per entity: kept outside the state, which the store copies on every
 // event, while a recording grows all game long.
 const recorders = new Map()
+// when each entity's session was last stored
+const storedAt = new Map()
 
 /**
  * Records an entity that holds a deterministic simulation, turned on `tick` (see the
@@ -39,6 +47,13 @@ const recorders = new Map()
  * `{ run, runs, diverged, over }`, else null; once `over`, `tick` holds the simulation
  * still, and the player's input is still replaced by none.
  *
+ * With `storageKey`, the session is also kept in the browser's local storage under
+ * that key, every few seconds while playing and whenever a run starts, so a page
+ * closed by mistake loses little: opened again, the recorder carries on the stored
+ * session (see `resume`), and a saved file holds both visits. Past a million
+ * characters the oldest runs are left out of the stored copy. A replay is not
+ * stored.
+ *
  * @param {Object} options
  * @param {(entity: Object) => number | null} options.turn
  * @param {(entity: Object) => *} options.state
@@ -51,6 +66,7 @@ const recorders = new Map()
  * @param {string} [options.format] - What the recordings are; a session of another format is refused.
  * @param {string} [options.build] - Which build of the game made them.
  * @param {string} [options.name] - The start of a saved file's name, followed by the time.
+ * @param {string} [options.storageKey] - Where to keep the session in local storage; not kept without one.
  * @returns {Function} The behavior.
  */
 export function recorded({
@@ -65,6 +81,7 @@ export function recorded({
   format = "recording",
   build,
   name = format,
+  storageKey,
 }) {
   const recorderOf = (entity) => recorders.get(entity.id)
 
@@ -76,6 +93,35 @@ export function recorded({
   /** Starts recording a run, if there is a simulation to record. */
   function open(entity) {
     if (turn(entity) != null) recorderOf(entity).open(about(entity))
+  }
+
+  /** Keeps the session so far in local storage, if asked to, and not while replaying. */
+  function store(entity) {
+    if (!storageKey || entity.replay) return
+    storedAt.set(entity.id, Date.now())
+    const session = recorderOf(entity).session(
+      turn(entity) ?? NO_TURNS,
+      state(entity),
+    )
+    try {
+      globalThis.localStorage?.setItem(storageKey, stringify(session))
+    } catch (error) {
+      console.warn(`The recording could not be stored: ${error.message}`)
+    }
+  }
+
+  /** Carries on the session left in local storage, if it is one the game can play. */
+  function restore(entity) {
+    if (!storageKey) return
+    try {
+      const stored = globalThis.localStorage?.getItem(storageKey)
+      const session = stored && JSON.parse(stored)
+      if (isSession(session, format) && isPlayable(session)) {
+        recorderOf(entity).resume(session)
+      }
+    } catch (error) {
+      console.warn(`The stored recording could not be read: ${error.message}`)
+    }
   }
 
   function play(entity, run) {
@@ -92,6 +138,7 @@ export function recorded({
           close(entity)
           type[event]?.(entity, payload, api)
           open(entity)
+          store(entity)
         },
       ]),
     )
@@ -101,7 +148,9 @@ export function recorded({
 
       create(entity, payload, api) {
         recorders.set(entity.id, createRecorder({ format, build }))
+        storedAt.delete(entity.id)
         entity.replay = null
+        restore(entity)
         type.create?.(entity, payload, api)
         open(entity)
       },
@@ -128,6 +177,8 @@ export function recorded({
         if (after === before) return
         if (!entity.replay) {
           recorder.record(before, done)
+          const since = Date.now() - (storedAt.get(entity.id) ?? NEVER)
+          if (since >= STORE_EVERY_MS) store(entity)
           return
         }
 
@@ -167,4 +218,16 @@ export function recorded({
       },
     }
   }
+}
+
+/** A session as JSON, leaving out its oldest runs (but the last) while it is too long. */
+function stringify(session) {
+  const runs = [...session.runs]
+  const sizes = runs.map((run) => JSON.stringify(run).length)
+  let total = sizes.reduce((sum, size) => sum + size, NO_CHARACTERS)
+  while (total > STORE_LIMIT && runs.length > LAST_RUN) {
+    runs.shift()
+    total -= sizes.shift()
+  }
+  return JSON.stringify({ ...session, runs })
 }

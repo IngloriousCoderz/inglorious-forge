@@ -103,3 +103,17 @@ test("it should refuse what is not a session", () => {
     }),
   ).toBe(true)
 })
+
+test("it should carry on a session saved earlier, its runs first", () => {
+  const before = createRecorder({ format: "test" })
+  const first = play(before, 1, { 2: { push: 3 } })
+  const saved = before.session(first.tick, first)
+
+  const recorder = createRecorder({ format: "test" })
+  recorder.resume(saved)
+  const second = play(recorder, 2, {})
+
+  const { runs } = recorder.session(second.tick, second)
+  expect(runs.map(({ about }) => about.seed)).toEqual([1, 2])
+  expect(runs[0]).toEqual(saved.runs[0])
+})

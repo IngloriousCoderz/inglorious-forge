@@ -24,6 +24,7 @@ export interface ReplayProgress {
 
 export interface Recorder<About = unknown, Input = unknown> {
   reset(): void
+  resume(session: RecordedSession<About, Input>): void
   open(about: About): void
   record(tick: number, input: Input | null | undefined): void
   close(tick: number, state: unknown): void

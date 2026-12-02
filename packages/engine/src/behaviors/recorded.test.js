@@ -46,6 +46,8 @@ const options = {
 
 afterEach(() => {
   vi.clearAllMocks()
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 describe("recording", () => {
@@ -144,8 +146,83 @@ describe("replay", () => {
   })
 })
 
-function build(id = "sim") {
-  const type = augmentType([simulation, recorded(options)])
+describe("storage", () => {
+  test("with a storage key, the session is kept and carried on when the page opens again", () => {
+    const storage = stubStorage()
+    const first = build("sim", { storageKey: "test/session" })
+    play(first.type, first.entity, first.api, { 2: 3 })
+    first.type.reseed(first.entity, null, first.api) // a run starts: stored
+    expect(JSON.parse(storage.get("test/session")).runs).toHaveLength(1)
+
+    const { type, entity, api } = build("reopened", {
+      storageKey: "test/session",
+    })
+    play(type, entity, api, {})
+
+    const runs = save(type, entity, api).runs
+    expect(runs.map(({ about }) => about.seed)).toEqual([1, 1])
+    expect(runs[0].inputs).toEqual({ 2: { push: 3 } })
+  })
+
+  test("it is stored every few seconds while playing", () => {
+    vi.useFakeTimers()
+    const storage = stubStorage()
+    const { type, entity, api } = build("sim", { storageKey: "test/session" })
+    play(type, entity, api, {})
+    const stored = () => JSON.parse(storage.get("test/session")).runs[0].ticks
+
+    vi.advanceTimersByTime(1000)
+    play(type, entity, api, {})
+    expect(stored()).toBe(1) // the first tick's
+
+    vi.advanceTimersByTime(5000)
+    play(type, entity, api, {})
+    expect(stored()).toBe(21)
+  })
+
+  test("the oldest runs are left out of a stored session too long to keep", () => {
+    const storage = stubStorage()
+    const { type, entity, api } = build("sim", { storageKey: "test/session" })
+    const pushes = Object.fromEntries(
+      Array.from({ length: 10 }, (_, tick) => [tick, "x".repeat(40_000)]),
+    )
+    for (let run = 0; run < 3; run++) {
+      play(type, entity, api, pushes)
+      type.reseed(entity, null, api)
+    }
+
+    const { runs } = JSON.parse(storage.get("test/session"))
+    expect(runs.map(({ about }) => about.seed)).toEqual([2, 3])
+    expect(save(type, entity, api).runs).toHaveLength(3) // all of them in a file
+  })
+
+  test("a replay is not stored, and a stored session it cannot play is ignored", () => {
+    const storage = stubStorage()
+    storage.set("test/session", JSON.stringify({ format: "other" }))
+    const { type, entity, api } = build("sim", { storageKey: "test/session" })
+    play(type, entity, api, {})
+    const session = save(type, entity, api)
+    expect(session.runs).toHaveLength(1)
+
+    storage.clear()
+    type.replayLoad(entity, session, api)
+    play(type, entity, api, {})
+    expect(storage.size).toBe(0)
+  })
+})
+
+/** Local storage, as a map. */
+function stubStorage() {
+  const storage = new Map()
+  vi.stubGlobal("localStorage", {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+  })
+  return storage
+}
+
+function build(id = "sim", extra = {}) {
+  const type = augmentType([simulation, recorded({ ...options, ...extra })])
   const entity = { id, seed: 1 }
   const api = { notify: vi.fn() }
   type.create(entity, null, api)

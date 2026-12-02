@@ -1,5 +1,11 @@
 # @inglorious/engine
 
+## 24.10.0
+
+### Minor Changes
+
+- The `recorded()` behavior takes a `storageKey`: the session is kept in local storage every few seconds while playing and whenever a run starts, and carried on when the page opens again, so a tab closed by mistake loses little and a saved file holds both visits; past a million characters the stored copy leaves out the oldest runs. A recorder's `resume(session)` puts a session saved earlier before the runs recorded from now on
+
 ## 24.9.0
 
 ### Minor Changes

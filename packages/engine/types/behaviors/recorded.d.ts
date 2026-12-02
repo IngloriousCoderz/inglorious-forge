@@ -31,6 +31,8 @@ export interface RecordedOptions<
   build?: string
   /** The start of a saved file's name. */
   name?: string
+  /** Where to keep the session in local storage, carried on when the page opens again. */
+  storageKey?: string
 }
 
 /**

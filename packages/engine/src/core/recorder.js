@@ -43,6 +43,14 @@ export function createRecorder({ format = "recording", build } = {}) {
       replay = null
     },
 
+    /**
+     * Carries on `session`, saved earlier (by a page closed and opened again): its
+     * runs come before the ones recorded from now on.
+     */
+    resume(session) {
+      runs = [...session.runs, ...runs]
+    },
+
     /** Starts recording a run, `about` being what it takes to start it again; not while replaying. */
     open(about) {
       if (replay) return
