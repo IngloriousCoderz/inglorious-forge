@@ -97,7 +97,7 @@
     "@reduxjs/toolkit": "^2.15.0",
     "prettier": "^3.10.1",
     "typescript": "~7.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.15.0",
