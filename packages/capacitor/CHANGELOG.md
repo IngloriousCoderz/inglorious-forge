@@ -1,5 +1,11 @@
 # @inglorious/capacitor
 
+## 0.6.0
+
+### Minor Changes
+
+- `inglorious-capacitor screenshots [scenario...]` plays the scenarios of `screenshots.config.js` in Chrome on the project's Vite dev server and saves screenshots of them, failing if a page logs an error
+
 ## 0.5.2
 
 ### Patch Changes

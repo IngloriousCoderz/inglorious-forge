@@ -1,4 +1,4 @@
-import { fingerprint } from "./object.js"
+import { fingerprint } from "@inglorious/utils/data-structures/object.js"
 
 const FORMAT_VERSION = 1
 const NO_TICKS = 0

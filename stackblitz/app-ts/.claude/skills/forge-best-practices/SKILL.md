@@ -7,6 +7,10 @@ description: Code style for Inglorious Forge and projects in its style - kebab-c
 
 Package-specific rules: [web-best-practices](../web-best-practices/SKILL.md), [ui-best-practices](../ui-best-practices/SKILL.md), [engine-best-practices](../engine-best-practices/SKILL.md).
 
+## Which package
+
+Generic code goes upstream as soon as it works, not when a second project needs it. Put it in the narrowest package every user of it already depends on: [utils](../utils/SKILL.md) for support functions any project could use (pure, plain data, like lodash or dayjs), the engine for what only games need (entities, ticks, input, the page a game runs in), web or ui for what only apps need, capacitor for tooling. Utils depends on nothing of ours, so nothing in it may know about entities, events or the store.
+
 ## Naming
 
 - Every file and folder is kebab-case, components included. Exported names stay camelCase/PascalCase.

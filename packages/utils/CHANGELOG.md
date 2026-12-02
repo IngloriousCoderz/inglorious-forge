@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.9.0
+
+### Minor Changes
+
+- `createRecorder` and `isSession` move from `@inglorious/utils/data-structures/recorder.js` to `@inglorious/engine/core/recorder.js`, next to the `recorded()` behavior that uses them: recording a deterministic simulation turn by turn is a game's concern, and utils keeps to helpers any app could use
+
 ## 5.8.0
 
 ### Minor Changes

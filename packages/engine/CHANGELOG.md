@@ -1,5 +1,19 @@
 # @inglorious/engine
 
+## 24.9.0
+
+### Minor Changes
+
+- `core/address.js` keeps what a game is playing in the page's address: `pageInAddress`, `choiceInAddress` and `countInAddress` read the path's last segment and the query, `noteInAddress` and `notePageInAddress` note them with `replaceState`, leaving a path served from a file (as on itch.io) alone
+- `createRecorder` and `isSession` move from `@inglorious/utils/data-structures/recorder.js` to `@inglorious/engine/core/recorder.js`, next to the `recorded()` behavior that uses them: recording a deterministic simulation turn by turn is a game's concern, and utils keeps to helpers any app could use
+- The `sceneDrag()` behavior drags across the scene the same with a mouse and with the first finger: it keeps `pointer` and `dragging` on the entity and calls the type's `sceneDrag(entity, { from, to }, api)` on each move while dragging
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/utils@5.9.0
+  - @inglorious/store@12.9.6
+
 ## 24.8.0
 
 ### Minor Changes

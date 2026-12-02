@@ -13,7 +13,10 @@ const USAGE = `Usage: inglorious-capacitor <command>
   assets [--ios] [--android]
                        Make the app icons and splash screens from the logo
   listing-assets       Capture store screenshots of the running app, and make
-                       Google Play's feature graphic and icon (listing.config.js)`
+                       Google Play's feature graphic and icon (listing.config.js)
+  screenshots [scenario...]
+                       Play moments of the game in Chrome and save screenshots,
+                       failing on page errors (screenshots.config.js)`
 
 const FIRST_ARGUMENT = 2
 const SUCCESS = 0
@@ -42,6 +45,9 @@ try {
   } else if (command === "assets") {
     const { assets } = await import("../src/assets/index.js")
     await assets({ platforms: flags.map((flag) => flag.replace(/^--/, "")) })
+  } else if (command === "screenshots") {
+    const { screenshots } = await import("../src/screenshots/index.js")
+    await screenshots({ names: flags, log: console.log })
   } else if (command === "listing-assets") {
     const { listingAssets } = await import("../src/listing-assets/index.js")
     console.log(`Listing assets in ${await listingAssets()}`)

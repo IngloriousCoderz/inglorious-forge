@@ -24,7 +24,7 @@ Every package built on the store is given it as a peer dependency, so an app or 
 | Push, analytics | [firebase](../firebase/SKILL.md) |
 | SSG/SSR | [ssx](../ssx/SKILL.md) |
 | Games | [engine](../engine/SKILL.md), [engine-best-practices](../engine-best-practices/SKILL.md) |
-| Helpers | [utils](../utils/SKILL.md) |
+| Helpers any project could use | [utils](../utils/SKILL.md) |
 | JSX / Vue syntax | [vite-plugin-jsx](../vite-plugin-jsx/SKILL.md), [vite-plugin-vue](../vite-plugin-vue/SKILL.md) |
 | Scaffolding | [create-app](../create-app/SKILL.md), [create-game](../create-game/SKILL.md) |
 

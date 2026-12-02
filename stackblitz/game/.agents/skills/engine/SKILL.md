@@ -125,6 +125,12 @@ Entities are for what is addressed one at a time (behaviours, events, collisions
 - `collisions: { hitbox: { shape: "rectangle" } }` or `solid: true` (a rectangle of `size`; never implied by `size`).
 - `findCollision(entity, api.getEntities(), group?)` from `@inglorious/engine/collision/detection.js`.
 
+## Dragging, recording, the address
+
+- `sceneDrag()` (`behaviors/input/scene-drag.js`), last in the type: a drag across the scene, mouse or first finger alike. It keeps `pointer` and `dragging` and calls the type's `sceneDrag(entity, { from, to }, api)` on each move, plus `sceneDragStart`/`sceneDragEnd` if defined.
+- `recorded(options)` (`behaviors/recorded.js`), last in the type: records an entity holding a deterministic simulation (seeded `createRng`, turned on fixed ticks) as how each run started and the input at each turn, saves it as JSON on `saveRecording` and plays it back on `replayLoad` (a dropped file: `onDroppedJSON` + `engine.notify`), notifying `replayStart`. The game says what its turn, state, start and input are through the options. The recorder underneath is `createRecorder`/`isSession` in `core/recorder.js`.
+- `core/address.js` keeps what is being played in the page's address so a reload keeps it: `pageInAddress`, `choiceInAddress(name, choices, fallback)`, `countInAddress(name, fallback)` read it; `noteInAddress`/`notePageInAddress` write it with `replaceState`, leaving a page served from a file alone.
+
 ## Systems
 
 `systems: [{ update(state, deltaTime, api) {...} }]` run after entity handlers.

@@ -1,8 +1,4 @@
-import type {
-  RecordedSession,
-  ReplayProgress,
-} from "@inglorious/utils/data-structures/recorder"
-
+import type { RecordedSession, ReplayProgress } from "../core/recorder"
 import type { Decorator, Entity, Handler } from "../index"
 
 export interface RecordedEntity extends Entity {

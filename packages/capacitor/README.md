@@ -8,6 +8,7 @@ Native project setup for [Capacitor](https://capacitorjs.com) apps, written once
 - `inglorious-capacitor version` copies the version in `package.json` into both native projects and raises the build number they share, before a store upload.
 - `inglorious-capacitor dev <ios|android>` runs the app on a device or emulator with live reload from the Vite dev server.
 - `inglorious-capacitor assets` makes every icon and splash screen, light and dark, from one logo.
+- `inglorious-capacitor screenshots` plays moments of the game in Chrome and saves screenshots of them, failing if a page logs an error.
 - `inglorious-capacitor listing-assets` captures store screenshots of the running app in every size and language, and makes the promotional images (Google Play's feature graphic, a header and a search results card) and Google Play's 512px icon.
 
 ## Installation
@@ -117,6 +118,37 @@ It centres the logo (`public/logo.svg` or `public/logo.png` by default) on `back
 ## Live reload on a device
 
 `inglorious-capacitor dev ios` (or `android`) starts Vite on the local network (`vite --host`) and runs `cap run ios --live-reload`, which points the installed app at it: every saved file reloads on the phone. The phone must be on the same network as the computer. It builds the web app first if `webDir` has none, since `cap run` syncs it. Further options go to `cap run`, such as `--target <id>`; `--port=<port>` changes Vite's port (5173 by default). Ctrl+C stops both, and Capacitor puts the native config back.
+
+## Screenshots of moments
+
+`inglorious-capacitor screenshots [scenario...]` starts the project's Vite dev server, plays the scenarios of `screenshots.config.js` in your installed Chrome and saves a screenshot wherever a scenario asks for one: a way to see a change without playing it by hand, and a smoke test, since it fails when a page logs an error. With no names it plays them all.
+
+```js
+/** @type {import("@inglorious/capacitor").ScreenshotsConfig} */
+export default {
+  world: { width: 800, depth: 600 }, // for `at`
+  address: (name) => (name === "title" ? "" : "level-2?lang=en"),
+  scale: (name) => (name === "close-up" ? 3 : 1),
+  async before({ page, name }) {
+    if (name !== "title") await page.keyboard.press("Space") // past the title card
+  },
+
+  scenarios: {
+    async title({ shoot }) {
+      await shoot("title")
+    },
+    async drag({ page, at, shoot }) {
+      await page.mouse.move(...at(100, 300))
+      await page.mouse.down()
+      await page.mouse.move(...at(400, 300), { steps: 20 })
+      await page.mouse.up()
+      await shoot("drag")
+    },
+  },
+}
+```
+
+Each scenario gets the open `page`, `at(x, z)` to turn a point of the world (z growing upwards, as the engine draws it) into one on the page, and `shoot(label, clip?)`, which saves `screenshots/<label>.png`.
 
 ## Store listing images
 

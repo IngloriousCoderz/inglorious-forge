@@ -1,8 +1,6 @@
-import {
-  createRecorder,
-  isSession,
-} from "@inglorious/utils/data-structures/recorder.js"
 import { saveJSON } from "@inglorious/utils/files.js"
+
+import { createRecorder, isSession } from "../core/recorder.js"
 
 const NO_TURNS = 0
 const STAMP_START = 0

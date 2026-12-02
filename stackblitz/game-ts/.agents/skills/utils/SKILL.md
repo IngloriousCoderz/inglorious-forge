@@ -5,12 +5,14 @@ description: "@inglorious/utils: vectors, math, objects, arrays, functions, stor
 
 # @inglorious/utils
 
-Prefer subpath imports. Mostly pure; side effects: RNG, `debounce`/`throttle`, `merge`/`set`, storage. Each module is named after the singular thing it is about (`math/vector.js` holds `add` and `scale`; `clamp` exists in both `number.js` and `vector.js`).
+What belongs here: support functions any project could use, game, app, server or script, in the spirit of lodash or dayjs: mostly pure, on plain data, knowing nothing of entities, events, the store, ticks or the page's address. Something only a game needs goes in the engine (`@inglorious/engine/core/`, or a behavior), something only a web app needs in web; physics stays here, in `physics/`. Browser I/O that apps want too (storage, JSON files) is allowed, failing quietly where there is no browser.
+
+Prefer subpath imports. Mostly pure; side effects: RNG, `debounce`/`throttle`, `merge`/`set`, storage, files. Each module is named after the singular thing it is about (`math/vector.js` holds `add` and `scale`; `clamp` exists in both `number.js` and `vector.js`).
 
 ```javascript
 import { v, ensureV } from "@inglorious/utils/v.js";
 import { pipe, compose, isFunction } from "@inglorious/utils/function.js";
-import { get, set, clone, produce, serialize, deserialize } from "@inglorious/utils/object";
+import { get, set, clone, produce, serialize, deserialize, fingerprint } from "@inglorious/utils/object";
 import { extend, merge, defaults } from "@inglorious/utils/data-structures/object.js";
 import { ensureArray, contains, remove } from "@inglorious/utils/data-structures/array.js";
 import { createBoard, toString } from "@inglorious/utils/data-structures/board.js";
@@ -29,6 +31,7 @@ import { applyVelocity } from "@inglorious/utils/physics/velocity.js";
 import { applyFriction } from "@inglorious/utils/physics/friction.js";
 import { applyGravity } from "@inglorious/utils/physics/gravity.js";
 import { readJSON, writeJSON } from "@inglorious/utils/storage.js";
+import { saveJSON, onDroppedJSON } from "@inglorious/utils/files.js";
 ```
 
 Storage helpers never throw. `readItem`/`writeItem` handle raw strings, including storages answering with promises (Capacitor Preferences); `parseJSON(raw, fallback)`. Also `pick(obj, keys)` in object and `isPromiseLike` in promise.
@@ -49,3 +52,5 @@ Namespace form: `import { algorithms, dataStructures, functions, math, physics, 
 - `decide({ test: (ctx) => "branch", branch: () => ... }, ctx)`.
 - `findPath({ nodes: { a: [0, 0] }, arcs: [{ from, to, cost }] }, "a", "c")`.
 - `readJSON(key, fallback, storage = localStorage)` never throws; `writeJSON` returns `false` if not written.
+- `fingerprint(value)`: a short hash of plain data and typed arrays (numbers by their bits), equal for equal content: tells whether two states are the same without keeping either.
+- `saveJSON(name, value)` downloads a value as a JSON file; `onDroppedJSON(onValue, { target, onError })` reads JSON files dropped on the window and returns the function that stops listening. Both do nothing without a browser.

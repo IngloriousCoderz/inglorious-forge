@@ -182,6 +182,56 @@ export declare function listingAssets(options?: {
   root?: string
 }): Promise<string>
 
+/** What a scenario of `screenshots.config.js` is given. */
+export interface ScreenshotContext {
+  /** Open at the scenario's address, settled. */
+  page: import("playwright-core").Page
+  /** A point of the game's world (z growing upwards) as a point on the page. */
+  at: (x: number, z: number) => [number, number]
+  /** Saves `<out>/<label>.png`, of the whole page or of `clip`. */
+  shoot: (
+    label: string,
+    clip?: { x: number; y: number; width: number; height: number },
+  ) => Promise<void>
+  name: string
+}
+
+/** The default export of `screenshots.config.js`. */
+export interface ScreenshotsConfig {
+  /** The moments to play, by name. */
+  scenarios: Record<string, (context: ScreenshotContext) => Promise<void>>
+  /** The game's world, for `at`; without it `at` passes page points through. */
+  world?: { width: number; depth: number }
+  /** Where a scenario opens, relative to the dev server, such as `level-2?seed=3`. */
+  address?: (name: string) => string
+  /** A scenario's pixel ratio, for close-ups. Defaults to `1`. */
+  scale?: (name: string) => number | undefined
+  /** Runs ahead of every scenario, such as a key past a title card. */
+  before?: (context: ScreenshotContext) => Promise<void>
+  /** Console errors that do not fail the run. Defaults to Vite's "Outdated Optimize Dep". */
+  ignore?: (string | RegExp)[]
+  /** Defaults to `screenshots`. */
+  out?: string
+  /** The Playwright browser channel. Defaults to `chrome`. */
+  browser?: string
+  /** Defaults to 900 × 700. */
+  viewport?: { width: number; height: number }
+  /** Milliseconds to wait after a page loads. Defaults to `1000`. */
+  settle?: number
+}
+
+/**
+ * Plays the scenarios of `screenshots.config.js` in Chrome on the project's Vite dev
+ * server and saves their screenshots; throws if a page logs an error.
+ * @returns The screenshots saved.
+ */
+export declare function screenshots(options?: {
+  root?: string
+  names?: string[]
+  /** Told each scenario's name and each file saved. */
+  log?: (line: string) => void
+}): Promise<string[]>
+
 /** Makes the native icons and splash screens from one logo. */
 export declare function assets(options?: {
   root?: string
