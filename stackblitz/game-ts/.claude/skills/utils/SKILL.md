@@ -22,7 +22,8 @@ import { createSpatialIndex, indexPoints, countNear, findNear } from "@ingloriou
 import { scratch } from "@inglorious/utils/data-structures/scratch.js";
 import { magnitude, sum, subtract, clamp, ZERO_VECTOR, UNIT_VECTOR } from "@inglorious/utils/math/vector.js";
 import { mod, snap } from "@inglorious/utils/math/number.js";
-import { lerp } from "@inglorious/utils/math/linear-interpolation.js";
+import { easeOutCubic, easeInOutSine, smoothstep, flip, inOut } from "@inglorious/utils/math/easing.js"; // easings.net's curves: easeIn|easeOut|easeInOut × Sine|Quad|Cubic|Quart|Quint|Expo|Circ|Back|Elastic|Bounce, plus linear, smoothstep, smootherstep
+import { lerp } from "@inglorious/utils/math/linear-interpolation.js"; // lerp(a, b, smoothstep(t)) eases between a and b
 import { random, createRng } from "@inglorious/utils/math/rng.js";
 import { toRange, toRadians, toDegrees } from "@inglorious/utils/math/trigonometry.js";
 import { decide } from "@inglorious/utils/algorithms/decision-tree.js";

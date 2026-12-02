@@ -6,6 +6,7 @@ import addEntity from './add-entity?raw'
 import removeEntity from './remove-entity?raw'
 import addAndRemove from './add-and-remove?raw'
 import dynamicBehaviors from './dynamic-behaviors?raw'
+import cutscene from './cutscene.ijs?raw'
 
 <Meta of={Recipes} />
 
@@ -64,3 +65,15 @@ In this engine, an entity's 'type' is not a rigid class, but simply a collection
 <Canvas of={Recipes.DynamicBehaviors} />
 
 <Source dark code={dynamicBehaviors} />
+
+## Cutscene
+
+A cutscene plays over a paused world: pausing stops `update` for everything except entities with `updatesWhilePaused`, so the cutscene's entity can keep counting seconds while nothing else moves.
+
+The script is a plain object of named phases and their seconds, in order. `phaseAt(script, time)` from `@inglorious/engine/animation/timeline.js` says which phase the cutscene is in and how far into it (`progress`, from 0 to 1), and `isDone` once it is over; `durationOf(script)` is its whole length. Each move eases its `progress` with an [easing curve](/docs/utils-math-easing--docs) before handing it to `lerp`, so it starts and ends gently.
+
+Press Space: the world stops, a ring snaps shut on the green dot, pulses, opens up again, and the world goes on.
+
+<Canvas of={Recipes.Cutscene} />
+
+<Source dark code={cutscene} />

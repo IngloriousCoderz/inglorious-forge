@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.10.0
+
+### Minor Changes
+
+- Add `phaseAt` and `durationOf` (`animation/timeline.js`), to script a cutscene as named phases in order, and `math/easing.js`: the easing curves of easings.net (`easeIn`, `easeOut` and `easeInOut` for Sine, Quad, Cubic, Quart, Quint, Expo, Circ, Back, Elastic and Bounce), `linear`, `smoothstep`, `smootherstep`, and `flip` and `inOut` to make the other halves of a curve of one's own, to feed to `lerp`
+
 ## 5.9.0
 
 ### Minor Changes

@@ -44,6 +44,7 @@ Set it on the entity, not on `image`. A collision shape may have its own `anchor
 ## Pause and quit
 
 - `api.notify(game.paused ? "resume" : "pause")`, reading `paused` from the `game` entity. `update` stops; other events flow; `updatesWhilePaused: true` on overlays.
+- A cutscene over a paused world: a state on the `game` entity (with `updatesWhilePaused: true`) whose `update` adds up `deltaTime`, and `phaseAt(phases, time)` from `animation/timeline.js` saying where it is: `phases` names each phase's seconds in order (`{ closeIn: 1, act: 2, pullBack: 1 }`), the answer is `{ name, progress, isDone }`; `durationOf(phases)` is the whole. Ease a phase's `progress` with a curve from utils `math/easing.js` (`easeInOutCubic`, `smoothstep`…) before `lerp`.
 - `quit` needs no handler (map `Escape: "quit"`); a state may define its own `quit` to override. The frame finishes, then the loop stops for good. Not sent over multiplayer.
 
 ## Screens

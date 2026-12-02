@@ -1,0 +1,53 @@
+import { Canvas, Meta, Source } from '@storybook/addon-docs/blocks'
+import * as Easing from './easing.stories'
+import curves from './easing-curves?raw'
+
+import { easeOutCubic } from '@inglorious/utils/math/easing.js'
+import { lerp } from '@inglorious/utils/math/linear-interpolation.js'
+
+<Meta of={Easing} />
+
+# Easing
+
+Easing curves take a share from 0 to 1 (how far along a move is) to another share, 0 at 0 and 1 at 1, that changes speed along the way. They are not interpolations: feed their result to `lerp` to move between two values with a feel of its own. A share outside [0, 1] is clamped first, so a timeline's progress can go straight in.
+
+```js
+import { easeOutCubic } from '@inglorious/utils/math/easing.js'
+import { lerp } from '@inglorious/utils/math/linear-interpolation.js'
+
+entity.position[0] = lerp(from, to, easeOutCubic(progress))
+```
+
+<code>lerp(100, 200, easeOutCubic(0.25)) == {lerp(100, 200, easeOutCubic(0.25)).toFixed(3)}</code>&nbsp;
+
+- `easeIn…` starts slowly and speeds up: things setting off, leaving the screen.
+- `easeOut…` starts fast and slows down: things arriving, landing, appearing. The most natural for interfaces.
+- `easeInOut…` is slow at both ends: things moving from one place to another, a camera.
+
+The families go from gentlest to sharpest (Sine, Quad, Cubic, Quart, Quint, Expo); Circ follows a quarter circle; Back overshoots a little before settling; Elastic springs past the end and back; Bounce bounces like a ball dropped onto the end. The formulas are those of [easings.net](https://easings.net), where each curve can be seen in motion.
+
+## The curves
+
+Each dot runs along its curve, and the bar beside it moves as something eased by that curve would. The grey lines are 0 and 1: Back and Elastic go past them. The drawing is a game like any other, in plain JavaScript:
+
+<Canvas of={Easing.Curves} />
+
+<Source dark code={curves} />
+
+## Smoothstep and smootherstep
+
+The names graphics programmers know for gentle in-out curves. `smoothstep` is Hermite's `3t² - 2t³`, its speed 0 at both ends; `smootherstep` is Perlin's `6t⁵ - 15t⁴ + 10t³`, its acceleration 0 at both ends too, so it sets off and settles more softly.
+
+Both are on the last row of the drawing above.
+
+## Making your own
+
+`flip(ease)` plays a curve backwards, `1 - ease(1 - t)`, so an ease in becomes an ease out and the other way round. `inOut(ease)` makes an ease in-out from an ease in. Every `easeOut…` above is the flip of its `easeIn…`.
+
+```js
+import { flip, inOut } from '@inglorious/utils/math/easing.js'
+
+const easeInSquareRoot = (t) => 1 - Math.sqrt(1 - t)
+const easeOutSquareRoot = flip(easeInSquareRoot)
+const easeInOutSquareRoot = inOut(easeInSquareRoot)
+```

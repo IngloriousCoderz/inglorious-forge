@@ -1,4 +1,5 @@
 export * as circle from "./circle"
+export * as easing from "./easing"
 export * as hitmask from "./hitmask"
 export * as line from "./line"
 export * as linearInterpolation from "./linear-interpolation"

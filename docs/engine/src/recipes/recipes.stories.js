@@ -1,6 +1,7 @@
 import RendererChooser from "../renderer-chooser.jsx"
 import addAndRemove from "./add-and-remove.js"
 import addEntity from "./add-entity.js"
+import cutscene from "./cutscene.ijs"
 import dynamicBehaviors from "./dynamic-behaviors.js"
 import pausing from "./pausing.ijs"
 import randomEntities from "./random-entities.js"
@@ -33,4 +34,8 @@ export const DynamicBehaviors = {
 
 export const Pausing = {
   args: { config: pausing },
+}
+
+export const Cutscene = {
+  args: { config: cutscene },
 }
