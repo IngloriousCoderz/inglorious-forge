@@ -10,7 +10,7 @@ The [`/examples/apps/web-motion`](https://github.com/IngloriousCoderz/inglorious
 ## 1. Variants and presence
 
 - Toggle variants with `motionVariantChange`
-- Remove entities with `removeWithMotion`
+- Remove entities with `motionRemove`
 - Serialize exits with `presence: { mode: "wait" }`
 
 ## 2. Layout FLIP

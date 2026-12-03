@@ -17,8 +17,8 @@ describe("the controls on the screen", () => {
   })
 
   test("there is a pause button and a reset button", () => {
-    expect(game.entity("pause").action).toBe("togglePause")
-    expect(game.entity("reset").action).toBe("reset")
+    expect(game.entity("pause").event).toBe("pauseToggle")
+    expect(game.entity("reset").event).toBe("reset")
   })
 
   test("a button is somewhere you can press", () => {

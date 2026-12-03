@@ -15,7 +15,7 @@ pnpm add @inglorious/motion @inglorious/web
 Composes a type with a motion lifecycle driven by WAAPI.
 
 - Adds `motionVariantChange(entity, variant)` handler.
-- Adds `removeWithMotion(entity, payload, api)` handler (plays exit variant, then removes entity).
+- Adds `motionRemove(entity, payload, api)` handler (plays exit variant, then removes entity).
 - Supports layout FLIP with `layout: true` (or custom timing).
 - Supports shared layout transitions with `motionLayoutId`.
 - Supports presence groups with `presence: { mode: "wait" }`.
@@ -28,7 +28,7 @@ Composes a type with a motion lifecycle driven by WAAPI.
 ## Stability
 
 - Stable:
-  - Variant lifecycle (`motionVariantChange`, `removeWithMotion`)
+  - Variant lifecycle (`motionVariantChange`, `motionRemove`)
   - Class phases (`--start`, `--active`, `--end`, `--variant-*`)
   - Presence `mode: "wait"` semantics (queue exits per group)
 - Experimental:
@@ -66,7 +66,7 @@ const card = {
           Hide
         </button>
         <button
-          @click=${() => api.notify(`#${entity.id}:removeWithMotion`, "exit")}
+          @click=${() => api.notify(`#${entity.id}:motionRemove`, "exit")}
         >
           Remove
         </button>

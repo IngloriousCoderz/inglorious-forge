@@ -286,13 +286,13 @@ import { createStore } from '@inglorious/store';
 
 const types = {
   todoList: {
-    addTodo(entity, text) {
+    todoAdd(entity, text) {
       entity.todos.push({ id: Date.now(), text });
     }
   }
 };
 
-store.notify('addTodo', 'Buy milk');
+store.notify('todoAdd', 'Buy milk');
 \`\`\`
 
 Entity lookup complexity: $O(1)$ vs Redux tree traversal: $O(\\log n)$

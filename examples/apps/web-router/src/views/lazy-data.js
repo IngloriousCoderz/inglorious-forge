@@ -7,10 +7,10 @@ export const LazyData = {
 
     const entityId = entity.id
     const data = await fetchData()
-    api.notify(`#${entityId}:fetchDataSuccess`, data)
+    api.notify(`#${entityId}:dataFetchSuccess`, data)
   },
 
-  fetchDataSuccess(entity, data) {
+  dataFetchSuccess(entity, data) {
     entity.posts = data
   },
 

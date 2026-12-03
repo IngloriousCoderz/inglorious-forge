@@ -22,15 +22,15 @@ export const Index = {
     entity.count++
   },
 
-  toggleMdSwitch(entity) {
+  mdSwitchToggle(entity) {
     entity.mdSwitch = !entity.mdSwitch
   },
 
-  toggleSlSwitch(entity) {
+  slSwitchToggle(entity) {
     entity.slSwitch = !entity.slSwitch
   },
 
-  updateName(entity, name) {
+  nameChange(entity, name) {
     entity.name = name
   },
 
@@ -99,7 +99,7 @@ export const Index = {
             </md-outlined-button>
             <md-switch
               ?selected=${entity.mdSwitch}
-              @click=${() => api.notify("toggleMdSwitch")}
+              @click=${() => api.notify("mdSwitchToggle")}
             >
             </md-switch>
             <span>Switch: ${entity.mdSwitch ? "ON" : "OFF"}</span>
@@ -124,7 +124,7 @@ export const Index = {
             </sl-button>
             <sl-switch
               ?checked=${entity.slSwitch}
-              @sl-change=${() => api.notify("toggleSlSwitch")}
+              @sl-change=${() => api.notify("slSwitchToggle")}
             >
               Toggle me
             </sl-switch>

@@ -170,7 +170,7 @@ const todosSlice = createSlice({
 ```javascript
 const types = {
   TodoList: {
-    async fetchTodos(entity, userId, api) {
+    async todosFetch(entity, userId, api) {
       try {
         entity.loading = true
         entity.error = null
@@ -178,18 +178,18 @@ const types = {
         const response = await fetch(`/api/users/${userId}/todos`)
         const data = await response.json()
 
-        api.notify("fetchTodosSuccess", data)
+        api.notify("todosFetchSuccess", data)
       } catch (error) {
-        api.notify("fetchTodosError", error.message)
+        api.notify("todosFetchError", error.message)
       }
     },
 
-    fetchTodosSuccess(entity, data) {
+    todosFetchSuccess(entity, data) {
       entity.loading = false
       entity.data = data
     },
 
-    fetchTodosError(entity, error) {
+    todosFetchError(entity, error) {
       entity.loading = false
       entity.error = error
     },
@@ -201,7 +201,7 @@ const types = {
 
 ```javascript
 const notify = useNotify()
-notify("fetchTodos", userId)
+notify("todosFetch", userId)
 ```
 
 ## Step 4: Manage Multiple Instances
@@ -293,11 +293,11 @@ const types = {
       )
 
       // Trigger other events (queued, not immediate)
-      api.notify("todosLoaded", todos)
+      api.notify("todosLoad", todos)
       api.notify("analytics:trackEvent", { action: "loadedTodos" })
     },
 
-    todosLoaded(entity, todos) {
+    todosLoad(entity, todos) {
       entity.todos = todos
       entity.loading = false
     },
@@ -321,7 +321,7 @@ const fetchTodos = async (userId) => {
   return res.json()
 }
 
-const handlers = convertAsyncThunk("fetchTodos", fetchTodos, {
+const handlers = convertAsyncThunk("todosFetch", fetchTodos, {
   onPending: (entity) => (entity.loading = true),
   onError: (entity, error) => (entity.error = error),
 })
@@ -397,12 +397,12 @@ const todosSlice = createSlice({
 ```javascript
 const types = {
   TodoList: {
-    async fetchTodos(entity, id, api) {
+    async todosFetch(entity, id, api) {
       entity.loading = true
       const data = await fetchApi(id)
-      api.notify("loaded", data)
+      api.notify("dataLoad", data)
     },
-    loaded(entity, data) {
+    dataLoad(entity, data) {
       entity.data = data
       entity.loading = false
     },

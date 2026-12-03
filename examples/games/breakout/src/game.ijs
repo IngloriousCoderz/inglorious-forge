@@ -61,8 +61,8 @@ const MAPPINGS_BY_STATE = {
   start: {
     Enter: "press",
     Escape: "quit",
-    ArrowUp: "pressMenuUp",
-    ArrowDown: "pressMenuDown",
+    ArrowUp: "menuUp",
+    ArrowDown: "menuDown",
   },
   // The paddle is on the screen for the wait as well as the play, and it is what the wait
   // is for: the original's own comment says the state is "basically just moving the paddle
@@ -74,7 +74,7 @@ const MAPPINGS_BY_STATE = {
     ArrowRight: "moveRight",
   },
   play: {
-    Space: "togglePause",
+    Space: "pauseToggle",
     Escape: "quit",
     ArrowLeft: "moveLeft",
     ArrowRight: "moveRight",
@@ -103,8 +103,8 @@ const MAPPINGS_BY_STATE = {
     Escape: "quit",
     ArrowLeft: "moveLeft",
     ArrowRight: "moveRight",
-    ArrowUp: "pressMenuUp",
-    ArrowDown: "pressMenuDown",
+    ArrowUp: "menuUp",
+    ArrowDown: "menuDown",
   },
 }
 

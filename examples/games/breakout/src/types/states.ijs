@@ -32,13 +32,13 @@ export const Game = fsm({
   start: {
     // Moving between the menu items plays a sound, once per move rather than once
     // per key, because both arrows share the one handler in the original too.
-    pressMenuUp(entity, _, api) {
+    menuUp(entity, _, api) {
       chooseMenu(entity, -1)
 
       api.notify("soundPlay", "paddleHit")
     },
 
-    pressMenuDown(entity, _, api) {
+    menuDown(entity, _, api) {
       chooseMenu(entity, 1)
 
       api.notify("soundPlay", "paddleHit")
@@ -68,13 +68,11 @@ export const Game = fsm({
   },
 
   play: {
-    // Pausing is the engine's own: it sets the flag on the game entity and halts the
-    // world, so nothing that moves has to check for itself. This only decides which way
-    // round to send it, which is what the original's single key does too.
-    //
-    // It is not named `pause`, because that is the built-in event and a state that
-    // answers to it would run alongside the built-in rather than instead of it.
-    togglePause(entity, _, api) {
+    // Pausing is the engine's own, `pauseToggle` included: it sets the flag on the game
+    // entity and halts the world, so nothing that moves has to check for itself. This
+    // state answers the toggle itself only to play the pause sound as well; it sends
+    // the same `pause` or `resume` the engine would.
+    pauseToggle(entity, _, api) {
       api.notify("soundPlay", "pause")
 
       api.notify(entity.paused ? "resume" : "pause")
@@ -214,11 +212,11 @@ export const Game = fsm({
       api.notify("soundPlay", "select")
     },
 
-    pressMenuUp(entity) {
+    menuUp(entity) {
       scrollLetter(entity, 1)
     },
 
-    pressMenuDown(entity) {
+    menuDown(entity) {
       scrollLetter(entity, -1)
     },
 

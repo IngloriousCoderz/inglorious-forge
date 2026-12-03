@@ -50,7 +50,7 @@ export function recorded<
   Record<string, Handler<TEntity, unknown>> & {
     create: Handler<TEntity, unknown>
     tick: Handler<TEntity, number>
-    saveRecording: Handler<TEntity, unknown>
+    recordingSave: Handler<TEntity, unknown>
     replayLoad: Handler<TEntity, RecordedSession<About, Input>>
     replayStop: Handler<TEntity, unknown>
   }

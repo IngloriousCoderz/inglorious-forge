@@ -26,7 +26,7 @@ features:
   - title: WAAPI by Default
     details: Uses native `Element.animate()` and gracefully falls back when smooth tweening is unavailable.
   - title: Variant Lifecycle
-    details: Drive transitions via `motionVariantChange` and `removeWithMotion` with phase classes on the host.
+    details: Drive transitions via `motionVariantChange` and `motionRemove` with phase classes on the host.
   - title: Presence Orchestration
     details: '`presence.mode = "wait"` serializes exits in a group for predictable UI sequencing.'
   - title: FLIP Layout Animations

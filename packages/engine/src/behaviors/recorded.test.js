@@ -238,6 +238,6 @@ function play(type, entity, api, pushes) {
 }
 
 function save(type, entity, api) {
-  type.saveRecording(entity, null, api)
+  type.recordingSave(entity, null, api)
   return JSON.parse(JSON.stringify(saveJSON.mock.lastCall[1]))
 }

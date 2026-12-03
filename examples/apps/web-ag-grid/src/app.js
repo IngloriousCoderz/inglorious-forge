@@ -18,13 +18,13 @@ export const app = {
           <button @click=${() => api.notify("#agGrid:tick")}>
             Force App Re-render
           </button>
-          <button @click=${() => api.notify("#agGrid:shuffleRows")}>
+          <button @click=${() => api.notify("#agGrid:rowsShuffle")}>
             Shuffle Rows
           </button>
-          <button @click=${() => api.notify("#agGrid:bumpPrices")}>
+          <button @click=${() => api.notify("#agGrid:pricesBump")}>
             Bump Prices
           </button>
-          <button @click=${() => api.notify("#agGrid:addRow")}>Add Row</button>
+          <button @click=${() => api.notify("#agGrid:rowAdd")}>Add Row</button>
         </section>
 
         <main class="demo-main">

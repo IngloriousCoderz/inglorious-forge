@@ -16,6 +16,7 @@ Generic code goes upstream as soon as it works, not when a second project needs 
 - Every file and folder is kebab-case, components included. Exported names stay camelCase/PascalCase.
 - Exempt: names a tool dictates (`README.md`, `CHANGELOG.md`, `SKILL.md`, `.storybook/`, SSX `_slug.js`/`__path.js`, `__snapshots__`).
 - Booleans read as booleans: `isX`, `hasX`, `canX`.
+- Events, and so their handlers, are named as things that happen, subject first, in the base verb: `legendToggle`, `overlaysClose`, `recordingSave`, not `toggleLegend` (a handler reads as "on legend toggle"), nor past tense (`taskComplete`, not `taskCompleted`). No `handle` prefix. A verb that comes with its particle stays whole, as it is said: `moveLeft`, `signIn`, `checkUp` ("on move left", not "on left move"), and so do the input actions keys and buttons map to (`press`, `moveUp`). This holds wherever an event is named: handlers, `notify`, a button's `action`, a key's mapping. A scoped event or an entity's own action may be a bare verb (`#form1:submit`, `jump`); built-ins (`add`, `remove`, `pause`, `resume`) are exempt. Store specifics: [store](../store/SKILL.md), Events.
 - On rename, update every import and doc in the same change.
 
 ## Numbers

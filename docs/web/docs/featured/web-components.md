@@ -55,7 +55,7 @@ render(entity, api) {
     <sl-select
       label="Choose an option"
       ?disabled=${entity.isDisabled}
-      @sl-change=${(e) => api.notify('#select:changed', e.target.value)}
+      @sl-change=${(e) => api.notify('#select:valueChange', e.target.value)}
     >
       ${entity.options.map(opt => html`
         <sl-option value=${opt.id}>${opt.name}</sl-option>

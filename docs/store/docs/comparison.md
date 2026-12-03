@@ -135,14 +135,14 @@ extraReducers: (builder) => {
 ```javascript
 const types = {
   TodoList: {
-    async fetchTodos(entity, userId, api) {
+    async todosFetch(entity, userId, api) {
       entity.loading = true
       const data = await fetch(`/api/users/${userId}/todos`).then((r) =>
         r.json(),
       )
-      api.notify("fetchSuccess", data)
+      api.notify("todosFetchSuccess", data)
     },
-    fetchSuccess(entity, data) {
+    todosFetchSuccess(entity, data) {
       entity.todos = data
       entity.loading = false
     },
@@ -165,13 +165,13 @@ dispatch({ type: "ADD_TODO", payload: "Buy milk" })
 
 ```javascript
 // Broadcast to all handlers
-store.notify("taskCompleted", "task123")
+store.notify("taskComplete", "task123")
 
 // Target specific entity
-store.notify("#work:taskCompleted", "task123")
+store.notify("#work:taskComplete", "task123")
 
 // Target specific type
-store.notify("stats:taskCompleted", "task123")
+store.notify("stats:taskComplete", "task123")
 ```
 
 ### ♻️ Lifecycle

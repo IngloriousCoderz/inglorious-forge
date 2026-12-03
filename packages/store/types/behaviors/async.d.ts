@@ -69,7 +69,7 @@ export interface AsyncHandlers<
  * ```ts
  * type TodoListType = {
  *   render: (entity: TodoListEntity, api: AppApi) => TemplateResult
- * } & AsyncEvents<"fetchTodos", TodoListEntity, void, Todo[], AppApi>
+ * } & AsyncEvents<"todosFetch", TodoListEntity, void, Todo[], AppApi>
  * ```
  *
  * The `scope` option changes where the events are sent, not their names.
@@ -137,7 +137,7 @@ export type AsyncCall<T = unknown> = T & { callId: number }
  * @template TApi - The api the handlers receive, such as the app's own
  * @template TType - The base event name, inferred from `type`
  *
- * @param type - The base event name (e.g., 'fetchTodos')
+ * @param type - The base event name (e.g., 'todosFetch')
  * @param handlers - Handler functions for each lifecycle stage
  * @param options - Configuration options
  * @returns Object containing all generated event handlers
@@ -163,7 +163,7 @@ export type AsyncCall<T = unknown> = T & { callId: number }
  *     entity.status = 'idle'
  *   },
  *
- *   ...handleAsync('fetchTodos', {
+ *   ...handleAsync('todosFetch', {
  *     start(entity) {
  *       entity.status = 'loading'
  *     },

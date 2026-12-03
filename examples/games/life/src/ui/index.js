@@ -92,27 +92,3 @@ export function readouts(describe) {
     },
   }
 }
-
-/**
- * Remembering whether the world is paused, and being able to change its mind.
- *
- * `pause` and `resume` are the store's own: notifying one halts the updates and
- * notifying the other starts them again. Both still reach every type, which is how the
- * game can record which of the two is in force -- a button has to know whether to say
- * "pause" or "resume", and the store does not say.
- */
-export function pausable() {
-  return {
-    pause(entity) {
-      entity.paused = true
-    },
-
-    resume(entity) {
-      entity.paused = false
-    },
-
-    togglePause(entity, event, api) {
-      api.notify(entity.paused ? "resume" : "pause")
-    },
-  }
-}

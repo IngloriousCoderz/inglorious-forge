@@ -1,5 +1,13 @@
 # @inglorious/engine
 
+## 24.12.0
+
+### Minor Changes
+
+- A pressable button names what it notifies `event` in place of `action`, since it is an event like any other, and carries its `payload` if it has one, so buttons that differ by one value share an event: `{ type: "Button", event: "levelPlay", payload: 3 }`.
+- The `game` entity handles `pauseToggle`: it notifies `pause` or `resume`, whichever is due, so one key or button can do both (`Space: "pauseToggle"`) without each game writing its own toggle. A state that does more on it, such as playing a sound, still answers it itself.
+- `recorded()` handles `recordingSave` in place of `saveRecording`, so its events are all named as things that happen, subject first (`replayLoad`, `replayStop`): notify `recordingSave` to download the session.
+
 ## 24.11.0
 
 ### Minor Changes

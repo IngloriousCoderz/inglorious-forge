@@ -18,7 +18,7 @@ describe("handleAsync", () => {
         }),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers)
+      const asyncHandlers = handleAsync("dataFetch", handlers)
 
       const entity = {
         type: "DataFetcher",
@@ -31,19 +31,19 @@ describe("handleAsync", () => {
 
       const { entity: entity1, events: events1 } = trigger(
         entity,
-        asyncHandlers.fetchData,
+        asyncHandlers.dataFetch,
         { value: 10 },
         api,
       )
 
       expect(events1).toEqual([
         {
-          type: "#fetcher1:fetchDataRun",
+          type: "#fetcher1:dataFetchRun",
           payload: { payload: { value: 10 }, callId: expect.any(Number) },
         },
       ])
 
-      await asyncHandlers.fetchDataRun(
+      await asyncHandlers.dataFetchRun(
         entity1,
         { payload: { value: 10 }, callId: 1 },
         api,
@@ -51,17 +51,17 @@ describe("handleAsync", () => {
 
       expect(handlers.run).toHaveBeenCalledWith({ value: 10 }, api)
       expect(api.getEvents()).toContainEqual({
-        type: "#fetcher1:fetchDataSuccess",
+        type: "#fetcher1:dataFetchSuccess",
         payload: { result: { data: 20 }, callId: 1 },
       })
       expect(api.getEvents()).toContainEqual({
-        type: "#fetcher1:fetchDataFinally",
+        type: "#fetcher1:dataFetchFinally",
         payload: { callId: 1 },
       })
 
       const { entity: entity2 } = trigger(
         entity1,
-        asyncHandlers.fetchDataSuccess,
+        asyncHandlers.dataFetchSuccess,
         { result: { data: 20 }, callId: 1 },
         api,
       )
@@ -70,7 +70,7 @@ describe("handleAsync", () => {
 
       const { entity: entity3 } = trigger(
         entity2,
-        asyncHandlers.fetchDataFinally,
+        asyncHandlers.dataFetchFinally,
         { callId: 1 },
         api,
       )
@@ -93,7 +93,7 @@ describe("handleAsync", () => {
         }),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers)
+      const asyncHandlers = handleAsync("dataFetch", handlers)
 
       const entity = {
         type: "DataFetcher",
@@ -104,20 +104,20 @@ describe("handleAsync", () => {
 
       const api = createMockApi({ fetcher1: entity })
 
-      await asyncHandlers.fetchDataRun(entity, { payload: {}, callId: 1 }, api)
+      await asyncHandlers.dataFetchRun(entity, { payload: {}, callId: 1 }, api)
 
       expect(api.getEvents()).toContainEqual({
-        type: "#fetcher1:fetchDataError",
+        type: "#fetcher1:dataFetchError",
         payload: { error: testError, callId: 1 },
       })
       expect(api.getEvents()).toContainEqual({
-        type: "#fetcher1:fetchDataFinally",
+        type: "#fetcher1:dataFetchFinally",
         payload: { callId: 1 },
       })
 
       const { entity: entity1 } = trigger(
         entity,
-        asyncHandlers.fetchDataError,
+        asyncHandlers.dataFetchError,
         { error: testError, callId: 1 },
         api,
       )
@@ -126,7 +126,7 @@ describe("handleAsync", () => {
 
       const { entity: entity2 } = trigger(
         entity1,
-        asyncHandlers.fetchDataFinally,
+        asyncHandlers.dataFetchFinally,
         { callId: 1 },
         api,
       )
@@ -148,7 +148,7 @@ describe("handleAsync", () => {
         }),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers)
+      const asyncHandlers = handleAsync("dataFetch", handlers)
 
       const entity = {
         type: "DataFetcher",
@@ -161,18 +161,18 @@ describe("handleAsync", () => {
 
       const { events } = trigger(
         entity,
-        asyncHandlers.fetchData,
+        asyncHandlers.dataFetch,
         { id: 123 },
         api,
       )
 
       expect(events).toEqual([
         {
-          type: "#fetcher1:fetchDataStart",
+          type: "#fetcher1:dataFetchStart",
           payload: { payload: { id: 123 }, callId: expect.any(Number) },
         },
         {
-          type: "#fetcher1:fetchDataRun",
+          type: "#fetcher1:dataFetchRun",
           payload: { payload: { id: 123 }, callId: expect.any(Number) },
         },
       ])
@@ -180,7 +180,7 @@ describe("handleAsync", () => {
       const startApi = createMockApi({ fetcher1: entity })
       const { entity: entity1 } = trigger(
         entity,
-        asyncHandlers.fetchDataStart,
+        asyncHandlers.dataFetchStart,
         { payload: { id: 123 }, callId: 1 },
         startApi,
       )
@@ -193,9 +193,9 @@ describe("handleAsync", () => {
         run: vi.fn(async () => ({})),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers)
+      const asyncHandlers = handleAsync("dataFetch", handlers)
 
-      expect(asyncHandlers.fetchDataStart).toBeUndefined()
+      expect(asyncHandlers.dataFetchStart).toBeUndefined()
     })
   })
 
@@ -205,15 +205,15 @@ describe("handleAsync", () => {
         run: vi.fn(async () => ({ data: "test" })),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers)
+      const asyncHandlers = handleAsync("dataFetch", handlers)
 
       const entity = { type: "DataFetcher", id: "fetcher1" }
       const api = createMockApi({ fetcher1: entity })
 
-      trigger(entity, asyncHandlers.fetchData, {}, api)
+      trigger(entity, asyncHandlers.dataFetch, {}, api)
 
       expect(api.getEvents()).toContainEqual({
-        type: "#fetcher1:fetchDataRun",
+        type: "#fetcher1:dataFetchRun",
         payload: { payload: {}, callId: expect.any(Number) },
       })
     })
@@ -223,17 +223,17 @@ describe("handleAsync", () => {
         run: vi.fn(async () => ({ data: "test" })),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers, {
+      const asyncHandlers = handleAsync("dataFetch", handlers, {
         scope: "type",
       })
 
       const entity = { type: "DataFetcher", id: "fetcher1" }
       const api = createMockApi({ fetcher1: entity })
 
-      trigger(entity, asyncHandlers.fetchData, {}, api)
+      trigger(entity, asyncHandlers.dataFetch, {}, api)
 
       expect(api.getEvents()).toContainEqual({
-        type: "DataFetcher:fetchDataRun",
+        type: "DataFetcher:dataFetchRun",
         payload: { payload: {}, callId: expect.any(Number) },
       })
     })
@@ -243,17 +243,17 @@ describe("handleAsync", () => {
         run: vi.fn(async () => ({ data: "test" })),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers, {
+      const asyncHandlers = handleAsync("dataFetch", handlers, {
         scope: "global",
       })
 
       const entity = { type: "DataFetcher", id: "fetcher1" }
       const api = createMockApi({ fetcher1: entity })
 
-      trigger(entity, asyncHandlers.fetchData, {}, api)
+      trigger(entity, asyncHandlers.dataFetch, {}, api)
 
       expect(api.getEvents()).toContainEqual({
-        type: "fetchDataRun",
+        type: "dataFetchRun",
         payload: { payload: {}, callId: expect.any(Number) },
       })
     })
@@ -268,16 +268,16 @@ describe("handleAsync", () => {
         }),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers)
+      const asyncHandlers = handleAsync("dataFetch", handlers)
 
       const entity = { type: "DataFetcher", id: "fetcher1", value: 0 }
       const api = createMockApi({ fetcher1: entity })
 
-      await asyncHandlers.fetchDataRun(entity, { payload: {}, callId: 1 }, api)
+      await asyncHandlers.dataFetchRun(entity, { payload: {}, callId: 1 }, api)
 
       expect(handlers.run).toHaveBeenCalled()
       expect(api.getEvents()).toContainEqual({
-        type: "#fetcher1:fetchDataSuccess",
+        type: "#fetcher1:dataFetchSuccess",
         payload: { result: { value: 42 }, callId: 1 },
       })
     })
@@ -287,15 +287,15 @@ describe("handleAsync", () => {
         run: vi.fn(async () => ({ value: 42 })),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers)
+      const asyncHandlers = handleAsync("dataFetch", handlers)
 
       const entity = { type: "DataFetcher", id: "fetcher1" }
       const api = createMockApi({ fetcher1: entity })
 
-      await asyncHandlers.fetchDataRun(entity, { payload: {}, callId: 1 }, api)
+      await asyncHandlers.dataFetchRun(entity, { payload: {}, callId: 1 }, api)
 
       expect(handlers.run).toHaveBeenCalled()
-      expect(asyncHandlers.fetchDataSuccess).toBeDefined()
+      expect(asyncHandlers.dataFetchSuccess).toBeDefined()
     })
 
     it("should not call success handler when not provided", async () => {
@@ -306,7 +306,7 @@ describe("handleAsync", () => {
         }),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers)
+      const asyncHandlers = handleAsync("dataFetch", handlers)
 
       const entity = {
         type: "DataFetcher",
@@ -315,11 +315,11 @@ describe("handleAsync", () => {
       }
       const api = createMockApi({ fetcher1: entity })
 
-      await asyncHandlers.fetchDataRun(entity, { payload: {}, callId: 1 }, api)
+      await asyncHandlers.dataFetchRun(entity, { payload: {}, callId: 1 }, api)
 
       const { entity: finalEntity } = trigger(
         entity,
-        asyncHandlers.fetchDataFinally,
+        asyncHandlers.dataFetchFinally,
         { callId: 1 },
         api,
       )
@@ -362,7 +362,7 @@ describe("handleAsync", () => {
         },
       }
 
-      const asyncHandlers = handleAsync("fetchTodos", handlers)
+      const asyncHandlers = handleAsync("todosFetch", handlers)
 
       const entity = {
         type: "TodoList",
@@ -377,30 +377,30 @@ describe("handleAsync", () => {
 
       const { entity: entity1, events } = trigger(
         entity,
-        asyncHandlers.fetchTodos,
+        asyncHandlers.todosFetch,
         {},
         api,
       )
 
       expect(events).toContainEqual({
-        type: "#todos1:fetchTodosStart",
+        type: "#todos1:todosFetchStart",
         payload: { payload: {}, callId: expect.any(Number) },
       })
       expect(events).toContainEqual({
-        type: "#todos1:fetchTodosRun",
+        type: "#todos1:todosFetchRun",
         payload: { payload: {}, callId: expect.any(Number) },
       })
 
       const { entity: entity2 } = trigger(
         entity1,
-        asyncHandlers.fetchTodosStart,
+        asyncHandlers.todosFetchStart,
         { payload: {}, callId: 1 },
         api,
       )
 
       expect(entity2.status).toBe("loading")
 
-      await asyncHandlers.fetchTodosRun(
+      await asyncHandlers.todosFetchRun(
         entity2,
         { payload: {}, callId: 1 },
         api,
@@ -408,13 +408,13 @@ describe("handleAsync", () => {
 
       expect(globalThis.fetch).toHaveBeenCalledWith("/api/todos")
       expect(api.getEvents()).toContainEqual({
-        type: "#todos1:fetchTodosSuccess",
+        type: "#todos1:todosFetchSuccess",
         payload: { result: mockTodos, callId: 1 },
       })
 
       const { entity: entity3 } = trigger(
         entity2,
-        asyncHandlers.fetchTodosSuccess,
+        asyncHandlers.todosFetchSuccess,
         { result: mockTodos, callId: 1 },
         api,
       )
@@ -424,7 +424,7 @@ describe("handleAsync", () => {
 
       const { entity: entity4 } = trigger(
         entity3,
-        asyncHandlers.fetchTodosFinally,
+        asyncHandlers.todosFetchFinally,
         { callId: 1 },
         api,
       )
@@ -453,7 +453,7 @@ describe("handleAsync", () => {
         },
       }
 
-      const asyncHandlers = handleAsync("fetchTodos", handlers)
+      const asyncHandlers = handleAsync("todosFetch", handlers)
 
       const entity = {
         type: "TodoList",
@@ -464,10 +464,10 @@ describe("handleAsync", () => {
 
       const api = createMockApi({ todos1: entity })
 
-      await asyncHandlers.fetchTodosRun(entity, { payload: {}, callId: 1 }, api)
+      await asyncHandlers.todosFetchRun(entity, { payload: {}, callId: 1 }, api)
 
       expect(api.getEvents()).toContainEqual({
-        type: "#todos1:fetchTodosError",
+        type: "#todos1:todosFetchError",
         payload: {
           error: expect.objectContaining({ message: "Network error" }),
           callId: 1,
@@ -476,7 +476,7 @@ describe("handleAsync", () => {
 
       const { entity: errorEntity } = trigger(
         entity,
-        asyncHandlers.fetchTodosError,
+        asyncHandlers.todosFetchError,
         { error: new Error("Network error"), callId: 1 },
         api,
       )
@@ -496,7 +496,7 @@ describe("handleAsync", () => {
           entity.status = "idle"
         },
 
-        addTodo(entity, text) {
+        todoAdd(entity, text) {
           entity.todos.push({
             id: Date.now(),
             text,
@@ -504,7 +504,7 @@ describe("handleAsync", () => {
           })
         },
 
-        ...handleAsync("fetchTodos", {
+        ...handleAsync("todosFetch", {
           start: (entity) => {
             entity.status = "loading"
           },
@@ -523,15 +523,15 @@ describe("handleAsync", () => {
         }),
       }
 
-      expect(todoList.fetchTodos).toBeDefined()
-      expect(todoList.fetchTodosStart).toBeDefined()
-      expect(todoList.fetchTodosRun).toBeDefined()
-      expect(todoList.fetchTodosSuccess).toBeDefined()
-      expect(todoList.fetchTodosError).toBeDefined()
-      expect(todoList.fetchTodosFinally).toBeDefined()
+      expect(todoList.todosFetch).toBeDefined()
+      expect(todoList.todosFetchStart).toBeDefined()
+      expect(todoList.todosFetchRun).toBeDefined()
+      expect(todoList.todosFetchSuccess).toBeDefined()
+      expect(todoList.todosFetchError).toBeDefined()
+      expect(todoList.todosFetchFinally).toBeDefined()
 
       expect(todoList.init).toBeDefined()
-      expect(todoList.addTodo).toBeDefined()
+      expect(todoList.todoAdd).toBeDefined()
     })
   })
 
@@ -597,15 +597,15 @@ describe("handleAsync", () => {
         }),
       }
 
-      const asyncHandlers = handleAsync("fetchData", handlers)
+      const asyncHandlers = handleAsync("dataFetch", handlers)
 
       const entity = { type: "DataFetcher", id: "fetcher1" }
       const api = createMockApi({ fetcher1: entity })
 
-      await asyncHandlers.fetchDataRun(entity, { payload: {}, callId: 1 }, api)
+      await asyncHandlers.dataFetchRun(entity, { payload: {}, callId: 1 }, api)
 
       expect(api.getEvents()).toContainEqual({
-        type: "#fetcher1:fetchDataFinally",
+        type: "#fetcher1:dataFetchFinally",
         payload: { callId: 1 },
       })
     })

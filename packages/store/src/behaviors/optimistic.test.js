@@ -275,7 +275,7 @@ describe("optimistic", () => {
     const handlers = {
       run: vi.fn(async () => ({})),
       finally: vi.fn((entity, api) => {
-        api.notify("saveItemDone", entity.id)
+        api.notify("itemSaveDone", entity.id)
       }),
     }
 
@@ -294,7 +294,7 @@ describe("optimistic", () => {
     )
 
     expect(handlers.finally.mock.calls[0][1]).toBe(api)
-    expect(events).toEqual([{ type: "saveItemDone", payload: "items" }])
+    expect(events).toEqual([{ type: "itemSaveDone", payload: "items" }])
   })
 
   describe("overlapping calls", () => {
@@ -354,7 +354,7 @@ describe("optimistic", () => {
 
   it("should undo a failed call with rollback in place of the snapshot", () => {
     const asyncHandlers = optimistic(
-      handleAsync("addTodo", { run: async () => {} }),
+      handleAsync("todoAdd", { run: async () => {} }),
       (entity, todo) => ({ todos: [...entity.todos, todo] }),
       {
         rollback(entity, todo) {
@@ -372,9 +372,9 @@ describe("optimistic", () => {
       ).entity
     }
 
-    handle("addTodoStart", { payload: { id: "a" }, callId: 1 })
-    handle("addTodoStart", { payload: { id: "b" }, callId: 2 })
-    handle("addTodoError", { error: new Error("Failed"), callId: 1 })
+    handle("todoAddStart", { payload: { id: "a" }, callId: 1 })
+    handle("todoAddStart", { payload: { id: "b" }, callId: 2 })
+    handle("todoAddError", { error: new Error("Failed"), callId: 1 })
 
     expect(entity.todos).toEqual([{ id: "b" }])
   })

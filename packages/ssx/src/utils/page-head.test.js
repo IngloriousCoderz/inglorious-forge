@@ -6,7 +6,7 @@ import { syncPageHead } from "./page-head"
 describe("syncPageHead", () => {
   const Index = { render: () => "" }
   const About = {
-    setLocale(entity, locale) {
+    localeChange(entity, locale) {
       entity.locale = locale
     },
     render: () => "",
@@ -172,7 +172,7 @@ describe("syncPageHead", () => {
     const store = createTestStore("index", "/")
     syncPageHead(store, modules, site)
 
-    store.notify("#about:setLocale", "ar")
+    store.notify("#about:localeChange", "ar")
     navigate(store, "about", "/ar/about")
     expect(document.documentElement.dir).toBe("rtl")
 
@@ -184,7 +184,7 @@ describe("syncPageHead", () => {
     const store = createTestStore("index", "/")
     syncPageHead(store, modules, site)
 
-    store.notify("#about:setLocale", "it")
+    store.notify("#about:localeChange", "it")
     navigate(store, "about", "/it/about")
 
     expect(document.documentElement.lang).toBe("it")

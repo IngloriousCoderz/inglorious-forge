@@ -43,7 +43,7 @@ Set it on the entity, not on `image`. A collision shape may have its own `anchor
 
 ## Pause and quit
 
-- `api.notify(game.paused ? "resume" : "pause")`, reading `paused` from the `game` entity. `update` stops; other events flow; `updatesWhilePaused: true` on overlays.
+- `pause`/`resume`, or `pauseToggle` for one key or button (the `game` entity's own: it sends whichever is due, reading `paused`). `update` stops; other events flow; `updatesWhilePaused: true` on overlays.
 - A cutscene over a paused world: a state on the `game` entity (with `updatesWhilePaused: true`) whose `update` adds up `deltaTime`, and `phaseAt(phases, time)` from `animation/timeline.js` saying where it is: `phases` names each phase's seconds in order (`{ closeIn: 1, act: 2, pullBack: 1 }`), the answer is `{ name, progress, isDone }`; `durationOf(phases)` is the whole. Ease a phase's `progress` with a curve from utils `math/easing.js` (`easeInOutCubic`, `smoothstep`…) before `lerp`.
 - `quit` needs no handler (map `Escape: "quit"`); a state may define its own `quit` to override. The frame finishes, then the loop stops for good. Not sent over multiplayer.
 
@@ -126,10 +126,11 @@ Entities are for what is addressed one at a time (behaviours, events, collisions
 - `collisions: { hitbox: { shape: "rectangle" } }` or `solid: true` (a rectangle of `size`; never implied by `size`).
 - `findCollision(entity, api.getEntities(), group?)` from `@inglorious/engine/collision/detection.js`.
 
-## Dragging, recording, the address
+## Buttons, dragging, recording, the address
 
+- `button()` + `pressable()` (`behaviors/ui/button.js`): a button pressed by mouse or finger (give it `hitbox` and `touch` collisions); `pressable()` notifies its `event` with its `payload` (`{ type: "Button", event: "levelPlay", payload: 3 }`). Draw it with renderer-2d's `renderButton`.
 - `sceneDrag()` (`behaviors/input/scene-drag.js`), last in the type: a drag across the scene, mouse or first finger alike. It keeps `pointer` and `dragging` and calls the type's `sceneDrag(entity, { from, to }, api)` on each move, plus `sceneDragStart`/`sceneDragEnd` if defined.
-- `recorded(options)` (`behaviors/recorded.js`), last in the type: records an entity holding a deterministic simulation (seeded `createRng`, turned on fixed ticks) as how each run started and the input at each turn, saves it as JSON on `saveRecording` and plays it back on `replayLoad` (a dropped file: `onDroppedJSON` + `engine.notify`), notifying `replayStart`. The game says what its turn, state, start and input are through the options. With `storageKey` the session is also kept in local storage and carried on when the page opens again. The recorder underneath is `createRecorder`/`isSession` in `core/recorder.js`.
+- `recorded(options)` (`behaviors/recorded.js`), last in the type: records an entity holding a deterministic simulation (seeded `createRng`, turned on fixed ticks) as how each run started and the input at each turn, saves it as JSON on `recordingSave` and plays it back on `replayLoad` (a dropped file: `onDroppedJSON` + `engine.notify`), notifying `replayStart`. The game says what its turn, state, start and input are through the options. With `storageKey` the session is also kept in local storage and carried on when the page opens again. The recorder underneath is `createRecorder`/`isSession` in `core/recorder.js`.
 - `core/address.js` keeps what is being played in the page's address so a reload keeps it: `pageInAddress`, `choiceInAddress(name, choices, fallback)`, `countInAddress(name, fallback)` read it; `noteInAddress`/`notePageInAddress` write it with `replaceState`, leaving a page served from a file alone.
 
 ## Systems

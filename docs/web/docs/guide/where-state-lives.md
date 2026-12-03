@@ -71,9 +71,9 @@ html`<div
   @pointerup=${(event) => {
     const gesture = gestures.get(event.currentTarget)
     gestures.delete(event.currentTarget)
-    api.notify(`#${entity.id}:moved`, event.clientX - gesture.startX)
+    api.notify(`#${entity.id}:dragEnd`, event.clientX - gesture.startX)
   }}
 ></div>`
 ```
 
-The store sees one event, `moved`, rather than every pixel on the way.
+The store sees one event, `dragEnd`, rather than every pixel on the way.

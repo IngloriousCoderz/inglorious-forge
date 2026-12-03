@@ -48,19 +48,22 @@ function release(entity, id) {
 }
 
 /**
- * What a button is for: notifies its `action` when it is pressed. A behaviour next to
- * `button()`, which only knows how a button looks.
+ * What a button is for: notifies its `event`, with its `payload` if it has one, when
+ * it is pressed. A behaviour next to `button()`, which only knows how a button looks.
+ * The payload lets buttons that differ by one value share an event: a level picker's
+ * buttons all notify `levelPlay`, each with its own level.
  *
  * @example
  * ```js
  * types: { Button: [button(), pressable(), { render: renderButton }] }
- * entities: { pause: { type: "Button", action: "togglePause", label: "Pause" } }
+ * entities: { pause: { type: "Button", event: "pauseToggle", label: "Pause" } }
  * ```
  */
 export function pressable() {
   return {
     stateChange(entity, { entityId, to }, api) {
-      if (entityId === entity.id && to === "pressed") api.notify(entity.action)
+      if (entityId === entity.id && to === "pressed")
+        api.notify(entity.event, entity.payload)
     },
   }
 }

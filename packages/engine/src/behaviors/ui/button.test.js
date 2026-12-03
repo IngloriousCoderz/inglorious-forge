@@ -92,7 +92,7 @@ describe("a button", () => {
 })
 
 describe("a pressable button", () => {
-  test("notifies its action when pressed, and only then", () => {
+  test("notifies its event when pressed, and only then", () => {
     const game = createGame({
       types: {
         Button: [button(), pressable()],
@@ -107,7 +107,7 @@ describe("a pressable button", () => {
       },
       entities: {
         game: { type: "Game", size: [800, 600] },
-        one: { type: "Button", action: "bump" },
+        one: { type: "Button", event: "bump" },
         counter: { type: "Counter" },
       },
     })
@@ -116,5 +116,29 @@ describe("a pressable button", () => {
     game.notify("entityRelease", "one").step()
 
     expect(game.entity("counter").count).toBe(1)
+  })
+  test("carries its payload", () => {
+    const game = createGame({
+      types: {
+        Button: [button(), pressable()],
+        Counter: {
+          create(entity) {
+            entity.count = 0
+          },
+          bump(entity, by) {
+            entity.count += by
+          },
+        },
+      },
+      entities: {
+        game: { type: "Game", size: [800, 600] },
+        three: { type: "Button", event: "bump", payload: 3 },
+        counter: { type: "Counter" },
+      },
+    })
+
+    game.notify("entityPress", "three").step()
+
+    expect(game.entity("counter").count).toBe(3)
   })
 })

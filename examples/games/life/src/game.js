@@ -15,13 +15,7 @@ import {
   SCREEN_HEIGHT,
   SCREEN_WIDTH,
 } from "./constants.js"
-import {
-  buttonType,
-  pausable,
-  readouts,
-  readoutType,
-  sliderType,
-} from "./ui/index.js"
+import { buttonType, readouts, readoutType, sliderType } from "./ui/index.js"
 
 const Board = {}
 
@@ -77,7 +71,6 @@ export function createLifeGame({
     ],
 
     types: {
-      Game: [pausable()],
       Board,
       Mouse: [{ render: renderSystemCursor }, mouse(), hover()],
       Fps: [{ render: renderFps }, fps()],
@@ -136,8 +129,8 @@ export function createLifeGame({
  */
 function controls(sliders) {
   const buttons = {
-    pause: { label: "Pause", action: "togglePause" },
-    reset: { label: "Reset", action: "reset" },
+    pause: { label: "Pause", event: "pauseToggle" },
+    reset: { label: "Reset", event: "reset" },
   }
 
   const buttonZ =
@@ -169,11 +162,11 @@ function controls(sliders) {
     ),
 
     ...Object.fromEntries(
-      Object.entries(buttons).map(([id, { action, label }], index) => [
+      Object.entries(buttons).map(([id, { event, label }], index) => [
         id,
         {
           type: "Button",
-          action,
+          event,
           label,
           position: [
             PANEL_CENTER + (index - 0.5) * (BUTTON_WIDTH + 20),

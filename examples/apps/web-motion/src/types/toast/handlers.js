@@ -3,5 +3,5 @@ export function dismiss(entity, _payload, api) {
     return
   }
 
-  api.notify(`#${entity.id}:removeWithMotion`, "exit")
+  api.notify(`#${entity.id}:motionRemove`, "exit")
 }

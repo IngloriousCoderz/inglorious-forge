@@ -90,7 +90,7 @@ const Counter = {
 
 <input
   value={entity.name}
-  onInput={(e) => api.notify('#form:setName', e.target.value)}
+  onInput={(e) => api.notify('#form:nameChange', e.target.value)}
 />
 ```
 

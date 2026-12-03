@@ -74,13 +74,13 @@ Everything happens through **events**:
 
 ```javascript
 // Broadcast to all handlers
-store.notify("taskCompleted", "task123")
+store.notify("taskComplete", "task123")
 
 // Target specific entity
-store.notify("#work:taskCompleted", "task123")
+store.notify("#work:taskComplete", "task123")
 
 // Target specific type
-store.notify("Stats:taskCompleted", "task123")
+store.notify("Stats:taskComplete", "task123")
 
 // All updates are queued and predictable
 ```
@@ -233,7 +233,7 @@ System = Logic (Physics, Collision, Rendering)
 
 ```javascript
 Entity = Instance of a type (todoList, user, settings)
-Behavior = Logic (addTodo, setTheme, login)
+Behavior = Logic (todoAdd, themeSet, userLogin)
 System = Global logic (cleanup, analytics, validation)
 ```
 

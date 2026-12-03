@@ -12,7 +12,7 @@ const DEFAULT_LAYOUT_ID_KEY = "motionLayoutId"
  *
  * - Tracks lifecycle classes on the host element: start, active, end.
  * - Animates on variant change.
- * - Provides `motionVariantChange` and `removeWithMotion` event handlers.
+ * - Provides `motionVariantChange` and `motionRemove` event handlers.
  *
  * @param {Object} config
  * @param {Object.<string, {frames?: Keyframe[] | PropertyIndexedKeyframes, keyframes?: Keyframe[] | PropertyIndexedKeyframes, options?: KeyframeAnimationOptions}>} config.variants
@@ -77,7 +77,7 @@ export function withMotion({
           if (!variants[targetExitVariant]) {
             warnOnce(
               `missing-exit-variant:${classPrefix}:${targetExitVariant}`,
-              `removeWithMotion requested variant '${targetExitVariant}' but it is not defined. Falling back to immediate remove.`,
+              `motionRemove requested variant '${targetExitVariant}' but it is not defined. Falling back to immediate remove.`,
             )
             runtime.cleanupController(entityId)
             if (api.getEntity(entityId)) {
@@ -107,9 +107,7 @@ export function withMotion({
         entity.motionVariant = variant
       },
 
-      removeWithMotion: runRemoveWithMotion,
-
-      requestRemove: runRemoveWithMotion,
+      motionRemove: runRemoveWithMotion,
 
       render(entity, api) {
         const controller = runtime.ensureController(entity.id)

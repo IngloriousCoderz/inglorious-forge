@@ -8,7 +8,7 @@ description: Stable and experimental areas in @inglorious/motion.
 ## Stable
 
 - Variant lifecycle via `motionVariantChange`
-- Exit orchestration via `removeWithMotion`
+- Exit orchestration via `motionRemove`
 - Host phase classes (`--start`, `--active`, `--end`, `--variant-*`)
 - Presence `mode: "wait"` queue semantics
 

@@ -49,6 +49,7 @@ test("it should compose a game type with the built-in game behavior", () => {
     "birdHit",
     "keyboardKeyUp",
     "pause",
+    "pauseToggle",
     "quit",
     "resume",
   ])
@@ -65,6 +66,7 @@ test("it should compose a game type declared as a decorator", () => {
     "create",
     "keyboardKeyUp",
     "pause",
+    "pauseToggle",
     "quit",
     "resume",
   ])

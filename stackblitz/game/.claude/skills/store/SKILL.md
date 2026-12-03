@@ -36,7 +36,7 @@ Store: `notify`, `dispatch`, `getState`, `setState` (bypasses handlers), `update
 
 - Handlers get `(entity, payload, api)` and may mutate `entity` (Mutative).
 - Targets: `"event"` (all), `"Type:event"`, `"#id:event"`, `"Type#id:event"`.
-- Name handlers as events, not commands: `overlaysClose`, not `closeOverlays`. No `handle` prefix; base-verb tense.
+- Name handlers as events, not commands: `overlaysClose`, not `closeOverlays` (the rule: [forge-best-practices](../forge-best-practices/SKILL.md), Naming).
 - Broadcasts name the subject (`playerShoot`); scoped events stay bare (`#form1:submit`). Don't scope to rescue a vague name. Engine broadcasts by default, web scopes.
 - Never notify a handler's own name (infinite loop).
 - Payloads carry the least available: `remove` an id, `add` the entity; nothing derivable from the store.
@@ -63,16 +63,16 @@ import { optimistic } from "@inglorious/store/optimistic";
 
 const Todos = {
   create(entity) { entity.status = "idle"; },
-  ...handleRequest("fetchTodos", {
+  ...handleRequest("todosFetch", {
     async run(payload, api) { return (await fetch("/api/todos")).json(); },
     success(entity, todos) { entity.todos = todos; },
   }, { toError: (error) => errorKey(error) }),
 };
 ```
 
-- Prefer `handleRequest`: `status` `"loading"` → `"success"`/`"error"`, `error` cleared on start and set to `toError(error)` (default the message), latest call only (an answer from a replaced call is dropped). `error(entity, value)` runs after the field is set and may override it. Options: `status`/`error` field names (several requests per entity), `toError`, `isLatestOnly: false` (every call counts). Debounce with `[Type, withDebounce(300, ["fetchTodos"])]` from web.
+- Prefer `handleRequest`: `status` `"loading"` → `"success"`/`"error"`, `error` cleared on start and set to `toError(error)` (default the message), latest call only (an answer from a replaced call is dropped). `error(entity, value)` runs after the field is set and may override it. Options: `status`/`error` field names (several requests per entity), `toError`, `isLatestOnly: false` (every call counts). Debounce with `[Type, withDebounce(300, ["todosFetch"])]` from web.
 - `handleAsync` is the lower level, same events, no status, every answer kept: background saves, failures only logged, checks that keep their last answer. `scope` (both helpers): `"entity"` (default, `#id:event`), `"type"` (`Type:event`), `"global"` (`event`, common in games).
-- Generates `fetchTodos`, `fetchTodosStart` (always for `handleRequest`, else only if given), `Run`, `Success`, `Error`, `Finally`. `run` gets `(payload, api)`, not the entity.
+- Generates `todosFetch`, `todosFetchStart` (always for `handleRequest`, else only if given), `Run`, `Success`, `Error`, `Finally`. `run` gets `(payload, api)`, not the entity.
 - `optimistic(handleRequest(...) or handleAsync(...), patch, { rollback })`: patch (object or function) applied on start, rolled back on error per call. Events carry `callId`.
 
 ## Storage

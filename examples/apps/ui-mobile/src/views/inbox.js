@@ -42,7 +42,7 @@ export const Inbox = {
     entity.menuFor = null
   },
 
-  toggleUnread(entity, id) {
+  unreadToggle(entity, id) {
     const message = entity.messages.find((message) => message.id === id)
     message.isUnread = !message.isUnread
   },
@@ -142,7 +142,7 @@ export const Inbox = {
               {
                 label: menuMessage.isUnread ? "Mark as read" : "Mark as unread",
                 onClick: () =>
-                  api.notify("#inbox:toggleUnread", menuMessage.id),
+                  api.notify("#inbox:unreadToggle", menuMessage.id),
               },
               {
                 label: "Delete",

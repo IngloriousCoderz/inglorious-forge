@@ -47,14 +47,14 @@ interface AppState extends EntitiesState<AppEntity> {
 
 type AppApi = Api<AppEntity, AppState>
 
-declare function fetchTodos(userId: string): Promise<Todo[]>
+declare function todosFetch(userId: string): Promise<Todo[]>
 
 export const TodoList = {
   ...handleAsync("load", {
     start(entity) {
       entity.isLoading = true
     },
-    run: (userId: string) => fetchTodos(userId),
+    run: (userId: string) => todosFetch(userId),
     success(entity, todos, api) {
       entity.todos = todos.map((todo) => ({
         ...todo,
@@ -120,7 +120,7 @@ export const User: UserType = {
 }
 
 export const explicit = handleAsync<TodoListEntity, void, Todo[]>("refresh", {
-  run: () => fetchTodos("me"),
+  run: () => todosFetch("me"),
   success(entity, todos) {
     entity.todos = todos
   },
@@ -165,7 +165,7 @@ TodoList.loadError(todoList, { error: new Error("x") }, api)
 
 export const wrongResult = {
   ...handleAsync("load", {
-    run: () => fetchTodos("me"),
+    run: () => todosFetch("me"),
     success(entity, todos) {
       // @ts-expect-error: todos is a Todo[]
       entity.error = todos
@@ -175,7 +175,7 @@ export const wrongResult = {
 
 export const untypedApi = {
   ...handleAsync("load", {
-    run: () => fetchTodos("me"),
+    run: () => todosFetch("me"),
     success(_entity, _todos, api) {
       // @ts-expect-error: UserEntity has no `nope`
       api.getEntity("user")?.nope
@@ -222,7 +222,7 @@ export const Search = {
   ...handleRequest(
     "find",
     {
-      run: (query: string) => fetchTodos(query),
+      run: (query: string) => todosFetch(query),
       success(entity, todos) {
         entity.todos = todos
       },

@@ -29,7 +29,7 @@ export function tick(entity) {
  * Shuffles rows to showcase incremental row updates.
  * @param {GridDemoEntity} entity
  */
-export function shuffleRows(entity) {
+export function rowsShuffle(entity) {
   const nextRows = [...entity.rowData]
   for (let i = nextRows.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1))
@@ -44,7 +44,7 @@ export function shuffleRows(entity) {
  * Applies a simple price/rating mutation used by demo controls.
  * @param {GridDemoEntity} entity
  */
-export function bumpPrices(entity) {
+export function pricesBump(entity) {
   entity.rowData = entity.rowData.map((row) => ({
     ...row,
     price: typeof row.price === "number" ? row.price + PRICE_BUMP : row.price,
@@ -59,7 +59,7 @@ export function bumpPrices(entity) {
  * Appends a synthetic row based on the last row shape.
  * @param {GridDemoEntity} entity
  */
-export function addRow(entity) {
+export function rowAdd(entity) {
   const idField = entity.rowIdField || "id"
   const nextId = entity.rowData.length + 1
   const previousRow = entity.rowData.at(-1) || {}

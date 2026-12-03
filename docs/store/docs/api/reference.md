@@ -65,7 +65,7 @@ Array of handlers that receive every entity at once, `(entities, payload, api)`,
 ```javascript
 const systems = [
   {
-    taskCompleted(entities, taskId, api) {
+    taskComplete(entities, taskId, api) {
       entities.stats.completed++
     },
   },
@@ -149,8 +149,8 @@ const store = createStore({
 })
 
 // Multiple events, single update
-store.notify("playerMoved", { x: 100, y: 50 })
-store.notify("enemyAttacked", { damage: 10 })
+store.notify("playerMove", { x: 100, y: 50 })
+store.notify("enemyAttack", { damage: 10 })
 store.update() // Subscribers notified once
 ```
 
@@ -211,7 +211,7 @@ Trigger an event. All entities with a handler for that event will process it.
 
 ```javascript
 // Broadcast to all entities
-store.notify("taskCompleted", "task123")
+store.notify("taskComplete", "task123")
 
 // Targeted notifications
 store.notify("#entityId:eventName", payload) // Specific entity
@@ -294,7 +294,7 @@ Event handlers receive three arguments:
 const types = {
   TodoList: {
     // Handler with all three arguments
-    addTodo(entity, payload, api) {
+    todoAdd(entity, payload, api) {
       // entity: the entity being updated (mutate freely)
       // payload: data passed to notify()
       // api: store methods
@@ -326,10 +326,10 @@ toggle(entity, id) {
 The data passed with the event:
 
 ```javascript
-store.notify("addTodo", "Buy milk")
+store.notify("todoAdd", "Buy milk")
 // Handler receives "Buy milk" as payload
 
-addTodo(entity, payload) {
+todoAdd(entity, payload) {
   entity.todos.push({ text: payload, done: false })
 }
 ```
@@ -634,7 +634,7 @@ import { handleAsync } from "@inglorious/store/async"
 
 const types = {
   TodoList: {
-    ...handleAsync("fetchTodos", {
+    ...handleAsync("todosFetch", {
       // run receives the payload, not the entity; what it returns goes to success
       async run(userId) {
         const response = await fetch(`/api/users/${userId}/todos`)
@@ -655,7 +655,7 @@ const types = {
   },
 }
 
-store.notify("fetchTodos", userId)
+store.notify("todosFetch", userId)
 ```
 
 Think of the flow like a newspaper article:
@@ -668,12 +668,12 @@ Think of the flow like a newspaper article:
 
 Generated events:
 
-- `fetchTodos` - Trigger the async operation
-- `fetchTodosStart` - Start handler fires (only when `start` is given)
-- `fetchTodosRun` - The async function runs
-- `fetchTodosSuccess` - Success handler fires
-- `fetchTodosError` - Error handler fires
-- `fetchTodosFinally` - Always fires (optional)
+- `todosFetch` - Trigger the async operation
+- `todosFetchStart` - Start handler fires (only when `start` is given)
+- `todosFetchRun` - The async function runs
+- `todosFetchSuccess` - Success handler fires
+- `todosFetchError` - Error handler fires
+- `todosFetchFinally` - Always fires (optional)
 
 Every event of one call carries its `callId`: `Start` and `Run` get `{ payload, callId }`, `Success` `{ result, callId }`, `Error` `{ error, callId }` and `Finally` `{ callId }`. The handlers you pass still receive the payload, result or error alone.
 
@@ -683,7 +683,7 @@ Every event of one call carries its `callId`: `Start` and `Run` get `{ payload, 
 
 ```typescript
 export const TodoList = {
-  ...handleAsync("fetchTodos", {
+  ...handleAsync("todosFetch", {
     run: (userId: string) => fetchTodos(userId),
     success(entity, todos, api) {
       entity.todos = todos
@@ -691,7 +691,7 @@ export const TodoList = {
   }),
 } satisfies EntityType<TodoListEntity, AppApi>
 
-TodoList.fetchTodosSuccess // typed; a misspelled event is an error
+TodoList.todosFetchSuccess // typed; a misspelled event is an error
 ```
 
 To declare a type with a `type` alias, `AsyncEvents` lists the generated events in one go: the event name, then the entity, the payload, the result and the api:
@@ -701,7 +701,7 @@ import { type AsyncEvents, handleAsync } from "@inglorious/store/async"
 
 type TodoListType = {
   render: (entity: TodoListEntity, api: AppApi) => TemplateResult
-} & AsyncEvents<"fetchTodos", TodoListEntity, string, Todo[], AppApi>
+} & AsyncEvents<"todosFetch", TodoListEntity, string, Todo[], AppApi>
 ```
 
 `optimistic` keeps the events' names and types. Explicit type arguments, `handleAsync<TodoListEntity, string, Todo[]>(...)`, still work, but the event names are then plain strings.
@@ -753,13 +753,13 @@ Each call keeps its own snapshot, so calls can overlap. Pass `{ rollback(entity,
 
 ```typescript
 handleAsync(
-  "fetchTodos",
+  "todosFetch",
   {/* handlers */},
   {
     scope: "entity", // "entity" | "type" | "global"
-    // "entity": #entityId:fetchTodosSuccess
-    // "type": TodoList:fetchTodosSuccess
-    // "global": fetchTodosSuccess
+    // "entity": #entityId:todosFetchSuccess
+    // "type": TodoList:todosFetchSuccess
+    // "global": todosFetchSuccess
   },
 )
 ```
@@ -837,10 +837,10 @@ Both work, but `notify()` is the preferred API:
 
 ```javascript
 // Preferred: cleaner and more explicit
-store.notify("addTodo", text)
+store.notify("todoAdd", text)
 
 // Still works: Redux-compatible
-store.dispatch({ type: "addTodo", payload: text })
+store.dispatch({ type: "todoAdd", payload: text })
 ```
 
 ## React Integration
@@ -866,7 +866,7 @@ function TodoList() {
   const dispatch = useDispatch()
 
   return (
-    <button onClick={() => dispatch({ type: "addTodo", payload: "..." })}>
+    <button onClick={() => dispatch({ type: "todoAdd", payload: "..." })}>
       Add
     </button>
   )
@@ -884,7 +884,7 @@ function TodoList() {
   const todos = useSelector((state) => state.workTodos.todos)
   const notify = useNotify()
 
-  return <button onClick={() => notify("addTodo", "...")}>Add</button>
+  return <button onClick={() => notify("todoAdd", "...")}>Add</button>
 }
 ```
 
@@ -920,12 +920,12 @@ type TodoApi = Api<TodoListEntity, TodoState>
 
 // The events and their payloads. Use `type`: an interface does not fit `types`.
 type TodoListType = {
-  addTodo: (entity: TodoListEntity, text: string) => void
+  todoAdd: (entity: TodoListEntity, text: string) => void
   toggle: (entity: TodoListEntity, id: number) => void
 }
 
 const TodoList: TodoListType = {
-  addTodo(entity, text) {
+  todoAdd(entity, text) {
     entity.todos.push({ id: Date.now(), text, done: false })
   },
   toggle(entity, id) {
@@ -943,14 +943,14 @@ const store = createStore<TodoListEntity, TodoState>({
 })
 ```
 
-- A misspelled or missing handler is an error, and so is a wrong payload: `TodoList.addTodo(todos, 42)`.
+- A misspelled or missing handler is an error, and so is a wrong payload: `TodoList.todoAdd(todos, 42)`.
 - As a shorthand, write `const TodoList = { ... } satisfies EntityType<TodoListEntity, TodoApi>`: it infers the entity and the api, but neither lists the events nor types payloads you do not annotate.
 - Every entity field is declared: `BaseEntity` holds only `type`, `id` and `updatesWhilePaused`, so a misspelled field is an error.
 - `api.getEntity("workTodos")` gives a `TodoListEntity`; an unknown id gives the union.
 - A name no entity has, such as a page, takes any type. A type can be an array of behaviors: `Live: [Chart, withRealtime]`.
 - An entity drawn by a library type extends its entity interface: `interface AppRouterEntity extends RouterEntity { type: "Router" }`.
-- `trigger(entity, TodoList.addTodo, "Write docs")` from `@inglorious/store/test` checks the payload and returns the updated entity.
-- `Api<TodoListEntity, TodoState, EventsOf<TodoListType>>` checks what `notify` sends: the event's name, after any target (`` `#${entity.id}:addTodo` ``), and its payload. The store's own events are always allowed. `createStore` takes the same third type argument.
+- `trigger(entity, TodoList.todoAdd, "Write docs")` from `@inglorious/store/test` checks the payload and returns the updated entity.
+- `Api<TodoListEntity, TodoState, EventsOf<TodoListType>>` checks what `notify` sends: the event's name, after any target (`` `#${entity.id}:todoAdd` ``), and its payload. The store's own events are always allowed. `createStore` takes the same third type argument.
 - `defineType<TodoListEntity, TodoApi>()({ ... })` checks each member by its name, so a template's sub-renderers can take props: `render(props, api)` takes the entity as its props, a sub-renderer `renderX(props, ownProps, api)` keeps the types it declares, and the rest are handlers.
 
 ## RTK Migration Utilities
@@ -962,7 +962,7 @@ Inglorious Store provides utilities to help migrate from Redux Toolkit:
 ```typescript
 import { convertAsyncThunk } from "@inglorious/store/migration/rtk"
 
-const handlers = convertAsyncThunk("fetchTodos", fetchTodosAsync, {
+const handlers = convertAsyncThunk("todosFetch", fetchTodosAsync, {
   onPending: (entity) => (entity.loading = true),
   onRejected: (entity, error) => (entity.error = error),
   onFulfilled: (entity, data) => (entity.todos = data),

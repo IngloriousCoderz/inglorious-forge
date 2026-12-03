@@ -29,11 +29,11 @@ export const store = createStore({
         entity.renderCount++
       },
 
-      toggleMdSwitch(entity) {
+      mdSwitchToggle(entity) {
         entity.mdSwitchChecked = !entity.mdSwitchChecked
       },
 
-      toggleSlSwitch(entity) {
+      slSwitchToggle(entity) {
         entity.slSwitchChecked = !entity.slSwitchChecked
       },
 
@@ -81,7 +81,7 @@ export const store = createStore({
                 <md-switch
                   ${ref(createInstanceRef("mdSwitch"))}
                   ?selected=${entity.mdSwitchChecked}
-                  @click=${() => api.notify("toggleMdSwitch")}
+                  @click=${() => api.notify("mdSwitchToggle")}
                 ></md-switch>
               </div>
               <p>
@@ -116,7 +116,7 @@ export const store = createStore({
                 <sl-switch
                   ${ref(createInstanceRef("slSwitch"))}
                   ?checked=${entity.slSwitchChecked}
-                  @sl-change=${() => api.notify("toggleSlSwitch")}
+                  @sl-change=${() => api.notify("slSwitchToggle")}
                 ></sl-switch>
               </div>
               <p>

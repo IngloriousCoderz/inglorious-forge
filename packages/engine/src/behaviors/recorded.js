@@ -40,7 +40,7 @@ const storedAt = new Map()
  *   new seed); the one before ends where it was. Ignored while replaying, so a replay
  *   is not knocked off its runs. `create` always starts one.
  *
- * It handles `saveRecording` (the session so far, downloaded as a JSON file),
+ * It handles `recordingSave` (the session so far, downloaded as a JSON file),
  * `replayLoad` (a session to play back, typically a file dropped on the page: see
  * `onDroppedJSON` and `engine.notify`; on success it notifies `replayStart`, for the
  * game to leave its menus) and `replayStop`. While replaying, `entity.replay` is
@@ -188,8 +188,8 @@ export function recorded({
         else entity.replay = { ...recorder.progress(), over: true }
       },
 
-      saveRecording(entity, payload, api) {
-        type.saveRecording?.(entity, payload, api)
+      recordingSave(entity, payload, api) {
+        type.recordingSave?.(entity, payload, api)
         const session = recorderOf(entity).session(
           turn(entity) ?? NO_TURNS,
           state(entity),

@@ -52,11 +52,9 @@ function withMotion(config?: WithMotionConfig): (type: object) => object
 - `motionVariantChange(entity, variant)`
   - Sets `entity.motionVariant`
   - Triggers variant animation on render cycle
-- `removeWithMotion(entity, payload, api)`
+- `motionRemove(entity, payload, api)`
   - Plays the configured exit variant
   - Notifies `remove` after animation finishes
-- `requestRemove(entity, payload, api)`
-  - Backward-compatible alias of `removeWithMotion`
 
 `payload` for remove handlers:
 

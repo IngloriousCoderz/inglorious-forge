@@ -16,13 +16,13 @@ export const Board = {
     entity.children ??= []
   },
 
-  addChild(entity, kind, api) {
+  childAdd(entity, kind, api) {
     const id = `${kind.toLowerCase()}-${crypto.randomUUID()}`
     entity.children.push(id)
     api.notify("add", { id, ...CONFIGS[kind] })
   },
 
-  removeChild(entity, id, api) {
+  childRemove(entity, id, api) {
     entity.children = entity.children.filter((child) => child !== id)
     api.notify("remove", id)
   },

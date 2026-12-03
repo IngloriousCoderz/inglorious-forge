@@ -1,5 +1,11 @@
 # @inglorious/motion
 
+## 9.1.0
+
+### Minor Changes
+
+- `withMotion()` handles `motionRemove` in place of `removeWithMotion`, and drops the `requestRemove` alias, so its events are named as things that happen, subject first, like `motionVariantChange`.
+
 ## 9.0.20
 
 ### Patch Changes

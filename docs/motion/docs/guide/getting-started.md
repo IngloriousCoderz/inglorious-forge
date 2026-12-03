@@ -28,7 +28,7 @@ const card = {
           Hide
         </button>
         <button
-          @click=${() => api.notify(`#${entity.id}:removeWithMotion`, "exit")}
+          @click=${() => api.notify(`#${entity.id}:motionRemove`, "exit")}
         >
           Remove
         </button>

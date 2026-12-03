@@ -10,7 +10,7 @@ When you need to coordinate updates across multiple entities (not just respond t
 ```javascript
 export const systems = [
   {
-    taskCompleted(entities, taskId, api) {
+    taskComplete(entities, taskId, api) {
       // Read from every todo list, as the previous event left them
       const allTodos = api.getEntities("TodoList").flatMap((list) => list.todos)
 

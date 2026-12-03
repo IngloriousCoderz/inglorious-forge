@@ -216,7 +216,7 @@ api.notify("#message1:click")
 api.notify("click")
 
 // With payload
-api.notify("#message1:setText", "hello")
+api.notify("#message1:textChange", "hello")
 ```
 
 ## Try It Yourself
@@ -232,7 +232,7 @@ export const Message = {
   },
 
   // Add this handler
-  resetAll(entity) {
+  messagesReset(entity) {
     entity.isUpperCase = false
   },
 
@@ -256,19 +256,19 @@ export const App = {
           ${api.render("message1")}, ${api.render("message2")},
           ${api.render("message3")}!
         </h1>
-        <button @click=${() => api.notify("resetAll")}>Reset All</button>
+        <button @click=${() => api.notify("messagesReset")}>Reset All</button>
       </div>
     `
   },
 }
 ```
 
-Save and watch it update! Now clicking "Reset All" broadcasts the `resetAll` event to **all three message entities**.
+Save and watch it update! Now clicking "Reset All" broadcasts the `messagesReset` event to **all three message entities**.
 
 Notice:
 
 - We didn't specify entity IDs in the button's `notify()`
-- The event broadcasts to **all entities** that have a `resetAll` handler
+- The event broadcasts to **all entities** that have a `messagesReset` handler
 - Each message entity receives the event and resets independently
 
 ## Building Without Tools (Optional)

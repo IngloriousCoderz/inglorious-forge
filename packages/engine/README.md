@@ -136,12 +136,12 @@ both at once, which is the difference between moving the thing and moving its ou
 
 ### Pausing
 
-`api.notify("pause")` stops the store handing out `update` events, and `notify("resume")` starts it again:
+`api.notify("pause")` stops the store handing out `update` events, and `notify("resume")` starts it again. `pauseToggle` sends whichever of the two is due, for a single key or button (`Space: "pauseToggle"`); a state that does more on it, such as playing a sound, answers it itself:
 
 ```javascript
 fsm({
   play: {
-    togglePause(entity, _, api) {
+    pauseToggle(entity, _, api) {
       api.notify("soundPlay", "pause")
       api.notify(entity.paused ? "resume" : "pause")
     },

@@ -22,7 +22,7 @@ You compose your type with `withMotion(config)`, then trigger motion through eve
 
 ```js
 api.notify(`#${entity.id}:motionVariantChange`, "hidden")
-api.notify(`#${entity.id}:removeWithMotion`, "exit")
+api.notify(`#${entity.id}:motionRemove`, "exit")
 ```
 
 ## What it covers

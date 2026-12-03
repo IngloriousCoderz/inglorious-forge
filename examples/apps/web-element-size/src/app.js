@@ -11,7 +11,7 @@ export const app = {
       <div class="controls">
         ${KINDS.map(
           (kind) =>
-            html`<button @click=${() => api.notify("#board:addChild", kind)}>
+            html`<button @click=${() => api.notify("#board:childAdd", kind)}>
               ＋ ${kind}
             </button>`,
         )}
@@ -25,7 +25,7 @@ export const app = {
                 <div class="element">${api.render(id)}</div>
                 <button
                   class="close"
-                  @click=${() => api.notify("#board:removeChild", id)}
+                  @click=${() => api.notify("#board:childRemove", id)}
                 >
                   ×
                 </button>

@@ -8,6 +8,11 @@ export function game() {
       entity.paused = false
     },
 
+    // one key or button for both: pauses a running world, resumes a paused one
+    pauseToggle(entity, payload, api) {
+      api.notify(entity.paused ? "resume" : "pause")
+    },
+
     quit(entity) {
       entity.quit = true
     },

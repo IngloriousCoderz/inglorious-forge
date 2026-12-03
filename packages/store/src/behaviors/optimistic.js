@@ -63,8 +63,8 @@ const ONE_CALL = 1
  * )
  *
  * @example
- * const addTodo = optimistic(
- *   handleAsync("addTodo", {
+ * const todoAdd = optimistic(
+ *   handleAsync("todoAdd", {
  *     async run(todo) {
  *       return api.add(todo)
  *     },

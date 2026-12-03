@@ -122,7 +122,7 @@ export function handleRequest(type, handlers, options = {}) {
  * @template TPayload - The payload type passed to the operation
  * @template TResult - The result type returned by the async operation
  *
- * @param {string} type - The base event name (e.g., 'fetchTodos').
+ * @param {string} type - The base event name (e.g., 'todosFetch').
  *   Generated handlers will be named: `type`, `typeStart`, `typeRun`, `typeSuccess`, `typeError`, `typeFinally`
  *
  * @param {Object} handlers - The handler functions for each lifecycle stage.
