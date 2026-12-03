@@ -5,11 +5,10 @@
 
 import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
 
 import { Icon } from "../../data-display/icon/index.js"
-import { applyElementProps } from "../../shared/apply-element-props.js"
 import { fallbackLabel } from "../../shared/fallback-label.js"
 
 /**
@@ -142,7 +141,7 @@ export const Input = {
         @input=${(event) => onChange?.(event.target.value)}
         @blur=${onBlur}
         @focus=${onFocus}
-        ${ref((element) => applyElementProps(element, rest))}
+        ${spread(rest)}
       />
 
       ${when(iconAfter, () => Icon.render({ children: iconAfter, color: "var(--iw-color-text-muted)", size }))}

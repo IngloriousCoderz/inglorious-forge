@@ -5,10 +5,9 @@
 
 import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
 
-import { applyElementProps } from "../../shared/apply-element-props.js"
 import { liveBoolean } from "../../shared/live-boolean.js"
 
 export const Switch = {
@@ -55,7 +54,7 @@ export const Switch = {
           ${liveBoolean("checked", isChecked)}
           ?disabled=${isDisabled}
           @change=${(event) => onChange?.(event.target.checked)}
-          ${ref((element) => applyElementProps(element, rest))}
+          ${spread(rest)}
         />
         <span class="iw-switch-track" aria-hidden="true">
           <span class="iw-switch-thumb"></span>

@@ -1,5 +1,13 @@
 # @inglorious/ui
 
+## 9.22.1
+
+### Patch Changes
+
+- Extra props passed to a component, such as `href`, `id`, `aria-label` or `data-*`, are now in the server-rendered markup. They used to be set only once the page ran in the browser, so a static site shipped links without their `href` and landmarks without their label. A lowercase name with a string, number or boolean value is rendered as an attribute; properties, style objects and camelCase names are still set in the browser, as before. `Icon` renders its `role`, `aria-label` and `aria-hidden` on the server too. Components now use the `spread` directive from `@inglorious/web`.
+- Updated dependencies
+  - @inglorious/web@6.33.0
+
 ## 9.22.0
 
 ### Minor Changes

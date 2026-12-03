@@ -5,9 +5,7 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
+import { spread } from "@inglorious/web/directives/spread"
 
 export const Tooltip = {
   /**
@@ -45,11 +43,7 @@ export const Tooltip = {
     }
 
     return html`
-      <span
-        class=${classMap(classes)}
-        ${ref((el) => applyElementProps(el, rest))}
-        @click=${onClick}
-      >
+      <span class=${classMap(classes)} ${spread(rest)} @click=${onClick}>
         <span class="iw-tooltip-trigger">${children ?? "?"}</span>
         <span
           class="iw-tooltip-bubble"

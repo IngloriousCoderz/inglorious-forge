@@ -5,10 +5,8 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
 
 export const Card = {
   /**
@@ -147,39 +145,39 @@ export const Card = {
 
 function renderElement(element, classes, onClick, rest, renderContent) {
   const classValue = classMap(classes)
-  const refValue = ref((el) => applyElementProps(el, rest))
+  const spreadValue = spread(rest)
 
   switch (element) {
     case "section":
-      return html`<section class=${classValue} @click=${onClick} ${refValue}>
+      return html`<section class=${classValue} @click=${onClick} ${spreadValue}>
         ${renderContent()}
       </section>`
     case "div":
-      return html`<div class=${classValue} @click=${onClick} ${refValue}>
+      return html`<div class=${classValue} @click=${onClick} ${spreadValue}>
         ${renderContent()}
       </div>`
     case "main":
-      return html`<main class=${classValue} @click=${onClick} ${refValue}>
+      return html`<main class=${classValue} @click=${onClick} ${spreadValue}>
         ${renderContent()}
       </main>`
     case "header":
-      return html`<header class=${classValue} @click=${onClick} ${refValue}>
+      return html`<header class=${classValue} @click=${onClick} ${spreadValue}>
         ${renderContent()}
       </header>`
     case "footer":
-      return html`<footer class=${classValue} @click=${onClick} ${refValue}>
+      return html`<footer class=${classValue} @click=${onClick} ${spreadValue}>
         ${renderContent()}
       </footer>`
     case "nav":
-      return html`<nav class=${classValue} @click=${onClick} ${refValue}>
+      return html`<nav class=${classValue} @click=${onClick} ${spreadValue}>
         ${renderContent()}
       </nav>`
     case "aside":
-      return html`<aside class=${classValue} @click=${onClick} ${refValue}>
+      return html`<aside class=${classValue} @click=${onClick} ${spreadValue}>
         ${renderContent()}
       </aside>`
     default:
-      return html`<article class=${classValue} @click=${onClick} ${refValue}>
+      return html`<article class=${classValue} @click=${onClick} ${spreadValue}>
         ${renderContent()}
       </article>`
   }

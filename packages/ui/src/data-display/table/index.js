@@ -6,10 +6,8 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
 import { repeat } from "@inglorious/web/directives/repeat"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
+import { spread } from "@inglorious/web/directives/spread"
 
 const EVEN_ROW_DIVISOR = 2
 const STRIPED_OFFSET = 1
@@ -51,10 +49,7 @@ export const Table = {
 
     return html`
       <div class="iw-table-wrap">
-        <table
-          class=${classMap(classes)}
-          ${ref((el) => applyElementProps(el, rest))}
-        >
+        <table class=${classMap(classes)} ${spread(rest)}>
           <thead>
             <tr>
               ${repeat(

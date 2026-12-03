@@ -5,9 +5,7 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
+import { spread } from "@inglorious/web/directives/spread"
 
 export const Paper = {
   /**
@@ -55,28 +53,32 @@ export const Paper = {
 
 function renderElement(element, classes, rest, children) {
   const classValue = classMap(classes)
-  const refValue = ref((el) => applyElementProps(el, rest))
+  const spreadValue = spread(rest)
 
   switch (element) {
     case "section":
-      return html`<section class=${classValue} ${refValue}>
+      return html`<section class=${classValue} ${spreadValue}>
         ${children}
       </section>`
     case "main":
-      return html`<main class=${classValue} ${refValue}>${children}</main>`
+      return html`<main class=${classValue} ${spreadValue}>${children}</main>`
     case "header":
-      return html`<header class=${classValue} ${refValue}>${children}</header>`
+      return html`<header class=${classValue} ${spreadValue}>
+        ${children}
+      </header>`
     case "footer":
-      return html`<footer class=${classValue} ${refValue}>${children}</footer>`
+      return html`<footer class=${classValue} ${spreadValue}>
+        ${children}
+      </footer>`
     case "nav":
-      return html`<nav class=${classValue} ${refValue}>${children}</nav>`
+      return html`<nav class=${classValue} ${spreadValue}>${children}</nav>`
     case "aside":
-      return html`<aside class=${classValue} ${refValue}>${children}</aside>`
+      return html`<aside class=${classValue} ${spreadValue}>${children}</aside>`
     case "article":
-      return html`<article class=${classValue} ${refValue}>
+      return html`<article class=${classValue} ${spreadValue}>
         ${children}
       </article>`
     default:
-      return html`<div class=${classValue} ${refValue}>${children}</div>`
+      return html`<div class=${classValue} ${spreadValue}>${children}</div>`
   }
 }

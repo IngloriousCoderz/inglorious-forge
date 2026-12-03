@@ -5,10 +5,9 @@
 
 import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
 
-import { applyElementProps } from "../../shared/apply-element-props.js"
 import { fallbackLabel } from "../../shared/fallback-label.js"
 
 export const FileUpload = {
@@ -89,7 +88,7 @@ export const FileUpload = {
             @change=${(event) => onChange?.(event.target.files)}
             @blur=${onBlur}
             @focus=${onFocus}
-            ${ref((element) => applyElementProps(element, rest))}
+            ${spread(rest)}
           />
 
           <div class="iw-upload-content">

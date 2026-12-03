@@ -5,10 +5,9 @@
 
 import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
 
-import { applyElementProps } from "../../shared/apply-element-props.js"
 import { fallbackLabel } from "../../shared/fallback-label.js"
 
 const DEFAULT_VALUE = 0
@@ -105,7 +104,7 @@ export const Slider = {
               .value=${String(value)}
               ?disabled=${isDisabled}
               @input=${(event) => onChange?.(Number(event.target.value))}
-              ${ref((element) => applyElementProps(element, rest))}
+              ${spread(rest)}
             />`,
         )}
         ${when(hasMarks, () => renderMarks({ min, max, step }))}
@@ -154,7 +153,7 @@ function renderRange({
         event.target.value = String(next)
         onChange?.([next, high])
       }}
-      ${ref((element) => applyElementProps(element, rest))}
+      ${spread(rest)}
     />
     <input
       class="iw-slider-input"

@@ -5,9 +5,7 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
+import { spread } from "@inglorious/web/directives/spread"
 
 export const Typography = {
   /**
@@ -56,7 +54,7 @@ function renderTag(variant, classes, children, options) {
     return html`<h1
       class=${classMap(classes)}
       style=${buildStyle(weight, color)}
-      ${ref((el) => applyElementProps(el, rest))}
+      ${spread(rest)}
     >
       ${children}
     </h1>`
@@ -66,7 +64,7 @@ function renderTag(variant, classes, children, options) {
     return html`<h2
       class=${classMap(classes)}
       style=${buildStyle(weight, color)}
-      ${ref((el) => applyElementProps(el, rest))}
+      ${spread(rest)}
     >
       ${children}
     </h2>`
@@ -76,7 +74,7 @@ function renderTag(variant, classes, children, options) {
     return html`<h3
       class=${classMap(classes)}
       style=${buildStyle(weight, color)}
-      ${ref((el) => applyElementProps(el, rest))}
+      ${spread(rest)}
     >
       ${children}
     </h3>`
@@ -86,7 +84,7 @@ function renderTag(variant, classes, children, options) {
     return html`<span
       class=${classMap(classes)}
       style=${buildStyle(weight, color)}
-      ${ref((el) => applyElementProps(el, rest))}
+      ${spread(rest)}
     >
       ${children}
     </span>`
@@ -95,7 +93,7 @@ function renderTag(variant, classes, children, options) {
   return html`<p
     class=${classMap(classes)}
     style=${buildStyle(weight, color)}
-    ${ref((el) => applyElementProps(el, rest))}
+    ${spread(rest)}
   >
     ${children}
   </p>`

@@ -5,9 +5,7 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
+import { spread } from "@inglorious/web/directives/spread"
 
 export const Link = {
   /**
@@ -51,7 +49,7 @@ export const Link = {
       target=${isExternal ? "_blank" : null}
       rel=${isExternal ? "noreferrer noopener" : null}
       @click=${onClick}
-      ${ref((el) => applyElementProps(el, rest))}
+      ${spread(rest)}
     >
       ${children ?? label}
     </a>`

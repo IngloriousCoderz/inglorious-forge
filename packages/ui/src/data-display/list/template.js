@@ -21,14 +21,13 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
 import { repeat } from "@inglorious/web/directives/repeat"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
 
 import { IconButton } from "../../controls/icon-button/index.js"
 import { Icon } from "../../data-display/icon/index.js"
 import { Flex } from "../../layout/flex/index.js"
-import { applyElementProps } from "../../shared/apply-element-props.js"
 
 const PRETTY_INDEX = 1
 
@@ -105,20 +104,14 @@ export const template = {
 
     if (isOrdered) {
       return html`
-        <ol
-          class=${classMap(classes)}
-          ${ref((el) => applyElementProps(el, rest))}
-        >
+        <ol class=${classMap(classes)} ${spread(rest)}>
           ${content}
         </ol>
       `
     }
 
     return html`
-      <ul
-        class=${classMap(classes)}
-        ${ref((el) => applyElementProps(el, rest))}
-      >
+      <ul class=${classMap(classes)} ${spread(rest)}>
         ${content}
       </ul>
     `

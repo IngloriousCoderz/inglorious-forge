@@ -5,10 +5,9 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
 
-import { applyElementProps } from "../../shared/apply-element-props.js"
 import { Button } from "../button/index.js"
 
 export const ButtonGroup = {
@@ -48,11 +47,7 @@ export const ButtonGroup = {
       : null
 
     return html`
-      <div
-        class=${classMap(groupClasses)}
-        role="group"
-        ${ref((element) => applyElementProps(element, rest))}
-      >
+      <div class=${classMap(groupClasses)} role="group" ${spread(rest)}>
         ${buttons.map((item) => {
           const {
             id: itemId,

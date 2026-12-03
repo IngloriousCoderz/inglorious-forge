@@ -5,10 +5,8 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { styleMap } from "@inglorious/web/directives/style-map"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
 
 const SIZE_TO_MAX_WIDTH = {
   xs: "32rem",
@@ -62,39 +60,55 @@ export const Container = {
 function renderElement(element, classes, styles, rest, children) {
   const classValue = classMap(classes)
   const styleValue = styleMap(styles)
-  const refValue = ref((el) => applyElementProps(el, rest))
+  const spreadValue = spread(rest)
 
   switch (element) {
     case "section":
-      return html`<section class=${classValue} style=${styleValue} ${refValue}>
+      return html`<section
+        class=${classValue}
+        style=${styleValue}
+        ${spreadValue}
+      >
         ${children}
       </section>`
     case "main":
-      return html`<main class=${classValue} style=${styleValue} ${refValue}>
+      return html`<main class=${classValue} style=${styleValue} ${spreadValue}>
         ${children}
       </main>`
     case "header":
-      return html`<header class=${classValue} style=${styleValue} ${refValue}>
+      return html`<header
+        class=${classValue}
+        style=${styleValue}
+        ${spreadValue}
+      >
         ${children}
       </header>`
     case "footer":
-      return html`<footer class=${classValue} style=${styleValue} ${refValue}>
+      return html`<footer
+        class=${classValue}
+        style=${styleValue}
+        ${spreadValue}
+      >
         ${children}
       </footer>`
     case "nav":
-      return html`<nav class=${classValue} style=${styleValue} ${refValue}>
+      return html`<nav class=${classValue} style=${styleValue} ${spreadValue}>
         ${children}
       </nav>`
     case "aside":
-      return html`<aside class=${classValue} style=${styleValue} ${refValue}>
+      return html`<aside class=${classValue} style=${styleValue} ${spreadValue}>
         ${children}
       </aside>`
     case "article":
-      return html`<article class=${classValue} style=${styleValue} ${refValue}>
+      return html`<article
+        class=${classValue}
+        style=${styleValue}
+        ${spreadValue}
+      >
         ${children}
       </article>`
     default:
-      return html`<div class=${classValue} style=${styleValue} ${refValue}>
+      return html`<div class=${classValue} style=${styleValue} ${spreadValue}>
         ${children}
       </div>`
   }

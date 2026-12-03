@@ -6,12 +6,12 @@
 import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
 import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
 
 import { IconButton } from "../../controls/icon-button/index.js"
 import { Icon } from "../../data-display/icon/index.js"
 import { Flex } from "../../layout/flex/index.js"
-import { applyElementProps } from "../../shared/apply-element-props.js"
 import { close, leftPanelClose } from "../../shared/icons.js"
 import { syncPopover } from "../../shared/top-layer.js"
 
@@ -84,9 +84,9 @@ export const Drawer = {
     return html`<aside
       class=${classMap(classes)}
       popover=${popover}
+      ${spread(rest)}
       ${ref((element) => {
         if (!element) return
-        applyElementProps(element, rest)
         sync(element, { isOpen, variant, onClose })
       })}
     >

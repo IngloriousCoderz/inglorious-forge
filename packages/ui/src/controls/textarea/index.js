@@ -5,10 +5,9 @@
 
 import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
 
-import { applyElementProps } from "../../shared/apply-element-props.js"
 import { fallbackLabel } from "../../shared/fallback-label.js"
 
 export const Textarea = {
@@ -93,7 +92,7 @@ export const Textarea = {
           @blur=${onBlur}
           @focus=${onFocus}
           @keydown=${onKeyDown}
-          ${ref((element) => applyElementProps(element, rest))}
+          ${spread(rest)}
         ></textarea>
 
         ${when(

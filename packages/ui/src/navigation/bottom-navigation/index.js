@@ -6,10 +6,8 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
 
 export const BottomNavigation = {
   /**
@@ -47,7 +45,7 @@ export const BottomNavigation = {
 
     return html`<nav
       class=${classMap({ "iw-bottom-navigation": true, ...extraClasses })}
-      ${ref((el) => applyElementProps(el, rest))}
+      ${spread(rest)}
     >
       ${actions.map((action, index) =>
         this.renderAction(action, index, { ...props, hasLabels, value }),

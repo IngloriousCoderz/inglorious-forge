@@ -6,10 +6,7 @@
 
 import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
 import { unsafeSVG } from "@inglorious/web/directives/unsafe-svg"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
 
 export const Icon = {
   /**
@@ -56,13 +53,9 @@ export const Icon = {
       })}
       style=${color !== "current" ? `color: ${color};` : nothing}
       @click=${onClick}
-      ${ref((el) =>
-        applyElementProps(el, {
-          role: label ? "img" : null,
-          "aria-label": label ?? null,
-          "aria-hidden": label ? null : "true",
-        }),
-      )}
+      role=${label ? "img" : nothing}
+      aria-label=${label ?? nothing}
+      aria-hidden=${label ? nothing : "true"}
       >${icon ? renderSvg(icon) : children}</span
     >`
   },

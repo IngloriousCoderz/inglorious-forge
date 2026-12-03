@@ -5,10 +5,8 @@
 
 import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
 
 export const Button = {
   /**
@@ -85,7 +83,7 @@ export const Button = {
         aria-disabled=${isDisabled ? "true" : nothing}
         class=${classMap(classes)}
         @click=${isDisabled ? nothing : onClick}
-        ${ref((element) => applyElementProps(element, rest))}
+        ${spread(rest)}
         >${children}</a
       >`
     }
@@ -98,7 +96,7 @@ export const Button = {
         class=${classMap(classes)}
         ?disabled=${isDisabled}
         @click=${handleClick}
-        ${ref((element) => applyElementProps(element, rest))}
+        ${spread(rest)}
       >
         ${children}
       </button>

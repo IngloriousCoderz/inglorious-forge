@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.33.0
+
+### Minor Changes
+
+- New `spread` directive, from `@inglorious/web/directives/spread`, for components that take props they don't know in advance: `` html`<a class="link" ${spread(rest)}>` ``. Lowercase props with a string, number or boolean value become attributes, so they are in server-rendered markup too. Every prop is also applied in the browser, including properties and style objects. To make this possible, `html`, `svg` and `staticHtml` from `@inglorious/web` now wrap lit-html's tags. Templates without a spread are passed to lit-html as they are.
+
 ## 6.32.0
 
 ### Minor Changes

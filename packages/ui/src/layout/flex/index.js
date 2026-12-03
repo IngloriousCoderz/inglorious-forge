@@ -4,10 +4,8 @@
  */
 
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { staticHtml, unsafeStatic } from "@inglorious/web/static"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
 
 export const Flex = {
   /**
@@ -66,7 +64,7 @@ function renderElement(element, classes, onClick, children, rest) {
   return staticHtml`<${staticTag}
     class=${classValue}
     @click=${onClick}
-    ${ref((node) => applyElementProps(node, rest))}
+    ${spread(rest)}
   >
     ${children}
   </${staticTag}>`

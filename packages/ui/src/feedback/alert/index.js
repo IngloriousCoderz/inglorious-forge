@@ -5,10 +5,8 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
 
 export const Alert = {
   /**
@@ -51,11 +49,7 @@ export const Alert = {
     const content = description ?? children
     const hasTrailing = !!action || !!onClose
 
-    return html`<div
-      class=${classMap(classes)}
-      role="alert"
-      ${ref((el) => applyElementProps(el, rest))}
-    >
+    return html`<div class=${classMap(classes)} role="alert" ${spread(rest)}>
       ${when(icon, () => html`<div class="iw-alert-icon">${icon}</div>`)}
       <div class="iw-alert-content">
         ${when(title, () => html`<div class="iw-alert-title">${title}</div>`)}

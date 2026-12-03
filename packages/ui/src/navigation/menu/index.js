@@ -7,11 +7,11 @@
 import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
 import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
 
 import { Button } from "../../controls/button/index.js"
 import { anchorFallback, anchorName } from "../../shared/anchor.js"
-import { applyElementProps } from "../../shared/apply-element-props.js"
 import { syncPopover } from "../../shared/top-layer.js"
 
 export const Menu = {
@@ -91,9 +91,9 @@ export const Menu = {
       role="menu"
       popover=${trigger ? "auto" : nothing}
       style=${trigger ? `position-anchor: ${anchorName(id)}` : nothing}
+      ${spread(rest)}
       ${ref((element) => {
         if (!element) return
-        applyElementProps(element, rest)
         if (trigger) {
           anchorFallback(element, {
             getAnchor: () => element.previousElementSibling,

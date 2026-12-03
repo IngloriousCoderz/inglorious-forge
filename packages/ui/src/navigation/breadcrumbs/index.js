@@ -6,10 +6,8 @@
 
 import { html } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
-
-import { applyElementProps } from "../../shared/apply-element-props.js"
 
 export const Breadcrumbs = {
   /**
@@ -48,7 +46,7 @@ export const Breadcrumbs = {
     return html`<nav
       aria-label=${ariaLabel}
       class=${classMap({ "iw-breadcrumbs": true, ...extraClasses })}
-      ${ref((el) => applyElementProps(el, rest))}
+      ${spread(rest)}
     >
       <ol class="iw-breadcrumbs-list">
         ${items.map(

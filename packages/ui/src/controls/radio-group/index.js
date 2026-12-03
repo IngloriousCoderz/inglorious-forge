@@ -5,10 +5,9 @@
 
 import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
-import { ref } from "@inglorious/web/directives/ref"
+import { spread } from "@inglorious/web/directives/spread"
 import { when } from "@inglorious/web/directives/when"
 
-import { applyElementProps } from "../../shared/apply-element-props.js"
 import { liveBoolean } from "../../shared/live-boolean.js"
 
 export const RadioGroup = {
@@ -50,7 +49,7 @@ export const RadioGroup = {
       <fieldset
         class=${classMap(rootClasses)}
         ?disabled=${isDisabled}
-        ${ref((element) => applyElementProps(element, rest))}
+        ${spread(rest)}
       >
         ${when(
           label,
@@ -78,7 +77,7 @@ export const RadioGroup = {
                 ${liveBoolean("checked", value === optionValue)}
                 ?disabled=${isDisabled || optionDisabled}
                 @change=${(event) => onChange?.(event.target.value)}
-                ${ref((element) => applyElementProps(element, optionRest))}
+                ${spread(optionRest)}
               />
               ${when(
                 optionDescription || media,
