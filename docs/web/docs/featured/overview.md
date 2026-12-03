@@ -69,9 +69,9 @@ What a Capacitor app or an installed PWA needs, each doing nothing where it does
 - [PWA Updates](./pwa-updates.md), [Native App Updates](./native-updates.md) and [Live Updates](./live-updates.md)
 - [App Links](./app-links.md), [Back Button](./back-button.md) and [System Bars](./system-bars.md)
 
-## UI Primitives
+## UI Components
 
-For ready-made UI primitives (controls, data display, navigation, feedback, layout, surfaces), use the **[Inglorious UI](https://inglorious.dev/ui)** design system. It follows the same entity/type pattern, so you can still override `render()` and `renderItem()` when you need custom behavior.
+For ready-made UI components (controls, data display, navigation, feedback, layout, surfaces), use the **[Inglorious UI](https://inglorious.dev/ui)** design system. It follows the same entity/type pattern, so you can still override `render()` and `renderItem()` when you need custom behavior.
 
 ### Customizing Components
 
@@ -182,7 +182,7 @@ Each component has unique features. Dive into the specific docs:
 
 - **[Router](./router.md)** — URL routing with guards
 - **[Form](./form.md)** — Validation, array fields, submission
-- **[UI Primitives](./ui.md)** — Ready-made UI primitives ([Inglorious UI](https://inglorious.dev/ui))
+- **[UI Components](./ui.md)** — Ready-made UI components ([Inglorious UI](https://inglorious.dev/ui))
 
 ## Next Steps
 

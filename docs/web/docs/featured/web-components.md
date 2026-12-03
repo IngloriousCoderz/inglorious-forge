@@ -111,7 +111,7 @@ Most Web Component libraries (Shoelace, Material Web Components) require JavaScr
 - May cause FOUC (Flash of Unstyled Content)
 - Should be client-only enhancements
 
-**Recommendation:** Use Inglorious Web and [Inglorious UI](https://inglorious.dev/ui) primitives for SSX/SSG projects.
+**Recommendation:** Use Inglorious Web and [Inglorious UI](https://inglorious.dev/ui) components for SSX/SSG projects.
 
 ## Popular Libraries
 

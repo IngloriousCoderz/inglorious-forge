@@ -84,7 +84,7 @@ export const Pagination = {
 
   /**
    * Renders a single page number item or ellipsis.
-   * Uses the button primitive for interactive pages.
+   * Uses the Button component for interactive pages.
    * @param {PaginationProps} props
    * @param {PaginationItemRenderProps} payload
    * @returns {TemplateResult}
@@ -115,7 +115,7 @@ export const Pagination = {
 
   /**
    * Renders a navigation control (first/prev/next/last).
-   * Uses the button primitive and wires change events.
+   * Uses the Button component and wires change events.
    * @param {PaginationProps} props
    * @param {PaginationControlRenderProps} payload
    * @returns {TemplateResult}

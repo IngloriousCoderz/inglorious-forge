@@ -10,6 +10,7 @@ For answers better used than read (chat replies, copilots, forms on demand, one-
 ```javascript
 import "@inglorious/ui/all.css";
 import "@inglorious/ui/themes/inglorious.css";
+import "@inglorious/ui/themes/inglorious-fonts.css";
 import { createOpenUI, uiExamples, uiLibrary } from "@inglorious/openui";
 
 const store = createStore({

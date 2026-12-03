@@ -10,6 +10,7 @@ Conventions: [ui-best-practices](../ui-best-practices/SKILL.md), [web-best-pract
 ```javascript
 import "@inglorious/ui/base.css"; // reset, tokens, safe areas
 import "@inglorious/ui/themes/inglorious.css"; // material-ui, material-3, bootstrap, ios-18, ios-26
+import "@inglorious/ui/themes/inglorious-fonts.css"; // its Google Fonts (all but bootstrap); leave out to self-host
 import "@inglorious/ui/button.css"; // per component, per category (controls.css, layout.css, ...), or all.css
 ```
 
@@ -47,6 +48,7 @@ const SubmitButton = {
 - **Dialog**: `size`, `variant` `dialog|sheet`, `closeLabel`. Below 48rem a sheet with `onClose` gets a handle and closes when dragged down (past 30% or flicked) from the handle or header. With the `Keyboard` type from `@inglorious/web/device/keyboard` in the store, sheets, Snackbar and Toast sit above the on-screen keyboard and BottomNavigation hides while it's up.
 - **ActionSheet**: `title`, `message`, `actions` `[{ label, icon?, color?, isDisabled?, onClick }]` (`color: "error"` for destructive), `cancelLabel`, `onClose`; picking an action runs `onClick` then `onClose`.
 - **PullToRefresh**: wraps content; `onRefresh` when pulled past 64px from scroll top and released, `isRefreshing` holds the spinner, `isDisabled`, `refreshingLabel`; ticks with `haptics.selection()` from `@inglorious/web/device/haptics` when it arms. Touch only: offer a button on desktop. **Drawer**: `closeLabel`, `collapseLabel`, `expandLabel`.
+- **ConsentBanner**: non-blocking consent prompt, a manual popover; `isOpen`, `title`, `message`, `children` (policy link, current choice), `position` `bottom-right` (default) `|bottom-left|bottom-center`, `acceptLabel`, `rejectLabel`, `closeLabel`, `onAccept`, `onReject`. Accept and reject look the same; the close button calls `onReject`. With `createAnalytics`: `isOpen: entity.isAsking`, answers `analyticsConsent` `true`/`false`, `analyticsAsk` reopens it.
 - **Snackbar**: `position` (`bottom-left` default, `top-*`, `bottom-*`); close button only with `onClose`; lift above bottom bars with `--iw-snackbar-offset-bottom`.
 - **Toast**: entity type `{ type: "Toast", max? }` (default 3); `api.notify("#toasts:show", { message, title?, color?, icon?, duration?, ...extra })` (newest on top, id assigned), `close(id)`, `clear()`. Extend with an `open(entity, id, api)` handler to make toasts clickable (extra fields like a path stay on the toast). Props mode: `Toast.renderToaster({ toasts, position, duration, onClose, onClick })`; `onClose(id)` fires after the exit animation (button or timeout; hover pauses).
 - **Slider**: `[low, high]` for ranges, `hasMarks`. **Progress**: `linear|circular`, indeterminate without `value`. **Tabs**: `value` (`null` for none).

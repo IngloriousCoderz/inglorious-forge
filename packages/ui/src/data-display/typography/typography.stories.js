@@ -31,7 +31,7 @@ export default {
   parameters: {
     docs: {
       description: {
-        component: "Typography primitive for headings, body text, and labels.",
+        component: "Typography component for headings, body text, and labels.",
       },
     },
   },

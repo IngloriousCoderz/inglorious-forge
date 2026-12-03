@@ -120,7 +120,7 @@ export default {
     docs: {
       description: {
         component:
-          "Unicode glyph explorer for the icon primitive. Click a glyph to copy it.",
+          "Unicode glyph explorer for the Icon component. Click a glyph to copy it.",
       },
     },
   },

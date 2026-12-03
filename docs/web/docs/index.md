@@ -30,7 +30,7 @@ features:
   - title: Zero Component State
     details: Application state lives in the store; hover, focus and a gesture in progress stay with the browser. No refs, no lifecycle hooks. See [where state lives](/guide/where-state-lives).
   - title: Built-in Components
-    details: Router, forms, and geolocation in Web; UI primitives in [Inglorious UI](https://inglorious.dev/ui)—all entity-based, all customizable, all testable.
+    details: Router, forms, and geolocation in Web; UI components in [Inglorious UI](https://inglorious.dev/ui)—all entity-based, all customizable, all testable.
   - title: Transparent Architecture
     details: Pure JavaScript. No JSX required (though supported). No compiler. No magic. Just functions and events.
   - title: Typed, If You Want

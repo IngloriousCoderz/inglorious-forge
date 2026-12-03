@@ -24,17 +24,17 @@ export default {
     buttonVariant: {
       control: "select",
       options: ["default", "outline", "ghost"],
-      description: "Button primitive variant used for pagination controls.",
+      description: "Button variant used for pagination controls.",
     },
     buttonColor: {
       control: "select",
       options: ["primary", "secondary", "success", "warning", "error", "info"],
-      description: "Button primitive color used for non-current controls.",
+      description: "Button color used for non-current controls.",
     },
     buttonSize: {
       control: "select",
       options: ["sm", "md", "lg"],
-      description: "Button primitive size used for controls.",
+      description: "Button size used for controls.",
     },
     onChange: { action: "onChange" },
   },

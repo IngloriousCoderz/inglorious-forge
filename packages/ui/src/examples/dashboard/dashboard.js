@@ -65,7 +65,7 @@ export const Dashboard = {
                       TrafficSalesCard.render(entity, api),
                     ],
                   }),
-                () => api.render("primitiveSection"),
+                () => api.render("componentSection"),
               ),
             }),
             Flex.render({
@@ -79,7 +79,7 @@ export const Dashboard = {
                   Admin dashboard example © 2026
                 </div>`,
                 html`<div class="iw-typography">
-                  Built with Inglorious UI primitives and charts
+                  Built with Inglorious UI components and charts
                 </div>`,
               ],
             }),

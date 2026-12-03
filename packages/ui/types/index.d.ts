@@ -107,6 +107,11 @@ export type {
   ConfirmDialogType,
 } from "./feedback/confirm-dialog"
 export { ConfirmDialog } from "./feedback/confirm-dialog"
+export type {
+  ConsentBannerProps,
+  ConsentBannerType,
+} from "./feedback/consent-banner"
+export { ConsentBanner } from "./feedback/consent-banner"
 export type { CropDialogProps, CropDialogType } from "./feedback/crop-dialog"
 export { CropDialog } from "./feedback/crop-dialog"
 export type { DialogProps, DialogType } from "./feedback/dialog"

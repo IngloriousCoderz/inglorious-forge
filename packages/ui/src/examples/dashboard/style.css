@@ -210,11 +210,11 @@
   border-top: 1px solid var(--iw-color-border);
 }
 
-.iw-primitive-example {
+.iw-component-example {
   border: 1px solid color-mix(in srgb, var(--iw-color-border) 60%, transparent);
 }
 
-.iw-primitive-code {
+.iw-component-code {
   margin: 0;
   padding: var(--iw-space-3);
   border-radius: var(--iw-radius-sm);
@@ -226,7 +226,7 @@
   white-space: pre-wrap;
 }
 
-.iw-primitive-preview {
+.iw-component-preview {
   position: relative;
   min-height: 10rem;
   padding: var(--iw-space-3);
@@ -238,48 +238,62 @@
   justify-content: center;
 }
 
-.iw-primitive-preview-row {
+.iw-component-preview-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--iw-space-3);
 }
 
-.iw-primitive-preview-column {
+.iw-component-preview-column {
   display: flex;
   flex-direction: column;
   gap: var(--iw-space-3);
 }
 
-.iw-primitive-preview-empty {
+.iw-component-preview-fill {
+  inline-size: 100%;
+}
+
+.iw-component-preview-chat {
+  inline-size: 100%;
+  block-size: 22rem;
+}
+
+.iw-component-preview-list-item {
+  padding: var(--iw-space-2) var(--iw-space-3);
+  border-bottom: 1px solid var(--iw-color-border);
+}
+
+.iw-component-preview-empty {
   color: var(--iw-color-text-muted, var(--iw-color-text));
   font-size: 0.9rem;
 }
 
-.iw-primitive-preview .iw-backdrop,
-.iw-primitive-preview .iw-snackbar,
-.iw-primitive-preview .iw-drawer {
+.iw-component-preview .iw-backdrop,
+.iw-component-preview .iw-snackbar,
+.iw-component-preview .iw-drawer {
   position: absolute;
 }
 
-.iw-primitive-preview .iw-backdrop {
+.iw-component-preview .iw-backdrop {
   inset: 0;
 }
 
-.iw-primitive-preview .iw-dialog {
+.iw-component-preview .iw-dialog {
   position: static;
   min-width: 0;
   max-width: 100%;
 }
 
-.iw-primitive-preview .iw-drawer {
+.iw-component-preview .iw-drawer {
   top: var(--iw-space-3);
   bottom: var(--iw-space-3);
   left: var(--iw-space-3);
   width: min(14rem, 70%);
 }
 
-.iw-primitive-preview .iw-snackbar {
+.iw-component-preview .iw-snackbar {
   left: var(--iw-space-3);
   bottom: var(--iw-space-3);
 }

@@ -11,6 +11,7 @@ import {
   Chip,
   ChipPicker,
   ConfirmDialog,
+  ConsentBanner,
   CropDialog,
   type DataGridProps,
   Flex,
@@ -211,3 +212,13 @@ export const fieldCombobox = {
   changeEvent: "#form:fieldChange",
   changePayload: { path: "country" },
 } satisfies Parameters<typeof Combobox.create>[0]
+
+export const consent = ConsentBanner.render({
+  isOpen: true,
+  title: "Your privacy",
+  position: "bottom-center",
+  onAccept: () => {},
+  onReject: () => {},
+})
+// @ts-expect-error: it only sits at the bottom
+ConsentBanner.render({ position: "top-right" })

@@ -6,13 +6,13 @@ import { Container } from "../../layout/container/index.js"
 import { Flex } from "../../layout/flex/index.js"
 import { Grid } from "../../layout/grid/index.js"
 import { Card } from "../../surfaces/card/index.js"
-import { getPrimitiveContent } from "./primitive-content.js"
+import { getComponentContent } from "./component-content.js"
 
-export const PrimitiveSection = {
+export const ComponentSection = {
   render(entity, api) {
     const router = api?.getEntity?.("router")
-    const content = getPrimitiveContent(router?.path, entity)
-    const name = content?.name ?? "Primitive"
+    const content = getComponentContent(router?.path, entity)
+    const name = content?.name ?? "Component"
     const category = content?.category ?? ""
     const summary = content?.summary
     const description = content?.description
@@ -39,7 +39,7 @@ export const PrimitiveSection = {
             children: [
               Typography.render({
                 variant: "h4",
-                children: showEmpty ? "Choose a Primitive" : name,
+                children: showEmpty ? "Choose a Component" : name,
               }),
               when(category, () =>
                 Typography.render({
@@ -63,20 +63,20 @@ export const PrimitiveSection = {
               align: "center",
               justify: "center",
               padding: "xl",
-              className: "iw-primitive-placeholder",
+              className: "iw-component-placeholder",
               children: html`
                 <div style="text-align: center;">
                   ${Typography.render({
                     variant: "h6",
                     children: showEmpty
-                      ? "Pick a primitive from the drawer to see details."
+                      ? "Pick a component from the drawer to see details."
                       : `Documentation for ${name}`,
                   })}
                   ${Typography.render({
                     variant: "body1",
                     children:
                       description ??
-                      "This section is wired for per-primitive docs and examples.",
+                      "This section is wired for per-component docs and examples.",
                   })}
                   ${when(
                     useCases.length,
@@ -102,7 +102,7 @@ export const PrimitiveSection = {
           when(!showEmpty, () =>
             Card.render({
               padding: "xl",
-              className: "iw-primitive-example",
+              className: "iw-component-example",
               children: Flex.render({
                 direction: "column",
                 gap: "md",
@@ -124,7 +124,7 @@ export const PrimitiveSection = {
                             color: "secondary",
                             children: "Code",
                           }),
-                          html`<pre class="iw-primitive-code"><code>${
+                          html`<pre class="iw-component-code"><code>${
                             exampleCode ?? "// Example coming soon."
                           }</code></pre>`,
                         ],
@@ -138,10 +138,10 @@ export const PrimitiveSection = {
                             color: "secondary",
                             children: "Result",
                           }),
-                          html`<div class="iw-primitive-preview">
+                          html`<div class="iw-component-preview">
                             ${
                               examplePreview ??
-                              html`<div class="iw-primitive-preview-empty">
+                              html`<div class="iw-component-preview-empty">
                                 Preview coming soon.
                               </div>`
                             }

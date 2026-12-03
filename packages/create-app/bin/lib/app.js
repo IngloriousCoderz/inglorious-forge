@@ -21,6 +21,7 @@ import {
   LANGUAGES,
   NATIVE_UPDATE_TEXTS,
   PROMPT_TEXTS,
+  THEMES,
 } from "./features.js"
 import { importBlock } from "./imports.js"
 import { nativeUpdateFiles } from "./native-update.js"
@@ -182,7 +183,10 @@ function addDependencies(pkg, app) {
 }
 
 function catalogue(app, language) {
-  const { analytics, push } = PROMPT_TEXTS[language]
+  const { push } = PROMPT_TEXTS[language]
+  const { title, close, ...prompt } = PROMPT_TEXTS[language].analytics
+  // Only the ConsentBanner has a title and a close button.
+  const analytics = app.ui ? { title, ...prompt, close } : prompt
   return {
     ...LANGUAGES[language].texts,
     ...(app.analytics && { analytics }),
@@ -219,6 +223,9 @@ function mainSource(app) {
     imports.push(
       'import "@inglorious/ui/base.css"',
       `import "@inglorious/ui/themes/${app.theme}.css"`,
+      ...(THEMES[app.theme]?.hasFonts
+        ? [`import "@inglorious/ui/themes/${app.theme}-fonts.css"`]
+        : []),
       ...uiComponents(app).map((name) => `import "@inglorious/ui/${name}.css"`),
     )
     if (app.transitions) {
@@ -332,7 +339,8 @@ function uiComponents(app) {
   if (app.tabs) names.push("bottom-navigation", "drawer", "list", "flex")
   if (app.icons.length) names.push("icon")
   if (app.i18n) names.push("select")
-  if (app.hasPrompts) names.push("snackbar", "button", "flex")
+  if (app.analytics) names.push("consent-banner", "button")
+  if (app.push) names.push("snackbar", "button", "flex")
   if (app.auth) {
     names.push("input", "button", "alert", "dialog", "confirm-dialog")
   }
@@ -340,13 +348,19 @@ function uiComponents(app) {
   return [...new Set(names)]
 }
 
-const PROMPT_ABOVE_TABS = `
+function promptsAboveTabs(app) {
+  const offsets = [
+    ...(app.analytics ? ["    --iw-consent-banner-offset-bottom: 5rem;"] : []),
+    ...(app.push ? ["    --iw-snackbar-offset-bottom: 5rem;"] : []),
+  ]
+  return `
 @media (max-width: 47.99rem) {
   body {
-    --iw-snackbar-offset-bottom: 5rem;
+${offsets.join("\n")}
   }
 }
 `
+}
 
 const APP_SHELL = `/* An app shell: the bars stay put and only the page scrolls. The root
    scrolls the screens without bars, such as sign-in. */
@@ -495,7 +509,7 @@ function appStyles(app) {
   align-items: center;
   gap: 1rem;
 }
-${app.tabs && app.hasPrompts ? PROMPT_ABOVE_TABS : ""}${app.nativeUpdate ? UPDATE_PAGE : ""}${app.auth ? AUTH_SCREEN : ""}`
+${app.tabs && app.hasPrompts ? promptsAboveTabs(app) : ""}${app.nativeUpdate ? UPDATE_PAGE : ""}${app.auth ? AUTH_SCREEN : ""}`
   if (app.ui) {
     return app.isVue
       ? `${layout}

@@ -21,7 +21,7 @@ export default {
     docs: {
       description: {
         component:
-          "Base table primitive with overridable `renderHeaderCell`, `renderRow`, and `renderCell` sub-renders.",
+          "Base table component with overridable `renderHeaderCell`, `renderRow`, and `renderCell` sub-renders.",
       },
     },
   },

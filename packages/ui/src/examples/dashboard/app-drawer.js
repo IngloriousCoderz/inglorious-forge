@@ -122,7 +122,7 @@ function getDefaultItems() {
         size: "sm",
       },
     },
-    { id: "primitives-title", title: "Primitives" },
+    { id: "components-title", title: "Components" },
     {
       id: "layout",
       primary: "Layout",
@@ -145,6 +145,11 @@ function getDefaultItems() {
           href: "/controls/button-group",
         },
         { id: "checkbox", primary: "Checkbox", href: "/controls/checkbox" },
+        {
+          id: "chip-picker",
+          primary: "Chip Picker",
+          href: "/controls/chip-picker",
+        },
         { id: "combobox", primary: "Combobox", href: "/controls/combobox" },
         { id: "fab", primary: "Fab", href: "/controls/fab" },
         {
@@ -188,6 +193,7 @@ function getDefaultItems() {
           href: "/data-display/before-after",
         },
         { id: "carousel", primary: "Carousel", href: "/data-display/carousel" },
+        { id: "chat", primary: "Chat", href: "/data-display/chat" },
         { id: "chip", primary: "Chip", href: "/data-display/chip" },
         {
           id: "data-grid",
@@ -196,6 +202,7 @@ function getDefaultItems() {
         },
         { id: "divider", primary: "Divider", href: "/data-display/divider" },
         { id: "icon", primary: "Icon", href: "/data-display/icon" },
+        { id: "lightbox", primary: "Lightbox", href: "/data-display/lightbox" },
         { id: "list", primary: "List", href: "/data-display/list" },
         { id: "table", primary: "Table", href: "/data-display/table" },
         { id: "tooltip", primary: "Tooltip", href: "/data-display/tooltip" },
@@ -204,6 +211,11 @@ function getDefaultItems() {
           primary: "Typography",
           href: "/data-display/typography",
         },
+        {
+          id: "virtual-list",
+          primary: "Virtual List",
+          href: "/data-display/virtual-list",
+        },
       ],
     },
     {
@@ -211,12 +223,43 @@ function getDefaultItems() {
       primary: "Feedback",
       icon: notificationsOutline,
       children: [
+        {
+          id: "action-sheet",
+          primary: "Action Sheet",
+          href: "/feedback/action-sheet",
+        },
         { id: "alert", primary: "Alert", href: "/feedback/alert" },
         { id: "backdrop", primary: "Backdrop", href: "/feedback/backdrop" },
+        {
+          id: "confirm-dialog",
+          primary: "Confirm Dialog",
+          href: "/feedback/confirm-dialog",
+        },
+        {
+          id: "consent-banner",
+          primary: "Consent Banner",
+          href: "/feedback/consent-banner",
+        },
+        {
+          id: "crop-dialog",
+          primary: "Crop Dialog",
+          href: "/feedback/crop-dialog",
+        },
         { id: "dialog", primary: "Dialog", href: "/feedback/dialog" },
+        {
+          id: "load-status",
+          primary: "Load Status",
+          href: "/feedback/load-status",
+        },
         { id: "progress", primary: "Progress", href: "/feedback/progress" },
+        {
+          id: "pull-to-refresh",
+          primary: "Pull to Refresh",
+          href: "/feedback/pull-to-refresh",
+        },
         { id: "skeleton", primary: "Skeleton", href: "/feedback/skeleton" },
         { id: "snackbar", primary: "Snackbar", href: "/feedback/snackbar" },
+        { id: "toast", primary: "Toast", href: "/feedback/toast" },
       ],
     },
     {

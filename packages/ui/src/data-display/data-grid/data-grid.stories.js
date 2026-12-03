@@ -56,7 +56,7 @@ export default {
     docs: {
       description: {
         component:
-          "Data grid primitive with overridable `renderHeaderCell`, `renderRow`, and `renderCell` sub-renders.",
+          "Data grid component with overridable `renderHeaderCell`, `renderRow`, and `renderCell` sub-renders.",
       },
     },
   },

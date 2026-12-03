@@ -1,0 +1,2 @@
+/* Loads the ios-26 theme's fonts from Google Fonts. Skip it to self-host them. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");

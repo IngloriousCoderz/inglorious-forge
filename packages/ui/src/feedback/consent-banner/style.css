@@ -1,0 +1,99 @@
+.iw-consent-banner {
+  --iw-consent-banner-gap: var(--iw-space-4);
+  --iw-consent-banner-width: 32rem;
+  position: fixed;
+  z-index: var(--iw-z-popover, 1060);
+  width: min(
+    var(--iw-consent-banner-width),
+    calc(100vw - 2 * var(--iw-consent-banner-gap))
+  );
+  max-height: calc(100dvh - 2 * var(--iw-consent-banner-gap));
+  overflow-y: auto;
+  padding: var(--iw-space-6);
+  color: var(--iw-consent-banner-text, var(--iw-color-text));
+  background: var(--iw-consent-banner-bg, var(--iw-color-surface));
+  border: 1px solid var(--iw-consent-banner-border, var(--iw-color-border));
+  border-radius: var(--iw-consent-banner-radius, var(--iw-radius-md));
+  box-shadow: var(--iw-consent-banner-shadow, var(--iw-shadow-lg));
+  font-size: var(--iw-font-size-sm);
+  line-height: var(--iw-line-height-normal);
+}
+
+/* Undo the user agent's popover box, which centers it in the viewport. */
+:where(.iw-consent-banner) {
+  inset: auto;
+  margin: 0;
+}
+
+.iw-consent-banner-bottom-left,
+.iw-consent-banner-bottom-center,
+.iw-consent-banner-bottom-right {
+  bottom: calc(
+    var(--iw-consent-banner-gap) +
+      var(--iw-consent-banner-offset-bottom, var(--safe-area-bottom, 0px))
+  );
+}
+
+:root.iw-keyboard-open .iw-consent-banner-bottom-left,
+:root.iw-keyboard-open .iw-consent-banner-bottom-center,
+:root.iw-keyboard-open .iw-consent-banner-bottom-right {
+  bottom: calc(var(--iw-consent-banner-gap) + var(--iw-keyboard-height));
+}
+
+.iw-consent-banner-bottom-left {
+  inset-inline-start: var(--iw-consent-banner-gap);
+}
+
+.iw-consent-banner-bottom-right {
+  inset-inline-end: var(--iw-consent-banner-gap);
+}
+
+.iw-consent-banner-bottom-center {
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+.iw-consent-banner-close {
+  position: absolute;
+  top: var(--iw-space-2);
+  inset-inline-end: var(--iw-space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-size: var(--iw-font-size-xl, 1.25rem);
+  line-height: 1;
+  color: inherit;
+  background: transparent;
+  border: 0 none;
+  border-radius: var(--iw-radius-sm);
+  cursor: pointer;
+}
+
+.iw-consent-banner-close:hover {
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.iw-consent-banner-title {
+  margin: 0 0 var(--iw-space-3);
+  margin-inline-end: var(--iw-space-8);
+  font-size: var(--iw-font-size-lg);
+  font-weight: var(--iw-font-weight-semibold);
+  line-height: var(--iw-line-height-tight);
+}
+
+.iw-consent-banner-message {
+  margin-bottom: var(--iw-space-4);
+}
+
+.iw-consent-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iw-space-2);
+
+  > * {
+    flex: 1 1 auto;
+  }
+}

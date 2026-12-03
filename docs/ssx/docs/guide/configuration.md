@@ -120,7 +120,7 @@ Incremental builds respect your page dependencies and invalidate the cache when 
 ### Fully Supported
 
 - All Inglorious Web built-in types (`form`, `router`)
-- All [Inglorious UI](https://inglorious.dev/ui) primitives (controls, data display, navigation, feedback, layout, surfaces)
+- All [Inglorious UI](https://inglorious.dev/ui) components (controls, data display, navigation, feedback, layout, surfaces)
 - Custom components using lit-html templates
 - Plain HTML and CSS
 

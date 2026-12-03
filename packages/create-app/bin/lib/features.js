@@ -27,16 +27,35 @@ export const SYNTAXES = {
   vue: { title: "Vue", description: "Vue SFC-style templates" },
 }
 
+// `hasFonts`: the theme loads its fonts from Google Fonts, in a stylesheet of
+// its own (`themes/<name>-fonts.css`) that an app can leave out to self-host.
 export const THEMES = {
-  inglorious: { title: "Inglorious", description: "Neon, videogame-inspired" },
-  "material-ui": { title: "Material UI", description: "Material UI inspired" },
+  inglorious: {
+    title: "Inglorious",
+    description: "Neon, videogame-inspired",
+    hasFonts: true,
+  },
+  "material-ui": {
+    title: "Material UI",
+    description: "Material UI inspired",
+    hasFonts: true,
+  },
   "material-3": {
     title: "Material 3",
     description: "Material Design 3 inspired",
+    hasFonts: true,
   },
   bootstrap: { title: "Bootstrap", description: "Bootstrap inspired" },
-  "ios-18": { title: "iOS 18", description: "Flat iOS inspired" },
-  "ios-26": { title: "iOS 26", description: "Liquid Glass inspired" },
+  "ios-18": {
+    title: "iOS 18",
+    description: "Flat iOS inspired",
+    hasFonts: true,
+  },
+  "ios-26": {
+    title: "iOS 26",
+    description: "Liquid Glass inspired",
+    hasFonts: true,
+  },
 }
 
 export const ICON_PACKS = {
@@ -168,13 +187,16 @@ export const LANGUAGES = {
   }),
 }
 
+// `title` and `close` name the ConsentBanner of apps with Inglorious UI.
 export const PROMPT_TEXTS = {
   en: {
     analytics: {
+      title: "Your privacy",
       prompt:
         "May we measure how you use this app? It helps us make it better.",
       accept: "Allow",
       decline: "No thanks",
+      close: "Close and decline",
     },
     push: {
       prompt: "Turn on push notifications?",
@@ -184,9 +206,11 @@ export const PROMPT_TEXTS = {
   },
   it: {
     analytics: {
+      title: "La tua privacy",
       prompt: "Possiamo misurare come usi questa app? Ci aiuta a migliorarla.",
       accept: "Consenti",
       decline: "No, grazie",
+      close: "Chiudi e rifiuta",
     },
     push: {
       prompt: "Attivare le notifiche push?",
@@ -196,10 +220,12 @@ export const PROMPT_TEXTS = {
   },
   fr: {
     analytics: {
+      title: "Votre vie privée",
       prompt:
         "Pouvons-nous mesurer comment vous utilisez cette app\u00a0? Cela nous aide à l'améliorer.",
       accept: "Autoriser",
       decline: "Non merci",
+      close: "Fermer et refuser",
     },
     push: {
       prompt: "Activer les notifications push\u00a0?",
@@ -209,10 +235,12 @@ export const PROMPT_TEXTS = {
   },
   de: {
     analytics: {
+      title: "Deine Privatsphäre",
       prompt:
         "Dürfen wir messen, wie du diese App nutzt? Das hilft uns, sie zu verbessern.",
       accept: "Erlauben",
       decline: "Nein, danke",
+      close: "Schließen und ablehnen",
     },
     push: {
       prompt: "Push-Benachrichtigungen aktivieren?",
@@ -222,9 +250,11 @@ export const PROMPT_TEXTS = {
   },
   es: {
     analytics: {
+      title: "Tu privacidad",
       prompt: "¿Podemos medir cómo usas esta app? Nos ayuda a mejorarla.",
       accept: "Permitir",
       decline: "No, gracias",
+      close: "Cerrar y rechazar",
     },
     push: {
       prompt: "¿Activar las notificaciones push?",
@@ -234,9 +264,11 @@ export const PROMPT_TEXTS = {
   },
   pt: {
     analytics: {
+      title: "A tua privacidade",
       prompt: "Podemos medir como usas esta app? Ajuda-nos a melhorá-la.",
       accept: "Permitir",
       decline: "Não, obrigado",
+      close: "Fechar e recusar",
     },
     push: {
       prompt: "Ativar as notificações push?",
@@ -246,9 +278,11 @@ export const PROMPT_TEXTS = {
   },
   ja: {
     analytics: {
+      title: "プライバシーについて",
       prompt: "このアプリの使われ方を計測してもよいですか？改善に役立てます。",
       accept: "許可する",
       decline: "許可しない",
+      close: "閉じて許可しない",
     },
     push: {
       prompt: "プッシュ通知をオンにしますか？",
@@ -258,10 +292,12 @@ export const PROMPT_TEXTS = {
   },
   ar: {
     analytics: {
+      title: "خصوصيتك",
       prompt:
         "هل تسمح لنا بقياس طريقة استخدامك لهذا التطبيق؟ يساعدنا ذلك على تحسينه.",
       accept: "سماح",
       decline: "لا، شكرًا",
+      close: "إغلاق ورفض",
     },
     push: {
       prompt: "هل تريد تفعيل الإشعارات الفورية؟",

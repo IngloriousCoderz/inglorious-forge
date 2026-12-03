@@ -28,7 +28,7 @@ export default {
   parameters: {
     docs: {
       description: {
-        component: "Text navigation primitive for inline links and actions.",
+        component: "Text navigation component for inline links and actions.",
       },
     },
   },

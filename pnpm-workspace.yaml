@@ -22,17 +22,18 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - "@storybook/addon-a11y@10.5.6"
-  - "@storybook/addon-docs@10.5.6"
+  - "@storybook/addon-docs@10.5.6 || 11.0.2"
   - "@storybook/addon-vitest@10.5.6"
-  - "@storybook/builder-vite@10.5.6"
+  - "@storybook/builder-vite@10.5.6 || 11.0.2"
   - "@storybook/csf-plugin@10.5.6"
   - "@storybook/react-dom-shim@10.5.6"
   - "@storybook/react-vite@10.5.6"
   - "@storybook/react@10.5.6"
-  - "@storybook/web-components-vite@10.5.6"
-  - "@storybook/web-components@10.5.6"
-  - storybook@10.5.6
+  - "@storybook/web-components-vite@10.5.6 || 11.0.2"
+  - "@storybook/web-components@10.5.6 || 11.0.2"
+  - storybook@10.5.6 || 11.0.2
   - i18next@26.5.2
   - glob@14.0.5
   - playwright-core@1.65.2
   - vite@8.4.1
+  - eslint-plugin-storybook@11.0.2

@@ -64,7 +64,7 @@ export default {
     docs: {
       description: {
         component:
-          "Layout primitive for two-dimensional arrangement of template children.",
+          "Layout component for two-dimensional arrangement of template children.",
       },
     },
   },

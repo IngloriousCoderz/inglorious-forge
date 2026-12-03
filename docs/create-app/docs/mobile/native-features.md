@@ -44,6 +44,6 @@ const types = { Share: createShare({ plugin: Share }) }
 
 The camera and photo library need no plugin: a file input that accepts images offers both in the native app. Add `NSCameraUsageDescription` to `native.ios.infoPlist`, or iOS closes the app when the camera opens.
 
-## UI primitives
+## UI components
 
 Inglorious UI has the mobile pieces people expect: a bottom tab bar (`BottomNavigation`), a bottom sheet you drag to dismiss (`Dialog` with `variant="sheet"`), an action sheet, pull-to-refresh, and page transitions that slide in the direction of navigation. See [Inglorious UI](https://inglorious.dev/ui/).

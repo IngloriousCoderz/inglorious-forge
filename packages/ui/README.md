@@ -45,7 +45,19 @@ The public CSS exports are:
 - `@inglorious/ui/themes/bootstrap.css`
 - `@inglorious/ui/themes/ios-18.css`
 - `@inglorious/ui/themes/ios-26.css`
+- `@inglorious/ui/themes/<theme>-fonts.css`: the theme's fonts (see below)
 - `@inglorious/ui/all.css`
+
+## Theme fonts
+
+Every theme but Bootstrap uses web fonts: Orbitron and Oxanium for Inglorious, Roboto for the Material themes, Inter for the iOS ones. The theme only names them. To load them from Google Fonts, import the theme's fonts stylesheet too:
+
+```js
+import "@inglorious/ui/themes/inglorious.css"
+import "@inglorious/ui/themes/inglorious-fonts.css"
+```
+
+To self-host them, leave it out and declare the same families with `@font-face` in your own CSS. Self-hosting also keeps the browser from contacting Google before your visitors consent to anything.
 
 ## Icons
 

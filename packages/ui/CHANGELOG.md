@@ -1,5 +1,36 @@
 # @inglorious/ui
 
+## 9.22.0
+
+### Minor Changes
+
+- Add `ConsentBanner`, a non-blocking banner that asks for consent, such as to analytics. Accepting and rejecting look the same, and closing it rejects. It pairs with `createAnalytics` from `@inglorious/web/analytics`: open it while the entity `isAsking`, and answer with `analyticsConsent`.
+
+  ```js
+  import { ConsentBanner } from "@inglorious/ui/consent-banner"
+
+  ConsentBanner.render({
+    isOpen: entity.isAsking,
+    title: "Your privacy, your choice",
+    message: "May we measure how you use the app?",
+    onAccept: () => api.notify(`#${entity.id}:analyticsConsent`, true),
+    onReject: () => api.notify(`#${entity.id}:analyticsConsent`, false),
+  })
+  ```
+
+- Themes no longer load their fonts from Google Fonts on their own. The import moved to a stylesheet of each theme's own, so an app can self-host the fonts, and no request reaches Google before its visitors consent to anything:
+
+  ```js
+  import "@inglorious/ui/themes/inglorious.css"
+  import "@inglorious/ui/themes/inglorious-fonts.css"
+  ```
+
+  There is one for every theme with web fonts: `inglorious-fonts.css`, `material-ui-fonts.css`, `material-3-fonts.css`, `ios-18-fonts.css` and `ios-26-fonts.css`. An app that imports a theme without its fonts stylesheet, and doesn't declare the fonts itself, falls back to the system fonts: add the import to keep the old look.
+
+### Patch Changes
+
+- The dashboard example's Primitives section is now called Components, and it lists every component, adding Chip Picker, Chat, Lightbox, Virtual List, Action Sheet, Confirm Dialog, Consent Banner, Crop Dialog, Load Status, Pull to Refresh and Toast, each with a live example.
+
 ## 9.21.1
 
 ### Patch Changes

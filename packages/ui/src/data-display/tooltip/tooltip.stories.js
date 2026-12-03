@@ -26,7 +26,7 @@ export default {
   parameters: {
     docs: {
       description: {
-        component: "Hover/focus tooltip primitive with configurable placement.",
+        component: "Hover/focus tooltip component with configurable placement.",
       },
     },
   },

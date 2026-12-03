@@ -81,6 +81,13 @@ function promptSource(app) {
     onDecline,
   }${annotation}) {`
 
+  // With Inglorious UI, analytics asks with a ConsentBanner: the Prompt is
+  // only for push.
+  if (app.ui && !app.push) {
+    return `${importBlock(promptImports(app, []))}
+${renderPromptsSource(app)}`
+  }
+
   if (app.ui) {
     return `${importBlock(
       promptImports(app, [
@@ -168,9 +175,13 @@ function analyticsSource(app) {
     'import { firebaseAnalytics } from "@inglorious/firebase/analytics"',
     'import { withStorage } from "@inglorious/store/storage"',
     'import { createAnalytics } from "@inglorious/web/analytics"',
-    'import { when } from "@inglorious/web/directives/when"',
     `import { firebaseConfig } from "${importPath(app.layout.analytics, "src/api/firebase")}"`,
-    `import { Prompt } from "${importPath(app.layout.analytics, "src/common/prompt")}"`,
+    ...(app.ui
+      ? ['import { ConsentBanner } from "@inglorious/ui/consent-banner"']
+      : [
+          'import { when } from "@inglorious/web/directives/when"',
+          `import { Prompt } from "${importPath(app.layout.analytics, "src/common/prompt")}"`,
+        ]),
   ]
   if (app.i18n)
     imports.push(
@@ -190,15 +201,7 @@ function analyticsSource(app) {
   }),
 
   render(${params}) {
-    return when(entity.isAsking, () =>
-      Prompt.render({
-${prop("message", label("analytics.prompt", "May we measure how you use this app? It helps us make it better."), "        ")}
-${prop("askLabel", label("analytics.accept", "Allow"), "        ")}
-${prop("declineLabel", label("analytics.decline", "No thanks"), "        ")}
-        onAsk: () => api.notify(\`#\${entity.id}:analyticsConsent\`, true),
-        onDecline: () => api.notify(\`#\${entity.id}:analyticsConsent\`, false),
-      }),
-    )
+${app.ui ? consentBannerRender(label) : promptRender(label)}
   },
 }`
 
@@ -336,4 +339,30 @@ ${indent(type, ARRAY_INDENT)},
 
 function labelFor(app) {
   return (key, text) => (app.i18n ? `t("${key}")` : JSON.stringify(text))
+}
+
+// Accepting and declining look the same, and closing the banner declines.
+function consentBannerRender(label) {
+  return `    return ConsentBanner.render({
+      isOpen: entity.isAsking,
+${prop("title", label("analytics.title", "Your privacy"), "      ")}
+${prop("message", label("analytics.prompt", "May we measure how you use this app? It helps us make it better."), "      ")}
+${prop("acceptLabel", label("analytics.accept", "Allow"), "      ")}
+${prop("rejectLabel", label("analytics.decline", "No thanks"), "      ")}
+${prop("closeLabel", label("analytics.close", "Close and decline"), "      ")}
+      onAccept: () => api.notify(\`#\${entity.id}:analyticsConsent\`, true),
+      onReject: () => api.notify(\`#\${entity.id}:analyticsConsent\`, false),
+    })`
+}
+
+function promptRender(label) {
+  return `    return when(entity.isAsking, () =>
+      Prompt.render({
+${prop("message", label("analytics.prompt", "May we measure how you use this app? It helps us make it better."), "        ")}
+${prop("askLabel", label("analytics.accept", "Allow"), "        ")}
+${prop("declineLabel", label("analytics.decline", "No thanks"), "        ")}
+        onAsk: () => api.notify(\`#\${entity.id}:analyticsConsent\`, true),
+        onDecline: () => api.notify(\`#\${entity.id}:analyticsConsent\`, false),
+      }),
+    )`
 }

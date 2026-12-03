@@ -1,5 +1,12 @@
 # @inglorious/create-game
 
+## 1.34.0
+
+### Minor Changes
+
+- With `--ui`, `--analytics` asks for consent with Inglorious UI's `ConsentBanner` instead of a snackbar: allowing and declining look the same, and closing the banner declines. The banner has a title and a close button, with their texts in every language.
+- Apps with Inglorious UI import their theme's fonts stylesheet, now that themes no longer load their fonts on their own.
+
 ## 1.33.3
 
 ### Patch Changes

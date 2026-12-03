@@ -65,7 +65,7 @@ export default defineConfig({
             { text: "Push", link: "/featured/push" },
             { text: "Router", link: "/featured/router" },
             { text: "Sign-in", link: "/featured/sign-in" },
-            { text: "UI Primitives", link: "/featured/ui" },
+            { text: "UI Components", link: "/featured/ui" },
           ],
         },
         {

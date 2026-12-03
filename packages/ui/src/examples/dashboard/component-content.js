@@ -1,7 +1,10 @@
 import gamepad from "@iconify-icons/fa7-solid/gamepad"
 import barChartOutline from "@iconify-icons/material-symbols/bar-chart-outline"
 import boltOutline from "@iconify-icons/material-symbols/bolt-outline"
+import checkCircleOutline from "@iconify-icons/material-symbols/check-circle-outline"
 import contentCopyOutline from "@iconify-icons/material-symbols/content-copy-outline"
+import deleteOutline from "@iconify-icons/material-symbols/delete-outline"
+import editOutline from "@iconify-icons/material-symbols/edit-outline"
 import favoriteOutline from "@iconify-icons/material-symbols/favorite-outline"
 import homeOutline from "@iconify-icons/material-symbols/home-outline"
 import menuOutline from "@iconify-icons/material-symbols/menu-outline"
@@ -9,6 +12,7 @@ import pauseOutline from "@iconify-icons/material-symbols/pause-outline"
 import personOutline from "@iconify-icons/material-symbols/person-outline"
 import searchOutline from "@iconify-icons/material-symbols/search-outline"
 import settingsOutline from "@iconify-icons/material-symbols/settings-outline"
+import shareOutline from "@iconify-icons/material-symbols/share-outline"
 import speedOutline from "@iconify-icons/material-symbols/speed-outline"
 import { createStore } from "@inglorious/store"
 import { html, mount } from "@inglorious/web"
@@ -16,6 +20,7 @@ import { html, mount } from "@inglorious/web"
 import { Button } from "../../controls/button/index.js"
 import { ButtonGroup } from "../../controls/button-group/index.js"
 import { Checkbox } from "../../controls/checkbox/index.js"
+import { ChipPicker } from "../../controls/chip-picker/index.js"
 import { Combobox } from "../../controls/combobox/index.js"
 import { Fab } from "../../controls/fab/index.js"
 import { FileUpload } from "../../controls/file-upload/index.js"
@@ -32,20 +37,30 @@ import { Avatar } from "../../data-display/avatar/index.js"
 import { Badge } from "../../data-display/badge/index.js"
 import { BeforeAfter } from "../../data-display/before-after/index.js"
 import { Carousel } from "../../data-display/carousel/index.js"
+import { Chat } from "../../data-display/chat/index.js"
 import { Chip } from "../../data-display/chip/index.js"
 import { DataGrid } from "../../data-display/data-grid/index.js"
 import { Divider } from "../../data-display/divider/index.js"
 import { Icon } from "../../data-display/icon/index.js"
+import { Lightbox } from "../../data-display/lightbox/index.js"
 import { List } from "../../data-display/list/index.js"
 import { Table } from "../../data-display/table/index.js"
 import { Tooltip } from "../../data-display/tooltip/index.js"
 import { Typography } from "../../data-display/typography/index.js"
+import { VirtualList } from "../../data-display/virtual-list/index.js"
+import { ActionSheet } from "../../feedback/action-sheet/index.js"
 import { Alert } from "../../feedback/alert/index.js"
 import { Backdrop } from "../../feedback/backdrop/index.js"
+import { ConfirmDialog } from "../../feedback/confirm-dialog/index.js"
+import { ConsentBanner } from "../../feedback/consent-banner/index.js"
+import { CropDialog } from "../../feedback/crop-dialog/index.js"
 import { Dialog } from "../../feedback/dialog/index.js"
+import { LoadStatus } from "../../feedback/load-status/index.js"
 import { Progress } from "../../feedback/progress/index.js"
+import { PullToRefresh } from "../../feedback/pull-to-refresh/index.js"
 import { Skeleton } from "../../feedback/skeleton/index.js"
 import { Snackbar } from "../../feedback/snackbar/index.js"
+import { Toast } from "../../feedback/toast/index.js"
 import { Container } from "../../layout/container/index.js"
 import { Flex } from "../../layout/flex/index.js"
 import { Grid } from "../../layout/grid/index.js"
@@ -68,7 +83,7 @@ const categoryMeta = {
   layout: {
     label: "Layout",
     summary:
-      "Layout primitives define structure, spacing, and responsive flow.",
+      "Layout components define structure, spacing, and responsive flow.",
     verb: "structuring pages and layouts",
     useCases: [
       "Scaffold page sections",
@@ -85,20 +100,20 @@ const categoryMeta = {
   "data-display": {
     label: "Data Display",
     summary:
-      "Data display primitives present information, status, and metrics.",
+      "Data display components present information, status, and metrics.",
     verb: "presenting data and status",
     useCases: ["Show metrics", "Summarize status", "Structure dense data"],
   },
   feedback: {
     label: "Feedback",
-    summary: "Feedback primitives communicate system state and validation.",
+    summary: "Feedback components communicate system state and validation.",
     verb: "communicating system state and validation",
     useCases: ["Surface errors", "Indicate progress", "Confirm system actions"],
   },
   navigation: {
     label: "Navigation",
     summary:
-      "Navigation primitives help users move between views and sections.",
+      "Navigation components help users move between views and sections.",
     verb: "moving between views and sections",
     useCases: ["App-level navigation", "In-page navigation", "Wayfinding"],
   },
@@ -113,6 +128,8 @@ const categoryMeta = {
     ],
   },
 }
+
+const REFRESH_DEMO_MS = 1500
 
 const livePreviews = new Map()
 
@@ -132,7 +149,7 @@ const carouselSlides = [
     </div>`,
 )
 
-const primitiveDetailsByPath = {
+const componentDetailsByPath = {
   "/layout/container": {
     summary: "Constrains content width and applies consistent gutters.",
     description:
@@ -342,6 +359,51 @@ Checkbox.render({
         ]),
     },
   },
+  "/controls/chip-picker": {
+    name: "Chip Picker",
+    summary: "Toggle chips for picking several options at once.",
+    description:
+      "Chip Picker lays out options as toggle chips in a labelled fieldset. Every chip shows its state at a glance, which suits short option sets better than a dropdown.",
+    useCases: ["Interests and tags", "Quick filters", "Short multi-choice"],
+    example: {
+      code: `import { ChipPicker } from "@inglorious/ui/chip-picker"
+
+ChipPicker.render({
+  label: "Interests",
+  hint: "Pick as many as you like.",
+  options: ["Design", "Music", "Sports", "Travel", "Cooking"],
+  value: ["Design", "Travel"],
+  onToggle: (value) => api.notify("#interests:toggle", value)
+})`,
+      preview: () =>
+        livePreview(
+          {
+            ChipPickerDemo: {
+              toggle(entity, option) {
+                entity.value = entity.value.includes(option)
+                  ? entity.value.filter((value) => value !== option)
+                  : [...entity.value, option]
+              },
+              render(entity, api) {
+                return ChipPicker.render({
+                  label: "Interests",
+                  hint: "Pick as many as you like.",
+                  options: ["Design", "Music", "Sports", "Travel", "Cooking"],
+                  value: entity.value,
+                  onToggle: (option) =>
+                    api.notify(`#${entity.id}:toggle`, option),
+                })
+              },
+            },
+          },
+          {
+            id: "chipPicker",
+            type: "ChipPickerDemo",
+            value: ["Design", "Travel"],
+          },
+        ),
+    },
+  },
   "/data-display/before-after": {
     name: "Before / After",
     summary: "Drag-to-compare slider for two overlaid images.",
@@ -446,6 +508,7 @@ Fab.render({
       code: `import { IconButton } from "@inglorious/ui/icon-button"
 import { Icon } from "@inglorious/ui/icon"
 import settingsOutline from "@iconify-icons/material-symbols/settings-outline"
+import shareOutline from "@iconify-icons/material-symbols/share-outline"
 
 IconButton.render({
   icon: Icon.render({ icon: settingsOutline }),
@@ -970,6 +1033,132 @@ Typography.render({
         ]),
     },
   },
+  "/data-display/chat": {
+    summary: "Conversation log with a composer for the next message.",
+    description:
+      "Chat keeps the messages and the draft; the app answers by handling messageSend and adds replies with messageAdd, replyStart and replyEnd. Enter sends, Shift+Enter starts a new line.",
+    useCases: ["Assistants", "Support conversations", "Guided input"],
+    example: {
+      code: `import { Chat } from "@inglorious/ui/chat"
+
+const store = createStore({
+  types: { Chat },
+  entities: {
+    chat: {
+      type: "Chat",
+      messages: [
+        { id: "m1", role: "user", content: "Where did my money go?" },
+        { id: "m2", role: "assistant", content: "Rent took most of it." }
+      ]
+    }
+  }
+})`,
+      preview: () =>
+        html`<div class="iw-component-preview-chat">
+          ${livePreview(
+            {
+              Chat: {
+                ...Chat,
+                messageSend(entity, text) {
+                  const count = entity.messages.length
+                  Chat.messageSend(entity, text)
+                  if (entity.messages.length === count) return
+                  Chat.messageAdd(entity, {
+                    content: "Thanks! Food came second, at €173 this month.",
+                  })
+                },
+              },
+            },
+            {
+              id: "chat",
+              type: "Chat",
+              messages: [
+                {
+                  id: "m1",
+                  role: "user",
+                  content: "Where did my money go this month?",
+                },
+                {
+                  id: "m2",
+                  role: "assistant",
+                  content: "Rent took €900 of the €1,076 you spent.",
+                },
+              ],
+            },
+          )}
+        </div>`,
+    },
+  },
+  "/data-display/lightbox": {
+    summary: "Full-screen image viewer with swipe and arrow navigation.",
+    description:
+      "Lightbox shows images one at a time in a modal dialog. Arrows, the arrow keys and a horizontal swipe step through them; Esc, the close button and a press outside the image close it.",
+    useCases: ["Photo galleries", "Product images", "Attachments"],
+    example: {
+      code: `import { Lightbox } from "@inglorious/ui/lightbox"
+
+Lightbox.render({
+  isOpen: true,
+  images: [{ src: "before.jpg", alt: "Before" }, { src: "after.jpg", alt: "After" }],
+  index: 0,
+  onStep: (step) => api.notify("#gallery:step", step),
+  onClose: () => api.notify("#gallery:close")
+})`,
+      preview: () =>
+        overlayPreview("lightbox", "Open photos", (entity, handlers) =>
+          Lightbox.render({
+            isOpen: entity.isOpen,
+            images: [beforeAfterImages.before, beforeAfterImages.after],
+            index: entity.step,
+            onStep: handlers.onStep,
+            onClose: handlers.onClose,
+          }),
+        ),
+    },
+  },
+  "/data-display/virtual-list": {
+    name: "Virtual List",
+    summary: "Scrolling list that only mounts the items in view.",
+    description:
+      "Virtual List renders thousands of rows by keeping only the visible ones, plus a buffer, in the DOM. It measures the first item and recomputes the visible range on scroll; the type's renderItem draws each row.",
+    useCases: ["Long feeds", "Logs", "Large result sets"],
+    example: {
+      code: `import { VirtualList } from "@inglorious/ui/virtual-list"
+
+const Orders = {
+  ...VirtualList,
+  renderItem(entity, { item }) {
+    return html\`<div class="order">\${item.name}</div>\`
+  }
+}
+
+// entity: { type: "Orders", items, viewportHeight: 240 }`,
+      preview: () =>
+        html`<div class="iw-component-preview-fill">
+          ${livePreview(
+            {
+              Orders: {
+                ...VirtualList,
+                renderItem(entity, { item }) {
+                  return html`<div class="iw-component-preview-list-item">
+                    ${item.name}
+                  </div>`
+                },
+              },
+            },
+            {
+              id: "virtualList",
+              type: "Orders",
+              viewportHeight: 240,
+              items: Array.from({ length: 10000 }, (_, index) => ({
+                id: index,
+                name: `Order #${index + 1}`,
+              })),
+            },
+          )}
+        </div>`,
+    },
+  },
   "/feedback/alert": {
     summary: "Inline status messaging with severity and variants.",
     description:
@@ -1101,6 +1290,284 @@ Snackbar.render({
           message: "Saved",
           action: Link.render({ href: "#", children: "Undo" }),
         }),
+    },
+  },
+  "/feedback/action-sheet": {
+    name: "Action Sheet",
+    summary: "Sheet of choices about one thing, with cancel set apart.",
+    description:
+      "Action Sheet offers actions such as Share, Edit or Delete for one item. Picking an action runs it and closes the sheet. On narrow screens it rises from the bottom edge and can be dragged away; wider, it is a small centred dialog.",
+    useCases: ["Item menus on mobile", "Share options", "Contextual actions"],
+    example: {
+      code: `import { ActionSheet } from "@inglorious/ui/action-sheet"
+
+ActionSheet.render({
+  isOpen: true,
+  title: "Photo",
+  actions: [
+    { label: "Share", icon: Icon.render({ icon: shareOutline }) },
+    { label: "Edit", icon: Icon.render({ icon: editOutline }) },
+    { label: "Delete", color: "error", icon: Icon.render({ icon: deleteOutline }) }
+  ],
+  onClose: () => api.notify("#photoActions:close")
+})`,
+      preview: () =>
+        overlayPreview("actionSheet", "Photo options", (entity, handlers) =>
+          ActionSheet.render({
+            isOpen: entity.isOpen,
+            title: "Photo",
+            actions: [
+              { label: "Share", icon: Icon.render({ icon: shareOutline }) },
+              { label: "Edit", icon: Icon.render({ icon: editOutline }) },
+              {
+                label: "Delete",
+                color: "error",
+                icon: Icon.render({ icon: deleteOutline }),
+              },
+            ],
+            onClose: handlers.onClose,
+          }),
+        ),
+    },
+  },
+  "/feedback/confirm-dialog": {
+    name: "Confirm Dialog",
+    summary: "Asks to confirm an action before it runs.",
+    description:
+      "Confirm Dialog is a sheet with the confirm button first. A danger tone marks destructive actions, and while busy it cannot be dismissed and shows its busy label.",
+    useCases: ["Deleting records", "Signing out", "Irreversible changes"],
+    example: {
+      code: `import { ConfirmDialog } from "@inglorious/ui/confirm-dialog"
+
+ConfirmDialog.render({
+  isOpen: true,
+  message: "Delete this job? Applicants will be notified.",
+  confirmLabel: "Delete",
+  busyLabel: "Deleting…",
+  onConfirm: () => api.notify("#job:delete"),
+  onCancel: () => api.notify("#deleteJob:close")
+})`,
+      preview: () =>
+        overlayPreview("confirmDialog", "Delete job", (entity, handlers) =>
+          ConfirmDialog.render({
+            isOpen: entity.isOpen,
+            message: "Delete this job? Applicants will be notified.",
+            confirmLabel: "Delete",
+            onConfirm: handlers.onClose,
+            onCancel: handlers.onClose,
+          }),
+        ),
+    },
+  },
+  "/feedback/consent-banner": {
+    name: "Consent Banner",
+    summary: "Non-blocking banner asking for consent, without nudging.",
+    description:
+      "Consent Banner asks for consent, such as to cookies or analytics. Accept and reject look the same, and closing it rejects. Pair it with createAnalytics from @inglorious/web/analytics, whose entity's isAsking opens it.",
+    useCases: ["Cookie consent", "Analytics opt-in", "Privacy choices"],
+    example: {
+      code: `import { ConsentBanner } from "@inglorious/ui/consent-banner"
+
+ConsentBanner.render({
+  isOpen: analytics.isAsking,
+  title: "Help us improve",
+  message: "May we count visits anonymously?",
+  onAccept: () => api.notify("#analytics:analyticsConsent", true),
+  onReject: () => api.notify("#analytics:analyticsConsent", false)
+})`,
+      preview: () =>
+        overlayPreview("consentBanner", "Ask for consent", (entity, handlers) =>
+          ConsentBanner.render({
+            id: "dashboard-consent-banner",
+            isOpen: entity.isOpen,
+            title: "Help us improve",
+            message: "May we count visits anonymously?",
+            onAccept: handlers.onClose,
+            onReject: handlers.onClose,
+          }),
+        ),
+    },
+  },
+  "/feedback/crop-dialog": {
+    name: "Crop Dialog",
+    summary: "Image Cropper in a dialog, with cancel and apply.",
+    description:
+      "Crop Dialog renders an Image Cropper entity between cancel and apply buttons. Apply stays disabled until the image has loaded, then passes the cropper's rect; a load error shows inline.",
+    useCases: ["Avatar uploads", "Cover photos", "Framing before saving"],
+    example: {
+      code: `import { CropDialog } from "@inglorious/ui/crop-dialog"
+
+CropDialog.render(
+  {
+    isOpen: true,
+    cropperId: "avatarCropper",
+    title: "Crop your photo",
+    onCancel: () => api.notify("#avatar:cropCancel"),
+    onApply: (rect) => api.notify("#avatar:cropApply", rect)
+  },
+  api
+)`,
+      preview: () =>
+        overlayPreview(
+          "cropDialog",
+          "Crop photo",
+          (entity, handlers, api) =>
+            CropDialog.render(
+              {
+                isOpen: entity.isOpen,
+                cropperId: "cropDialogCropper",
+                title: "Crop your photo",
+                onCancel: handlers.onClose,
+                onApply: handlers.onClose,
+              },
+              api,
+            ),
+          {
+            types: { ImageCropper },
+            entities: {
+              cropDialogCropper: {
+                type: "ImageCropper",
+                label: "Crop the photo",
+                src: beforeAfterImages.after.src,
+                aspectRatio: 1,
+              },
+            },
+          },
+        ),
+    },
+  },
+  "/feedback/load-status": {
+    name: "Load Status",
+    summary: "Error, loader or empty message in place of loaded content.",
+    description:
+      "Load Status renders where a load stands instead of what it loads: an error, a loader or an empty message, in that order. Otherwise it renders content, a function that runs only once there is something to show.",
+    useCases: ["Fetched lists", "Search results", "Lazy panels"],
+    example: {
+      code: `import { LoadStatus } from "@inglorious/ui/load-status"
+
+LoadStatus.render({
+  isLoading: orders.status === "loading",
+  isError: orders.status === "error",
+  error: "Couldn't load your orders.",
+  isEmpty: !orders.items.length,
+  emptyText: "No orders yet.",
+  content: () => renderOrders(orders.items)
+})`,
+      preview: () =>
+        previewRow([
+          LoadStatus.render({ isLoading: true }),
+          LoadStatus.render({ isEmpty: true, emptyText: "No orders yet." }),
+          LoadStatus.render({
+            isError: true,
+            error: "Couldn't load your orders.",
+          }),
+        ]),
+    },
+  },
+  "/feedback/pull-to-refresh": {
+    name: "Pull to Refresh",
+    summary: "Refreshes scrolling content when pulled down from the top.",
+    description:
+      "Pull to Refresh wraps scrolling content as in mobile apps. Past the threshold it ticks, and letting go calls onRefresh; the spinner stays while refreshing. It is touch only, so offer a button on desktop too.",
+    useCases: ["Feeds", "Inboxes", "Mobile lists"],
+    example: {
+      code: `import { PullToRefresh } from "@inglorious/ui/pull-to-refresh"
+
+PullToRefresh.render({
+  isRefreshing: inbox.isRefreshing,
+  onRefresh: () => api.notify("#inbox:refresh"),
+  children: renderMessages(inbox.messages)
+})`,
+      preview: () =>
+        livePreview(
+          {
+            InboxDemo: {
+              refresh(entity, payload, api) {
+                if (entity.isRefreshing) return
+                entity.isRefreshing = true
+                const { id } = entity
+                setTimeout(
+                  () => api.notify(`#${id}:refreshEnd`),
+                  REFRESH_DEMO_MS,
+                )
+              },
+              refreshEnd(entity) {
+                entity.isRefreshing = false
+                entity.refreshCount += 1
+              },
+              render(entity, api) {
+                const onRefresh = () => api.notify(`#${entity.id}:refresh`)
+                return previewColumn([
+                  PullToRefresh.render({
+                    isRefreshing: entity.isRefreshing,
+                    onRefresh,
+                    children: List.render({
+                      items: [
+                        {
+                          id: "status",
+                          primary: `Refreshes: ${entity.refreshCount}`,
+                          secondary: "Pull down on a touch screen",
+                        },
+                        { id: "invoice", primary: "Invoice #1042 paid" },
+                        { id: "welcome", primary: "Welcome aboard" },
+                      ],
+                    }),
+                  }),
+                  Button.render({
+                    variant: "outline",
+                    isDisabled: entity.isRefreshing,
+                    children: "Refresh",
+                    onClick: onRefresh,
+                  }),
+                ])
+              },
+            },
+          },
+          {
+            id: "pullToRefresh",
+            type: "InboxDemo",
+            isRefreshing: false,
+            refreshCount: 0,
+          },
+        ),
+    },
+  },
+  "/feedback/toast": {
+    summary: "Stack of self-dismissing notifications in a screen corner.",
+    description:
+      "Toast is an entity holding a stack: show adds one on top and drops the oldest beyond max. Each toast closes itself after its duration, and hovering or focusing it pauses the countdown.",
+    useCases: ["Background events", "Save confirmations", "Incoming updates"],
+    example: {
+      code: `import { Toast } from "@inglorious/ui/toast"
+
+// entity: { type: "Toast", position: "top-right" }
+api.notify("#toasts:show", {
+  title: "Saved",
+  message: "Your profile is up to date",
+  color: "success",
+  icon: checkCircleOutline
+})`,
+      preview: () =>
+        livePreview(
+          {
+            Toast: {
+              ...Toast,
+              render(entity, api) {
+                return html`${Button.render({
+                  children: "Show toast",
+                  onClick: () =>
+                    api.notify(`#${entity.id}:show`, {
+                      title: "Saved",
+                      message: "Your profile is up to date",
+                      color: "success",
+                      icon: checkCircleOutline,
+                    }),
+                })}${Toast.render.call(this, entity, api)}`
+              },
+            },
+          },
+          { id: "toast", type: "Toast" },
+        ),
     },
   },
   "/navigation/bottom-navigation": {
@@ -1429,7 +1896,7 @@ Card.render({
   "/surfaces/paper": {
     summary: "Low-elevation surface with configurable padding.",
     description:
-      "Paper is the base surface primitive for sections and layout regions.",
+      "Paper is the base surface component for sections and layout regions.",
     useCases: ["Section backgrounds", "Inset panels", "Content blocks"],
     example: {
       code: `import { Paper } from "@inglorious/ui/paper"
@@ -1450,16 +1917,16 @@ Paper.render({
   },
 }
 
-const primitivePaths = Object.keys(primitiveDetailsByPath)
+const componentPaths = Object.keys(componentDetailsByPath)
 
-export const primitiveContentByPath = primitivePaths.reduce((acc, path) => {
+export const componentContentByPath = componentPaths.reduce((acc, path) => {
   acc[path] = buildContentForPath(path)
   return acc
 }, {})
 
-export function getPrimitiveContent(path, entity) {
-  if (path && primitiveContentByPath[path]) {
-    return primitiveContentByPath[path]
+export function getComponentContent(path, entity) {
+  if (path && componentContentByPath[path]) {
+    return componentContentByPath[path]
   }
 
   if (path) {
@@ -1469,7 +1936,7 @@ export function getPrimitiveContent(path, entity) {
 
   if (entity?.name || entity?.category) {
     return {
-      name: entity?.name ?? "Primitive",
+      name: entity?.name ?? "Component",
       category: entity?.category ?? "",
       summary: entity?.summary ?? "",
       description: entity?.description ?? "",
@@ -1489,7 +1956,7 @@ function buildContentForPath(path) {
   const meta = categoryMeta[categoryKey]
   if (!meta) return null
 
-  const details = primitiveDetailsByPath[path] ?? {}
+  const details = componentDetailsByPath[path] ?? {}
   const name = details.name ?? toTitleCase(nameKey)
   const category = meta.label
 
@@ -1499,7 +1966,7 @@ function buildContentForPath(path) {
     summary: details.summary ?? meta.summary,
     description:
       details.description ??
-      `${name} is a ${category} primitive for ${meta.verb}.`,
+      `${name} is a ${category} component for ${meta.verb}.`,
     useCases: details.useCases ?? meta.useCases,
     example: details.example ?? null,
   }
@@ -1514,20 +1981,24 @@ function toTitleCase(slug) {
 }
 
 /**
- * Entity-driven primitives render their controls from state, so a preview
+ * Entity-driven components render their controls from state, so a preview
  * without a store freezes: a carousel arrow would recompute from the same page
  * forever, and a dragged divider would never move. Give each one its own store,
  * created once and reused on every re-render so the preview keeps its state.
  * @param {Object.<string, any>} types
  * @param {Object.<string, any>} entity
+ * @param {Object.<string, any>} [entities] other entities the preview reads
  * @returns {HTMLElement}
  */
-function livePreview(types, entity) {
+function livePreview(types, entity, entities = {}) {
   if (!livePreviews.has(entity.id)) {
     const container = document.createElement("div")
     container.style.display = "contents"
 
-    const store = createStore({ types, entities: { [entity.id]: entity } })
+    const store = createStore({
+      types,
+      entities: { ...entities, [entity.id]: entity },
+    })
     mount(store, (api) => api.render(entity.id), container)
     livePreviews.set(entity.id, container)
   }
@@ -1535,10 +2006,52 @@ function livePreview(types, entity) {
   return livePreviews.get(entity.id)
 }
 
+/**
+ * Overlays cover the whole page, so their preview is a button that opens them.
+ * @param {string} id
+ * @param {string} label
+ * @param {(entity: Object.<string, any>, handlers: { onClose: () => void, onStep: (step: number) => void }, api: import('@inglorious/web').Api) => any} renderOverlay
+ * @param {{ types?: Object.<string, any>, entities?: Object.<string, any> }} [extra]
+ * @returns {HTMLElement}
+ */
+function overlayPreview(id, label, renderOverlay, extra = {}) {
+  return livePreview(
+    {
+      ...extra.types,
+      OverlayDemo: {
+        open(entity) {
+          entity.isOpen = true
+        },
+        close(entity) {
+          entity.isOpen = false
+        },
+        step(entity, step) {
+          entity.step += step
+        },
+        render(entity, api) {
+          return html`${Button.render({
+            children: label,
+            onClick: () => api.notify(`#${entity.id}:open`),
+          })}${renderOverlay(
+            entity,
+            {
+              onClose: () => api.notify(`#${entity.id}:close`),
+              onStep: (step) => api.notify(`#${entity.id}:step`, step),
+            },
+            api,
+          )}`
+        },
+      },
+    },
+    { id, type: "OverlayDemo", isOpen: false, step: 0 },
+    extra.entities,
+  )
+}
+
 function previewRow(children) {
-  return html`<div class="iw-primitive-preview-row">${children}</div>`
+  return html`<div class="iw-component-preview-row">${children}</div>`
 }
 
 function previewColumn(children) {
-  return html`<div class="iw-primitive-preview-column">${children}</div>`
+  return html`<div class="iw-component-preview-column">${children}</div>`
 }

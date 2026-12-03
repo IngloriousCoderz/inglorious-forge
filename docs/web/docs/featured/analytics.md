@@ -47,6 +47,32 @@ const types = {
 const entities = { analytics: { type: "Analytics" } }
 ```
 
+With [Inglorious UI](https://inglorious.dev/ui/), `ConsentBanner` is a ready-made prompt: a non-blocking banner where accepting and rejecting look the same, and closing it rejects.
+
+```javascript
+import { ConsentBanner } from "@inglorious/ui/consent-banner"
+
+const AnalyticsBanner = {
+  render(entity, api) {
+    return ConsentBanner.render({
+      isOpen: entity.isAsking,
+      title: "Your privacy, your choice",
+      message: "May we measure how you use the app?",
+      onAccept: () => api.notify(`#${entity.id}:analyticsConsent`, true),
+      onReject: () => api.notify(`#${entity.id}:analyticsConsent`, false),
+    })
+  },
+}
+
+const types = {
+  Analytics: [
+    createAnalytics({ adapter }),
+    AnalyticsBanner,
+    withStorage(["consent"]),
+  ],
+}
+```
+
 The router's `routeChange` broadcast is all it needs for page views: there is nothing to add to the pages.
 
 ## Events

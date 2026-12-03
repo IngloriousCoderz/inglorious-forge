@@ -1,6 +1,6 @@
 {
   "name": "@inglorious/ui",
-  "version": "9.21.1",
+  "version": "9.22.0",
   "description": "A design system for Inglorious Web with render-function components and customizable themes",
   "author": "Matteo Antony Mistretta <antony.mistretta@gmail.com> (https://ingloriouscoderz.it)",
   "license": "MIT",
@@ -38,11 +38,16 @@
     "./tokens.css": "./src/styles/tokens.css",
     "./safe-area.css": "./src/styles/safe-area.css",
     "./themes/inglorious.css": "./src/styles/themes/inglorious.css",
+    "./themes/inglorious-fonts.css": "./src/styles/themes/inglorious-fonts.css",
     "./themes/material-ui.css": "./src/styles/themes/material-ui.css",
+    "./themes/material-ui-fonts.css": "./src/styles/themes/material-ui-fonts.css",
     "./themes/material-3.css": "./src/styles/themes/material-3.css",
+    "./themes/material-3-fonts.css": "./src/styles/themes/material-3-fonts.css",
     "./themes/bootstrap.css": "./src/styles/themes/bootstrap.css",
     "./themes/ios-18.css": "./src/styles/themes/ios-18.css",
+    "./themes/ios-18-fonts.css": "./src/styles/themes/ios-18-fonts.css",
     "./themes/ios-26.css": "./src/styles/themes/ios-26.css",
+    "./themes/ios-26-fonts.css": "./src/styles/themes/ios-26-fonts.css",
     "./before-after": {
       "types": "./types/data-display/before-after.d.ts",
       "import": "./src/data-display/before-after/index.js"
@@ -222,6 +227,11 @@
       "import": "./src/feedback/confirm-dialog/index.js"
     },
     "./confirm-dialog.css": "./src/feedback/confirm-dialog/style.css",
+    "./consent-banner": {
+      "types": "./types/feedback/consent-banner.d.ts",
+      "import": "./src/feedback/consent-banner/index.js"
+    },
+    "./consent-banner.css": "./src/feedback/consent-banner/style.css",
     "./crop-dialog": {
       "types": "./types/feedback/crop-dialog.d.ts",
       "import": "./src/feedback/crop-dialog/index.js"
@@ -383,16 +393,17 @@
     "@inglorious/vite-plugin-vue": "workspace:*",
     "@inglorious/web": "workspace:*",
     "@lit-labs/ssr": "^4.1.0",
-    "@storybook/addon-docs": "^10.6.9",
-    "@storybook/web-components-vite": "^10.6.9",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/web-components-vite": "^11.0.2",
     "happy-dom": "^21.0.4",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",
     "remark-gfm": "^4.0.1",
-    "storybook": "^10.6.9",
+    "storybook": "^11.0.2",
     "typescript": "~7.0.2",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "eslint-plugin-storybook": "11.0.2"
   },
   "packageManager": "pnpm@12.15.0",
   "engines": {

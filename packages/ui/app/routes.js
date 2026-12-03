@@ -1,10 +1,10 @@
 export const routes = {
   "/": "dashboard",
-  "/layout/:name": "primitiveSection",
-  "/controls/:name": "primitiveSection",
-  "/data-display/:name": "primitiveSection",
-  "/feedback/:name": "primitiveSection",
-  "/navigation/:name": "primitiveSection",
-  "/surfaces/:name": "primitiveSection",
+  "/layout/:name": "componentSection",
+  "/controls/:name": "componentSection",
+  "/data-display/:name": "componentSection",
+  "/feedback/:name": "componentSection",
+  "/navigation/:name": "componentSection",
+  "/surfaces/:name": "componentSection",
   "*": "dashboard",
 }

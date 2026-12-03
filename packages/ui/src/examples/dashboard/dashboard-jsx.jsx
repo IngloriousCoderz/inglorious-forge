@@ -3,8 +3,8 @@ import { Flex } from "../../layout/flex/index.js"
 import { Grid } from "../../layout/grid/index.js"
 import { AppDrawer } from "./app-drawer.js"
 import { AppHeader } from "./app-header.js"
+import { ComponentSection } from "./component-section.js"
 import { socialCards, statCards } from "./data.js"
-import { PrimitiveSection } from "./primitive-section.js"
 import { SocialCard } from "./social-card.js"
 import { StatCard } from "./stat-card.js"
 import { TrafficCard } from "./traffic-card.js"
@@ -56,7 +56,7 @@ export const DashboardJsx = {
               </Flex>
             )}
 
-            {!isDashboardRoot && <PrimitiveSection />}
+            {!isDashboardRoot && <ComponentSection />}
           </Container>
 
           <Flex
@@ -67,7 +67,7 @@ export const DashboardJsx = {
             className="iw-dashboard-footer"
           >
             <div>Admin dashboard example © 2026</div>
-            <div>Built with Inglorious UI primitives and charts</div>
+            <div>Built with Inglorious UI components and charts</div>
           </Flex>
         </Flex>
       </Flex>

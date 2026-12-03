@@ -1,9 +1,14 @@
 import "@inglorious/ui/themes/inglorious.css"
+import "@inglorious/ui/themes/inglorious-fonts.css"
 import "@inglorious/ui/themes/material-ui.css"
+import "@inglorious/ui/themes/material-ui-fonts.css"
 import "@inglorious/ui/themes/material-3.css"
+import "@inglorious/ui/themes/material-3-fonts.css"
 import "@inglorious/ui/themes/bootstrap.css"
 import "@inglorious/ui/themes/ios-18.css"
+import "@inglorious/ui/themes/ios-18-fonts.css"
 import "@inglorious/ui/themes/ios-26.css"
+import "@inglorious/ui/themes/ios-26-fonts.css"
 import "@inglorious/ui/all.css"
 
 export default {

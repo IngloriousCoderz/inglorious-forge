@@ -1,166 +1,229 @@
 {
-  "version": 2,
   "skills": {
     "app-recipe": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "ab516dbfe2126388c9de950d6a464e09394d562036655ff8db4eb8dd60602b26",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:5e960d665973df4493a553a08a44bdfcdcad541b27c696eed2f910131182fb3d"
     },
     "charts": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "afd08402155c9050859ed6232fb74498ca97aced6856981d6f8dc6067e577b24",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:58e812746187588362ea2eff0ce8c952e8d45592b4c73a38eb2017827ff87695"
     },
+    "component-docs": {
+      "commit": "2c124c53511fe9db437557833f72a1984aa66226",
+      "computedHash": "9023298e1534c5dfc4d807c87374645dc9da4975424ef2caac55222407cd1797",
+      "installMode": "copy",
+      "ref": "v11.0.2",
+      "skillPath": "skills/component-docs/SKILL.md",
+      "source": "storybookjs/skills",
+      "sourceType": "github"
+    },
     "create-app": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "3b7d918921426dd34887d05dbaea6cdb5a3b73860bb7c36435e93d630fbd9e92",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:4e867761160fcdd5ceccd43c74e2b2af3a3a965453c3f201ecaae3bf1268cef3"
     },
     "create-game": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "ae6481db935b7c08986a9697494cbcd9c7dde89670541f51e9158759e5594de8",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:b6398d416c6a6b54123f4a9fd454b6501810d6de70c673ec065af374670ff89f"
     },
     "engine": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "5dd11818fc932a017884ce53ac9439577ffdb49acf8fc98d2cac3de5bacc8301",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:ffa57d3de5d0bf44e61e73d38c988cb6fd36e664d4c83459bbeb12f56270da38"
     },
     "engine-best-practices": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "5f0a15a1f6523a79457ff8b602e1b245128915b29d98fdc21b8b5aa3147e525b",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:0f09e2efd10d5060633397fefc9a94a1e99af123f127f020d3d2772adc7c6e86"
     },
     "firebase": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "71acd80cf70b6ee1c93162b832cc5744bfdd8806f5930265d28470ea9c02b26f",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:6bd7d3ffe29e79181f0c42cf4c33ed34ad4e3591ed477da74f5cae3d116c5940"
     },
     "forge": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "d8540cd9b075ee1248a0072df14b83a0d88dfa392501be147d5d0565c1afdff9",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:fd371551ebeadbcdec45b44868deb78f412d39cff5c3546dbb1e4ac26cde2db5"
     },
     "forge-best-practices": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "822a179df3275b6aec3b6f25876cba66eed2030abf885de77b62acf2cfda04c6",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:0c786b60dc96e506a47d710c6047875de7d8c092503bc843ec0b354c58fb6ba0"
     },
     "i18n": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "ef0a6f653bce2f812d0b5701b33b8a9a2ff8a27101ea9444318cc50ef86a345a",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:7ced80fda82fa2098f43f8667c08efab2e1e307a8051eee27667e7923189ecfe"
     },
     "openui": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "85eab6e5274ccf9661d790191dca70f5e995685e92d0ab15e148f9384058c197",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:355b373f6c7036b0eb80b748b644be8a5dfebaacb5285acccf6a570912d0df7b"
     },
     "react-store": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "b1b4c45974b64a4f846a197fab33cfe60e37db984d1b298851b35dd95902ce37",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:229b6bf8db3a208d9df234b82eb791a08bc837643958ae8ccaa152902361963c"
     },
     "server": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "098825ab81c244448fd22bb6e431760a1ed68de5409583bc3620c0ee912915cd",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:afeaa46f7895a72fb5c2b19f8c3ec1d2f3a6d36ccb651995e59b84512c619fa9"
     },
     "ssx": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "63e0ceea005b38f5fd2d471d4f7d768cc9568fd70e646055c566eabe49bdc31b",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:4574cfe06aaf02b0366e13fb7efeb14bb5e1111e722fe629b6642a06d4f9ef5b"
     },
     "store": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "dad1de3cc063c8de9126f67994f3f843102ddc325fcbd542941c36a38c66b6d1",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:63cb5711d4d177cb226c8b107742e0514f9872edbacfc966ff5ae72d8946c898"
     },
+    "storybook-init": {
+      "commit": "2c124c53511fe9db437557833f72a1984aa66226",
+      "computedHash": "5f69de886d5f079f02d3f111b8fe91f2497110d127d190c47f19ad235feaa42a",
+      "installMode": "copy",
+      "ref": "v11.0.2",
+      "skillPath": "skills/storybook-init/SKILL.md",
+      "source": "storybookjs/skills",
+      "sourceType": "github"
+    },
+    "storybook-setup": {
+      "commit": "2c124c53511fe9db437557833f72a1984aa66226",
+      "computedHash": "a7d19d80e3362781a5c39a2c45eca1eda5d5d0947fd18b831a79c62759a55586",
+      "installMode": "copy",
+      "ref": "v11.0.2",
+      "skillPath": "skills/storybook-setup/SKILL.md",
+      "source": "storybookjs/skills",
+      "sourceType": "github"
+    },
+    "storybook-upgrade": {
+      "commit": "2c124c53511fe9db437557833f72a1984aa66226",
+      "computedHash": "c3f1eaa43e85887e70e7c6bb1f5dd2697c322585663c0732a6dc408ad4af1b30",
+      "installMode": "copy",
+      "ref": "v11.0.2",
+      "skillPath": "skills/storybook-upgrade/SKILL.md",
+      "source": "storybookjs/skills",
+      "sourceType": "github"
+    },
     "supabase": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "38f304c64b3234d9b0d269dadf2f6319628a95f3be26c143658003de00a123c5",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:1148fb6fa00a537b2edc4be342be51642af86b4268f002219a857c6680cbf84d"
     },
+    "test-stories": {
+      "commit": "2c124c53511fe9db437557833f72a1984aa66226",
+      "computedHash": "eaef98166ba3cc644e5bc6c90a9ab0dfd2c3490c339dee992789123aa50ad203",
+      "installMode": "copy",
+      "ref": "v11.0.2",
+      "skillPath": "skills/test-stories/SKILL.md",
+      "source": "storybookjs/skills",
+      "sourceType": "github"
+    },
     "ui": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "151c49b7e1b49e743b0276e0a0518fd0d4db4cab47f42c6292dda9ef2c132ad8",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:194ee0c2c92110eb5c2694f6f000a7d6bd04849cdb6574f3350d69db6e06369e"
     },
     "ui-best-practices": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "57b55ccefa5d059a0322c9a452ef2a1894bc8a6ca8556c3070714c95de5ba42b",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:cc8d963f289fa43292905691efa284eebb373bd34767e30bf18b2b427cbb489d"
     },
+    "ui-review": {
+      "commit": "2c124c53511fe9db437557833f72a1984aa66226",
+      "computedHash": "a591f65c32c897543f3f3514ea049df1ac88c0db98d2c2a810b713e0a1a69afd",
+      "installMode": "copy",
+      "ref": "v11.0.2",
+      "skillPath": "skills/ui-review/SKILL.md",
+      "source": "storybookjs/skills",
+      "sourceType": "github"
+    },
     "utils": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "e05e25a2384f40ac095bbc686d820d9408deea005ad6116c5985d79a7f00dce0",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:36a5242e5bb4125d07f1017213175faf8abbe9de9d29572b0395267fdcbc4149"
     },
     "vite-plugin-jsx": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "5c124335d3848ca98b7017f3149d0ad8860bec0f3d9cb02689d632a3264d1cdd",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:d744f68185e7ee512cead52b09a9aef8163b1f78a33e8d64552c4364eb0a586d"
     },
     "vite-plugin-vue": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "a1001352ee6a66afd883dcc44613a24104869d473783e1f39b46ca37943c26a9",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:06929d4179358e2812653534277b62df8ab0ce602b274a3d52513bf66d478f72"
     },
     "web": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "395ff7e9cea9f1c5a9216cfe63c7abdb9bb760a253b6ad250123884d85786a94",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:25e2d02190bed5c376d6a5a2658194b9ec692b9777de32080f9afe845ee89b43"
     },
     "web-best-practices": {
-      "source": "inglorious.dev",
-      "sourceUrl": "https://inglorious.dev",
-      "sourceType": "well-known",
       "computedHash": "2beaf0629c1f9409c65ac2c59aee97dbf207ec620432eb2d183e93decb0884b2",
+      "source": "inglorious.dev",
+      "sourceType": "well-known",
+      "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:9dd2395c7201a880c54931854cb9239c21141f0a8ce518e46edaed4af9070952"
+    },
+    "write-stories": {
+      "commit": "2c124c53511fe9db437557833f72a1984aa66226",
+      "computedHash": "1d4296b4ca4d9c26efa1672cf150c075ef86222c913749b4843e97d1da200a90",
+      "installMode": "copy",
+      "ref": "v11.0.2",
+      "skillPath": "skills/write-stories/SKILL.md",
+      "source": "storybookjs/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

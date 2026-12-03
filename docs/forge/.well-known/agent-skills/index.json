@@ -121,7 +121,7 @@
     },
     {
       "name": "ui-best-practices",
-      "description": "Prop naming and semantics for @inglorious/ui primitives.",
+      "description": "Prop naming and semantics for @inglorious/ui components.",
       "files": [
         "SKILL.md"
       ]

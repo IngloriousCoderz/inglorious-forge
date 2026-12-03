@@ -54,7 +54,7 @@ export default {
     docs: {
       description: {
         component:
-          "User identity primitive that renders an image when `src` is set, otherwise initials or children.",
+          "User identity component that renders an image when `src` is set, otherwise initials or children.",
       },
     },
   },

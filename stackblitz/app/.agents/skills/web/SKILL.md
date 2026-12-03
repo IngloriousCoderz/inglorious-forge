@@ -257,7 +257,7 @@ const types = { Analytics: [createAnalytics({ adapter }), template, withStorage(
 api.notify("#analytics:analyticsTrack", { name: "sign_up", params: { method: "email" } });
 ```
 
-Adapter: `setConsent(isGranted)`, `pageView({ route, path })`, `event(name, params)`, optional `isSupported()` (`false`: never asks, never calls). Nothing before consent; `routeChange` is a page view. Entity `consent` (`granted|denied|null`; kept between visits only by `withStorage`), `isAsking`. Events `analyticsConsent` (boolean), `analyticsAsk`, `analyticsTrack`.
+Adapter: `setConsent(isGranted)`, `pageView({ route, path })`, `event(name, params)`, optional `isSupported()` (`false`: never asks, never calls). Nothing before consent; `routeChange` is a page view. Entity `consent` (`granted|denied|null`; kept between visits only by `withStorage`), `isAsking`. Events `analyticsConsent` (boolean), `analyticsAsk`, `analyticsTrack`. The prompt can be `ConsentBanner` from `@inglorious/ui`.
 
 ## Place search
 

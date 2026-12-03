@@ -8,11 +8,11 @@ import {
 } from "../../stories/notify-story.js"
 import { AppDrawer } from "./app-drawer.js"
 import { AppHeader } from "./app-header.js"
+import { ComponentSection } from "./component-section.js"
 import { Dashboard } from "./dashboard.js"
 import { DashboardJsx } from "./dashboard-jsx.jsx"
 import { DashboardVue } from "./dashboard-vue.vue"
 import { Mode } from "./mode.js"
-import { PrimitiveSection } from "./primitive-section.js"
 import { Theme } from "./theme.js"
 
 const baseTypes = {
@@ -20,7 +20,7 @@ const baseTypes = {
   Mode,
   AppDrawer,
   AppHeader,
-  PrimitiveSection,
+  ComponentSection,
   area: Chart,
   bar: Chart,
   line: Chart,
@@ -37,7 +37,7 @@ export default {
     docs: {
       description: {
         component:
-          "A composed admin dashboard example built from existing navigation, surface, data-display, feedback, and chart primitives.",
+          "A composed admin dashboard example built from existing navigation, surface, data-display, feedback, and chart components.",
       },
     },
   },
