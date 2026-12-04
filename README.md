@@ -50,6 +50,7 @@ There are no signals, no component state and no compiler to learn. Types are pla
 
 - [`@inglorious/create-app`](https://inglorious.dev/create-app/): web apps, PWAs and native Android and iOS apps from one command, with sign-in, push, updates and store releases wired. [`@inglorious/create-game`](packages/create-game) does the same for games.
 - [`@inglorious/eslint-config`](packages/eslint-config): shared lint presets.
+- [`@inglorious/mcp`](packages/mcp): an MCP server that gives coding agents the docs, working examples, exact APIs and create commands of the Forge, and checks the imports they write.
 
 ## Getting started
 

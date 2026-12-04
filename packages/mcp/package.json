@@ -1,0 +1,65 @@
+{
+  "name": "@inglorious/mcp",
+  "version": "0.0.0",
+  "description": "An MCP server that gives coding agents Inglorious Forge: search, working examples, exact APIs, create commands and import validation.",
+  "author": "Matteo Antony Mistretta <antony.mistretta@gmail.com> (https://ingloriouscoderz.it)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IngloriousCoderz/inglorious-forge.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://inglorious.dev/",
+  "bugs": {
+    "url": "https://github.com/IngloriousCoderz/inglorious-forge/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "agents",
+    "inglorious-forge"
+  ],
+  "type": "module",
+  "bin": {
+    "inglorious-mcp": "./src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "types",
+    "data"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build:corpus": "node scripts/build-corpus.js",
+    "format": "prettier --write .",
+    "lint": "eslint .",
+    "prepack": "node scripts/build-corpus.js",
+    "pretest": "node scripts/build-corpus.js",
+    "test:watch": "vitest",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "minisearch": "^7.2.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@inglorious/eslint-config": "workspace:*",
+    "@modelcontextprotocol/client": "2.4.0",
+    "prettier": "^3.10.1",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">= 26"
+  }
+}
