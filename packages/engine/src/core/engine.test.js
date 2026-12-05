@@ -114,6 +114,37 @@ test("it should read the current state", () => {
   expect(engine.getState().game.score).toBe(0)
 })
 
+test("it should copy each entity before an event changes it, so past states keep their crowds", () => {
+  const Crowd = { update: (entity) => (entity.x[0] += 1) }
+  const engine = new Engine({
+    ...config(),
+    types: { Crowd },
+    entities: { crowd: { type: "Crowd", x: new Float32Array([0]) } },
+  })
+
+  const before = engine.getState().crowd
+  engine.update(1 / 60)
+
+  expect(before.x[0]).toBe(0)
+  expect(engine.getState().crowd.x[0]).toBe(1)
+})
+
+test("it should let the game choose structural sharing", () => {
+  const Crowd = { update: (entity) => (entity.x[0] += 1) }
+  const engine = new Engine({
+    ...config(),
+    updateStrategy: "structural-sharing",
+    types: { Crowd },
+    entities: { crowd: { type: "Crowd", x: new Float32Array([0]) } },
+  })
+
+  const before = engine.getState().crowd
+  engine.update(1 / 60)
+
+  // The proxy passes typed arrays through, so the past shares the live one.
+  expect(before.x[0]).toBe(1)
+})
+
 test("it should stop when a game asks to quit", () => {
   const engine = new Engine(config())
 

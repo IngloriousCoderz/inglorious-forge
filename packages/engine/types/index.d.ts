@@ -4,6 +4,7 @@ import type {
   EntitiesState,
   Stored,
   System,
+  UpdateStrategy,
 } from "@inglorious/store"
 import type { MultiplayerMiddlewareConfig } from "@inglorious/store/client/multiplayer-middleware.js"
 import type { Vector3 } from "@inglorious/utils/vector.js"
@@ -123,6 +124,13 @@ export type EntityConfig = BaseEntity & { [key: string]: unknown }
 export interface GameConfig {
   /** Which loop drives the game, and the rate the fixed one keeps. */
   loop?: { type?: LoopType; fps?: number }
+  /**
+   * How the store copies what an event changes. Defaults to `"copy-on-dispatch"`:
+   * each entity is deep-copied before an event changes it, with no proxy, so a big
+   * plain world in one entity stays cheap and past states stay real snapshots.
+   * `"structural-sharing"` drafts through a proxy and copies only what changed.
+   */
+  updateStrategy?: UpdateStrategy
   types?: Record<string, GameTypeDefinition>
   entities?: Record<string, BaseEntity | EntityConfig>
   systems?: (System | GameSystem)[]

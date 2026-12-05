@@ -1,5 +1,11 @@
 # @inglorious/engine
 
+## 24.13.0
+
+### Minor Changes
+
+- Run the store with `updateStrategy: "copy-on-dispatch"` by default, as the docs already said: a big plain world in one entity no longer pays for a draft proxy on every object (300 organisms: 14 ms a frame down to 0.6 ms), and past states keep their typed arrays as they were. `updateStrategy` is now declared in `GameConfig`; `"structural-sharing"` brings the proxy back. A game that keeps DOM nodes or non-cloneable class instances in its entities gets a `DataCloneError`: keep them in module scope or a behaviour's closure, or choose structural sharing.
+
 ## 24.12.1
 
 ### Patch Changes

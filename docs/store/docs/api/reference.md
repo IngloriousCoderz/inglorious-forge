@@ -164,7 +164,9 @@ Controls how the state is copied before queued events are applied:
 - **`'copy-on-dispatch'`** - Each entity is deep-copied the first time an event is dispatched to
   it, or a system reads it, and events are applied to the copy without a proxy. Entities nothing
   touches are not copied. Writing to a plain copy costs nothing however often it happens, so it
-  scales better when thousands of entities change every frame, as in a game simulation.
+  scales better when thousands of entities change every frame, as in a game simulation, or when
+  one entity holds a large plain world: 300 organisms in one entity took 14 ms a frame through the
+  proxy and 0.6 ms copied. [Inglorious Engine](https://inglorious.dev/engine/) uses it by default.
 
 ```javascript
 const store = createStore({

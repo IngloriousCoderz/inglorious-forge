@@ -76,6 +76,8 @@ const config = {
   systems: [ticks({ fps: 10 })],
 } satisfies GameConfig
 
+export const sharing: GameConfig = { updateStrategy: "structural-sharing" }
+
 // @ts-expect-error: a loop is "animationFrame" or "fixed"
 export const wrongLoop: GameConfig = { loop: { type: "slow" } }
 

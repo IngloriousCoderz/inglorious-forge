@@ -20,13 +20,27 @@ import { Loop } from "./loops/index.js"
 import { assertTypesAreDeclared } from "./types.js"
 
 /**
- * @type {{loop: {type: LoopType, fps: number}, systems: Array, types: Object, entities: Object}}
+ * @type {{loop: {type: LoopType, fps: number}, updateStrategy: UpdateStrategy, systems: Array, types: Object, entities: Object}}
  *   `loop.type` is a {@link LoopType} and defaults to "animationFrame"; `loop.fps` is
  *   what the loops that have a rate measure themselves against, and is ignored by the
  *   ones that do not.
+ *
+ *   `updateStrategy` defaults to "copy-on-dispatch". A game hands `update` to most of
+ *   its entities every frame, and writes to them, so structural sharing's one saving,
+ *   leaving untouched entities uncopied, rarely applies; what it costs is a proxy on
+ *   every object a handler reaches. One entity holding a plain world of 300 organisms
+ *   (the SWARM hackathon game) took 14 ms a frame through the draft proxy, 0.6 ms
+ *   copied, against 0.35 ms for the bare tick. Immer, whose drafts Mutative follows,
+ *   says the same of large drafts: https://immerjs.github.io/immer/performance/.
+ *   Rejected: an opaque-value escape hatch (a class instance or typed array, which the
+ *   proxy passes through and the game changes in place) is as fast but leaves past
+ *   states sharing the live world, so time travel and replays lie. A game can still
+ *   choose "structural-sharing".
  */
 const DEFAULT_GAME_CONFIG = {
   loop: { type: "animationFrame", fps: 60 },
+
+  updateStrategy: "copy-on-dispatch",
 
   systems: [],
 
@@ -242,4 +256,5 @@ function isBehavior(value) {
  * @typedef {Object.<string, Object>} Entity - An object representing an entity.
  * @typedef {Object.<string, Entity>} Entities - A collection of entities indexed by id.
  * @typedef {import("./loops/index.js").LoopType} LoopType - Which loop drives the game.
+ * @typedef {import("@inglorious/store/store.js").UpdateStrategy} UpdateStrategy - How the store copies what an event changes.
  */
