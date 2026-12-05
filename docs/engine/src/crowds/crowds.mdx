@@ -1,8 +1,8 @@
-import { Canvas, Meta, Source } from '@storybook/addon-docs/blocks'
-import * as Crowds from './crowds.stories'
-import entities from './entities?raw'
-import pool from './pool?raw'
-import particles from './particles?raw'
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks"
+import * as Crowds from "./crowds.stories"
+import entities from "./entities?raw"
+import pool from "./pool?raw"
+import particles from "./particles?raw"
 
 <Meta of={Crowds} />
 
@@ -41,29 +41,38 @@ A property can take several slots per member (`{ type: Uint8Array, stride: 24 }`
 
 Particles are the commonest crowd, so the engine ships one ready-made, in `@inglorious/engine/behaviors/particles.js`:
 
-- `createParticles({ id, capacity, image, size, layer })` makes the entity, with an empty pool in `entity.particles`. What every particle shares (its image, size and layer) is said once, here. Without an `image`, each particle is a square of `size`.
+- `createParticles({ id, type, capacity, image, size, layer })` makes the entity, with an empty pool in `entity.particles`. What every particle shares (its image, size and layer) is said once, here. Without an `image`, each particle is a square of `size`.
 - `particles()` is its behaviour: each particle drifts under its acceleration, fades from its starting opacity to nothing over its lifetime, and leaves the pool when it is over.
 - `renderParticles` from `@inglorious/renderer-2d/particles.js` draws them, tinting the image with each particle's colour.
-- `emitBurst(api, { into, count, position, spread, velocity, acceleration, lifetime, opacity, tint })` sends a burst to the particles entity whose id is `into` (`"particles"` by default). Each particle draws its own lifetime between the two in `lifetime`, its own acceleration between the two vectors in `acceleration`, axis by axis, and its own starting place within `spread` of `position`. A burst past the entity's `capacity` emits only the particles that fit.
+- `burst(entity, { count, position, spread, velocity, acceleration, lifetime, opacity, tint })` adds a burst to the entity's pool. Each particle draws its own lifetime between the two in `lifetime`, its own acceleration between the two vectors in `acceleration`, axis by axis, and its own starting place within `spread` of `position`. A burst past the entity's `capacity` emits only the particles that fit.
+
+Nothing sends a burst to a particles entity. The game broadcasts what happened (`brickHit`), and the particles type answers it with a burst on itself, as the audio answers it with a sound:
 
 ```javascript
 types: {
-  Particles: [{ render: renderParticles }, particles()],
+  Debris: [
+    { render: renderParticles },
+    particles(),
+    {
+      brickHit(entity, { id }, api) {
+        const brick = api.getEntity(id)
+        burst(entity, { count: 64, position: brick.position, tint: "rgb(99, 155, 255)" })
+      },
+    },
+  ],
 },
 entities: {
   debris: createParticles({
     id: "debris",
+    type: "Debris",
     size: v(8, 8, 0),
     layer: 0.5,
     image: { id: "particle", imageSize: [8, 8] },
   }),
 },
-
-// Anywhere in a handler:
-emitBurst(api, { into: "debris", count: 64, position, tint: "rgb(99, 155, 255)" })
 ```
 
-A different look (another image, another layer) is another particles entity, with its own id.
+A different look (another image, another layer) is another particles entity, with its own type answering its own events.
 
 <Canvas of={Crowds.Particles} />
 

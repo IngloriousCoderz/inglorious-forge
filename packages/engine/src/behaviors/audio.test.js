@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest"
 
-import { audio } from "./audio.js"
+import { audio, playSound, stopSound } from "./audio.js"
 
 function stubbedWindow() {
   const listeners = {}
@@ -61,8 +61,6 @@ test("it should let go of the window on whichever comes first", () => {
   vi.stubGlobal("window", window)
 
   const type = audio()
-
-  expect(type.stop).toBe(type.destroy)
 
   type.create()
   type.destroy()
@@ -128,5 +126,44 @@ test("a page shown again should not wake a context still waiting for a gesture",
   expect(context.suspend).not.toHaveBeenCalled()
   expect(context.resume).not.toHaveBeenCalled()
 
+  vi.unstubAllGlobals()
+})
+
+test("playSound should play a loaded sound of the entity, and stopSound stop it", async () => {
+  const context = playingContext()
+  context.decodeAudioData = vi.fn(() => Promise.resolve({}))
+  vi.stubGlobal("fetch", () =>
+    Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve() }),
+  )
+  const entity = {
+    id: "audio",
+    sounds: { bounce: { url: "/bounce.ogg", volume: 0.5 } },
+  }
+  const type = audio()
+  type.create(entity)
+  await type.init(entity)
+
+  playSound(entity, "bounce")
+  const source = context.createBufferSource.mock.results[0].value
+  expect(source.start).toHaveBeenCalled()
+
+  stopSound(entity, "bounce")
+  expect(source.stop).toHaveBeenCalled()
+
+  type.destroy(entity)
+  vi.unstubAllGlobals()
+})
+
+test("playSound should do nothing for a sound that never loaded, or a destroyed entity", () => {
+  const context = playingContext()
+  const entity = { id: "audio", sounds: {} }
+  const type = audio()
+  type.create(entity)
+
+  playSound(entity, "missing")
+  type.destroy(entity)
+  playSound(entity, "missing")
+
+  expect(context.createBufferSource).not.toHaveBeenCalled()
   vi.unstubAllGlobals()
 })

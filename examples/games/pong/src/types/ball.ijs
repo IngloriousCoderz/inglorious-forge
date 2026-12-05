@@ -59,8 +59,6 @@ function handleScoring(entity, game, api) {
     return false
   }
 
-  api.notify("soundPlay", "score")
-
   if (entity.position[X] < 0) {
     api.notify("playerScore", "player2")
   } else {
@@ -74,7 +72,7 @@ function handleWallCollision(entity, game, api) {
   const [, gameHeight] = game.size
 
   if (entity.position[Z] < 0 || entity.position[Z] > gameHeight) {
-    api.notify("soundPlay", "wallHit")
+    api.notify("ballWallHit")
     entity.orientation *= REVERSE
   }
 }
@@ -87,7 +85,7 @@ function handlePaddleCollision(entity, api) {
     return
   }
 
-  api.notify("soundPlay", "paddleHit")
+  api.notify("ballPaddleHit")
 
   const paddleHalfWidth = collidingEntity.size[X] / 2
   const ballHalfWidth = entity.size[X] / 2

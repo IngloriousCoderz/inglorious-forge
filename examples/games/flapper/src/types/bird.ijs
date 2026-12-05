@@ -17,9 +17,8 @@ export const Bird = {
     entity.velocity[Y] = NO_VELOCITY
   },
 
-  birdFlap(entity, _, api) {
+  birdFlap(entity) {
     entity.velocity[Y] = 300
-    api.notify("soundPlay", "jump")
   },
 
   update(entity, dt, api) {

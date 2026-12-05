@@ -50,14 +50,22 @@ const SCHEMA = {
  *
  * What every particle shares -- `image`, `size`, `layer` -- is said once, on the
  * entity. A burst says where its particles start, how they move, how long they last
- * and their colour. A different look is a different particles entity, with its own id.
+ * and their colour. A different look is a different particles entity, with its own
+ * type: the type answers the game's events with bursts (see `burst`).
  *
  * @example
  * ```js
- * types: { Particles: [{ render: renderParticles }, particles()] },
+ * types: {
+ *   Debris: [
+ *     { render: renderParticles },
+ *     particles(),
+ *     { brickBreak(entity, brick) { burst(entity, { count: 64, position: brick.position }) } },
+ *   ],
+ * },
  * entities: {
  *   debris: createParticles({
  *     id: "debris",
+ *     type: "Debris",
  *     size: v(8, 8, 0),
  *     layer: 0.5,
  *     image: { id: "particle", imageSize: [8, 8] },
@@ -66,7 +74,7 @@ const SCHEMA = {
  * ```
  *
  * @param {Object} [options]
- * @param {string} [options.id="particles"] - Where bursts are sent.
+ * @param {string} [options.id="particles"] - The entity's id.
  * @param {number} [options.capacity=1024] - The most particles alive at once: a burst
  *   past it emits only those that fit.
  * @returns {Object} The entity, of type `Particles` unless `type` says otherwise. Any
@@ -89,8 +97,8 @@ export function createParticles({
 
 /**
  * The behaviour of a particles entity: each particle drifts under its acceleration and
- * fades out over its lifetime, then leaves the pool; a `particlesBurst` event adds new
- * ones (see `emitBurst`).
+ * fades out over its lifetime, then leaves the pool. New ones come from `burst`, called
+ * by the type's own handlers.
  *
  * Pair it with `renderParticles` from `@inglorious/renderer-2d/particles.js`.
  */
@@ -116,15 +124,18 @@ export function particles() {
         pool.z[index] += pool.vz[index] * dt
       }
     },
-
-    particlesBurst(entity, params) {
-      burst(entity, params)
-    },
   }
 }
 
 /**
- * Sends a burst of particles to a particles entity.
+ * Adds a burst's particles to the pool, as many as fit. Call it from the particles
+ * type's own handlers, answering what happened in the game (`brickBreak`), not from
+ * the entity where it happened.
+ *
+ * There is no `particlesBurst` event on purpose: an event names what happened, and
+ * each entity decides what that means to it (debris bursts, the camera shakes, the
+ * audio plays). A burst event would be a command dressed as an event, the sender
+ * deciding the effect for an entity it should not know about.
  *
  * Each particle picks its own lifetime, its own acceleration and its own place in the
  * emission box, so one call reads as a burst rather than a grid.
@@ -133,32 +144,6 @@ export function particles() {
  * axis between them: the low end is where a component starts, the high end where it
  * can reach. `spread` is the half-extent of the box particles are emitted in, so
  * `[5, 5, 0]` emits within five of the position on each axis.
- *
- * @example
- * ```js
- * // Debris falling away from something that was hit.
- * emitBurst(api, {
- *   into: "debris",
- *   count: 64,
- *   position: v(100, 100, 0),
- *   lifetime: [0.5, 1],
- *   tint: "rgb(99, 155, 255)",
- *   acceleration: [v(-15, -80, 0), v(15, 0, 0)],
- *   spread: v(5, 5, 0),
- * })
- * ```
- *
- * @param {Object} api
- * @param {Object} params - `into` is the id of the particles entity ("particles"); the
- *   rest is as for `burst`.
- */
-export function emitBurst(api, { into = DEFAULT_ID, ...params }) {
-  api.notify(`#${into}:particlesBurst`, params)
-}
-
-/**
- * Adds a burst's particles to the pool, as many as fit: what `particlesBurst` does,
- * for whoever holds the entity already.
  *
  * @param {Object} entity - A particles entity, from `createParticles`.
  * @param {Object} params

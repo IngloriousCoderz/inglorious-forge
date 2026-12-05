@@ -1,5 +1,6 @@
 import { expect, vi } from "vitest"
 
+import { speaker } from "./behaviors/audio.js"
 import { Engine } from "./core/engine.js"
 
 const DEFAULT_DT = 0.016
@@ -39,11 +40,9 @@ export function createGame(gameConfig, extendWith = {}) {
   const engine = new Engine(gameConfig)
   const playedSounds = []
 
-  vi.spyOn(engine._store.getType("Audio"), "soundPlay").mockImplementation(
-    function soundPlay(_, name) {
-      playedSounds.push(name)
-    },
-  )
+  vi.spyOn(speaker, "play").mockImplementation(function play(_, name) {
+    playedSounds.push(name)
+  })
 
   return {
     playedSounds,

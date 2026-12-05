@@ -5,7 +5,7 @@ import { brickColourOf, brickTierOf } from "@/atlas.js"
 import { LAYER_BRICK } from "@/constants.js"
 import gameConfig from "@/game.ijs"
 import { createLevel } from "@/levelmaker.ijs"
-import { BRICK_COLORS } from "@/types/brick.ijs"
+import { BRICK_COLORS } from "@/types/debris.ijs"
 
 const TEN = 10
 const ARROW_SIZE = 24

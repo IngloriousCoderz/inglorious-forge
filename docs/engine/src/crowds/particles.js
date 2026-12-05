@@ -1,6 +1,6 @@
 import {
+  burst,
   createParticles,
-  emitBurst,
   particles,
 } from "@inglorious/engine/behaviors/particles.js"
 import { renderParticles } from "@inglorious/renderer-2d/particles.js"
@@ -11,7 +11,8 @@ const EVERY = 0.05 // seconds between bursts
 const COLORS = ["#ffd166", "#ef476f", "#06d6a0", "#118ab2"]
 
 // A fountain: a burst of sparks every twentieth of a second, thrown up and pulled down.
-// The sparks are a pool inside the `sparks` entity, not entities of their own.
+// The sparks are a pool inside the `sparks` entity, not entities of their own. The
+// fountain only says it spouted; the sparks answer with a burst.
 export default {
   types: {
     Fountain: [
@@ -22,21 +23,31 @@ export default {
           entity.timer -= EVERY
           entity.bursts++
 
-          emitBurst(api, {
-            into: "sparks",
-            count: 20,
+          api.notify("fountainSpout", {
             position: entity.position,
-            spread: v(4, 0, 0),
-            velocity: v(0, 0, 420),
-            acceleration: [v(-150, 0, -450), v(150, 0, -300)],
-            lifetime: [1, 2],
-            tint: COLORS[entity.bursts % COLORS.length],
+            color: COLORS[entity.bursts % COLORS.length],
           })
         },
       },
     ],
 
-    Particles: [{ render: renderParticles }, particles()],
+    Sparks: [
+      { render: renderParticles },
+      particles(),
+      {
+        fountainSpout(entity, { position, color }) {
+          burst(entity, {
+            count: 20,
+            position,
+            spread: v(4, 0, 0),
+            velocity: v(0, 0, 420),
+            acceleration: [v(-150, 0, -450), v(150, 0, -300)],
+            lifetime: [1, 2],
+            tint: color,
+          })
+        },
+      },
+    ],
 
     Count: [
       { render: renderText },
@@ -60,7 +71,12 @@ export default {
     },
 
     // No image: each spark is a square of `size` in its burst's colour.
-    sparks: createParticles({ id: "sparks", capacity: 2048, size: v(3, 3, 0) }),
+    sparks: createParticles({
+      id: "sparks",
+      type: "Sparks",
+      capacity: 2048,
+      size: v(3, 3, 0),
+    }),
 
     count: {
       type: "Count",

@@ -151,14 +151,14 @@ function bounceOffWalls(entity, api) {
     entity.position[X] = 0
     entity.velocity[X] *= FLIP
 
-    api.notify("soundPlay", "wallHit")
+    api.notify("ballWallHit")
   }
 
   if (entity.position[X] >= width - BALL_SIZE) {
     entity.position[X] = width - BALL_SIZE
     entity.velocity[X] *= FLIP
 
-    api.notify("soundPlay", "wallHit")
+    api.notify("ballWallHit")
   }
 
   // The ceiling is the one wall whose altitude is not zero, since this world counts up
@@ -167,7 +167,7 @@ function bounceOffWalls(entity, api) {
     entity.position[Y] = height
     entity.velocity[Y] *= FLIP
 
-    api.notify("soundPlay", "wallHit")
+    api.notify("ballWallHit")
   }
 }
 
@@ -186,7 +186,7 @@ function bounceOffPaddle(entity, api) {
   entity.position[Y] = paddle.position[Y] + BALL_SIZE
   entity.velocity[Y] *= FLIP
 
-  api.notify("soundPlay", "paddleHit")
+  api.notify("ballPaddleHit")
 
   const isPaddleMovingLeft = paddle.velocity[X] < 0
   const isPaddleMovingRight = paddle.velocity[X] > 0

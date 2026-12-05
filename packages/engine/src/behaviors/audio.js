@@ -1,5 +1,55 @@
 const DEFAULT_VOLUME = 1
 
+// What each Audio entity plays with, by id. Decoded buffers, sources and the
+// AudioContext cannot live in the state: the store copies entities, and these
+// objects cannot be cloned (https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm).
+const players = new Map()
+
+/**
+ * What `playSound` and `stopSound` go through, so the test harness can listen
+ * to the sounds a game plays without a browser (`createGame`'s `playedSounds`).
+ */
+export const speaker = {
+  play(entity, name) {
+    players.get(entity.id)?.play(entity, name)
+  },
+
+  stop(entity, name) {
+    players.get(entity.id)?.stop(name)
+  },
+}
+
+/**
+ * Plays one of the Audio entity's sounds, by name. Call it from the Audio
+ * type's own handlers, answering what happened in the game:
+ * `Audio: { ballBounce(entity) { playSound(entity, "bounce") } }`.
+ *
+ * There is no `soundPlay` event on purpose: an event names what happened
+ * (`ballBounce`), and each entity decides what that means to it. A
+ * `soundPlay` would be a command dressed as an event, the sender deciding the
+ * effect, which nobody but the Audio entity could ever answer.
+ *
+ * @param {Object} entity - The Audio entity, as its handler was given it.
+ * @param {string} name - A key of its `sounds`.
+ */
+export function playSound(entity, name) {
+  speaker.play(entity, name)
+}
+
+/**
+ * Stops one of the Audio entity's sounds, by name (a looping one: music).
+ *
+ * @param {Object} entity - The Audio entity, as its handler was given it.
+ * @param {string} name - A key of its `sounds`.
+ */
+export function stopSound(entity, name) {
+  speaker.stop(entity, name)
+}
+
+/**
+ * The behaviour of an Audio entity: loads its `sounds`, plays them through
+ * `playSound` and `stopSound`, and goes quiet while the page is hidden.
+ */
 export function audio() {
   const audioBufferCache = new Map()
   const activeSources = new Map()
@@ -35,8 +85,39 @@ export function audio() {
     activeSources.clear()
   }
 
+  function play(entity, name) {
+    const { volume = DEFAULT_VOLUME, loop } = entity.sounds[name] || {}
+    const audioBuffer = audioBufferCache.get(name)
+
+    if (!audioBuffer) return
+
+    activeSources.get(name)?.stop()
+
+    const source = context().createBufferSource()
+    const gainNode = context().createGain()
+
+    source.buffer = audioBuffer
+    gainNode.gain.value = volume
+
+    source.connect(gainNode)
+    gainNode.connect(context().destination)
+
+    source.loop = loop
+    source.start()
+
+    activeSources.set(name, source)
+  }
+
+  function stop(name) {
+    const source = activeSources.get(name)
+    source?.stop()
+    activeSources.delete(name)
+  }
+
   return {
-    create() {
+    create(entity) {
+      if (entity) players.set(entity.id, { play, stop })
+
       // Browsers keep an AudioContext suspended until the user interacts with
       // the page, so playback would be silently dropped until then.
       window.addEventListener("pointerdown", resume)
@@ -51,35 +132,6 @@ export function audio() {
           load(context(), audioBufferCache, name, url),
         ),
       )
-    },
-
-    soundPlay(entity, name) {
-      const { volume = DEFAULT_VOLUME, loop } = entity.sounds[name] || {}
-      const audioBuffer = audioBufferCache.get(name)
-
-      if (!audioBuffer) return
-
-      activeSources.get(name)?.stop()
-
-      const source = context().createBufferSource()
-      const gainNode = context().createGain()
-
-      source.buffer = audioBuffer
-      gainNode.gain.value = volume
-
-      source.connect(gainNode)
-      gainNode.connect(context().destination)
-
-      source.loop = loop
-      source.start()
-
-      activeSources.set(name, source)
-    },
-
-    soundStop(entity, name) {
-      const source = activeSources.get(name)
-      source?.stop()
-      activeSources.delete(name)
     },
 
     // A hidden page goes quiet, and its sound comes back with it. Browsers keep
@@ -102,7 +154,10 @@ export function audio() {
 
     stop: release,
 
-    destroy: release,
+    destroy(entity) {
+      if (entity) players.delete(entity.id)
+      release()
+    },
   }
 }
 

@@ -10,6 +10,7 @@ import type {
 } from "../types"
 import { arrive } from "../types/ai/movement/kinematic/arrive"
 import { atFps } from "../types/behaviors/at-fps"
+import { playSound } from "../types/behaviors/audio"
 import { modernControls } from "../types/behaviors/controls/kinematic/modern"
 import {
   controlTypes,
@@ -17,9 +18,10 @@ import {
 } from "../types/behaviors/input/controls"
 import { createMouseEntity, mouse } from "../types/behaviors/input/mouse"
 import {
+  burst,
   createParticles,
-  emitBurst,
   particles,
+  type ParticlesEntity,
 } from "../types/behaviors/particles"
 import { clamped } from "../types/behaviors/physics/clamped"
 import { button } from "../types/behaviors/ui/button"
@@ -50,9 +52,14 @@ const Player: GameType<PlayerEntity> = {
   update(entity, _dt, api: GameApi) {
     const coin = findCollision(entity, api.getEntities())
     if (coin) {
-      api.notify("coinCollect", coin.id)
-      emitBurst(api, { into: "sparks", count: 3, position: entity.position })
+      api.notify("coinCollect", { id: coin.id, position: entity.position })
     }
+  },
+}
+
+const Sparks: GameType<ParticlesEntity> = {
+  coinCollect(entity, { position }: { position: Vector3 }) {
+    burst(entity, { count: 3, position })
   },
 }
 
@@ -63,14 +70,24 @@ const config = {
     Mouse: [mouse()],
     Round,
     Player: [Player, modernControls({ maxSpeed: 300 }), clamped(), atFps(10)],
-    Particles: [particles()],
+    Sparks: [particles(), Sparks],
+    Audio: {
+      coinCollect(entity) {
+        playSound(entity, "coin")
+      },
+    },
     Button: [button()],
     Slider: [slider({ max: 10, step: 1 })],
   },
   entities: {
     ...createControlEntities({ ArrowLeft: "moveLeft", Space: "restart" }),
     mouse: createMouseEntity({ cursor: "arrow" }),
-    sparks: createParticles({ id: "sparks", capacity: 64, size: v(2, 2, 0) }),
+    sparks: createParticles({
+      id: "sparks",
+      type: "Sparks",
+      capacity: 64,
+      size: v(2, 2, 0),
+    }),
     game: { type: "Round", size: v(800, 600), state: "play", timeLeft: 30 },
   },
   systems: [ticks({ fps: 10 })],

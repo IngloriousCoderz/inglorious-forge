@@ -18,6 +18,7 @@ import {
   NO_OFFSET,
   NO_RISE,
 } from "./constants.js"
+import { Audio } from "./types/audio.ijs"
 import { Bird } from "./types/bird.ijs"
 import { Game } from "./types/game.ijs"
 import { Pipe } from "./types/pipe.ijs"
@@ -46,6 +47,7 @@ export default {
     ...controlTypes(),
 
     Game,
+    Audio,
     Bird: [Bird, gizmos],
     Pipe: [Pipe, gizmos],
     Title,

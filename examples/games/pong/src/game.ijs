@@ -13,6 +13,7 @@ import { renderFps } from "@inglorious/renderer-2d/fps"
 import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle"
 import { magnitude } from "@inglorious/utils/vector.js"
 
+import { Audio } from "./types/audio.ijs"
 import { Ball } from "./types/ball.ijs"
 import { Game } from "./types/game.ijs"
 import { paddle } from "./types/paddle.ijs"
@@ -43,6 +44,7 @@ export default {
       clamped(),
     ],
     Ball,
+    Audio,
     Fps: [{ render: renderFps }, fps({ accuracy: 0 })],
   },
 

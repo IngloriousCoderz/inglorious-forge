@@ -14,12 +14,26 @@ export interface AudioEntity extends BaseEntity {
   sounds: Record<string, Sound>
 }
 
-/** Loads the entity's sounds and plays them on `soundPlay`, by name. */
+/**
+ * Plays one of the Audio entity's sounds, by name, from the Audio type's own
+ * handler answering what happened: `ballBounce(entity) { playSound(entity, "bounce") }`.
+ */
+export function playSound(entity: AudioEntity, name: string): void
+
+/** Stops one of the Audio entity's sounds, by name (a looping one: music). */
+export function stopSound(entity: AudioEntity, name: string): void
+
+/** What `playSound` and `stopSound` go through; the test harness listens to it. */
+export const speaker: {
+  play: (entity: AudioEntity, name: string) => void
+  stop: (entity: AudioEntity, name: string) => void
+}
+
+/** Loads the entity's sounds, plays them through `playSound`, and hushes a hidden page. */
 export function audio(): {
   create: Handler<AudioEntity>
   init: (entity: AudioEntity) => Promise<void>
-  soundPlay: Handler<AudioEntity, string>
-  soundStop: Handler<AudioEntity, string>
+  visibilityChange: Handler<AudioEntity, "hidden" | "visible">
   stop: () => void
-  destroy: () => void
+  destroy: Handler<AudioEntity>
 }

@@ -1,9 +1,8 @@
-import { expect, test, vi } from "vitest"
+import { expect, test } from "vitest"
 
 import {
   burst,
   createParticles,
-  emitBurst,
   particleOpacity,
   particles,
 } from "./particles.js"
@@ -37,28 +36,6 @@ test("it should make an entity holding an empty pool of particles", () => {
   expect(entity.particles.count).toBe(0)
   expect(entity.particles.capacity).toBe(8)
   expect(entity.position).toStrictEqual([0, 0, 0])
-})
-
-test("it should send a burst to the particles entity it names", () => {
-  const api = { notify: vi.fn() }
-
-  emitBurst(api, { into: "sparks", count: 3 })
-  emitBurst(api, { count: 2 })
-
-  expect(api.notify).toHaveBeenNthCalledWith(1, "#sparks:particlesBurst", {
-    count: 3,
-  })
-  expect(api.notify).toHaveBeenNthCalledWith(2, "#particles:particlesBurst", {
-    count: 2,
-  })
-})
-
-test("it should take a burst through its event", () => {
-  const entity = createParticles()
-
-  particles().particlesBurst(entity, { count: 5 })
-
-  expect(entity.particles.count).toBe(5)
 })
 
 test("it should emit one particle per count, a single one by default", () => {

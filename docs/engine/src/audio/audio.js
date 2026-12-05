@@ -1,3 +1,4 @@
+import { playSound } from "@inglorious/engine/behaviors/audio.js"
 import { modernVelocity } from "@inglorious/engine/behaviors/controls/kinematic/modern.js"
 import {
   controlTypes,
@@ -13,15 +14,16 @@ export default {
   types: {
     ...controlTypes(),
 
-    Game: [
-      (type) => ({
-        start(entity, event, api) {
-          type.start?.(entity, event, api)
+    // The other entities say what happened; what it sounds like is decided here.
+    Audio: {
+      start(entity) {
+        playSound(entity, "music")
+      },
 
-          api.notify("soundPlay", "music")
-        },
-      }),
-    ],
+      characterJump(entity) {
+        playSound(entity, "jump")
+      },
+    },
 
     Platform: [{ render: renderRectangle }],
 
@@ -34,7 +36,7 @@ export default {
           type.jump?.(entity, event, api)
 
           if (entity.groundObject) {
-            api.notify("soundPlay", "jump")
+            api.notify("characterJump")
           }
         },
       }),

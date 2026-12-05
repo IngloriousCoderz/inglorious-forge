@@ -56,7 +56,7 @@ Start as soon as the core runs, while the look is still being made.
 
 ## 6. Make it feel alive
 
-- **Events from the core, effects in the view**: the core writes what happened (a bond, a birth, a hit) to an event list, or the view diffs state from outside the store; the view turns each into particles, a flash, a shake, a sound. The core knows nothing about the view.
+- **Effects as events**: a handler that sees something happen (a bond, a birth, a hit) notifies the effects (particles, a flash, a shake, a sound); a core in plain JS with no `api` writes it to an event list that the handler running it turns into events ([engine](../engine/SKILL.md), Effects). Everything goes through the store; the core knows nothing about the view.
 - **Show state in the shape**, not only colour: traits grow spikes, tails, buds; states get faces (happy, hit, sleeping).
 - **Render-side memory** per entity (trails, last health, eased values) stays in the view, so the core stays lean.
 - Cheap depth: a background drawn once offscreen, glow sprites cached per colour and size and drawn additively, drifting motes, a vignette. One hero object in 3D can carry a 2D scene.

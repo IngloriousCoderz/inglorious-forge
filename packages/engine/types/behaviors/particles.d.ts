@@ -1,7 +1,7 @@
 import type { Pool } from "@inglorious/utils/data-structures/pool.js"
 import type { Vector3 } from "@inglorious/utils/vector.js"
 
-import type { Entity, GameApi } from "../index"
+import type { Entity } from "../index"
 
 /** Each particle's properties, one typed array each, in `entity.particles`. */
 export type ParticlesPool = Pool<{
@@ -70,19 +70,15 @@ export interface BurstParams {
   position?: Vector3 | readonly number[]
 }
 
-/** Moves and fades the particles, and adds those of a `particlesBurst`. */
+/** Moves and fades the particles; new ones come from `burst`. */
 export function particles(): {
   update: (entity: ParticlesEntity, dt: number) => void
-  particlesBurst: (entity: ParticlesEntity, params: BurstParams) => void
 }
 
-/** Sends a burst to the particles entity `into` names (`"particles"`). */
-export function emitBurst(
-  api: GameApi,
-  params: BurstParams & { into?: string },
-): void
-
-/** Adds a burst's particles to an entity's pool, as many as fit. */
+/**
+ * Adds a burst's particles to an entity's pool, as many as fit, from the
+ * particles type's own handler answering what happened in the game.
+ */
 export function burst(entity: ParticlesEntity, params: BurstParams): void
 
 /** How opaque a particle is now, fading over its life. */

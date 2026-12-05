@@ -1,5 +1,14 @@
 # @inglorious/engine
 
+## 24.14.0
+
+### Minor Changes
+
+- Events say what happened, never what to do about it, so the two effect commands are gone. **Breaking**, released as a minor on purpose (the engine has a single user):
+  - `soundPlay` and `soundStop` are no longer events. The Audio type plays its sounds in its own handlers, answering the game's events, with `playSound(entity, name)` and `stopSound(entity, name)` from `behaviors/audio.js`: `Audio: { ballPaddleHit(entity) { playSound(entity, "paddleHit") } }`. `createGame`'s `playedSounds` still lists every sound played.
+  - `emitBurst` and the `particlesBurst` event are gone. A particles entity has its own type, which answers the game's events with `burst(entity, params)` on its own pool: `Debris: [particles(), { brickHit(entity, ...) { burst(entity, {...}) } }]`.
+  - The Breakout, Pong and Flapper examples and the docs show the new way.
+
 ## 24.13.0
 
 ### Minor Changes

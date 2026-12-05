@@ -84,9 +84,9 @@ const entities = {
   images: { type: "Images", images: { breakout: { url: "/images/breakout.png" } } },
   audio: { type: "Audio", sounds: { paddleHit: { url: "/sounds/paddle-hit.wav" }, music: { url: "/sounds/music.mp3", loop: true, volume: 0.25 } } },
 };
-api.notify("soundPlay", "paddleHit");
-api.notify("soundStop", "music");
 ```
+
+- Sounds are played by the Audio type's own handlers, answering what happened: `Audio: { start(entity) { playSound(entity, "music") }, ballPaddleHit(entity) { playSound(entity, "paddleHit") } }`, with `playSound`/`stopSound` from `behaviors/audio.js`. There is no `soundPlay` event. The game's `Audio` handlers are added to the engine's `audio()`; don't name one `create`, `init`, `stop`, `destroy` or `visibilityChange` (it would replace the engine's) unless it is a decorator calling `type.<event>?.(...)`.
 
 - Declare assets in config, not the document (stories have no document). Preload with `<link rel="preload">` if wanted. An `image.src` on an entity loads on first draw.
 - Frames: `image` `{ id, src, imageSize (whole sheet), tileSize (default whole), x, y (pixels), frameSize }`. Uniform grids: `renderSprite` with tile indices. Frame-by-number helpers belong in the game.
@@ -99,26 +99,35 @@ api.notify("soundStop", "music");
 All particles of one look are one entity holding a typed-array pool (`entity.particles`), not one entity each.
 
 ```javascript
-import { createParticles, emitBurst, particles } from "@inglorious/engine/behaviors/particles.js";
+import { burst, createParticles, particles } from "@inglorious/engine/behaviors/particles.js";
 import { renderParticles } from "@inglorious/renderer-2d/particles.js";
 
-types: { Particles: [{ render: renderParticles }, particles()] },
-entities: {
-  debris: createParticles({ id: "debris", capacity: 1024, size: v(8, 8, 0), layer: LAYER_PARTICLE,
-    image: { id: "particle", imageSize: [8, 8] } }), // no image: squares of `size`
+types: {
+  Debris: [{ render: renderParticles }, particles(), {
+    brickHit(entity, { id }, api) {
+      const brick = api.getEntity(id);
+      burst(entity, {
+        count: 64, position: brick.position, spread: v(10, 10, 0), lifetime: [0.5, 1],
+        tint: "rgb(99, 155, 255)", acceleration: [v(-15, -80, 0), v(15, 0, 0)], velocity, opacity,
+      });
+    },
+  }],
 },
-
-// in any handler
-emitBurst(api, {
-  into: "debris", count: 64, position: v(100, 100, 0), spread: v(10, 10, 0),
-  lifetime: [0.5, 1], tint: "rgb(99, 155, 255)", acceleration: [v(-15, -80, 0), v(15, 0, 0)],
-  velocity, opacity,
-});
+entities: {
+  debris: createParticles({ id: "debris", type: "Debris", capacity: 1024, size: v(8, 8, 0),
+    layer: LAYER_PARTICLE, image: { id: "particle", imageSize: [8, 8] } }), // no image: squares of `size`
+},
 ```
 
-- `into` is the particles entity's id (`"particles"` by default); `emitBurst` notifies `#<into>:particlesBurst`. `burst(entity, params)` does it directly.
-- Look (`image`, `size`, `layer`, `anchor`) is per entity; per burst: position, spread, velocity, acceleration (drawn per axis between two corners; y-up, negative falls), lifetime range, opacity (fades to 0 over the life), tint. Another look → another particles entity.
+- Nothing sends a burst: the game broadcasts what happened (`brickHit`), and the particles type answers it with `burst(entity, params)` on its own pool. There is no `particlesBurst` event.
+- Look (`image`, `size`, `layer`, `anchor`) is per entity; per burst: position, spread, velocity, acceleration (drawn per axis between two corners; y-up, negative falls), lifetime range, opacity (fades to 0 over the life), tint. Another look → another particles entity with its own type.
 - Bursts past `capacity` emit what fits. Read in tests: `game.entity("debris").particles.count`, `.x[i]`, `.life[i]`; colour is `entity.tints[pool.tint[i]]`; `particleOpacity(pool, i)`.
+
+## Effects
+
+Effects go through the store like everything else. Events say what happened (`ballPaddleHit`, `brickHit`), never what to do about it (no `soundPlay`, no `burst` event): each effect entity answers the events it cares about in its own type, the Audio with `playSound`, a particles entity with `burst`, the camera with a shake. Never play sound, draw or touch the DOM from another entity's handler, and never keep a second channel beside the store (module-level queues, callbacks, subscriptions): replays, tests and multiplayer see only events.
+
+The one gap is code with no `api`: a simulation in plain JS on typed arrays, deep in its own functions. It records what happened as data in its state (`world.events.push({ kind: "birth", x, y })`) and calls nothing. The handler that runs it (`update`, or `tick` under the `ticks` system) empties the list, runs the turn, and notifies an event for each entry (`api.notify("bondForm", { x, y })`). The list is only a bridge to that handler, never read anywhere else. Then a seeded world stays deterministic, a replay (`recorded()`) plays the effects again, and tests read them (`game.playedSounds`, particle counts). State kept only for looks (trails, eased values) lives in an entity too, changed by those events.
 
 ## Crowds
 

@@ -62,17 +62,14 @@ export const Game = fsm({
       api.notify("birdFlap")
     },
 
-    pipeScored(entity, _, api) {
+    pipeScored(entity) {
       entity.score++
-      api.notify("soundPlay", "score")
     },
 
     birdHit(entity, _, api) {
       entity.state = "score"
       entity.timer = 0
       api.notify("pause")
-      api.notify("soundPlay", "explosion")
-      api.notify("soundPlay", "hurt")
     },
 
     update(entity, dt, api) {

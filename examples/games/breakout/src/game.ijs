@@ -5,20 +5,18 @@ import {
   createControlEntities,
 } from "@inglorious/engine/behaviors/input/controls.js"
 import { mappings } from "@inglorious/engine/behaviors/input/mappings.js"
-import {
-  createParticles,
-  particles,
-} from "@inglorious/engine/behaviors/particles.js"
+import { createParticles } from "@inglorious/engine/behaviors/particles.js"
 import { renderFps } from "@inglorious/renderer-2d/fps.js"
 import { renderImage } from "@inglorious/renderer-2d/image/image.js"
-import { renderParticles } from "@inglorious/renderer-2d/particles.js"
 import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle.js"
 import { scenes } from "@inglorious/store/scenes"
 import { v } from "@inglorious/utils/v.js"
 
 import { HEIGHT, WIDTH } from "./constants.js"
+import { Audio } from "./types/audio.ijs"
 import { Ball } from "./types/ball.ijs"
 import { Brick } from "./types/brick.ijs"
+import { Debris } from "./types/debris.ijs"
 import { Heart } from "./types/heart.ijs"
 import { Paddle } from "./types/paddle.ijs"
 import { SCENES } from "./types/scene.ijs"
@@ -119,25 +117,12 @@ export default {
   types: {
     ...controlTypes(),
 
-    Game: [
-      scenes(SCENES),
-      mappings(MAPPINGS_BY_STATE),
-      (type) => ({
-        // The music runs under every screen and is never stopped, so nothing here starts
-        // or ends it: it begins when the game does.
-        start(entity, event, api) {
-          type.start?.(entity, event, api)
-
-          api.notify("soundPlay", "music")
-        },
-      }),
-      Game,
-    ],
+    Game: [scenes(SCENES), mappings(MAPPINGS_BY_STATE), Game],
     Ball: [...Ball, gizmos],
     Brick: [Brick, gizmos],
 
-    // The debris a brick throws off: one entity for every piece, held in a typed pool.
-    Particles: [{ render: renderParticles }, particles()],
+    Debris,
+    Audio,
     Paddle: [...Paddle, gizmos],
     Heart,
     Title,
@@ -212,6 +197,7 @@ export default {
     // most a second, so even a ball breaking a brick a frame stays within the capacity.
     debris: createParticles({
       id: "debris",
+      type: "Debris",
       capacity: 4096,
       size: v(8, 8, 0),
       layer: 0.5,

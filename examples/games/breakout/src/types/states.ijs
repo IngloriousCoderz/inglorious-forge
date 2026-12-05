@@ -33,19 +33,15 @@ export const Game = fsm({
     // Moving between the menu items plays a sound, once per move rather than once
     // per key, because both arrows share the one handler in the original too.
     menuUp(entity, _, api) {
-      chooseMenu(entity, -1)
-
-      api.notify("soundPlay", "paddleHit")
+      api.notify("menuItemChange", chooseMenu(entity, -1))
     },
 
     menuDown(entity, _, api) {
-      chooseMenu(entity, 1)
-
-      api.notify("soundPlay", "paddleHit")
+      api.notify("menuItemChange", chooseMenu(entity, 1))
     },
 
     press(entity, _, api) {
-      api.notify("soundPlay", "confirm")
+      api.notify("menuItemChoose", entity.menuItem)
 
       // The second item of the menu reads the scores rather than starting a game. Which
       // of the two was chosen is the menu's decision, so it is asked about here.
@@ -67,17 +63,9 @@ export const Game = fsm({
     },
   },
 
+  // Pausing is the engine's own, `pauseToggle` included: it sets the flag on the game
+  // entity and halts the world, so nothing that moves has to check for itself.
   play: {
-    // Pausing is the engine's own, `pauseToggle` included: it sets the flag on the game
-    // entity and halts the world, so nothing that moves has to check for itself. This
-    // state answers the toggle itself only to play the pause sound as well; it sends
-    // the same `pause` or `resume` the engine would.
-    pauseToggle(entity, _, api) {
-      api.notify("soundPlay", "pause")
-
-      api.notify(entity.paused ? "resume" : "pause")
-    },
-
     // A brick hit is worth the tier and the colour it was hit at. The rule is the game's
     // rather than the brick's: the brick says what it is, and what that is worth is
     // decided here.
@@ -105,12 +93,12 @@ export const Game = fsm({
         entity.health = Math.min(MAX_HEALTH, entity.health + 1)
         entity.recoverPoints = Math.min(100000, entity.recoverPoints * 2)
 
-        api.notify("soundPlay", "recover")
+        api.notify("lifeRecover")
       }
 
       if (entity.bricksLeft > BRICKS_STILL_STANDING) return
 
-      api.notify("soundPlay", "victory")
+      api.notify("levelClear", entity.level)
 
       entity.state = "victory"
     },
@@ -118,9 +106,7 @@ export const Game = fsm({
     // The ball falling past the floor costs a life. Whether that ends the game or merely
     // means another serve is the game's decision, not the ball's, which is why the ball
     // only says what happened.
-    ballLost(entity, _, api) {
-      api.notify("soundPlay", "hurt")
-
+    ballLost(entity) {
       entity.health -= 1
 
       entity.state = entity.health === 0 ? "gameOver" : "serve"
@@ -151,7 +137,7 @@ export const Game = fsm({
     },
 
     press(entity, _, api) {
-      api.notify("soundPlay", "confirm")
+      api.notify("paddleChoose", entity.paddleSkin)
 
       entity.health = MAX_HEALTH
       entity.score = 0
@@ -166,7 +152,7 @@ export const Game = fsm({
   // place the original takes the way out for itself.
   highScores: {
     quit(entity, _, api) {
-      api.notify("soundPlay", "wallHit")
+      api.notify("highScoresLeave")
 
       entity.state = "start"
     },
@@ -185,7 +171,7 @@ export const Game = fsm({
         return
       }
 
-      api.notify("soundPlay", "highScore")
+      api.notify("highScoreEarn", rank)
 
       entity.scoreRank = rank
       entity.state = "enterHighScore"
@@ -201,7 +187,7 @@ export const Game = fsm({
 
       entity.letter -= 1
 
-      api.notify("soundPlay", "select")
+      api.notify("letterSlotChange", entity.letter)
     },
 
     moveRight(entity, _, api) {
@@ -209,7 +195,7 @@ export const Game = fsm({
 
       entity.letter += 1
 
-      api.notify("soundPlay", "select")
+      api.notify("letterSlotChange", entity.letter)
     },
 
     menuUp(entity) {
@@ -261,14 +247,14 @@ function choosePaddle(entity, step, api) {
   const chosen = entity.paddleSkin + step
 
   if (chosen < FIRST_PADDLE_SKIN || chosen > LAST_PADDLE_SKIN) {
-    api.notify("soundPlay", "noSelect")
+    api.notify("paddleSkinRefuse", entity.paddleSkin)
 
     return
   }
 
-  api.notify("soundPlay", "select")
-
   entity.paddleSkin = chosen
+
+  api.notify("paddleSkinChange", chosen)
 }
 
 /** The menu wraps, so pressing up from the first item lands on the last. */

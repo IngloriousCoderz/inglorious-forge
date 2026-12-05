@@ -136,20 +136,21 @@ both at once, which is the difference between moving the thing and moving its ou
 
 ### Pausing
 
-`api.notify("pause")` stops the store handing out `update` events, and `notify("resume")` starts it again. `pauseToggle` sends whichever of the two is due, for a single key or button (`Space: "pauseToggle"`); a state that does more on it, such as playing a sound, answers it itself:
+`api.notify("pause")` stops the store handing out `update` events, and `notify("resume")` starts it again. `pauseToggle` sends whichever of the two is due, for a single key or button (`Space: "pauseToggle"`). Whatever else should happen on pausing answers `pause` itself, such as a sound from the Audio entity:
 
 ```javascript
-fsm({
-  play: {
-    pauseToggle(entity, _, api) {
-      api.notify("soundPlay", "pause")
-      api.notify(entity.paused ? "resume" : "pause")
+import { playSound } from "@inglorious/engine/behaviors/audio.js"
+
+const types = {
+  Audio: {
+    pause(entity) {
+      playSound(entity, "pause")
     },
   },
-})
+}
 ```
 
-The game entity already keeps a readable `paused` flag, which is what that handler reads. Because `update` is never called while halted, a moving entity needs no pause check of its own:
+The game entity keeps a readable `paused` flag. Because `update` is never called while halted, a moving entity needs no pause check of its own:
 
 ```javascript
 update(entity, dt) {
