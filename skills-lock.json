@@ -38,11 +38,11 @@
       "wellKnownDigest": "sha256:a9f5bbd3e5cc2c9a2d5ddfb96c10d1581112991d7c8b2b8885736a081d1ad7a6"
     },
     "engine": {
-      "computedHash": "c3abf75dde19c0baf071b40871f2a289503353ef86bc906f4d0a961790074e21",
+      "computedHash": "ebf5d90c940ae6202e09d563df6bec0a26802b0259edf61b552b1a8ac80a0818",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:8a0255b2dc888a479e56b1b414bee7a5f43e753eb568383c461d24f87eab27cb"
+      "wellKnownDigest": "sha256:12c940b4d817d261c87d609a5e3d2a2b37530b5530d46a00fd74a4ace821de22"
     },
     "engine-best-practices": {
       "computedHash": "733aba88bdd8656bf3b7c7a17dca32380b38e86ff720057bb5bff2a3d8cf8018",
@@ -59,11 +59,11 @@
       "wellKnownDigest": "sha256:6bd7d3ffe29e79181f0c42cf4c33ed34ad4e3591ed477da74f5cae3d116c5940"
     },
     "forge": {
-      "computedHash": "a02b9b7228d6981919f27f6656f4f50bdd6c1ff6af08c9529fc90efe287bb205",
+      "computedHash": "1777ad461e24f22c3ba7f0408574e579550260c52a075e04aaba1d528a6439c6",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:31fcb322ca89d0078b8998961ce637f29500150a2d78ae80d635c71e25093a3a"
+      "wellKnownDigest": "sha256:7a46a87d615070beda41005a8e4d8a18cd45eac8e583e27dca1bfacdd6af6cf0"
     },
     "forge-best-practices": {
       "computedHash": "c48a30c6737de7b29c959b952b3a7229b8de4b153023a58c2c2a8cfe717718b5",
@@ -188,11 +188,11 @@
       "sourceType": "github"
     },
     "utils": {
-      "computedHash": "dc8d37cbd1e7b819d11fd39454be421ce1af70887728c0b1a91e34b7f595d284",
+      "computedHash": "3ce62bb5765bee8cb433c96093e0b19bc92c0e201815ae759366ee6054415fd4",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:53d17b09400373e35c24d69a280a805f80338d40e5e7914ea8797cc5fd14e1ab"
+      "wellKnownDigest": "sha256:52afaff8beea00874e823313f8193bad9d7c2befa81ef887a55862feed72c345"
     },
     "vite-plugin-jsx": {
       "computedHash": "5c124335d3848ca98b7017f3149d0ad8860bec0f3d9cb02689d632a3264d1cdd",
