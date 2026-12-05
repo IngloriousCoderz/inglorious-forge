@@ -1,5 +1,5 @@
-import { rendering } from "./rendering-behavior.js"
-import { renderingSystem } from "./rendering-system.js"
+import { rendering } from "./system/rendering-behavior.js"
+import { renderingSystem } from "./system/rendering-system.js"
 
 export function createRenderer(canvas) {
   return {

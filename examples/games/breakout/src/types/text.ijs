@@ -1,5 +1,5 @@
 import { renderImage } from "@inglorious/renderer-2d/image/image.js"
-import { text } from "@inglorious/renderer-2d/text.js"
+import { text } from "@inglorious/renderer-2d/shapes/text.js"
 
 import { paddleFrame } from "@/atlas.js"
 import {

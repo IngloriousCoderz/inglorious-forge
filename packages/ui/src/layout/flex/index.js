@@ -5,7 +5,7 @@
 
 import { classMap } from "@inglorious/web/directives/class-map"
 import { spread } from "@inglorious/web/directives/spread"
-import { staticHtml, unsafeStatic } from "@inglorious/web/static"
+import { staticHtml, unsafeStatic } from "@inglorious/web/rendering/static"
 
 export const Flex = {
   /**

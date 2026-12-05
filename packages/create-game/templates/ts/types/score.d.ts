@@ -1,5 +1,5 @@
 import type { Handler, Render, UpdateHandler } from "@inglorious/engine"
-import type { TextEntity } from "@inglorious/renderer-2d/text.js"
+import type { TextEntity } from "@inglorious/renderer-2d/shapes/text.js"
 
 export interface ScoreEntity extends TextEntity {
   points: number

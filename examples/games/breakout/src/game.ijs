@@ -1,12 +1,12 @@
-import { collisionGizmos } from "@inglorious/engine/behaviors/debug/collision"
-import { fps } from "@inglorious/engine/behaviors/fps"
+import { collisionGizmos } from "@inglorious/engine/behaviors/debug/collision.js"
+import { fps } from "@inglorious/engine/behaviors/fps.js"
 import {
   controlTypes,
   createControlEntities,
 } from "@inglorious/engine/behaviors/input/controls.js"
 import { mappings } from "@inglorious/engine/behaviors/input/mappings.js"
 import { createParticles } from "@inglorious/engine/behaviors/particles.js"
-import { renderFps } from "@inglorious/renderer-2d/fps.js"
+import { renderFps } from "@inglorious/renderer-2d/debug/fps.js"
 import { renderImage } from "@inglorious/renderer-2d/image/image.js"
 import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle.js"
 import { scenes } from "@inglorious/store/scenes"

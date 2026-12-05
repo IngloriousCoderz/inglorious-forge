@@ -4,7 +4,7 @@ import {
   createControlEntities,
 } from "@inglorious/engine/behaviors/input/controls.js"
 import { clamped } from "@inglorious/engine/behaviors/physics/clamped.js"
-import { renderCharacter } from "@inglorious/renderer-2d/character.js"
+import { renderCharacter } from "@inglorious/renderer-2d/debug/character.js"
 import { random } from "@inglorious/utils/math/rng.js"
 import { pi } from "@inglorious/utils/math/trigonometry.js"
 

@@ -1,2 +1,2 @@
 export * from "./lit-html"
-export * from "./mount"
+export * from "./rendering/mount"

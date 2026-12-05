@@ -1,4 +1,4 @@
-import { compute } from "@inglorious/store/select"
+import { compute } from "@inglorious/store/select.js"
 
 import type { AppState, Filter, Task } from "#types"
 

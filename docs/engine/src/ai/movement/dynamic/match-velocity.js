@@ -7,7 +7,7 @@ import {
   createControlEntities,
 } from "@inglorious/engine/behaviors/input/controls.js"
 import { clamped } from "@inglorious/engine/behaviors/physics/clamped.js"
-import { renderCharacter } from "@inglorious/renderer-2d/character.js"
+import { renderCharacter } from "@inglorious/renderer-2d/debug/character.js"
 import { merge } from "@inglorious/utils/object.js"
 import { v } from "@inglorious/utils/v.js"
 

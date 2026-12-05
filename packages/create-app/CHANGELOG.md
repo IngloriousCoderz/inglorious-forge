@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.34.2
+
+### Patch Changes
+
+- Generated apps import `@inglorious/web`'s new subpaths (6.34.0): `app/*` for native and PWA updates, `rendering/hydrate`.
+
 ## 1.34.1
 
 ### Patch Changes

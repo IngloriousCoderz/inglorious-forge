@@ -1,4 +1,4 @@
-import { convertSlice } from "@inglorious/store/migration/rtk"
+import { convertSlice } from "@inglorious/store/migration/rtk.js"
 import { createSlice } from "@reduxjs/toolkit"
 
 import {

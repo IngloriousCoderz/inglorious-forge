@@ -12,7 +12,7 @@ Testing: [engine-best-practices](../engine-best-practices/SKILL.md). Events, fsm
 Import from subpaths, never the package root: `@inglorious/engine` has no code at its root, only types (`import type { ... }`). `createGame` comes from `@inglorious/engine/test.js`, `Engine` from `@inglorious/engine/core/engine.js`; each module's path is its file under `src/`.
 
 ```javascript
-import { Engine } from "@inglorious/engine/core/engine";
+import { Engine } from "@inglorious/engine/core/engine.js";
 import { createRenderer } from "@inglorious/renderer-2d";
 
 const engine = new Engine(createRenderer(canvas), { types, entities, systems });
@@ -90,6 +90,7 @@ const entities = {
 
 - Declare assets in config, not the document (stories have no document). Preload with `<link rel="preload">` if wanted. An `image.src` on an entity loads on first draw.
 - Frames: `image` `{ id, src, imageSize (whole sheet), tileSize (default whole), x, y (pixels), frameSize }`. Uniform grids: `renderSprite` with tile indices. Frame-by-number helpers belong in the game.
+- Pixel art as text (rows of characters, a palette to CSS colours, `.` transparent): `pixelSheet(frames, palette, scale)` from `@inglorious/renderer-2d/image/pixels.js` bakes frames side by side → `{ surface, imageSize, tileSize }`; `api.getType("Images").set(id, surface)` in `create`/`init`, then a normal `renderSprite` sprite naming that id (frame `i` = tile `i`). `pixelSprite(rows, palette, scale)` for one `drawImage`-able surface; `paintPixels(ctx, rows, palette, x, y, scale)` into a `prerender`. Bake at the final `scale`, or set `pixelated` on the game, or it blurs. Never put a surface in an entity (the store can't clone it).
 - Mirroring: `flippedHorizontally(16)`, `flippedVertically(4)` from `@inglorious/renderer-2d/image/flags.js`.
 - `tint` (multiplied, cached) on images; `color` only for `renderText`/`renderRectangle`.
 - Text: position is the line's top edge; `baseline: "middle"` etc.
@@ -100,7 +101,7 @@ All particles of one look are one entity holding a typed-array pool (`entity.par
 
 ```javascript
 import { burst, createParticles, particles } from "@inglorious/engine/behaviors/particles.js";
-import { renderParticles } from "@inglorious/renderer-2d/particles.js";
+import { renderParticles } from "@inglorious/renderer-2d/crowds/particles.js";
 
 types: {
   Debris: [{ render: renderParticles }, particles(), {
@@ -122,7 +123,7 @@ entities: {
 - Nothing sends a burst: the game broadcasts what happened (`brickHit`), and the particles type answers it with `burst(entity, params)` on its own pool. There is no `particlesBurst` event.
 - Look (`image`, `size`, `layer`, `anchor`) is per entity; per burst: position, spread, velocity, acceleration (drawn per axis between two corners; y-up, negative falls), lifetime range, opacity (fades to 0 over the life), tint. Another look → another particles entity with its own type.
 - Bursts past `capacity` emit what fits. Read in tests: `game.entity("debris").particles.count`, `.x[i]`, `.life[i]`; colour is `entity.tints[pool.tint[i]]`; `particleOpacity(pool, i)`.
-- Drawing a crowd in one `render` (renderer-2d, canvas coordinates, flip `y`): `prerender(w, h, paint)` (`layer.js`) paints a static background once, keep it in a closure and `drawImage` it each frame; `drawGlow(ctx, x, y, radius, color, opacity)` inside `additively(ctx, draw)` (`glow.js`) for cached additive halos, never `shadowBlur`; `drawBatched(ctx, items, styleOf, trace)` (`batch.js`) for one path per style, `styleOf` returning shared style constants (`{ fill, stroke, lineWidth, alpha, dash, composite }`), `trace` calling `circle(ctx, x, y, r)`/`lineTo` without `beginPath`; `items` can be a pool's count.
+- Drawing a crowd in one `render` (renderer-2d, canvas coordinates, flip `y`): `prerender(w, h, paint)` (`crowds/layer.js`) paints a static background once, keep it in a closure and `drawImage` it each frame; `drawGlow(ctx, x, y, radius, color, opacity)` inside `additively(ctx, draw)` (`crowds/glow.js`) for cached additive halos, never `shadowBlur`; `drawBatched(ctx, items, styleOf, trace)` (`crowds/batch.js`) for one path per style, `styleOf` returning shared style constants (`{ fill, stroke, lineWidth, alpha, dash, composite }`), `trace` calling `circle(ctx, x, y, r)`/`lineTo` without `beginPath`; `items` can be a pool's count.
 
 ## Effects
 

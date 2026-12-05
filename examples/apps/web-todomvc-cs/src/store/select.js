@@ -1,4 +1,4 @@
-import { compute } from "@inglorious/store/select"
+import { compute } from "@inglorious/store/select.js"
 
 export const value = (entities) => entities.form.value
 export const tasks = (entities) => entities.list.tasks

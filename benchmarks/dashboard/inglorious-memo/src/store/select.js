@@ -1,4 +1,4 @@
-import { compute } from "@inglorious/store/select"
+import { compute } from "@inglorious/store/select.js"
 
 const SAME = 0
 const DEFAULT_AVG = 0

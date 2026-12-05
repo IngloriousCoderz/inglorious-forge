@@ -9,7 +9,7 @@ The status bar and Android's navigation bar follow the device's light or dark mo
 
 ```javascript
 import { SystemBars } from "@capacitor/core"
-import { createSystemBars } from "@inglorious/web/native/system-bars"
+import { createSystemBars } from "@inglorious/web/app/system-bars"
 
 const types = { SystemBars: createSystemBars({ plugin: SystemBars }) }
 const entities = { systemBars: { type: "SystemBars" } }

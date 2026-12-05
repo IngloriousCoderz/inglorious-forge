@@ -1,4 +1,4 @@
-import { createDevtools } from "@inglorious/store/client/devtools"
+import { createDevtools } from "@inglorious/store/client/devtools.js"
 
 export const middlewares = []
 

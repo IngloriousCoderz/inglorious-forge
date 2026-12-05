@@ -5,7 +5,7 @@ import {
 } from "@inglorious/engine/behaviors/input/controls.js"
 import { clamped } from "@inglorious/engine/behaviors/physics/clamped.js"
 import { jumpable } from "@inglorious/engine/behaviors/physics/jumpable.js"
-import { renderCharacter } from "@inglorious/renderer-2d/character.js"
+import { renderCharacter } from "@inglorious/renderer-2d/debug/character.js"
 import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle.js"
 import { v } from "@inglorious/utils/v.js"
 

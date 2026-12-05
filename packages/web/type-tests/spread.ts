@@ -2,7 +2,7 @@ import type { TemplateResult } from "lit-html"
 
 import { html } from "../types"
 import { spread } from "../types/directives/spread"
-import { staticHtml, unsafeStatic } from "../types/static"
+import { staticHtml, unsafeStatic } from "../types/rendering/static"
 
 const rest: Record<string, unknown> = { href: "/about", "aria-label": "About" }
 

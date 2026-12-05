@@ -1,4 +1,4 @@
-import { isNative } from "../../native/index.js"
+import { isNative } from "../../app/index.js"
 
 /**
  * The type behind reminders the device shows on its own, such as "your job

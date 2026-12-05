@@ -1,5 +1,16 @@
 # @inglorious/react-store
 
+## 6.34.0
+
+### Minor Changes
+
+- Modules that belong to a family are grouped in its folder, and the subpaths follow. **Breaking**, released as a minor on purpose (the package has a single user). At the root of `src` stay the entry (`index.js`, what `@inglorious/web` resolves to) and the features that stand on their own: `router`, `form`, `auth`, `analytics`, `push`, `places`, whose subpaths do not change. Change imports as follows:
+  - `@inglorious/web/native` → `@inglorious/web/app`, and `@inglorious/web/native/*` → `@inglorious/web/app/*` (`app-links`, `back-button`, `live-update`, `system-bars`, `update`)
+  - `@inglorious/web/pwa` → `@inglorious/web/app/pwa` (the installed app, native or PWA, as in the docs' "Native App and PWA")
+  - `@inglorious/web/hydrate`, `/static` → `@inglorious/web/rendering/hydrate`, `/rendering/static`
+  - Unchanged: `@inglorious/web`, `router`, `form`, `auth`, `analytics`, `push`, `places`, `directives/*`, `decorators/*`, `device/*`, `test`.
+- New `pixelSprite(rows, palette, { class, label })` from `@inglorious/web/rendering/pixel-sprite`, from the edge_case hackathon game: pixel art written as text (one string per row, one character per palette colour) as an inline `<svg>`, one `<rect>` per run of colour in a `viewBox` of one unit per pixel, with `shape-rendering="crispEdges"`. Sized with CSS; colours can be CSS variables. Decorative (`aria-hidden`) unless given a `label`.
+
 ## 6.33.0
 
 ### Minor Changes

@@ -2,7 +2,7 @@ import { v } from "@inglorious/utils"
 import {
   countNeighbors,
   getIndex,
-} from "@inglorious/utils/data-structures/board"
+} from "@inglorious/utils/data-structures/board.js"
 
 import {
   BOARD_COLUMNS,

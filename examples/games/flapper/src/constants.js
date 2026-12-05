@@ -1,4 +1,4 @@
-import { ZERO_VECTOR } from "@inglorious/utils/math/vector"
+import { ZERO_VECTOR } from "@inglorious/utils/math/vector.js"
 
 const [NO_OFFSET, NO_RISE, NO_DEPTH] = ZERO_VECTOR
 export { NO_DEPTH, NO_OFFSET, NO_RISE }

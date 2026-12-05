@@ -173,14 +173,14 @@ The default is to **stop**. Anything that keeps going has to say so, so forgetti
 
 ## Testing a game
 
-`@inglorious/engine/test` is the harness for testing a game against its own store: no
+`@inglorious/engine/test.js` is the harness for testing a game against its own store: no
 canvas, no browser, no loop.
 
 ```javascript
 // test/game.test.js
 import { beforeEach, describe, expect, test } from "vitest"
 
-import { createGame } from "@inglorious/engine/test"
+import { createGame } from "@inglorious/engine/test.js"
 
 import gameConfig from "../src/game.ijs"
 

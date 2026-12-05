@@ -39,6 +39,19 @@ export function images() {
       return imageCache.get(id)
     },
 
+    // An image the game made rather than loaded: a canvas it painted, such as pixel art
+    // baked by `@inglorious/renderer-2d/image/pixels.js`. It is kept here, by id, because an
+    // entity can only name an image: the store copies entities with `structuredClone`,
+    // which refuses canvases (MDN, "The structured clone algorithm":
+    // https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm),
+    // and a store holding one would copy its pixels on every change anyway.
+    set(id, image) {
+      image.id = id
+      imageCache.set(id, image)
+      loadingPromises.delete(id)
+      return image
+    },
+
     stop() {
       imageCache.clear()
       loadingPromises.clear()

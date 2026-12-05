@@ -1,7 +1,7 @@
-import { findCollision } from "@inglorious/engine/collision/detection"
-import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle"
-import { choose, random } from "@inglorious/utils/math/rng"
-import { pi } from "@inglorious/utils/math/trigonometry"
+import { findCollision } from "@inglorious/engine/collision/detection.js"
+import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle.js"
+import { choose, random } from "@inglorious/utils/math/rng.js"
+import { pi } from "@inglorious/utils/math/trigonometry.js"
 import { fromAngle } from "@inglorious/utils/vector.js"
 
 const X = 0

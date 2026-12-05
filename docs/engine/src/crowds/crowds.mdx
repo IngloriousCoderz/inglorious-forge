@@ -43,7 +43,7 @@ Particles are the commonest crowd, so the engine ships one ready-made, in `@ingl
 
 - `createParticles({ id, type, capacity, image, size, layer })` makes the entity, with an empty pool in `entity.particles`. What every particle shares (its image, size and layer) is said once, here. Without an `image`, each particle is a square of `size`.
 - `particles()` is its behaviour: each particle drifts under its acceleration, fades from its starting opacity to nothing over its lifetime, and leaves the pool when it is over.
-- `renderParticles` from `@inglorious/renderer-2d/particles.js` draws them, tinting the image with each particle's colour.
+- `renderParticles` from `@inglorious/renderer-2d/crowds/particles.js` draws them, tinting the image with each particle's colour.
 - `burst(entity, { count, position, spread, velocity, acceleration, lifetime, opacity, tint })` adds a burst to the entity's pool. Each particle draws its own lifetime between the two in `lifetime`, its own acceleration between the two vectors in `acceleration`, axis by axis, and its own starting place within `spread` of `position`. A burst past the entity's `capacity` emits only the particles that fit.
 
 Nothing sends a burst to a particles entity. The game broadcasts what happened (`brickHit`), and the particles type answers it with a burst on itself, as the audio answers it with a sound:

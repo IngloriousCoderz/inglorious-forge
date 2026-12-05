@@ -5,9 +5,9 @@ import {
   mouse,
 } from "@inglorious/engine/behaviors/input/mouse.js"
 import { spriteAnimationSystem } from "@inglorious/engine/systems/sprite-animation.js"
+import { renderMouse } from "@inglorious/renderer-2d/debug/mouse.js"
 import { flippedHorizontally } from "@inglorious/renderer-2d/image/flags.js"
 import { renderSprite } from "@inglorious/renderer-2d/image/sprite.js"
-import { renderMouse } from "@inglorious/renderer-2d/mouse.js"
 import { fsm } from "@inglorious/store/fsm"
 import { decide } from "@inglorious/utils/algorithms/decision-tree.js"
 import { merge } from "@inglorious/utils/object.js"

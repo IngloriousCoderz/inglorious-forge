@@ -1,4 +1,4 @@
-import { Api } from "../mount"
+import { Api } from "../rendering/mount"
 
 /** What `createLocalNotifications` needs of `LocalNotifications` from `@capacitor/local-notifications`. */
 export interface LocalNotificationsPlugin {

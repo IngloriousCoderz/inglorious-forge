@@ -6,7 +6,7 @@ import {
 import { clamped } from "@inglorious/engine/behaviors/physics/clamped.js"
 import { findCollision } from "@inglorious/engine/collision/detection.js"
 import { renderCircle } from "@inglorious/renderer-2d/shapes/circle.js"
-import { renderText } from "@inglorious/renderer-2d/text.js"
+import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 import { random } from "@inglorious/utils/math/rng.js"
 import { v } from "@inglorious/utils/v.js"
 import {

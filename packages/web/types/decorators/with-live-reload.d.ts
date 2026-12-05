@@ -1,6 +1,6 @@
 import type { BaseEntity, Stored } from "@inglorious/store"
 
-import type { Api } from "../mount"
+import type { Api } from "../rendering/mount"
 
 /** Delivers a backend's changes, one table at a time. */
 export interface LiveSource {

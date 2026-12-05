@@ -3,8 +3,8 @@ import {
   createParticles,
   particles,
 } from "@inglorious/engine/behaviors/particles.js"
-import { renderParticles } from "@inglorious/renderer-2d/particles.js"
-import { renderText } from "@inglorious/renderer-2d/text.js"
+import { renderParticles } from "@inglorious/renderer-2d/crowds/particles.js"
+import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 import { v } from "@inglorious/utils/v.js"
 
 const EVERY = 0.05 // seconds between bursts

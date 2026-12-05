@@ -1,7 +1,7 @@
 import {
   collidesWith,
   findCollision,
-} from "@inglorious/engine/collision/detection"
+} from "@inglorious/engine/collision/detection.js"
 import { renderImage } from "@inglorious/renderer-2d/image/image.js"
 import { random } from "@inglorious/utils/math/rng.js"
 import { filter } from "@inglorious/utils/object.js"

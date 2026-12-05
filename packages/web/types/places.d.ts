@@ -1,6 +1,6 @@
 import type { BaseEntity, Stored } from "@inglorious/store"
 
-import type { Api } from "./mount"
+import type { Api } from "./rendering/mount"
 
 /** A point on the map. */
 export interface Coordinates {

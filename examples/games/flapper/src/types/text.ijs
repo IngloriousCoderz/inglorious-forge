@@ -1,4 +1,4 @@
-import { renderText } from "@inglorious/renderer-2d/text.js"
+import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 const EMPTY = ""
 

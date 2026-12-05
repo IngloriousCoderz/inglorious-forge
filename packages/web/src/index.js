@@ -1,8 +1,8 @@
 import { html as litHtml, svg as litSvg } from "lit-html"
 
-import { withSpread } from "./spread/with-spread.js"
+import { withSpread } from "./rendering/spread/with-spread.js"
 
-export { mount } from "./mount.js"
+export { mount } from "./rendering/mount.js"
 export { nothing } from "lit-html"
 
 /** lit-html's `html`, which also expands `spread()` from `directives/spread`. */

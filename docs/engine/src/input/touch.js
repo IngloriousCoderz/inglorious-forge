@@ -2,7 +2,7 @@ import {
   createTouchEntity,
   touch,
 } from "@inglorious/engine/behaviors/input/touch.js"
-import { renderCharacter } from "@inglorious/renderer-2d/character.js"
+import { renderCharacter } from "@inglorious/renderer-2d/debug/character.js"
 import { v } from "@inglorious/utils/v.js"
 
 export default {

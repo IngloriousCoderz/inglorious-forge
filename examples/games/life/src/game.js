@@ -5,8 +5,8 @@ import {
   mouse,
 } from "@inglorious/engine/behaviors/input/mouse.js"
 import { ticks } from "@inglorious/engine/systems/ticks.js"
-import { renderFps } from "@inglorious/renderer-2d/fps.js"
-import { renderSystemCursor } from "@inglorious/renderer-2d/mouse.js"
+import { renderFps } from "@inglorious/renderer-2d/debug/fps.js"
+import { renderSystemCursor } from "@inglorious/renderer-2d/debug/mouse.js"
 
 import {
   BOARD_COLUMNS,

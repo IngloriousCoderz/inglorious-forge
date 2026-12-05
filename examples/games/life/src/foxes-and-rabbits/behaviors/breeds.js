@@ -1,4 +1,4 @@
-import { random } from "@inglorious/utils/math/rng"
+import { random } from "@inglorious/utils/math/rng.js"
 
 import { getAvailableNeighbors } from "@/foxes-and-rabbits/index.js"
 import { createAnimal } from "@/foxes-and-rabbits/index.js"

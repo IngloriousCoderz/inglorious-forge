@@ -1,5 +1,17 @@
 # @inglorious/renderer-2d
 
+## 22.5.0
+
+### Minor Changes
+
+- Modules are grouped by family, and their import paths follow. **Breaking**, released as a minor on purpose (the package has a single user). Only the entry (`index.js`, `createRenderer`) stays at the root. Change imports as follows:
+  - `text.js` → `shapes/text.js`, next to `circle` and `rectangle`
+  - `batch.js`, `glow.js`, `layer.js`, `particles.js` → `crowds/*` (helpers for drawing a crowd in one `render`, and the particle pool's renderer)
+  - `camera.js`, `character.js`, `fps.js`, `mouse.js` → `debug/*` (dev overlays and stand-ins)
+  - `rendering-behavior.js`, `rendering-system.js`, `absolute-position.js`, `infinite-loop.js`, `coordinates.js` → `system/*` (what `createRenderer` wires together)
+  - Unchanged: the entry, `image/*`, `shapes/circle.js`, `shapes/rectangle.js`, `form/*`, `test/*`.
+- Pixel art written as text, from the AGAIN and edge_case hackathon games, in `image/pixels.js`: `pixelSheet(frames, palette, scale)` bakes frames side by side into a sprite sheet (`{ surface, imageSize, tileSize }`, frame `i` as tile `i`, smaller frames standing on the bottom of their tile, centred) for `renderSprite` once the surface is given to `Images.set`; `pixelSprite(rows, palette, scale)` paints one picture on a surface of its own for `drawImage`; `paintPixels(ctx, rows, palette, x, y, scale)` paints into any context. One `fillRect` per run of colour, painted once, instead of one per pixel on every frame.
+
 ## 22.4.0
 
 ### Minor Changes

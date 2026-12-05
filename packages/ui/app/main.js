@@ -15,7 +15,7 @@ import "./main.css"
 
 import { Chart } from "@inglorious/charts"
 import { createStore } from "@inglorious/store"
-import { createDevtools } from "@inglorious/store/client/devtools"
+import { createDevtools } from "@inglorious/store/client/devtools.js"
 import { mount } from "@inglorious/web"
 import { Router, setRoutes } from "@inglorious/web/router"
 

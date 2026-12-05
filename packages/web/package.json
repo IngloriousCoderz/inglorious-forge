@@ -1,6 +1,6 @@
 {
   "name": "@inglorious/web",
-  "version": "6.33.0",
+  "version": "6.34.0",
   "description": "A new web framework that leverages the power of the Inglorious Store combined with the performance and simplicity of lit-html.",
   "author": "Matteo Antony Mistretta <antony.mistretta@gmail.com> (https://ingloriouscoderz.it)",
   "contributors": [
@@ -38,21 +38,37 @@
       "types": "./types/analytics.d.ts",
       "import": "./src/analytics/index.js"
     },
-    "./native/app-links": {
-      "types": "./types/native/app-links.d.ts",
-      "import": "./src/native/app-links/index.js"
+    "./app": {
+      "types": "./types/app/index.d.ts",
+      "import": "./src/app/index.js"
+    },
+    "./app/app-links": {
+      "types": "./types/app/app-links.d.ts",
+      "import": "./src/app/app-links/index.js"
+    },
+    "./app/back-button": {
+      "types": "./types/app/back-button.d.ts",
+      "import": "./src/app/back-button/index.js"
+    },
+    "./app/live-update": {
+      "types": "./types/app/live-update.d.ts",
+      "import": "./src/app/live-update/index.js"
+    },
+    "./app/pwa": {
+      "types": "./types/app/pwa.d.ts",
+      "import": "./src/app/pwa/index.js"
+    },
+    "./app/system-bars": {
+      "types": "./types/app/system-bars.d.ts",
+      "import": "./src/app/system-bars/index.js"
+    },
+    "./app/update": {
+      "types": "./types/app/update.d.ts",
+      "import": "./src/app/update/index.js"
     },
     "./auth": {
       "types": "./types/auth.d.ts",
       "import": "./src/auth/index.js"
-    },
-    "./native/back-button": {
-      "types": "./types/native/back-button.d.ts",
-      "import": "./src/native/back-button/index.js"
-    },
-    "./native/system-bars": {
-      "types": "./types/native/system-bars.d.ts",
-      "import": "./src/native/system-bars/index.js"
     },
     "./decorators/with-debounce": {
       "types": "./types/decorators/with-debounce.d.ts",
@@ -126,23 +142,6 @@
       "types": "./types/form.d.ts",
       "import": "./src/form/index.js"
     },
-    "./hydrate": "./src/hydrate.js",
-    "./native/live-update": {
-      "types": "./types/native/live-update.d.ts",
-      "import": "./src/native/live-update/index.js"
-    },
-    "./native": {
-      "types": "./types/native/index.d.ts",
-      "import": "./src/native/index.js"
-    },
-    "./native/update": {
-      "types": "./types/native/update.d.ts",
-      "import": "./src/native/update/index.js"
-    },
-    "./pwa": {
-      "types": "./types/pwa.d.ts",
-      "import": "./src/pwa/index.js"
-    },
     "./places": {
       "types": "./types/places.d.ts",
       "import": "./src/places/index.js"
@@ -151,17 +150,22 @@
       "types": "./types/push.d.ts",
       "import": "./src/push/index.js"
     },
+    "./rendering/hydrate": "./src/rendering/hydrate.js",
+    "./rendering/pixel-sprite": {
+      "types": "./types/rendering/pixel-sprite.d.ts",
+      "import": "./src/rendering/pixel-sprite/index.js"
+    },
+    "./rendering/static": {
+      "types": "./types/rendering/static.d.ts",
+      "import": "./src/rendering/static.js"
+    },
     "./router": {
       "types": "./types/router.d.ts",
       "import": "./src/router/index.js"
     },
-    "./static": {
-      "types": "./types/static.d.ts",
-      "import": "./src/static.js"
-    },
     "./test": {
       "types": "./types/test.d.ts",
-      "import": "./src/test.js"
+      "import": "./src/test/index.js"
     }
   },
   "files": [

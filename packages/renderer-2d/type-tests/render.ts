@@ -8,12 +8,12 @@ import { v } from "@inglorious/utils/v.js"
 import type { Vector3 } from "@inglorious/utils/vector.js"
 
 import { createRenderer } from "../types"
+import { renderParticles } from "../types/crowds/particles"
 import { flippedHorizontally } from "../types/image/flags"
 import { renderImage } from "../types/image/image"
-import { renderParticles } from "../types/particles"
 import { renderCircle } from "../types/shapes/circle"
 import { renderRectangle } from "../types/shapes/rectangle"
-import { renderText, text } from "../types/text"
+import { renderText, text } from "../types/shapes/text"
 
 interface BallEntity extends Entity {
   position: Vector3

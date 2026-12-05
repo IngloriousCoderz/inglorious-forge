@@ -1,6 +1,6 @@
 import type { AsyncEvents } from "@inglorious/store/async"
 
-import { Api } from "../mount"
+import { Api } from "../rendering/mount"
 
 /** What `createBiometrics` needs of `NativeBiometric` from `@capgo/capacitor-native-biometric`. */
 export interface BiometricsPlugin {

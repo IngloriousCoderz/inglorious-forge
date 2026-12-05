@@ -1,5 +1,5 @@
-import { neighbors } from "@inglorious/utils/data-structures/board"
-import { random } from "@inglorious/utils/math/rng"
+import { neighbors } from "@inglorious/utils/data-structures/board.js"
+import { random } from "@inglorious/utils/math/rng.js"
 
 import { BOARD_COLUMNS, BOARD_ROWS, EMPTY } from "@/constants.js"
 import { createLifeGame } from "@/game.js"

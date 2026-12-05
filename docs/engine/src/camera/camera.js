@@ -8,9 +8,9 @@ import {
   createMouseEntity,
   mouse,
 } from "@inglorious/engine/behaviors/input/mouse.js"
-import { renderCamera } from "@inglorious/renderer-2d/camera.js"
-import { renderCharacter } from "@inglorious/renderer-2d/character.js"
-import { renderMouse } from "@inglorious/renderer-2d/mouse.js"
+import { renderCamera } from "@inglorious/renderer-2d/debug/camera.js"
+import { renderCharacter } from "@inglorious/renderer-2d/debug/character.js"
+import { renderMouse } from "@inglorious/renderer-2d/debug/mouse.js"
 import { merge } from "@inglorious/utils/object.js"
 import { v } from "@inglorious/utils/v.js"
 

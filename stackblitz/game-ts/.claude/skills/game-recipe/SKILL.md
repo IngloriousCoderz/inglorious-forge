@@ -41,7 +41,7 @@ Meanwhile the core can be built and simulated (sections 4–5): the look and the
 ## 4. Contract and core
 
 - **A contract in code**, not prose: named constants (grid, palette, every tuning number), entity shapes, event names, the input format, with a test. Whoever builds against it stops and asks if it seems wrong.
-- **A tested core** first: the rules as plain functions or types, deterministic (all randomness through a seeded `createRng` kept in the state), driven frame by frame with `createGame` from `@inglorious/engine/test`.
+- **A tested core** first: the rules as plain functions or types, deterministic (all randomness through a seeded `createRng` kept in the state), driven frame by frame with `createGame` from `@inglorious/engine/test.js`.
 - When the work splits cleanly (simulation / view / UI / network), build it in parallel lanes on disjoint files, each against the contract, merged in a fixed order.
 - Big worlds (hundreds of agents) live in typed-array pools, not as plain objects in the store: drafting a plain world of 300 organisms cost 30 ms a frame.
 

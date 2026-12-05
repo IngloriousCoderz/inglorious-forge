@@ -1,6 +1,6 @@
 import type { AsyncEvents } from "@inglorious/store/async"
 
-import { Api } from "./mount"
+import { Api } from "./rendering/mount"
 
 /** The signed-in user, as the backend describes them. */
 export interface AuthUser {

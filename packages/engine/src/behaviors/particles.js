@@ -100,7 +100,7 @@ export function createParticles({
  * fades out over its lifetime, then leaves the pool. New ones come from `burst`, called
  * by the type's own handlers.
  *
- * Pair it with `renderParticles` from `@inglorious/renderer-2d/particles.js`.
+ * Pair it with `renderParticles` from `@inglorious/renderer-2d/crowds/particles.js`.
  */
 export function particles() {
   return {

@@ -1,16 +1,16 @@
-import { modernControls } from "@inglorious/engine/behaviors/controls/kinematic/modern"
-import { fps } from "@inglorious/engine/behaviors/fps"
+import { modernControls } from "@inglorious/engine/behaviors/controls/kinematic/modern.js"
+import { fps } from "@inglorious/engine/behaviors/fps.js"
 import {
   controlTypes,
   createControlEntities,
-} from "@inglorious/engine/behaviors/input/controls"
+} from "@inglorious/engine/behaviors/input/controls.js"
 import {
   createTouchEntity,
   touch,
-} from "@inglorious/engine/behaviors/input/touch"
-import { clamped } from "@inglorious/engine/behaviors/physics/clamped"
-import { renderFps } from "@inglorious/renderer-2d/fps"
-import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle"
+} from "@inglorious/engine/behaviors/input/touch.js"
+import { clamped } from "@inglorious/engine/behaviors/physics/clamped.js"
+import { renderFps } from "@inglorious/renderer-2d/debug/fps.js"
+import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle.js"
 import { magnitude } from "@inglorious/utils/vector.js"
 
 import { Audio } from "./types/audio.ijs"

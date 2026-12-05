@@ -2,7 +2,7 @@ import { button, pressable } from "@inglorious/engine/behaviors/ui/button.js"
 import { slider } from "@inglorious/engine/behaviors/ui/slider.js"
 import { renderButton } from "@inglorious/renderer-2d/form/button.js"
 import { renderSlider } from "@inglorious/renderer-2d/form/slider.js"
-import { renderText } from "@inglorious/renderer-2d/text.js"
+import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 export function buttonType() {
   return [

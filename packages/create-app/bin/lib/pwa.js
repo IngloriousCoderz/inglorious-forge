@@ -93,7 +93,7 @@ export function writePwaRegistration(targetDir) {
 }
 
 export function createPwaRegistrationSource(extension) {
-  const registration = `import { isNative } from "@inglorious/web/native"
+  const registration = `import { isNative } from "@inglorious/web/app"
 import { registerSW } from "virtual:pwa-register"
 
 // The PwaUpdate type in the store keeps the installed app on this worker's

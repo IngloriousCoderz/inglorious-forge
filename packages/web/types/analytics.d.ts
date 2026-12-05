@@ -1,4 +1,4 @@
-import { Api } from "./mount"
+import { Api } from "./rendering/mount"
 
 /** Everything vendor-specific about measuring an app. */
 export interface AnalyticsAdapter {

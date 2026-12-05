@@ -10,8 +10,8 @@ The `PwaUpdate` type keeps an installed PWA on its latest version. It works with
 Updates are not optional. A new version downloads in the background, and is applied with a reload at the first moment nobody is in the middle of something: at launch, before anything is touched, and each time the app goes to the background or comes back to the foreground. It also checks for a new version every hour and on every return to the foreground: a phone suspends an installed PWA rather than closing it, so the browser's own check may never come.
 
 ```javascript
-import { isNative } from "@inglorious/web/native"
-import { createPwaUpdate } from "@inglorious/web/pwa"
+import { isNative } from "@inglorious/web/app"
+import { createPwaUpdate } from "@inglorious/web/app/pwa"
 import { registerSW } from "virtual:pwa-register"
 
 if (!isNative()) registerSW()

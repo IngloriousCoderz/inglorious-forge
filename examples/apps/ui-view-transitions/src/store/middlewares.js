@@ -1,4 +1,4 @@
-import { createDevtools } from "@inglorious/store/client/devtools"
+import { createDevtools } from "@inglorious/store/client/devtools.js"
 import { withTransitions } from "@inglorious/ui/view-transitions"
 
 import { NO_TAB, tabOf } from "@/tabs.js"

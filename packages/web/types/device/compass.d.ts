@@ -1,4 +1,4 @@
-import { Api } from "../mount"
+import { Api } from "../rendering/mount"
 
 export interface CompassEntity {
   id?: string

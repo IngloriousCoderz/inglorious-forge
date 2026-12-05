@@ -1,4 +1,4 @@
-import type { Api } from "./mount"
+import type { Api } from "./rendering/mount"
 
 /**
  * A map of route patterns to entity types.

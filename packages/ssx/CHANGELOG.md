@@ -1,5 +1,11 @@
 # @inglorious/ssx
 
+## 2.6.1
+
+### Patch Changes
+
+- The generated app imports `@inglorious/web/rendering/hydrate`, the new subpath of `@inglorious/web` 6.34.0.
+
 ## 2.6.0
 
 ### Minor Changes

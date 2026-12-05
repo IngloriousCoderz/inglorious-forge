@@ -1,4 +1,4 @@
-import type { KeyValueStorage } from "@inglorious/utils/storage"
+import type { KeyValueStorage } from "@inglorious/utils/storage.js"
 
 import { Api } from "../api"
 import { BaseEntity, EntityType } from "../store"

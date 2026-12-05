@@ -9,7 +9,7 @@ On Android, the back button and the back gesture go back in history. The `BackBu
 
 ```javascript
 import { App } from "@capacitor/app"
-import { createBackButton } from "@inglorious/web/native/back-button"
+import { createBackButton } from "@inglorious/web/app/back-button"
 
 const types = { BackButton: createBackButton({ plugin: App }) }
 const entities = {

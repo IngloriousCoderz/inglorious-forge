@@ -1,4 +1,4 @@
-import { isNative } from "../../native/index.js"
+import { isNative } from "../../app/index.js"
 
 /**
  * A storage for `withStorage` that survives the operating system clearing the

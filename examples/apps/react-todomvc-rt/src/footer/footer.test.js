@@ -1,5 +1,5 @@
 import { it, expect } from "vitest"
-import { trigger } from "@inglorious/store/test"
+import { trigger } from "@inglorious/store/test.js"
 
 import { Footer } from "./footer"
 

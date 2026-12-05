@@ -1,4 +1,4 @@
-import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle"
+import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle.js"
 
 import { CELL_SIZE } from "@/constants.js"
 import { aged } from "@/foxes-and-rabbits/behaviors/aged.js"

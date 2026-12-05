@@ -1,4 +1,4 @@
-import { renderText } from "@inglorious/renderer-2d/text"
+import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 
 export const Score = {
   render: renderText,

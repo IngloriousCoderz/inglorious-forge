@@ -3,7 +3,7 @@ import {
   mouse,
 } from "@inglorious/engine/behaviors/input/mouse.js"
 import { button } from "@inglorious/engine/behaviors/ui/button.js"
-import { renderMouse } from "@inglorious/renderer-2d/mouse.js"
+import { renderMouse } from "@inglorious/renderer-2d/debug/mouse.js"
 import { v } from "@inglorious/utils/v.js"
 
 export default {

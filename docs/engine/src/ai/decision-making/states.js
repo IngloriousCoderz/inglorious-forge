@@ -5,8 +5,8 @@ import {
   mouse,
 } from "@inglorious/engine/behaviors/input/mouse.js"
 import { clampToBounds, flip } from "@inglorious/engine/physics/bounds.js"
-import { renderCharacter } from "@inglorious/renderer-2d/character.js"
-import { renderMouse } from "@inglorious/renderer-2d/mouse.js"
+import { renderCharacter } from "@inglorious/renderer-2d/debug/character.js"
+import { renderMouse } from "@inglorious/renderer-2d/debug/mouse.js"
 import { fsm } from "@inglorious/store/fsm"
 import { pi } from "@inglorious/utils/math/trigonometry.js"
 import { merge } from "@inglorious/utils/object.js"

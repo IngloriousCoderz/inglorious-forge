@@ -56,6 +56,7 @@ A type handles events and renders its entity. Every change is an event, applied 
 - [Native app and PWA](https://inglorious.dev/web/featured/overview): app links, back button, system bars, store updates, live updates, PWA updates.
 - [Sign-in](https://inglorious.dev/web/featured/sign-in), [analytics](https://inglorious.dev/web/featured/analytics) and [push](https://inglorious.dev/web/featured/push), each behind an adapter.
 - [Decorators](https://inglorious.dev/web/advanced/decorators): `withDebounce`, `withThrottle`, `withLiveReload`, `withErrorBoundary`.
+- Pixel sprites: `pixelSprite(rows, palette)` from `@inglorious/web/rendering/pixel-sprite` writes pixel art kept as text (one string per row, one character per palette colour) as a crisp inline SVG, sized with CSS, its colours free to be CSS variables.
 - [JSX](https://inglorious.dev/web/featured/jsx) and [Vue-like templates](https://inglorious.dev/web/featured/vue-templates), compiled to lit-html.
 - [SSX](https://inglorious.dev/ssx/) for sites rendered at build time or on request, then hydrated.
 

@@ -1,4 +1,4 @@
-import { createGame } from "@inglorious/engine/test"
+import { createGame } from "@inglorious/engine/test.js"
 import { describe, expect, test } from "vitest"
 
 import { createGameOfLife } from "@/game-of-life/index.js"

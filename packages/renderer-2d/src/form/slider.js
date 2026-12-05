@@ -2,7 +2,7 @@
 
 import { clamp } from "@inglorious/utils/math/number.js"
 
-import { renderText } from "../text.js"
+import { renderText } from "../shapes/text.js"
 
 const NO_OFFSET = 0
 const DEFAULT_SIZE = [100, 20]

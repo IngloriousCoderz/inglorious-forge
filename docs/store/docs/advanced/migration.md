@@ -314,7 +314,7 @@ Inglorious Store provides helpers to automate migration from RTK:
 Convert Redux async thunks to Inglorious handlers:
 
 ```javascript
-import { convertAsyncThunk } from "@inglorious/store/migration/rtk"
+import { convertAsyncThunk } from "@inglorious/store/migration/rtk.js"
 
 const fetchTodos = async (userId) => {
   const res = await fetch(`/api/users/${userId}/todos`)
@@ -338,7 +338,7 @@ const types = {
 Convert Redux Toolkit slices to Inglorious types:
 
 ```javascript
-import { convertSlice } from "@inglorious/store/migration/rtk"
+import { convertSlice } from "@inglorious/store/migration/rtk.js"
 
 const todoListType = convertSlice(todosSlice, {
   asyncThunks: {
@@ -357,7 +357,7 @@ const types = {
 For gradual migration, use Redux-style dispatch:
 
 ```javascript
-import { createRTKCompatDispatch } from "@inglorious/store/migration/rtk"
+import { createRTKCompatDispatch } from "@inglorious/store/migration/rtk.js"
 
 const api = store.api // from context or plugin
 const dispatch = createRTKCompatDispatch(api, "todos")

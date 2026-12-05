@@ -1,4 +1,4 @@
-import { renderText } from "@inglorious/renderer-2d/text.js"
+import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 import * as easing from "@inglorious/utils/math/easing.js"
 import { v } from "@inglorious/utils/v.js"
 

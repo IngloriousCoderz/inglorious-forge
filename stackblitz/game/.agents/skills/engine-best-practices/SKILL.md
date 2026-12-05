@@ -8,7 +8,7 @@ description: Testing Inglorious Engine games and renderers. Load when writing or
 ## Games
 
 ```javascript
-import { createGame } from "@inglorious/engine/test";
+import { createGame } from "@inglorious/engine/test.js";
 import gameConfig from "@/game.ijs";
 
 let game;

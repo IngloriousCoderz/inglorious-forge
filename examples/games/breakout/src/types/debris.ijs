@@ -1,5 +1,5 @@
 import { burst, particles } from "@inglorious/engine/behaviors/particles.js"
-import { renderParticles } from "@inglorious/renderer-2d/particles.js"
+import { renderParticles } from "@inglorious/renderer-2d/crowds/particles.js"
 import { v } from "@inglorious/utils/v.js"
 
 import { brickColourOf, brickTierOf } from "@/atlas.js"

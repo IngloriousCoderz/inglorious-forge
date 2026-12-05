@@ -1,7 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks'
 
-import { toString as bToString } from '@inglorious/utils/data-structures/boolean'
-import { isPromiseLike } from '@inglorious/utils/promise'
+import { toString as bToString } from '@inglorious/utils/data-structures/boolean.js'
+import { isPromiseLike } from '@inglorious/utils/promise.js'
 
 <Meta title="Utils/Data Structures/Promise" />
 
@@ -14,7 +14,7 @@ Helpers for code that may or may not have to wait.
 Yields the results of some promises in the order they settle, not the order given, so each can be used as soon as it is ready. The first rejection is thrown, and the promises still pending never end up as unhandled rejections.
 
 ```javascript
-import { asSettled } from '@inglorious/utils/promise'
+import { asSettled } from '@inglorious/utils/promise.js'
 
 for await (const reply of asSettled([askSunny(), askCrowley()])) {
   send(reply) // fastest first

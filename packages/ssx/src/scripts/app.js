@@ -49,9 +49,9 @@ export async function generateApp(pages, options = {}, loader) {
     ? `Object.assign(entities, additionalEntities)`
     : ""
 
-  return `import "@inglorious/web/hydrate"
+  return `import "@inglorious/web/rendering/hydrate"
 import { createStore } from "@inglorious/store"
-import { createDevtools } from "@inglorious/store/client/devtools"
+import { createDevtools } from "@inglorious/store/client/devtools.js"
 import { mount } from "@inglorious/web"
 import { Router, getRoute, setRoutes } from "@inglorious/web/router"
 import { getLocaleFromPath, syncPageHead, waitForLocale } from "@inglorious/ssx/client"

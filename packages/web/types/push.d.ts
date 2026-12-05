@@ -1,6 +1,6 @@
 import type { AsyncEvents } from "@inglorious/store/async"
 
-import { Api } from "./mount"
+import { Api } from "./rendering/mount"
 
 export type PushPermission = "granted" | "denied" | "prompt"
 

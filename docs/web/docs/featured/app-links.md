@@ -9,7 +9,7 @@ With Universal Links (iOS) and App Links (Android), a link to the app's domain o
 
 ```javascript
 import { App } from "@capacitor/app"
-import { createAppLinks } from "@inglorious/web/native/app-links"
+import { createAppLinks } from "@inglorious/web/app/app-links"
 
 const types = { AppLinks: createAppLinks({ plugin: App }) }
 const entities = { appLinks: { type: "AppLinks" } }

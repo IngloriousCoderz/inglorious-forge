@@ -1,5 +1,5 @@
 /**
- * @typedef {import("../../../types/mount").Api} Api
+ * @typedef {import("../../../types/rendering/mount").Api} Api
  */
 
 import { nothing } from "lit-html"

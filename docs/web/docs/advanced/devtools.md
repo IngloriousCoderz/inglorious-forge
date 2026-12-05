@@ -13,7 +13,7 @@ Install the extension for [Chrome](https://chrome.google.com/webstore/detail/red
 
 ```javascript
 import { createStore } from "@inglorious/store"
-import { createDevtools } from "@inglorious/store/client/devtools"
+import { createDevtools } from "@inglorious/store/client/devtools.js"
 
 const middlewares = import.meta.env.DEV ? [createDevtools().middleware] : []
 

@@ -1,4 +1,4 @@
-import { playSound } from "@inglorious/engine/behaviors/audio"
+import { playSound } from "@inglorious/engine/behaviors/audio.js"
 
 // The ball says what happened to it; what that sounds like is decided here.
 export const Audio = {

@@ -3,7 +3,7 @@ import {
   createControlEntities,
 } from "@inglorious/engine/behaviors/input/controls.js"
 import { renderRectangle } from "@inglorious/renderer-2d/shapes/rectangle.js"
-import { renderText } from "@inglorious/renderer-2d/text.js"
+import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 import { v } from "@inglorious/utils/v.js"
 
 const speed = 60

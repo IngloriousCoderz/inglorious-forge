@@ -12,7 +12,7 @@ Prefer subpath imports. Mostly pure; side effects: RNG, `debounce`/`throttle`, `
 ```javascript
 import { v, ensureV } from "@inglorious/utils/v.js";
 import { pipe, compose, isFunction } from "@inglorious/utils/function.js";
-import { get, set, clone, produce, serialize, deserialize, fingerprint } from "@inglorious/utils/object";
+import { get, set, clone, produce, serialize, deserialize, fingerprint } from "@inglorious/utils/object.js";
 import { extend, merge, defaults } from "@inglorious/utils/data-structures/object.js";
 import { ensureArray, contains, remove } from "@inglorious/utils/data-structures/array.js";
 import { createBoard, toString } from "@inglorious/utils/data-structures/board.js";
@@ -20,6 +20,7 @@ import { createGrid, createField, sample, cellsInCircle } from "@inglorious/util
 import { createPool, addTo, removeFrom } from "@inglorious/utils/data-structures/pool.js";
 import { createSpatialIndex, indexPoints, countNear, findNear } from "@inglorious/utils/data-structures/spatial-index.js";
 import { scratch } from "@inglorious/utils/data-structures/scratch.js";
+import { pixelRuns } from "@inglorious/utils/data-structures/pixels.js";
 import { magnitude, sum, subtract, clamp, ZERO_VECTOR, UNIT_VECTOR } from "@inglorious/utils/math/vector.js";
 import { mod, snap } from "@inglorious/utils/math/number.js";
 import { easeOutCubic, easeInOutSine, smoothstep, flip, inOut } from "@inglorious/utils/math/easing.js"; // easings.net's curves: easeIn|easeOut|easeInOut × Sine|Quad|Cubic|Quart|Quint|Expo|Circ|Back|Elastic|Bounce, plus linear, smoothstep, smootherstep
@@ -49,6 +50,7 @@ Namespace form: `import { algorithms, dataStructures, functions, math, physics, 
 - Crowds (thousands of particles or agents) as a pool, one typed array per property: `createPool(capacity, { x: Float64Array, genome: { type: Uint8Array, stride: 24 }, host: { type: Int32Array, fill: -1 } })`, read as `pool.x[i]`. `addTo(pool)` returns the new index (-1 when full) with every slot at its `fill`; `removeFrom(pool, i)` moves the last thing into `i` and returns its old index, so references by index can follow. Indexes are not stable: keep an id property. A plain object, so `structuredClone` and the store copy it; keep the whole crowd in one entity rather than one entity per thing.
 - `createSpatialIndex()` once, then `indexPoints(index, x, z, count, width, depth, bucketSize)` every tick (buffers reused); `countNear(index, x, z, radius, limit)` and `findNear(index, x, z, radius, accept)` (returns the point's place in `x`/`z`, or -1) only look at the buckets the circle touches.
 - `scratch(name, length, Type = Float64Array)`: a typed array reused across calls for the same name, length and type; not state, fill it before reading it.
+- `pixelRuns(rows, palette)`: pixel art as text (one string per row, one character per pixel; `.`, spaces and keys mapped to `null` transparent; a key missing from the palette throws) → `{ width, height, runs: [{ x, y, length, color }] }`. Drawn by `@inglorious/renderer-2d/image/pixels.js` (canvas) and `@inglorious/web/rendering/pixel-sprite` (SVG).
 - `split({ from, to }, maxLength)` in `math/segment.js` cuts a segment into equal pieces, to spread an effect along a drag or a beam.
 - `decide({ test: (ctx) => "branch", branch: () => ... }, ctx)`.
 - `findPath({ nodes: { a: [0, 0] }, arcs: [{ from, to, cost }] }, "a", "c")`.

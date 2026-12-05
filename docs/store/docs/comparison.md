@@ -235,7 +235,7 @@ expect(state[1].text).toBe("New todo")
 **Inglorious Store Handlers:**
 
 ```javascript
-import { trigger } from "@inglorious/store/test"
+import { trigger } from "@inglorious/store/test.js"
 
 const { entity } = trigger(
   { type: "TodoList", todos: [] },

@@ -7,19 +7,19 @@ import {
 } from "@inglorious/store"
 
 import { type Api, html, mount, type TemplateResult } from "../types"
-import { withLiveReload } from "../types/decorators/with-live-reload"
-import { MediaQuery, type MediaQueryEntity } from "../types/device/media-query"
-import { Form, type FormEntity } from "../types/form"
-import { type AppLinksPlugin, createAppLinks } from "../types/native/app-links"
+import { type AppLinksPlugin, createAppLinks } from "../types/app/app-links"
 import {
   type BackButtonPlugin,
   createBackButton,
-} from "../types/native/back-button"
+} from "../types/app/back-button"
+import { createPwaUpdate, type PwaUpdateEntity } from "../types/app/pwa"
 import {
   createNativeUpdate,
   type NativeUpdatePlugin,
-} from "../types/native/update"
-import { createPwaUpdate, type PwaUpdateEntity } from "../types/pwa"
+} from "../types/app/update"
+import { withLiveReload } from "../types/decorators/with-live-reload"
+import { MediaQuery, type MediaQueryEntity } from "../types/device/media-query"
+import { Form, type FormEntity } from "../types/form"
 import {
   pageRouteChange,
   Router,

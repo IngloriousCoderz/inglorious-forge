@@ -4,6 +4,7 @@ import * as boolean from "./boolean.js"
 import * as field from "./field.js"
 import * as heap from "./heap.js"
 import * as object from "./object.js"
+import * as pixels from "./pixels.js"
 import * as pool from "./pool.js"
 import * as scratch from "./scratch.js"
 import * as set from "./set.js"
@@ -18,6 +19,7 @@ export {
   field,
   heap,
   object,
+  pixels,
   pool,
   scratch,
   set,

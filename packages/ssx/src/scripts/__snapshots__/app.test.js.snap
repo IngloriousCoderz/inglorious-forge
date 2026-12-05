@@ -1,9 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`generateApp > should generate the app script for a dynamic page 1`] = `
-"import "@inglorious/web/hydrate"
+"import "@inglorious/web/rendering/hydrate"
 import { createStore } from "@inglorious/store"
-import { createDevtools } from "@inglorious/store/client/devtools"
+import { createDevtools } from "@inglorious/store/client/devtools.js"
 import { mount } from "@inglorious/web"
 import { Router, getRoute, setRoutes } from "@inglorious/web/router"
 import { getLocaleFromPath, syncPageHead, waitForLocale } from "@inglorious/ssx/client"
@@ -124,9 +124,9 @@ mount(store, (api) => {
 `;
 
 exports[`generateApp > should generate the app script for a page that has metadata 1`] = `
-"import "@inglorious/web/hydrate"
+"import "@inglorious/web/rendering/hydrate"
 import { createStore } from "@inglorious/store"
-import { createDevtools } from "@inglorious/store/client/devtools"
+import { createDevtools } from "@inglorious/store/client/devtools.js"
 import { mount } from "@inglorious/web"
 import { Router, getRoute, setRoutes } from "@inglorious/web/router"
 import { getLocaleFromPath, syncPageHead, waitForLocale } from "@inglorious/ssx/client"
@@ -247,9 +247,9 @@ mount(store, (api) => {
 `;
 
 exports[`generateApp > should generate the app script for a page with an entity 1`] = `
-"import "@inglorious/web/hydrate"
+"import "@inglorious/web/rendering/hydrate"
 import { createStore } from "@inglorious/store"
-import { createDevtools } from "@inglorious/store/client/devtools"
+import { createDevtools } from "@inglorious/store/client/devtools.js"
 import { mount } from "@inglorious/web"
 import { Router, getRoute, setRoutes } from "@inglorious/web/router"
 import { getLocaleFromPath, syncPageHead, waitForLocale } from "@inglorious/ssx/client"
@@ -370,9 +370,9 @@ mount(store, (api) => {
 `;
 
 exports[`generateApp > should generate the app script for a static page 1`] = `
-"import "@inglorious/web/hydrate"
+"import "@inglorious/web/rendering/hydrate"
 import { createStore } from "@inglorious/store"
-import { createDevtools } from "@inglorious/store/client/devtools"
+import { createDevtools } from "@inglorious/store/client/devtools.js"
 import { mount } from "@inglorious/web"
 import { Router, getRoute, setRoutes } from "@inglorious/web/router"
 import { getLocaleFromPath, syncPageHead, waitForLocale } from "@inglorious/ssx/client"

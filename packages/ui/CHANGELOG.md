@@ -1,5 +1,11 @@
 # @inglorious/ui
 
+## 9.22.2
+
+### Patch Changes
+
+- `Flex` imports `staticHtml` from `@inglorious/web/rendering/static`, the new subpath in `@inglorious/web` 6.34.0; docs and stories point at the new subpaths.
+
 ## 9.22.1
 
 ### Patch Changes

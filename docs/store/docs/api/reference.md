@@ -951,7 +951,7 @@ const store = createStore<TodoListEntity, TodoState>({
 - `api.getEntity("workTodos")` gives a `TodoListEntity`; an unknown id gives the union.
 - A name no entity has, such as a page, takes any type. A type can be an array of behaviors: `Live: [Chart, withRealtime]`.
 - An entity drawn by a library type extends its entity interface: `interface AppRouterEntity extends RouterEntity { type: "Router" }`.
-- `trigger(entity, TodoList.todoAdd, "Write docs")` from `@inglorious/store/test` checks the payload and returns the updated entity.
+- `trigger(entity, TodoList.todoAdd, "Write docs")` from `@inglorious/store/test.js` checks the payload and returns the updated entity.
 - `Api<TodoListEntity, TodoState, EventsOf<TodoListType>>` checks what `notify` sends: the event's name, after any target (`` `#${entity.id}:todoAdd` ``), and its payload. The store's own events are always allowed. `createStore` takes the same third type argument.
 - `defineType<TodoListEntity, TodoApi>()({ ... })` checks each member by its name, so a template's sub-renderers can take props: `render(props, api)` takes the entity as its props, a sub-renderer `renderX(props, ownProps, api)` keeps the types it declares, and the rest are handlers.
 
@@ -962,7 +962,7 @@ Inglorious Store provides utilities to help migrate from Redux Toolkit:
 ### `convertAsyncThunk(eventName, asyncFn, options?)`
 
 ```typescript
-import { convertAsyncThunk } from "@inglorious/store/migration/rtk"
+import { convertAsyncThunk } from "@inglorious/store/migration/rtk.js"
 
 const handlers = convertAsyncThunk("todosFetch", fetchTodosAsync, {
   onPending: (entity) => (entity.loading = true),
@@ -978,7 +978,7 @@ const types = {
 ### `convertSlice(slice, options?)`
 
 ```typescript
-import { convertSlice } from "@inglorious/store/migration/rtk"
+import { convertSlice } from "@inglorious/store/migration/rtk.js"
 
 const TodoList = convertSlice(todosSlice, {
   asyncThunks: {
@@ -997,7 +997,7 @@ The slice's initial state is applied in `create`, and its reducers become handle
 ### `createRTKCompatDispatch(api, entityId)`
 
 ```typescript
-import { createRTKCompatDispatch } from "@inglorious/store/migration/rtk"
+import { createRTKCompatDispatch } from "@inglorious/store/migration/rtk.js"
 
 const dispatch = createRTKCompatDispatch(api, "todos")
 dispatch({ type: "todos/addTodo", payload: "Buy milk" })

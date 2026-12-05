@@ -568,7 +568,7 @@ function storeSource(app) {
   if (app.mobile) {
     imports.push(
       'import { SystemBars } from "@capacitor/core"',
-      'import { createSystemBars } from "@inglorious/web/native/system-bars"',
+      'import { createSystemBars } from "@inglorious/web/app/system-bars"',
     )
   }
   if (app.appLinks || app.backButton || app.nativeUpdate) {
@@ -576,22 +576,22 @@ function storeSource(app) {
   }
   if (app.appLinks) {
     imports.push(
-      'import { createAppLinks } from "@inglorious/web/native/app-links"',
+      'import { createAppLinks } from "@inglorious/web/app/app-links"',
     )
   }
   if (app.backButton) {
     imports.push(
-      'import { createBackButton } from "@inglorious/web/native/back-button"',
+      'import { createBackButton } from "@inglorious/web/app/back-button"',
     )
   }
   if (app.pwa) {
-    imports.push('import { createPwaUpdate } from "@inglorious/web/pwa"')
+    imports.push('import { createPwaUpdate } from "@inglorious/web/app/pwa"')
   }
   if (app.nativeUpdate) {
     imports.push(
       'import { LiveUpdate } from "@capawesome/capacitor-live-update"',
       'import { liveUpdateManifestUrl } from "@inglorious/supabase"',
-      'import { createLiveUpdate } from "@inglorious/web/native/live-update"',
+      'import { createLiveUpdate } from "@inglorious/web/app/live-update"',
     )
   }
   if (app.analytics) {
@@ -842,7 +842,7 @@ function typesSource(app) {
       `import type {
   NativeUpdateEntity,
   NativeUpdateType,
-} from "@inglorious/web/native/update"`,
+} from "@inglorious/web/app/update"`,
     )
     eventTypes.push("NativeUpdateType")
     entities.push("AppNativeUpdateEntity")
@@ -885,17 +885,17 @@ function typesSource(app) {
       ? ["Keyboard", "@inglorious/web/device/keyboard", "keyboard"]
       : null,
     app.mobile
-      ? ["SystemBars", "@inglorious/web/native/system-bars", "systemBars"]
+      ? ["SystemBars", "@inglorious/web/app/system-bars", "systemBars"]
       : null,
     app.appLinks
-      ? ["AppLinks", "@inglorious/web/native/app-links", "appLinks"]
+      ? ["AppLinks", "@inglorious/web/app/app-links", "appLinks"]
       : null,
     app.backButton
-      ? ["BackButton", "@inglorious/web/native/back-button", "backButton"]
+      ? ["BackButton", "@inglorious/web/app/back-button", "backButton"]
       : null,
-    app.pwa ? ["PwaUpdate", "@inglorious/web/pwa", "pwaUpdate"] : null,
+    app.pwa ? ["PwaUpdate", "@inglorious/web/app/pwa", "pwaUpdate"] : null,
     app.nativeUpdate
-      ? ["LiveUpdate", "@inglorious/web/native/live-update", "liveUpdate"]
+      ? ["LiveUpdate", "@inglorious/web/app/live-update", "liveUpdate"]
       : null,
   ].filter(Boolean)
   for (const [name, from, id] of libraryTypes) {

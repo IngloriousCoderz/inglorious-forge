@@ -1,4 +1,4 @@
-import { Engine } from "@inglorious/engine/core/engine"
+import { Engine } from "@inglorious/engine/core/engine.js"
 import { createRenderer } from "@inglorious/renderer-2d"
 
 import { createFoxesAndRabbits } from "./foxes-and-rabbits/index.js"

@@ -1,4 +1,4 @@
-import { createGame } from "@inglorious/engine/test"
+import { createGame } from "@inglorious/engine/test.js"
 import { beforeEach, describe, test } from "vitest"
 
 import gameConfig from "@/game.ijs"

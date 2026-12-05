@@ -36,23 +36,21 @@ Added to the store's api: renders the entity `id` through its type's `render`, o
 
 ## Entry points
 
-The root entry is small on purpose: everything else has its own subpath, so it can be tree-shaken.
+The root entry is small on purpose: everything else has its own subpath, so it can be tree-shaken. Subpaths follow the source folders. Features that stand on their own sit at the top level (`router`, `form`, `auth`, `analytics`, `push`, `places`); families have a folder: `rendering` (mounting, server rendering, template helpers), `directives`, `device`, `app` (the installed app: native and PWA), `decorators`; and `test`.
 
 | Subpath                                      | What it holds                                                                                                                                     |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@inglorious/web`                            | `mount`, `html`, `svg`, `nothing`                                                                                                                 |
-| `@inglorious/web/directives/*`               | lit-html directives: `class-map`, `ref`, `repeat`, `style-map`, `unsafe-html`, `when`, ..., and [`spread`](/guide/entity-renders#spreading-props) |
-| `@inglorious/web/static`                     | `staticHtml`, `unsafeStatic`                                                                                                                      |
-| `@inglorious/web/hydrate`                    | Hydration support for server-rendered pages                                                                                                       |
-| `@inglorious/web/test`                       | `render`, `trigger`, `createMockApi`                                                                                                              |
-| `@inglorious/web/form`                       | [`Form`](/featured/form)                                                                                                                          |
 | `@inglorious/web/router`                     | [`Router`, `setRoutes`, `pageRouteChange`, `safePath`](/featured/router)                                                                          |
-| `@inglorious/web/decorators/*`               | [`with-debounce`, `with-throttle`, `with-error-boundary`, `with-live-reload`](/advanced/decorators)                                               |
+| `@inglorious/web/form`                       | [`Form`](/featured/form)                                                                                                                          |
 | `@inglorious/web/auth`                       | [`createAuth`](/featured/sign-in)                                                                                                                 |
 | `@inglorious/web/analytics`                  | [`createAnalytics`](/featured/analytics)                                                                                                          |
 | `@inglorious/web/push`                       | [`createPushPrompt`](/featured/push)                                                                                                              |
 | `@inglorious/web/places`                     | [`createPlaceSearch`, `photonPlaces`](/featured/places)                                                                                           |
-| `@inglorious/web/pwa`                        | [`createPwaUpdate`, `applyPwaUpdate`](/featured/pwa-updates)                                                                                      |
+| `@inglorious/web/rendering/hydrate`          | Hydration support for server-rendered pages                                                                                                       |
+| `@inglorious/web/rendering/pixel-sprite`     | `pixelSprite`: pixel art kept as text, as an inline SVG                                                                                           |
+| `@inglorious/web/rendering/static`           | `staticHtml`, `unsafeStatic`                                                                                                                      |
+| `@inglorious/web/directives/*`               | lit-html directives: `class-map`, `ref`, `repeat`, `style-map`, `unsafe-html`, `when`, ..., and [`spread`](/guide/entity-renders#spreading-props) |
 | `@inglorious/web/device/biometrics`          | [`createBiometrics`](/featured/biometrics)                                                                                                        |
 | `@inglorious/web/device/compass`             | [`Compass`](/featured/compass)                                                                                                                    |
 | `@inglorious/web/device/element-size`        | [`ElementSize`](/featured/element-size)                                                                                                           |
@@ -65,12 +63,15 @@ The root entry is small on purpose: everything else has its own subpath, so it c
 | `@inglorious/web/device/page-visibility`     | [`PageVisibility`](/featured/page-visibility)                                                                                                     |
 | `@inglorious/web/device/share`               | [`createShare`](/featured/share)                                                                                                                  |
 | `@inglorious/web/device/storage`             | [`createNativeStorage`, `createSecureStorage`](/featured/storage)                                                                                 |
-| `@inglorious/web/native`                     | `isNative`                                                                                                                                        |
-| `@inglorious/web/native/app-links`           | [`createAppLinks`](/featured/app-links)                                                                                                           |
-| `@inglorious/web/native/back-button`         | [`createBackButton`](/featured/back-button)                                                                                                       |
-| `@inglorious/web/native/live-update`         | [`createLiveUpdate`, `isLiveUpdateWanted`](/featured/live-updates)                                                                                |
-| `@inglorious/web/native/system-bars`         | [`createSystemBars`, `styleFor`](/featured/system-bars)                                                                                           |
-| `@inglorious/web/native/update`              | [`createNativeUpdate`](/featured/native-updates)                                                                                                  |
+| `@inglorious/web/app`                        | `isNative`                                                                                                                                        |
+| `@inglorious/web/app/app-links`              | [`createAppLinks`](/featured/app-links)                                                                                                           |
+| `@inglorious/web/app/back-button`            | [`createBackButton`](/featured/back-button)                                                                                                       |
+| `@inglorious/web/app/live-update`            | [`createLiveUpdate`, `isLiveUpdateWanted`](/featured/live-updates)                                                                                |
+| `@inglorious/web/app/pwa`                    | [`createPwaUpdate`, `applyPwaUpdate`](/featured/pwa-updates)                                                                                      |
+| `@inglorious/web/app/system-bars`            | [`createSystemBars`, `styleFor`](/featured/system-bars)                                                                                           |
+| `@inglorious/web/app/update`                 | [`createNativeUpdate`](/featured/native-updates)                                                                                                  |
+| `@inglorious/web/decorators/*`               | [`with-debounce`, `with-throttle`, `with-error-boundary`, `with-live-reload`](/advanced/decorators)                                               |
+| `@inglorious/web/test`                       | `render`, `trigger`, `createMockApi`                                                                                                              |
 
 A type that needs nothing from outside is a plain object (`Keyboard`, `Compass`); one that needs a Capacitor plugin or an adapter is made by a `createX({ plugin, adapter })` factory. Each starts what it needs in `create` and stops it in `destroy`.
 

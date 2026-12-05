@@ -1,6 +1,6 @@
-import { type BatchStyle, circle, drawBatched } from "../types/batch"
-import { additively, drawGlow, glowSprite } from "../types/glow"
-import { prerender } from "../types/layer"
+import { type BatchStyle, circle, drawBatched } from "../types/crowds/batch"
+import { additively, drawGlow, glowSprite } from "../types/crowds/glow"
+import { prerender } from "../types/crowds/layer"
 
 declare const ctx: CanvasRenderingContext2D
 

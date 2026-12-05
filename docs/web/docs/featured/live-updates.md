@@ -10,7 +10,7 @@ A store release is only needed for native changes. The `LiveUpdate` type replace
 ```javascript
 import { App } from "@capacitor/app"
 import { LiveUpdate } from "@capawesome/capacitor-live-update"
-import { createLiveUpdate } from "@inglorious/web/native/live-update"
+import { createLiveUpdate } from "@inglorious/web/app/live-update"
 
 const types = {
   LiveUpdate: createLiveUpdate({

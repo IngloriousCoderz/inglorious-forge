@@ -1,6 +1,6 @@
 import { fps } from "@inglorious/engine/behaviors/fps.js"
-import { renderFps } from "@inglorious/renderer-2d/fps.js"
-import { renderText } from "@inglorious/renderer-2d/text.js"
+import { renderFps } from "@inglorious/renderer-2d/debug/fps.js"
+import { renderText } from "@inglorious/renderer-2d/shapes/text.js"
 import {
   addTo,
   createPool,

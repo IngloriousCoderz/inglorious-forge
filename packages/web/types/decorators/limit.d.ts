@@ -1,6 +1,6 @@
 import type { BaseEntity, Stored } from "@inglorious/store"
 
-import type { Api } from "../mount"
+import type { Api } from "../rendering/mount"
 
 /**
  * What a limiter gives a type: each named handler limited, the original under

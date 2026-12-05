@@ -9,7 +9,7 @@ A Capacitor app carries its web code inside the binary, so only the stores updat
 
 ```javascript
 import { App } from "@capacitor/app"
-import { createNativeUpdate } from "@inglorious/web/native/update"
+import { createNativeUpdate } from "@inglorious/web/app/update"
 
 const types = {
   NativeUpdate: [createNativeUpdate({ adapter, plugin: App }), template],

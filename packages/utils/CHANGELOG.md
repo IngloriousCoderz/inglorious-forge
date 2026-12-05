@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.11.0
+
+### Minor Changes
+
+- Add `pixelRuns(rows, palette)` (`data-structures/pixels.js`), which reads pixel art written as text (one string per row, one character per pixel, a palette from characters to colours) into runs of colour, `{ width, height, runs: [{ x, y, length, color }] }`. `.`, spaces and characters mapped to `null` are transparent; a character the palette lacks throws, naming where it is. The shared reader behind `@inglorious/renderer-2d/image/pixels.js` and `@inglorious/web/rendering/pixel-sprite`.
+
 ## 5.10.0
 
 ### Minor Changes

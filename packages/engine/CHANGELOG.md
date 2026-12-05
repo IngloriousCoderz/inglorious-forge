@@ -1,5 +1,11 @@
 # @inglorious/engine
 
+## 24.15.0
+
+### Minor Changes
+
+- `Images` can keep an image the game made rather than loaded: `api.getType("Images").set(id, canvas)` stores a canvas (or an `ImageBitmap`) under an id, and entities name it as they name a loaded image. Pixel art baked by `@inglorious/renderer-2d/image/pixels.js` is drawn by `renderSprite` this way. The image itself stays out of entities, which the store copies and cannot copy a canvas.
+
 ## 24.14.0
 
 ### Minor Changes

@@ -5,14 +5,14 @@ description: Learn how to test Inglorious Store event handlers and systems.
 
 # Testing
 
-Event handlers are pure functions (or can be treated as such), making them easy to test in isolation, much like Redux reducers. The `@inglorious/store/test` module provides utility functions to make this even simpler.
+Event handlers are pure functions (or can be treated as such), making them easy to test in isolation, much like Redux reducers. The `@inglorious/store/test.js` module provides utility functions to make this even simpler.
 
 ## `trigger(entity, handler, payload, api?)`
 
 The `trigger` function executes an event handler on a single entity and returns the new state and any events that were dispatched.
 
 ```javascript
-import { trigger } from "@inglorious/store/test"
+import { trigger } from "@inglorious/store/test.js"
 
 // Define your entity handler
 function increment(entity, payload, api) {
@@ -38,7 +38,7 @@ expect(events).toEqual([{ type: "overflow", payload: { id: "counter1" } }])
 If your handler needs to interact with other entities via the `api`, you can create a mock API. This is useful for testing handlers that read from other parts of the state.
 
 ```javascript
-import { createMockApi, trigger } from "@inglorious/store/test"
+import { createMockApi, trigger } from "@inglorious/store/test.js"
 
 // Create a mock API with some initial entities
 const api = createMockApi({

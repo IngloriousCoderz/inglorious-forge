@@ -122,7 +122,7 @@ const types = {
 ## Selectors
 
 ```javascript
-import { compute } from "@inglorious/store/select"; // alias createSelector
+import { compute } from "@inglorious/store/select.js"; // alias createSelector
 const total = compute((count, mult) => count * mult, [(e) => e.counter1.value, (e) => e.settings.multiplier]);
 api.select(total);
 ```
@@ -130,7 +130,7 @@ api.select(total);
 ## Testing
 
 ```javascript
-import { trigger, createMockApi } from "@inglorious/store/test";
+import { trigger, createMockApi } from "@inglorious/store/test.js";
 
 const api = createMockApi({ counter1: { type: "Counter", value: 10 } });
 const { entity, events } = trigger({ id: "counter2", type: "Counter", value: 20 }, valueCopy, { sourceId: "counter1" }, api);
@@ -174,7 +174,7 @@ const store = createStore<AppEntity, AppState, AppEvents>({ types: { Form }, ent
 ## RTK migration
 
 ```javascript
-import { convertSlice, convertAsyncThunk, createRTKCompatDispatch } from "@inglorious/store/migration/rtk";
+import { convertSlice, convertAsyncThunk, createRTKCompatDispatch } from "@inglorious/store/migration/rtk.js";
 
 const TodoList = convertSlice(todosSlice, {
   asyncThunks: { fetchTodos: { payloadCreator: fetchTodos.payloadCreator, onPending, onFulfilled, onRejected } },

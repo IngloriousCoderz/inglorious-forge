@@ -166,14 +166,14 @@ The four largest modules are also available as top-level subpaths, so you don't 
 know whether a helper lives under `data-structures` or `math`:
 
 - **`@inglorious/utils/functions`**: `compose`, `debounce`, `isFunction`, `pipe`, `throttle`.
-- **`@inglorious/utils/object`**: Single-object helpers (`clone`, `get`, `pick`, `set`, `produce`, ...) alongside multi-object helpers (`merge`, `extend`, `defaults`, ...).
-- **`@inglorious/utils/quaternion`**: `quaternion` and `combine`.
-- **`@inglorious/utils/vector`**: Single-vector helpers (`magnitude`, `normalize`, `rotate`, ...) alongside multi-vector helpers (`cross`, `dot`, `sum`, ...).
+- **`@inglorious/utils/object.js`**: Single-object helpers (`clone`, `get`, `pick`, `set`, `produce`, ...) alongside multi-object helpers (`merge`, `extend`, `defaults`, ...).
+- **`@inglorious/utils/quaternion.js`**: `quaternion` and `combine`.
+- **`@inglorious/utils/vector.js`**: Single-vector helpers (`magnitude`, `normalize`, `rotate`, ...) alongside multi-vector helpers (`cross`, `dot`, `sum`, ...).
 
 Two modules stand on their own:
 
-- **`@inglorious/utils/promise`**: `asSettled`, for using promises in the order they settle, and `isPromiseLike`.
-- **`@inglorious/utils/storage`**: `readJSON` and `writeJSON`, for keeping JSON in `localStorage`, and `readItem`, `writeItem` and `parseJSON` underneath them.
+- **`@inglorious/utils/promise.js`**: `asSettled`, for using promises in the order they settle, and `isPromiseLike`.
+- **`@inglorious/utils/storage.js`**: `readJSON` and `writeJSON`, for keeping JSON in `localStorage`, and `readItem`, `writeItem` and `parseJSON` underneath them.
 
 `divide`, `mod`, `multiply` and `power` accept either a scalar or one or more vectors:
 a scalar is applied to every component, while vectors are combined component-wise.

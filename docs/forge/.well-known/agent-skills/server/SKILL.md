@@ -12,7 +12,7 @@ Flow: client connects and gets `stateInit`; client events are dispatched on the 
 ## Client middleware
 
 ```javascript
-import { multiplayerMiddleware } from "@inglorious/store/client/multiplayer-middleware";
+import { multiplayerMiddleware } from "@inglorious/store/client/multiplayer-middleware.js";
 
 const store = createStore({
   types,

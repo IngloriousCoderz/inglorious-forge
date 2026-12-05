@@ -5,7 +5,7 @@ A TodoMVC implementation that models state with **Redux Toolkit slices** and run
 ## What this demo shows
 
 - RTK state modeling with `createSlice`
-- Slice conversion via `convertSlice` from `@inglorious/store/migration/rtk`
+- Slice conversion via `convertSlice` from `@inglorious/store/migration/rtk.js`
 - RTK action compatibility via `createRTKCompatDispatch`
 - Standard React integration with `react-redux`
 

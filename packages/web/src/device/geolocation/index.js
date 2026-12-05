@@ -1,4 +1,4 @@
-import { isNative } from "../../native/index.js"
+import { isNative } from "../../app/index.js"
 
 const UNSUPPORTED = {
   code: 0,

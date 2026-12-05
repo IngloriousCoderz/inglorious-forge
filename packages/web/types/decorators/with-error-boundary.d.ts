@@ -1,7 +1,7 @@
 import type { BaseEntity, Stored } from "@inglorious/store"
 import type { nothing, TemplateResult } from "lit-html"
 
-import type { Api } from "../mount"
+import type { Api } from "../rendering/mount"
 
 /** What a type's `render` is, or a `render` of any entity when it has none. */
 type RenderOf<TType> = TType extends {

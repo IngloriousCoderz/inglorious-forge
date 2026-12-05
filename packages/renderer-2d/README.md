@@ -3,6 +3,13 @@
 Renders entities to a Canvas2D context. Renderer-agnostic on the engine's side: the
 engine never imports from here, it only knows that a type has a `render`.
 
+Modules are grouped by family, and each import path names its folder:
+`@inglorious/renderer-2d/shapes/text.js`. `image/` draws pictures (images, sprites,
+tilemaps, pixel art), `shapes/` primitives (circle, rectangle, text), `crowds/` helpers
+for drawing many things in one `render` (batches, glows, prerendered layers, particles),
+`debug/` dev overlays and stand-ins (camera frame, placeholder character, FPS, cursor),
+`form/` canvas controls, and `system/` the machinery `createRenderer` wires together.
+
 ## Images
 
 ### `renderImage(entity, ctx, api)`
@@ -75,9 +82,9 @@ cells) is drawn by one `render` that loops over it, and three helpers keep that 
 cheap. They take canvas coordinates, so flip `y` as every renderer does (`-y`).
 
 ```js
-import { circle, drawBatched } from "@inglorious/renderer-2d/batch.js"
-import { additively, drawGlow } from "@inglorious/renderer-2d/glow.js"
-import { prerender } from "@inglorious/renderer-2d/layer.js"
+import { circle, drawBatched } from "@inglorious/renderer-2d/crowds/batch.js"
+import { additively, drawGlow } from "@inglorious/renderer-2d/crowds/glow.js"
+import { prerender } from "@inglorious/renderer-2d/crowds/layer.js"
 
 let background // kept in the closure: an entity would be copied by the store
 
@@ -121,13 +128,79 @@ function renderColony({ cells }, ctx) {
   body, nucleus) as separate batches. `circle(ctx, x, y, r)` adds a circle as its own
   subpath, so circles in one path are not joined by lines.
 
+## Pixel art
+
+Small sprites can be written in the code as text: one string per row, one character per
+pixel, and a palette from characters to CSS colours. `.` and spaces are transparent, as is
+a character the palette maps to `null`; a character the palette lacks throws, so a typo
+shows. The art is painted once and drawn as an image from then on.
+
+```js
+import { pixelSheet } from "@inglorious/renderer-2d/image/pixels.js"
+import { renderSprite } from "@inglorious/renderer-2d/image/sprite.js"
+import { v } from "@inglorious/utils/v.js"
+
+const PALETTE = { A: "#ffb02e", P: "#ece8df", D: "#0f0f0d" }
+const IDLE = ["..AAAA..", ".APPPPA.", ".APDPDA.", "..AAAA.."]
+const BLINK = ["..AAAA..", ".APPPPA.", ".APPPPA.", "..AAAA.."]
+
+// Frame i is tile i, every tile 8x4 art pixels, painted 4 canvas pixels each.
+const bit = pixelSheet([IDLE, BLINK], PALETTE, 4)
+
+const types = {
+  Bit: [
+    {
+      render: renderSprite,
+      create(entity, event, api) {
+        api.getType("Images").set("bit", bit.surface)
+      },
+    },
+  ],
+}
+
+const entities = {
+  bit: {
+    type: "Bit",
+    position: v(100, 0, 100),
+    sprite: {
+      image: { id: "bit", imageSize: bit.imageSize, tileSize: bit.tileSize },
+      frames: { idle: [0, 0, 0, 1] },
+      state: "idle",
+      value: 0,
+      speed: 0.2,
+    },
+  },
+}
+```
+
+- `pixelSheet(frames, palette, scale)` lays the frames side by side, each tile as large as
+  the largest frame; a smaller frame stands on the tile's bottom edge, centred, so a frame
+  one row shorter bobs down. It returns `{ surface, imageSize, tileSize }`: the surface
+  goes to the `Images` with `set(id, surface)`, the sizes go in the sprite, and
+  `renderSprite`, `Sprite.play` and the flip flags work as for any sheet.
+- `pixelSprite(rows, palette, scale)` paints one picture on a surface of its own, for
+  `ctx.drawImage(sprite, x, y)` each frame.
+- `paintPixels(ctx, rows, palette, x, y, scale)` paints into a context, such as a
+  `prerender`ed background.
+- Paint at the size you draw (`scale`, a whole number), or set `pixelated` on the game:
+  scaled up with smoothing on, pixel art blurs.
+- Keep surfaces out of entities: the store copies entities and cannot copy a canvas.
+- Swap colours by baking another palette (`{ ...PALETTE, A: "#5eead4" }`), and build
+  frames from parts with array spreads (`[...head, ...body, ...legs.stepA]`).
+
+For pixel art in a web page rather than a canvas, `@inglorious/web/rendering/pixel-sprite` writes
+the same rows as SVG.
+
 ## TypeScript
 
 Every renderer is typed with the entity it draws, such as `CircleEntity`, `RectangleEntity`, `TextEntity`, `ImageEntity`, `SpriteEntity` or `TilemapEntity`, each next to its renderer. Extend one for an entity a type draws with it:
 
 ```ts
 import type { GameType } from "@inglorious/engine"
-import { renderText, type TextEntity } from "@inglorious/renderer-2d/text.js"
+import {
+  renderText,
+  type TextEntity,
+} from "@inglorious/renderer-2d/shapes/text.js"
 
 interface ScoreEntity extends TextEntity {
   points: number

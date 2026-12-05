@@ -7,6 +7,8 @@ description: "@inglorious/web: lit-html rendering over @inglorious/store - mount
 
 Conventions: [web-best-practices](../web-best-practices/SKILL.md). Store, events and handlers: [store](../store/SKILL.md).
 
+Subpaths follow the source folders: `@inglorious/web` (`html`, `svg`, `nothing`, `mount`), `rendering/*` (`hydrate`, `static`, `pixel-sprite`), `directives/*`, `device/*`, `app` and `app/*` (native and PWA), `decorators/*`, `test`. Features standing on their own sit at the root: `router`, `form`, `auth`, `analytics`, `push`, `places`.
+
 The whole tree re-renders; lit-html patches the DOM. All state lives in entities; change it only in handlers via `api.notify`. Prefer `#id:event` with a bare event name.
 
 ```javascript
@@ -167,13 +169,13 @@ The OS can clear a WebView's localStorage; Preferences survives. Native reads ar
 
 ## Native app
 
-`@inglorious/web/native/*`: what exists because the app is native. Each does nothing outside a native app; `isNative()` from `@inglorious/web/native` says whether it is one.
+`@inglorious/web/app/*`: the app as installed, native (below) or a PWA (`app/pwa`, see PWA updates). The native ones do nothing outside a native app; `isNative()` from `@inglorious/web/app` says whether it is one.
 
 ### App links
 
 ```javascript
 import { App } from "@capacitor/app";
-import { createAppLinks } from "@inglorious/web/native/app-links";
+import { createAppLinks } from "@inglorious/web/app/app-links";
 
 const types = { AppLinks: createAppLinks({ plugin: App }) }; // launch URL and appUrlOpen → #router:navigate; no-op outside native
 const entities = { appLinks: { type: "AppLinks" } };
@@ -184,7 +186,7 @@ const entities = { appLinks: { type: "AppLinks" } };
 ### Back button
 
 ```javascript
-import { createBackButton } from "@inglorious/web/native/back-button";
+import { createBackButton } from "@inglorious/web/app/back-button";
 
 const types = { BackButton: createBackButton({ plugin: App }) }; // Android back: history.back(), or exitApp() on a root path or empty history
 const entities = { backButton: { type: "BackButton", rootPaths: ["/", "/profile"] } };
@@ -196,7 +198,7 @@ Navigate between root paths (tabs, drawer) with `{ to, replace: true }` so they 
 
 ```javascript
 import { SystemBars } from "@capacitor/core";
-import { createSystemBars } from "@inglorious/web/native/system-bars";
+import { createSystemBars } from "@inglorious/web/app/system-bars";
 
 const types = { SystemBars: createSystemBars({ plugin: SystemBars }) }; // bar style from the app's color-scheme, follows theme class changes
 const entities = { systemBars: { type: "SystemBars" } };
@@ -208,7 +210,7 @@ Without it, Android's bars follow the device's dark mode: white icons on a light
 
 ```javascript
 import { App } from "@capacitor/app";
-import { createNativeUpdate } from "@inglorious/web/native/update";
+import { createNativeUpdate } from "@inglorious/web/app/update";
 
 const types = { NativeUpdate: [createNativeUpdate({ adapter, plugin: App }), template] }; // checks at launch and every resume; no-op outside native
 ```
@@ -219,7 +221,7 @@ Adapter: `requirement(platform)` → `{ minBuild, storeUrl }` or `null` (`supaba
 
 ```javascript
 import { LiveUpdate } from "@capawesome/capacitor-live-update";
-import { createLiveUpdate } from "@inglorious/web/native/live-update";
+import { createLiveUpdate } from "@inglorious/web/app/live-update";
 
 const types = {
   LiveUpdate: createLiveUpdate({ plugin: LiveUpdate, app: App, manifestUrl, release: Number(import.meta.env.VITE_LIVE_UPDATE_RELEASE) }),
@@ -231,8 +233,8 @@ Replaces a Capacitor app's web code without the stores. Manifest `{ release, min
 ## PWA updates
 
 ```javascript
-import { isNative } from "@inglorious/web/native";
-import { createPwaUpdate } from "@inglorious/web/pwa";
+import { isNative } from "@inglorious/web/app";
+import { createPwaUpdate } from "@inglorious/web/app/pwa";
 import { registerSW } from "virtual:pwa-register";
 
 if (!isNative()) registerSW();
@@ -273,6 +275,16 @@ const entities = { venue: { type: "PlaceSearch", noOptionsMessage: "Type a place
 
 Makes the Combobox `isRemote`; searches after `delay` (300 ms) of pause, none under `minLength` (3), only the latest answer counts. Config/entity `near` `{ lat, lng }` and `language`. Place: `value`, `label`, `kind`, `name`, `street`, `houseNumber`, `postcode`, `city`, `region`, `country`, `countryCode`, `lat`, `lng`. Entity `placesStatus`, `placesError` (the Combobox's `error` stays validation). Adapter: `search({ text, near, language })` → places; `photonPlaces({ url, limit, languages, fetch })` is OpenStreetMap, free, no key, fair use.
 
+## Pixel sprites
+
+```javascript
+import { pixelSprite } from "@inglorious/web/rendering/pixel-sprite";
+const BIT = ["..AA..", ".APPA.", "..AA.."];
+html`<h1>${pixelSprite(BIT, { A: "var(--accent)", P: "#ece8df" }, { class: "logo", label: "Bit" })} Depth</h1>`;
+```
+
+Pixel art as text (one string per row, one character per pixel; `.`, spaces and keys mapped to `null` transparent; unknown keys throw) → inline `<svg>`, one `<rect>` per run, `viewBox` one unit per pixel, `crispEdges`. Size with CSS. Colours can be CSS variables. Decorative (`aria-hidden`) unless given `label`. For canvas games: `@inglorious/renderer-2d/image/pixels.js`.
+
 ## Push
 
 ```javascript
@@ -294,4 +306,4 @@ const root = document.createElement("div");
 render(Counter.render({ id: "c", value: 42 }, api), root);
 ```
 
-DevTools: `createDevtools().middleware` from `@inglorious/store/client/devtools` in dev.
+DevTools: `createDevtools().middleware` from `@inglorious/store/client/devtools.js` in dev.
