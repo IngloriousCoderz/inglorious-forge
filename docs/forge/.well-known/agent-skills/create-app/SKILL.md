@@ -7,7 +7,7 @@ description: Scaffolding new Inglorious Web and SSX projects with create-app and
 
 Docs: https://inglorious.dev/create-app/ (options, mobile workflow, services and adapters).
 
-`pnpm create @inglorious/app` (or npm/yarn). Answer everything with flags to skip all prompts; don't pipe keystrokes:
+`pnpm create @inglorious/app` (or npm/yarn). Answer everything with flags to skip all prompts; don't pipe keystrokes. Without a terminal (agents, `CI`) missing flags take their defaults:
 
 ```bash
 npm create @inglorious/app@latest -- my-app --template=ts --syntax=jsx --ui --theme=material-3 --routing --transitions --icons=material --languages=en,it --no-mobile --no-analytics --no-push --no-pwa --skills

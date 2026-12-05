@@ -15,6 +15,7 @@ That fetches only the skill files, which live in this folder and deploy with the
 - [`forge`](forge/SKILL.md): entry point, routing a goal to the right skills
 - [`forge-best-practices`](forge-best-practices/SKILL.md): code style, kebab-case paths, named numbers, the newspaper metaphor
 - [`app-recipe`](app-recipe/SKILL.md): building and shipping an app on Supabase
+- [`game-recipe`](game-recipe/SKILL.md): making a game, from visual brief and mockup to batches and demo
 - [`utils`](utils/SKILL.md): utility functions and algorithms
 - [`store`](store/SKILL.md): entity-based state management
 - [`server`](server/SKILL.md): realtime WebSocket server and client middleware

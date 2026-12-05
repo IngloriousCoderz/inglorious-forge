@@ -9,6 +9,8 @@ Testing: [engine-best-practices](../engine-best-practices/SKILL.md). Events, fsm
 
 `@inglorious/store` is a peer dependency: list it in the game's `package.json` next to the engine (`pnpm add @inglorious/engine @inglorious/store @inglorious/renderer-2d`). The engine creates the store; the game imports `fsm`, `scenes` and `patch` from the same copy.
 
+Import from subpaths, never the package root: `@inglorious/engine` has no code at its root, only types (`import type { ... }`). `createGame` comes from `@inglorious/engine/test.js`, `Engine` from `@inglorious/engine/core/engine.js`; each module's path is its file under `src/`.
+
 ```javascript
 import { Engine } from "@inglorious/engine/core/engine";
 import { createRenderer } from "@inglorious/renderer-2d";

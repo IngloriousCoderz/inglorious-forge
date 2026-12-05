@@ -1,5 +1,4 @@
-import prompts from "prompts"
-
+import { prompt as prompts } from "./ask.js"
 import { AUTH_METHODS } from "./auth.js"
 import { ICON_PACKS, LANGUAGES, THEMES } from "./features.js"
 import { defaultAppIdOf, validateAppId } from "./identity.js"

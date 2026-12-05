@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { prompt as prompts } from "@inglorious/create-app/bin/lib/ask.js"
 import { pinCdnVersions } from "@inglorious/create-app/bin/lib/cdn.js"
 import {
   readBooleanFlag,
@@ -30,7 +31,6 @@ import fs from "fs"
 import ora from "ora"
 import { EOL } from "os"
 import path from "path"
-import prompts from "prompts"
 import { fileURLToPath } from "url"
 
 import { SKILLS } from "./lib/skills.js"

@@ -60,6 +60,8 @@ pnpm create @inglorious/app my-app --template=ts --syntax=lit-html \
   --skills
 ```
 
+Without a terminal (a coding agent, a pipe, `CI` set), every question no flag answers takes its default, and the skills CLI installs with `--yes`.
+
 Every flag is listed in [Options](../reference/options.md).
 
 ## What every project gets

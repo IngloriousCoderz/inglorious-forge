@@ -1,5 +1,14 @@
 # @inglorious/create-game
 
+## 1.6.3
+
+### Patch Changes
+
+- Install the `game-recipe` skill with the other agent skills.
+- Take the defaults for questions no flag answers when there is no terminal (a coding agent, a pipe, `CI` set), instead of exiting without creating the project; the skills CLI then installs with `--yes`
+- Updated dependencies
+  - @inglorious/create-app@1.34.1
+
 ## 1.6.2
 
 ### Patch Changes

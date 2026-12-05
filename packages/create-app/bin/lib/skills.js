@@ -1,5 +1,7 @@
 import { execSync } from "child_process"
 
+import { isInteractive } from "./ask.js"
+
 const SKILLS_SOURCE = "https://inglorious.dev"
 
 /**
@@ -36,20 +38,25 @@ export function skillsFor({
 
 /**
  * Installs the skills into the project with the skills CLI, which asks which
- * agents to install them for. Returns false when the install fails.
+ * agents to install them for (without a terminal it takes its defaults).
+ * Returns false when the install fails.
  *
  * @param {string} targetDir
  * @param {string[]} skills
  */
 export function installSkills(targetDir, skills) {
   try {
-    execSync(skillsCommand(skills), { cwd: targetDir, stdio: "inherit" })
+    execSync(skillsCommand(skills, { yes: !isInteractive() }), {
+      cwd: targetDir,
+      stdio: "inherit",
+    })
     return true
   } catch {
     return false
   }
 }
 
-export function skillsCommand(skills) {
-  return `pnpm dlx skills add ${SKILLS_SOURCE} --skill ${skills.join(" ")}`
+export function skillsCommand(skills, { yes = false } = {}) {
+  const command = `pnpm dlx skills add ${SKILLS_SOURCE} --skill ${skills.join(" ")}`
+  return yes ? `${command} --yes` : command
 }

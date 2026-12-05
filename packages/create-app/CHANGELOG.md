@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.34.1
+
+### Patch Changes
+
+- Take the defaults for questions no flag answers when there is no terminal (a coding agent, a pipe, `CI` set), instead of exiting without creating the project; the skills CLI then installs with `--yes`
+
 ## 1.34.0
 
 ### Minor Changes

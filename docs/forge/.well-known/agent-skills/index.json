@@ -64,6 +64,13 @@
       ]
     },
     {
+      "name": "game-recipe",
+      "description": "The recipe for making an Inglorious Forge game - goals as numbers, a visual brief and AI art prompts, a static mockup animated before the real renderer, a tested core, simulation batches, juice, demo-proofing, and proposing generic code for upstream. Load when starting a new game or a new chapter, level or look for one.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "i18n",
       "description": "@inglorious/i18n: i18next for Inglorious Web with the locale in a store entity - translations, plurals, Intl formatting, markup via trans, content's own translations via localized.",
       "files": [

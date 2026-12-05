@@ -7,6 +7,8 @@ description: Entry point for the Inglorious Forge skills - routes a goal to the 
 
 Load only the skills the task needs. When writing or reviewing code, also load [forge-best-practices](../forge-best-practices/SKILL.md).
 
+When a skill doesn't answer an API question, read the documented types in `node_modules/@inglorious/<package>/types/` (one `.d.ts` per module, at the same path as its import) before the package's source.
+
 [store](../store/SKILL.md) is the backbone: standalone, with [react-store](../react-store/SKILL.md), or owned by [web](../web/SKILL.md) (UI), [engine](../engine/SKILL.md) (games) or [server](../server/SKILL.md) (multiplayer).
 
 Every package built on the store is given it as a peer dependency, so an app or game always lists `@inglorious/store` in its own `package.json`, next to web, engine, ssx, server or react-store.
@@ -14,6 +16,7 @@ Every package built on the store is given it as a peer dependency, so an app or 
 | Goal | Skill |
 | --- | --- |
 | Start, deploy or release an app | [app-recipe](../app-recipe/SKILL.md) |
+| Start a game, its look, balance and demo | [game-recipe](../game-recipe/SKILL.md) |
 | State, events, async, fsm, scenes | [store](../store/SKILL.md) |
 | Web UI, forms, router, tests | [web](../web/SKILL.md), [web-best-practices](../web-best-practices/SKILL.md) |
 | Components, themes | [ui](../ui/SKILL.md), [ui-best-practices](../ui-best-practices/SKILL.md) |
