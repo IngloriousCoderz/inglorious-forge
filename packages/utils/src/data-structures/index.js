@@ -10,6 +10,7 @@ import * as scratch from "./scratch.js"
 import * as set from "./set.js"
 import * as spatialIndex from "./spatial-index.js"
 import * as string from "./string.js"
+import * as textGrid from "./text-grid.js"
 import * as tree from "./tree.js"
 
 export {
@@ -25,5 +26,6 @@ export {
   set,
   spatialIndex,
   string,
+  textGrid,
   tree,
 }

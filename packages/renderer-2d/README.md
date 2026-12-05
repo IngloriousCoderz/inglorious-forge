@@ -9,6 +9,7 @@ tilemaps, pixel art), `shapes/` primitives (circle, rectangle, text), `crowds/` 
 for drawing many things in one `render` (batches, glows, prerendered layers, particles),
 `debug/` dev overlays and stand-ins (camera frame, placeholder character, FPS, cursor),
 `form/` canvas controls, and `system/` the machinery `createRenderer` wires together.
+Standalone features sit at the root: `film.js` and `text-grid.js`.
 
 ## Images
 
@@ -190,6 +191,63 @@ const entities = {
 
 For pixel art in a web page rather than a canvas, `@inglorious/web/rendering/pixel-sprite` writes
 the same rows as SVG.
+
+## ASCII screens
+
+A screen of coloured characters, as terminals and roguelikes show: compose a text grid
+from `@inglorious/utils/data-structures/text-grid.js` (`putChar`, `putText`, `fillCells`,
+`putBox`, `bar`), then draw it from a `render`.
+
+```js
+import { drawTextGrid } from "@inglorious/renderer-2d/text-grid.js"
+import {
+  bar,
+  clearTextGrid,
+  createTextGrid,
+  putBox,
+  putText,
+} from "@inglorious/utils/data-structures/text-grid.js"
+import { v } from "@inglorious/utils/v.js"
+
+// 80 cells of 10x20 pixels fill an 800x600 game, as a terminal would.
+const LAYOUT = { cellWidth: 10, cellHeight: 20 }
+const FRAME = { color: "#39ff88", border: "double" }
+const HEALTH = { color: "#ff4d6d" }
+
+// How the screen looks is not game state: keep the grid outside the store.
+const grid = createTextGrid(80, 30, "#6f7f77")
+
+const types = {
+  Screen: [
+    {
+      render(entity, ctx, api) {
+        const { hp, maxHp } = api.getEntity("player")
+        clearTextGrid(grid)
+        putBox(grid, 0, 0, 80, 30, FRAME)
+        putText(grid, 2, 1, `HP [${bar(10, hp / maxHp)}]`, HEALTH)
+        drawTextGrid(ctx, grid, LAYOUT)
+      },
+    },
+  ],
+}
+
+const entities = { screen: { type: "Screen", position: v(0, 0, 0) } }
+```
+
+- `drawTextGrid(ctx, grid, { cellWidth, cellHeight, font, x, y })` draws the grid with its
+  bottom left corner on the entity's position and row 0 at the top. Backgrounds go first,
+  merged into one rectangle per run of a colour on a row, then each character centred in
+  its cell; the fill colour is set only when it changes.
+- Without `font`, a monospace font is measured and sized so a character is exactly a cell
+  wide (no taller than the cell): box-drawing lines meet across columns, and with cells
+  twice as high as wide, across rows too.
+- `x` and `y` move the grid by canvas pixels, rounded to whole ones (a fractional offset
+  shows faint lines between rows of one background): pass a random offset for a screen
+  shake.
+- `putParticles(grid, entity, layout, glyphs)` writes a particles entity
+  (`@inglorious/engine/behaviors/particles.js`) into the grid, each particle a character
+  in its burst's colour, stepping through `glyphs` (default `"#*+·"`) as it ages. The
+  particles move in world pixels, with the grid standing on the world's origin.
 
 ## Film
 

@@ -158,7 +158,7 @@ This package is designed to be used with subpath imports, which helps with tree-
 Most modules are grouped by category:
 
 - **`@inglorious/utils/algorithms`**: Utilities for AI algorithms, like decision trees and A\*.
-- **`@inglorious/utils/data-structures`**: Utilities for arrays, boards, heaps, objects, sets, strings, and trees.
+- **`@inglorious/utils/data-structures`**: Utilities for arrays, boards, heaps, objects, sets, strings, text grids, and trees.
 - **`@inglorious/utils/math`**: Utilities for math operations.
 - **`@inglorious/utils/physics`**: Utilities for calculations on friction, acceleration, and gravity.
 

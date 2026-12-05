@@ -1,5 +1,11 @@
 # @inglorious/renderer-2d
 
+## 22.7.0
+
+### Minor Changes
+
+- ASCII screens, from the Cyber Vikings hackathon game, in `text-grid.js`: `drawTextGrid(ctx, grid, { cellWidth, cellHeight, font, x, y })` draws a text grid (`@inglorious/utils/data-structures/text-grid.js`) standing on the entity's position, backgrounds merged into runs, each character centred in its cell, the fill set only when its colour changes; without a `font`, a monospace one measured to be exactly a cell wide, so box-drawing lines meet; `x`/`y` for a screen shake, rounded to whole pixels. `putParticles(grid, entity, layout, glyphs)` writes a particles entity into the grid as characters that step through `glyphs` as they age. The recording context of `test/canvas.js` now keeps `font` and answers `measureText` (letters half as wide as the font is tall).
+
 ## 22.6.0
 
 ### Minor Changes

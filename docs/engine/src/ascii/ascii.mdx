@@ -1,0 +1,48 @@
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks"
+import * as Ascii from "./ascii.stories"
+import reactor from "./reactor?raw"
+
+<Meta of={Ascii} />
+
+# ASCII Screens
+
+A whole game can be drawn in coloured characters on a grid, as terminals, roguelikes and text-mode games are. It is a narrow style, and so a cheap one that looks deliberate: no art to draw or load, and every screen is a few lines of code.
+
+The grid is plain data, from `@inglorious/utils/data-structures/text-grid.js`. A render composes it and `drawTextGrid`, from `@inglorious/renderer-2d/text-grid.js`, draws it on the canvas.
+
+<Canvas of={Ascii.Reactor} />
+
+## Composing a Screen
+
+`createTextGrid(columns, rows, color)` makes a grid of blank cells. Each cell is a character with a colour and a background, row 0 at the top. Then:
+
+- `putChar(grid, column, row, char, style)` writes one character. Positions round to the nearest cell, and cells outside the grid are ignored, so things can move between cells and leave the screen without checks.
+- `putText(grid, column, row, text, style)` writes a line, one code point per cell. `style.align` centres it on `column` (`"center"`: write at `grid.columns / 2` to centre it on the screen) or ends it there (`"right"`).
+- `fillCells(grid, column, row, width, height, style, char)` fills a rectangle: with a `background`, a panel to write on.
+- `putBox(grid, column, row, width, height, style)` draws a border with box-drawing characters, `single`, `double`, `heavy` or `round` in `style.border`.
+- `bar(width, fraction)` is a string such as `███████░░░`, for health, progress or a timer, written with `putText`.
+- `clearTextGrid(grid)` blanks every cell, to compose the next frame.
+
+A style is `{ color, background }`. A character written without a colour takes the grid's; a cell keeps its background unless the style has one (`null` removes it), so text written over a panel stays on the panel. Styles are plain objects: keep them as constants, one per meaning (danger, calm, the frame).
+
+`textGridLines(grid)` returns the characters as lines of text. A test can then check what a screen says, without a canvas:
+
+```javascript
+expect(textGridLines(grid)).toStrictEqual(["┌────┐", "│ hi │", "└────┘"])
+```
+
+## Drawing It
+
+`drawTextGrid(ctx, grid, { cellWidth, cellHeight, font, x, y })` draws the grid with its bottom left corner on the entity's position, as other renderers draw, so a screen entity at `v(0, 0, 0)` fills the game when `columns * cellWidth` and `rows * cellHeight` are its size. `font` is a monospace font, by default one at 80% of the cell's height; `x` and `y` move the grid by pixels, for a screen shake, rounded to whole ones.
+
+Keep the grid outside the store, as in the example: it is how the screen looks, not what the game knows, and the store would copy its thousands of cells on every change. Each render clears it and writes it again from the entities.
+
+## Glyph Particles
+
+Particles fit the style as characters. Keep them in a particles entity, as any others (see _Crowds and Particles_), moving in world pixels under gravity, and write them into the grid before drawing it: `putParticles(grid, entity, layout, glyphs)` puts each particle in the cell it is over, in its burst's colour, with a character that steps through `glyphs` as it ages. The default, `"#*+·"`, thins out as the burst fades.
+
+## The Example
+
+The reactor heats up, spitting sparks, and vents when the heat is full. The reactor only says what happens (`reactorSpout`, `reactorVent`); the sparks answer with bursts and the screen with a shake.
+
+<Source dark code={reactor} />

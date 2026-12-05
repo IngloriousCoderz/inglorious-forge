@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.13.0
+
+### Minor Changes
+
+- Add `data-structures/text-grid.js`, a screen of coloured characters as plain data (from the Cyber Vikings hackathon game): `createTextGrid(columns, rows, color)`, `clearTextGrid`, `putChar(grid, column, row, char, style)` (rounded positions, cells outside ignored), `cellAt`, `putText` (one code point per cell, `align` left, center or right), `fillCells`, `putBox` (`single`, `double`, `heavy`, `round` or six characters of one's own, in `BORDERS`), `bar(width, fraction, full, empty)` and `textGridLines` for tests and terminals. A style is `{ color, background }`; a cell keeps its background unless the style has one. Drawn on a canvas by `@inglorious/renderer-2d/text-grid.js`.
+
 ## 5.12.0
 
 ### Minor Changes

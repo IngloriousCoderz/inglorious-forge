@@ -11,7 +11,11 @@
 export function createContext() {
   let matrix = [1, 0, 0, 1, 0, 0]
   // What `save` and `restore` keep besides the matrix, for those a renderer reads back.
-  let state = { globalAlpha: 1, globalCompositeOperation: "source-over" }
+  let state = {
+    globalAlpha: 1,
+    globalCompositeOperation: "source-over",
+    font: "10px sans-serif",
+  }
   const stack = []
   const calls = []
 
@@ -129,8 +133,17 @@ export function createContext() {
       stroke: (...args) => record("stroke")(...args),
       fillText: (...args) => record("fillText")(...args),
       set fillText_(value) {},
+      get font() {
+        return state.font
+      },
       set font(value) {
         record("font")(value)
+        state.font = value
+      },
+      // Letters half as wide as the font is tall.
+      measureText(text) {
+        const size = Number.parseFloat(/([\d.]+)px/.exec(state.font)?.[1] ?? 10)
+        return { width: [...text].length * size * 0.5 }
       },
       set textAlign(value) {
         record("textAlign")(value)
