@@ -1,5 +1,11 @@
 # @inglorious/renderer-2d
 
+## 22.6.0
+
+### Minor Changes
+
+- Film rendering in `film.js`, for `@inglorious/engine/behaviors/film.js`: `renderFilm` draws the shot on screen over black, covering its frame like CSS `object-fit: cover`, pushing in on the entity's `focus` and fading through the cuts; `renderTitleCard` draws a title card's title and subtitle over a translucent band; `drawShot(ctx, image, width, height, zoom, focus)` draws one picture that way for a render of your own. `isReady(image)` from `image/image.js` is exported.
+
 ## 22.5.0
 
 ### Minor Changes

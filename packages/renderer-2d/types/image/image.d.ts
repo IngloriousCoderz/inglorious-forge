@@ -32,3 +32,6 @@ export function renderImage(
   ctx: CanvasRenderingContext2D,
   api: GameApi,
 ): void
+
+/** Whether an image has finished arriving: a loaded `<img>`, or any canvas or bitmap. */
+export function isReady(img: CanvasImageSource | undefined): boolean

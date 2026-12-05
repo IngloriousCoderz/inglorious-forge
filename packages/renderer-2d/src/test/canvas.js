@@ -123,6 +123,8 @@ export function createContext() {
       moveTo: (...args) => record("moveTo")(...args),
       lineTo: (...args) => record("lineTo")(...args),
       arc: (...args) => record("arc")(...args),
+      rect: (...args) => record("rect")(...args),
+      clip: (...args) => record("clip")(...args),
       fill: (...args) => record("fill")(...args),
       stroke: (...args) => record("stroke")(...args),
       fillText: (...args) => record("fillText")(...args),

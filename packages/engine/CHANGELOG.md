@@ -1,5 +1,11 @@
 # @inglorious/engine
 
+## 24.16.0
+
+### Minor Changes
+
+- A film grammar for story-driven games, from the AGAIN hackathon game, in `behaviors/film.js`. `createFilm({ size, focus, cutSeconds, pushIn, pushSeconds })` and `film()` show one still picture per shot (an image id, `null` for black) that slowly pushes in (6% over 12 s by default); the film type's own handlers call `cut(entity, shot)` to change shot through black (0.6 s). `filmBlack(entity)` says how black the frame is, so what stands in front of the shot can fade with it; `shownShot` and `pushZoom` are what a renderer reads. `createTitleCard({ cardSeconds })`, `titleCard()` and `showTitleCard(entity, title, subtitle)` show a card for a moment, with `titleCardOpacity` fading it in and out. Drawn by `@inglorious/renderer-2d/film.js`.
+
 ## 24.15.0
 
 ### Minor Changes

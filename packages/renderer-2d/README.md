@@ -191,6 +191,72 @@ const entities = {
 For pixel art in a web page rather than a canvas, `@inglorious/web/rendering/pixel-sprite` writes
 the same rows as SVG.
 
+## Film
+
+For story-driven games, the film grammar of `@inglorious/engine/behaviors/film.js`: one
+still picture per shot, each slowly pushing in (6% over 12 s), cuts that dip through black
+(0.6 s), and title cards. The state is in entities, changed by the game's events; these
+renderers draw it.
+
+```js
+import {
+  createFilm,
+  createTitleCard,
+  cut,
+  film,
+  showTitleCard,
+  titleCard,
+} from "@inglorious/engine/behaviors/film.js"
+import { renderFilm, renderTitleCard } from "@inglorious/renderer-2d/film.js"
+import { v } from "@inglorious/utils/v.js"
+
+const types = {
+  Film: [
+    { render: renderFilm },
+    film(),
+    {
+      lifeStart(entity) {
+        cut(entity, "bedroom")
+      },
+      personDie(entity) {
+        cut(entity, null)
+      },
+    },
+  ],
+  TitleCard: [
+    { render: renderTitleCard },
+    titleCard(),
+    {
+      lifeStart(entity, life) {
+        showTitleCard(entity, `Life #${life.number}`, `Age ${life.age}`)
+      },
+    },
+  ],
+}
+
+const entities = {
+  film: createFilm({ layer: -20 }),
+  titleCard: createTitleCard({ position: v(640, 480, 0), size: 52, layer: 10 }),
+}
+```
+
+- A shot is an image id among the `Images` (load the stills there), or `null` for black.
+  Cutting to the shot already showing does nothing.
+- `renderFilm` fills a frame with its bottom left corner on the entity's position, `size`
+  wide and high (the whole game by default), covering it as CSS `object-fit: cover` does
+  and clipped to it. `focus`, as fractions of the frame from its bottom left (`[0.5, 0.2]`
+  is low in the middle), is the point that stays put, both in the crop and in the push-in:
+  focus a backdrop on its floor and the floor stays under the characters' feet.
+- Pass `cutSeconds`, `pushIn` and `pushSeconds` to `createFilm` to change the timing.
+- What stands in front of the shot fades with it: multiply its opacity by
+  `1 - filmBlack(api.getEntity("film"))`.
+- `renderTitleCard` centres the title on the entity's position, the subtitle under it, over
+  a translucent band across the game. `size` is the title's font size, then `font`,
+  `weight`, `color` and `shade` (`null` for no band). For a card with more to it, write
+  its render and read `titleCardOpacity(entity)`.
+- `drawShot(ctx, image, width, height, zoom, focus)` draws one picture that way, for a
+  shot drawn by a render of your own.
+
 ## TypeScript
 
 Every renderer is typed with the entity it draws, such as `CircleEntity`, `RectangleEntity`, `TextEntity`, `ImageEntity`, `SpriteEntity` or `TilemapEntity`, each next to its renderer. Extend one for an entity a type draws with it:

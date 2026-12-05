@@ -101,6 +101,20 @@ export function renderImage(entity, ctx, api) {
 }
 
 /**
+ * Whether an image has finished arriving, and so can be drawn from: a loaded `<img>`, or a
+ * canvas or bitmap, which are ready as soon as they exist.
+ *
+ * @param {CanvasImageSource | undefined} img
+ * @returns {boolean}
+ */
+export function isReady(img) {
+  if (!img) return false
+  return (
+    img.complete === undefined || (img.complete && img.naturalWidth > NO_PIXELS)
+  )
+}
+
+/**
  * The same frame of the same image, recoloured.
  *
  * `source-in` keeps the pixels the source already had and replaces their colour, so a
@@ -147,11 +161,4 @@ function tintedFramesFor(img) {
   if (!tintedFramesPerImage.has(img)) tintedFramesPerImage.set(img, new Map())
 
   return tintedFramesPerImage.get(img)
-}
-
-/** Whether an image has finished arriving, and so can be drawn from. */
-function isReady(img) {
-  return (
-    img.complete === undefined || (img.complete && img.naturalWidth > NO_PIXELS)
-  )
 }
