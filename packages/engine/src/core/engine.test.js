@@ -180,3 +180,81 @@ test("an update should be heard once, not once for the notify and once for the p
 
   expect(heard).toBe(1)
 })
+
+/** A page that can be hidden and shown again, telling whoever listens. */
+function stubbedPage() {
+  const page = { hidden: false, listeners: {} }
+  vi.stubGlobal("document", {
+    get visibilityState() {
+      return page.hidden ? "hidden" : "visible"
+    },
+    body: { ownerDocument: { addEventListener: vi.fn() } },
+    addEventListener: (name, handler) => (page.listeners[name] = handler),
+    removeEventListener: (name, handler) => {
+      if (page.listeners[name] === handler) delete page.listeners[name]
+    },
+  })
+  page.turn = (hidden) => {
+    page.hidden = hidden
+    page.listeners.visibilitychange?.()
+  }
+  return page
+}
+
+test("a hidden page should be heard at once, without waiting for a frame", () => {
+  const page = stubbedPage()
+  const heard = []
+  const engine = new Engine({
+    types: { Game: { visibilityChange: (_, state) => heard.push(state) } },
+    ...config(),
+  })
+  engine.start()
+
+  page.turn(true)
+
+  expect(heard).toStrictEqual(["hidden"])
+  engine.stop()
+})
+
+test("a page shown again should skip the time away and be heard in the next frame", () => {
+  const page = stubbedPage()
+  const heard = []
+  const engine = new Engine({
+    types: { Game: { visibilityChange: (_, state) => heard.push(state) } },
+    ...config(),
+  })
+  engine.start()
+  engine._loop.skipGap = vi.fn()
+
+  page.turn(true)
+  page.turn(false)
+  expect(engine._loop.skipGap).toHaveBeenCalled()
+  expect(heard).toStrictEqual(["hidden"])
+
+  engine.update(1 / 60)
+  expect(heard).toStrictEqual(["hidden", "visible"])
+  engine.stop()
+})
+
+test("a hidden page should not pause the game", () => {
+  const page = stubbedPage()
+  const engine = new Engine(config())
+  engine.start()
+
+  page.turn(true)
+  page.turn(false)
+  engine.update(1 / 60)
+
+  expect(engine.getState().game.paused).toBeFalsy()
+  engine.stop()
+})
+
+test("a stopped game should stop listening to the page", () => {
+  const page = stubbedPage()
+  const engine = new Engine(config())
+  engine.start()
+
+  engine.stop()
+
+  expect(page.listeners.visibilitychange).toBeUndefined()
+})

@@ -9,6 +9,8 @@ export function audio() {
   // imported -- and a module that reaches for `window` on the way in cannot be imported
   // where there is no window, which is anywhere a test runs.
   let audioContext
+  // Whether the sound was quieted because the page was hidden, to bring it back.
+  let hushed = false
 
   function context() {
     audioContext ??= new (window.AudioContext || window.webkitAudioContext)()
@@ -78,6 +80,24 @@ export function audio() {
       const source = activeSources.get(name)
       source?.stop()
       activeSources.delete(name)
+    },
+
+    // A hidden page goes quiet, and its sound comes back with it. Browsers keep
+    // playing Web Audio in a background tab, so a game would go on sounding from a
+    // tab the player has left. Suspending the context rather than stopping the
+    // sources keeps every sound where it was, music included. A context still
+    // waiting for the user's first gesture is left waiting: resuming it without one
+    // is refused by autoplay policy (https://developer.chrome.com/blog/autoplay).
+    visibilityChange(entity, state) {
+      if (state === "hidden") {
+        if (audioContext?.state !== "running") return
+        audioContext.suspend()
+        hushed = true
+        return
+      }
+      if (!hushed) return
+      hushed = false
+      audioContext.resume()
     },
 
     stop: release,

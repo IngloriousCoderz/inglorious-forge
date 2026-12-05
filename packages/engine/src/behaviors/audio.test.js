@@ -72,3 +72,61 @@ test("it should let go of the window on whichever comes first", () => {
 
   vi.unstubAllGlobals()
 })
+
+/** A context that has been let play, as after the user's first gesture. */
+function playingContext() {
+  const context = {
+    state: "running",
+    suspend: vi.fn(() => (context.state = "suspended")),
+    resume: vi.fn(() => (context.state = "running")),
+    createBufferSource: vi.fn(() => ({
+      connect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+    })),
+    createGain: vi.fn(() => ({ gain: {}, connect: vi.fn() })),
+    destination: {},
+  }
+  vi.stubGlobal("window", {
+    AudioContext: function AudioContext() {
+      return context
+    },
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })
+  return context
+}
+
+test("a hidden page should go quiet, and its sound come back with it", () => {
+  const context = playingContext()
+  const type = audio()
+  type.create()
+  // the user's first gesture makes the context and lets it play
+  window.addEventListener.mock.calls.find(([name]) => name === "keydown")[1]()
+  context.resume.mockClear()
+
+  type.visibilityChange({}, "hidden")
+  expect(context.suspend).toHaveBeenCalled()
+
+  type.visibilityChange({}, "visible")
+  expect(context.resume).toHaveBeenCalled()
+
+  vi.unstubAllGlobals()
+})
+
+test("a page shown again should not wake a context still waiting for a gesture", () => {
+  const context = playingContext()
+  const type = audio()
+  type.create()
+  window.addEventListener.mock.calls.find(([name]) => name === "keydown")[1]()
+  context.state = "suspended" // the browser refused: no gesture yet
+  context.resume.mockClear()
+
+  type.visibilityChange({}, "hidden")
+  type.visibilityChange({}, "visible")
+
+  expect(context.suspend).not.toHaveBeenCalled()
+  expect(context.resume).not.toHaveBeenCalled()
+
+  vi.unstubAllGlobals()
+})

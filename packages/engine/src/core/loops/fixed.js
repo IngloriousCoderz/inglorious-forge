@@ -1,22 +1,28 @@
-const ONE_SECOND = 1000
+import { cappedDt } from "./max-dt.js"
+
 const NO_WAIT = 0
 
 export class FixedLoop {
   _shouldStop = false
 
   async start(engine, msPerUpdate) {
-    let previousTime = Date.now()
+    this._previousTime = Date.now()
 
     while (!this._shouldStop) {
       const currentTime = Date.now()
-      const dt = currentTime - previousTime
+      const dt = currentTime - this._previousTime
 
-      engine.update(dt / ONE_SECOND)
+      engine.update(cappedDt(dt, msPerUpdate))
 
-      previousTime = currentTime
+      this._previousTime = currentTime
 
       await sleep(Math.max(NO_WAIT, msPerUpdate - (Date.now() - currentTime)))
     }
+  }
+
+  /** Measures the next frame from now: the time since the last one is not played. */
+  skipGap() {
+    this._previousTime = Date.now()
   }
 
   stop() {

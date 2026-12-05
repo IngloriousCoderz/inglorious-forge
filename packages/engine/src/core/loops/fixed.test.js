@@ -55,6 +55,36 @@ describe("a fixed loop", () => {
     expect(slept).toBe(0)
   })
 
+  test("a frame after a long time in the background should cover at most a quarter of a second", async () => {
+    const engine = { update: vi.fn() }
+    const loop = new FixedLoop()
+
+    const run = loop.start(engine, A_HUNDRED_MILLISECONDS)
+    vi.setSystemTime(Date.now() + A_SECOND * 60)
+    await vi.advanceTimersByTimeAsync(A_HUNDRED_MILLISECONDS)
+    loop.stop()
+    await finish(run)
+
+    expect(engine.update.mock.calls.map(([dt]) => dt)).toContain(0.25)
+    expect(Math.max(...engine.update.mock.calls.map(([dt]) => dt))).toBe(0.25)
+  })
+
+  test("after skipping a gap, the next frame should not count the time away", async () => {
+    const engine = { update: vi.fn() }
+    const loop = new FixedLoop()
+
+    const run = loop.start(engine, A_HUNDRED_MILLISECONDS)
+    vi.setSystemTime(Date.now() + A_SECOND * 60)
+    loop.skipGap()
+    await vi.advanceTimersByTimeAsync(A_HUNDRED_MILLISECONDS)
+    loop.stop()
+    await finish(run)
+
+    expect(engine.update).toHaveBeenLastCalledWith(
+      A_HUNDRED_MILLISECONDS / A_SECOND,
+    )
+  })
+
   /**
    * Runs the loop once, synchronously up to its sleep, and reports what it slept.
    *

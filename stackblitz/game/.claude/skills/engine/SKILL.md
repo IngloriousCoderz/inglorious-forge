@@ -41,12 +41,13 @@ Set it on the entity, not on `image`. A collision shape may have its own `anchor
 - `create`/`destroy` reach only their entity; `add`/`remove` broadcast. Release in `destroy` whatever `create` took (DOM listeners).
 - `stateChange` listeners check `entityId`.
 - An entity whose `type` isn't declared is an error (with a suggestion).
-- Always scale by `deltaTime`.
+- Always scale by `deltaTime`. The loop caps it at 0.25 s (or one interval of a slower `fixed` loop), so a tab back from the background does not jump; no cap of your own needed.
 
 ## Pause and quit
 
 - `pause`/`resume`, or `pauseToggle` for one key or button (the `game` entity's own: it sends whichever is due, reading `paused`). `update` stops; other events flow; `updatesWhilePaused: true` on overlays.
 - A cutscene over a paused world: a state on the `game` entity (with `updatesWhilePaused: true`) whose `update` adds up `deltaTime`, and `phaseAt(phases, time)` from `animation/timeline.js` saying where it is: `phases` names each phase's seconds in order (`{ closeIn: 1, act: 2, pullBack: 1 }`), the answer is `{ name, progress, isDone }`; `durationOf(phases)` is the whole. Ease a phase's `progress` with a curve from utils `math/easing.js` (`easeInOutCubic`, `smoothstep`…) before `lerp`.
+- A hidden page (another tab, a minimised window): the game hears `visibilityChange` with the document's `visibilityState` (`"hidden"` at once, `"visible"` when it comes back), and the time away is not played; nothing pauses by itself. Pause or open a menu on it if the game wants; `Audio` goes quiet while hidden on its own.
 - `quit` needs no handler (map `Escape: "quit"`); a state may define its own `quit` to override. The frame finishes, then the loop stops for good. Not sent over multiplayer.
 
 ## Screens

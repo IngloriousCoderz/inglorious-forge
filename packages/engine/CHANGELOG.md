@@ -1,5 +1,11 @@
 # @inglorious/engine
 
+## 24.12.1
+
+### Patch Changes
+
+- A tab back from the background no longer jumps the game ahead: a frame's `deltaTime` is capped at a quarter of a second (or one interval of a slower `fixed` loop), the time a page spends hidden is not played at all, and the animation frame loop measures its first frame from when it starts. Games hear `visibilityChange` (`"hidden"` or `"visible"`) to pause or open a menu if they want, and `Audio` goes quiet while the page is hidden
+
 ## 24.12.0
 
 ### Minor Changes

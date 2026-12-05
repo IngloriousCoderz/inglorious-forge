@@ -1,11 +1,15 @@
-const ONE_SECOND = 1000
+import { cappedDt } from "./max-dt.js"
 
 export class AnimationFrameLoop {
-  _id = null
-  _previousTime = new Date()
-
-  start(engine) {
+  start(engine, msPerUpdate) {
+    this._msPerUpdate = msPerUpdate
+    this._previousTime = new Date()
     this._tick(engine)
+  }
+
+  /** Measures the next frame from now: the time since the last one is not played. */
+  skipGap() {
+    this._previousTime = new Date()
   }
 
   stop() {
@@ -18,7 +22,7 @@ export class AnimationFrameLoop {
     this._id = window.requestAnimationFrame(() => this._tick(engine))
     const dt = currentTime - this._previousTime
 
-    engine.update(dt / ONE_SECOND)
+    engine.update(cappedDt(dt, this._msPerUpdate))
 
     this._previousTime = currentTime
   }

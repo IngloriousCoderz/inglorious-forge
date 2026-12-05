@@ -103,6 +103,10 @@ export class Engine {
    */
   start() {
     this._store.notify("start")
+    globalThis.document?.addEventListener?.(
+      "visibilitychange",
+      this._onVisibilityChange,
+    )
     this._loop.start(this, ONE_SECOND / this._config.loop.fps)
   }
 
@@ -111,9 +115,46 @@ export class Engine {
    * this by notifying `quit`, which sets the flag the engine reads after each frame.
    */
   stop() {
+    globalThis.document?.removeEventListener?.(
+      "visibilitychange",
+      this._onVisibilityChange,
+    )
     this._store.notify("stop")
     this._store.update()
     this._loop.stop()
+  }
+
+  /**
+   * The page was hidden (another tab, a minimised window) or shown again: the game
+   * hears `visibilityChange` with the document's `visibilityState`, "hidden" or
+   * "visible", named after the DOM event it comes from.
+   *
+   * Hidden, it is heard at once rather than queued for the next frame, because
+   * browsers stop animation frames in a hidden page and throttle its timers, so the
+   * next frame may come only when the page is shown again: too late to quiet the
+   * sound. See MDN, Page Visibility API
+   * (https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API), and
+   * `requestAnimationFrame` ("paused in most browsers when running in background
+   * tabs").
+   *
+   * Shown, the loop leaves out the time it was away (`skipGap`), so the game carries
+   * on where it was rather than playing minutes in one frame; the cap on a frame's
+   * time (`loops/max-dt.js`) stays for the gaps no event reports. It is heard in the
+   * next frame, as any event.
+   *
+   * Nothing pauses by itself: whether to pause, open a menu or carry on is the
+   * game's to decide, and pausing here would unpause, on return, a game the player
+   * had paused.
+   */
+  _onVisibilityChange = () => {
+    const state = document.visibilityState
+    if (state === "hidden") {
+      this._store.notify("visibilityChange", state)
+      this._store.update()
+      return
+    }
+    this._loop.skipGap()
+    this._store.notify("visibilityChange", state)
   }
 
   /**

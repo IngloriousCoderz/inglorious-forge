@@ -13,6 +13,7 @@ export const coreEvents = [
   "mouseMove",
   "mouseClick",
   "quit",
+  "visibilityChange",
   "touchStart",
   "touchMove",
   "touchEnd",
