@@ -10,6 +10,8 @@
  */
 export function createContext() {
   let matrix = [1, 0, 0, 1, 0, 0]
+  // What `save` and `restore` keep besides the matrix, for those a renderer reads back.
+  let state = { globalAlpha: 1, globalCompositeOperation: "source-over" }
   const stack = []
   const calls = []
 
@@ -60,11 +62,12 @@ export function createContext() {
     ctx: {
       save: (...args) => {
         record("save")(...args)
-        stack.push(matrix)
+        stack.push([matrix, state])
+        state = { ...state }
       },
       restore: (...args) => {
         record("restore")(...args)
-        matrix = stack.pop()
+        ;[matrix, state] = stack.pop()
       },
       translate: (x, y) => {
         record("translate")(x, y)
@@ -86,9 +89,21 @@ export function createContext() {
       set strokeStyle(value) {
         record("strokeStyle")(value)
       },
+      get globalAlpha() {
+        return state.globalAlpha
+      },
       set globalAlpha(value) {
         record("globalAlpha")(value)
+        state.globalAlpha = value
       },
+      get globalCompositeOperation() {
+        return state.globalCompositeOperation
+      },
+      set globalCompositeOperation(value) {
+        record("globalCompositeOperation")(value)
+        state.globalCompositeOperation = value
+      },
+      setLineDash: (...args) => record("setLineDash")(...args),
       set lineWidth(value) {
         record("lineWidth")(value)
       },

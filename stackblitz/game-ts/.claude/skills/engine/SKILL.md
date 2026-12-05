@@ -122,6 +122,7 @@ entities: {
 - Nothing sends a burst: the game broadcasts what happened (`brickHit`), and the particles type answers it with `burst(entity, params)` on its own pool. There is no `particlesBurst` event.
 - Look (`image`, `size`, `layer`, `anchor`) is per entity; per burst: position, spread, velocity, acceleration (drawn per axis between two corners; y-up, negative falls), lifetime range, opacity (fades to 0 over the life), tint. Another look → another particles entity with its own type.
 - Bursts past `capacity` emit what fits. Read in tests: `game.entity("debris").particles.count`, `.x[i]`, `.life[i]`; colour is `entity.tints[pool.tint[i]]`; `particleOpacity(pool, i)`.
+- Drawing a crowd in one `render` (renderer-2d, canvas coordinates, flip `y`): `prerender(w, h, paint)` (`layer.js`) paints a static background once, keep it in a closure and `drawImage` it each frame; `drawGlow(ctx, x, y, radius, color, opacity)` inside `additively(ctx, draw)` (`glow.js`) for cached additive halos, never `shadowBlur`; `drawBatched(ctx, items, styleOf, trace)` (`batch.js`) for one path per style, `styleOf` returning shared style constants (`{ fill, stroke, lineWidth, alpha, dash, composite }`), `trace` calling `circle(ctx, x, y, r)`/`lineTo` without `beginPath`; `items` can be a pool's count.
 
 ## Effects
 

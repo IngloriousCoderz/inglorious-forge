@@ -1,5 +1,11 @@
 # @inglorious/renderer-2d
 
+## 22.4.0
+
+### Minor Changes
+
+- Helpers for drawing crowds cheaply, from the SWARM hackathon game: `prerender(width, height, paint)` in `layer.js` paints a background once on an offscreen surface for one `drawImage` per frame (`createSurface` for the blank surface); `drawGlow(ctx, x, y, radius, color, opacity)` in `glow.js` draws a soft halo from a sprite cached per context, colour and whole-pixel radius, inside `additively(ctx, draw)` so halos add up where they overlap (`glowSprite` returns the sprite); `drawBatched(ctx, items, styleOf, trace)` in `batch.js` draws a crowd with one path per style instead of one per member, taking an array or a pool's count, with `circle(ctx, x, y, radius)` to trace circles as separate subpaths.
+
 ## 22.3.0
 
 ### Minor Changes
