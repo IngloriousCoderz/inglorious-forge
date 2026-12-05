@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest"
 import { createGame } from "../../test.js"
 import { createGamepadEntity, gamepad } from "../input/gamepad.js"
 import { createInputEntity, input } from "../input/input.js"
+import { isOwnInput } from "./event-handlers.js"
 import { modernControls } from "./kinematic/modern.js"
 
 describe("movement from a stick", () => {
@@ -49,5 +50,47 @@ describe("movement from a stick", () => {
     game.notify("gamepadPress", { button: "Btn0" }).step(10)
 
     expect(game.entity("player").position[X]).toBeGreaterThan(400)
+  })
+})
+
+describe("input from players", () => {
+  const Z = 2
+
+  function play() {
+    return createGame({
+      types: { Player: [modernControls()] },
+      entities: {
+        game: { type: "Game", size: v(800, 600) },
+        ada: { type: "Player", playerId: "ada", position: v(400, 0, 300) },
+        bob: { type: "Player", playerId: "bob", position: v(400, 0, 300) },
+        solo: { type: "Player", position: v(400, 0, 300) },
+      },
+    })
+  }
+
+  test("a player's move moves their entity and unowned ones, not the other player's", () => {
+    const game = play()
+
+    game.notify("moveUp", { playerId: "ada" }).step(10)
+
+    expect(game.entity("ada").position[Z]).toBeGreaterThan(300)
+    expect(game.entity("solo").position[Z]).toBeGreaterThan(300)
+    expect(game.entity("bob").position[Z]).toBe(300)
+  })
+
+  test("only the player who moved can stop", () => {
+    const game = play()
+
+    game.notify("moveUp", { playerId: "ada" }).step()
+    game.notify("moveUpEnd", { playerId: "bob" }).step()
+
+    expect(game.entity("ada").movement.moveUp).toBe(true)
+  })
+
+  test("input with no sender is everyone's", () => {
+    expect(isOwnInput({ playerId: "ada" }, undefined)).toBe(true)
+    expect(isOwnInput({ playerId: "ada" }, { value: 1 })).toBe(true)
+    expect(isOwnInput({}, { playerId: "bob" })).toBe(true)
+    expect(isOwnInput({ playerId: "ada" }, { playerId: "bob" })).toBe(false)
   })
 })

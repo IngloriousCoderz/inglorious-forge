@@ -15,8 +15,12 @@ export default {
     Character: [{ render: renderCharacter }, modernControls(), clamped()],
 
     Game: {
-      start(entity, event, api) {
+      // Once the server says who this player is. With a `playerId`, the
+      // character answers only this player's moves, in both games; a reload
+      // replaces it with one owned by the new player.
+      sessionStart(entity, { playerId }, api) {
         api.notify("add", {
+          playerId,
           id: "player2",
           type: "Character",
           position: v(600, 0, 300),
@@ -42,6 +46,9 @@ export default {
       type: "Game",
       multiplayer: {
         serverUrl: "wss://inglorious-server.onrender.com",
+        // Both games share one page: a token kept in `sessionStorage` would
+        // make the second one the same player as the first.
+        storage: null,
       },
       devMode: true,
     },

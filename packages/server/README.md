@@ -159,7 +159,7 @@ Without `acceptedEvents`, clients may send any event except the reserved ones, i
 
 ## How it stays in sync
 
-Each client runs the same handlers on the same events, as in lockstep. When a client connects, it gets the whole state (`stateInit`). After that it gets the events other players send, plus `playerJoin`/`playerLeave`. Events that handlers notify are not relayed, because every store notifies them for itself. Anything random or time-based in a handler makes stores drift apart, so use a seeded random generator kept in the state. If drift can't be avoided, turn on `snapshotSeconds`.
+Each client runs the same handlers on the same events, as in lockstep. When a client connects, it gets the whole state (`stateInit`). After that it gets the events other players send, plus `playerJoin`/`playerLeave`. The client sends every event that passes its filters, including those its handlers notify, and every store runs its handlers on what it receives. So send the cause or its consequences, never both: whitelist `cardPlay`, not the `scoreChange` its handler notifies, or every other store changes the score twice. Anything random or time-based in a handler makes stores drift apart, so use a seeded random generator kept in the state. If drift can't be avoided, turn on `snapshotSeconds`.
 
 ## Command line
 

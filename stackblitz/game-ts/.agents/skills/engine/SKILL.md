@@ -75,6 +75,7 @@ const types = {
 
 - `scenes` only touches the difference between states (by id, `isDeepEqual`); shared entities survive. Hold expensive things on the entity.
 - `mappings`: one table for keys, buttons and axes per state; unmapped states are deaf; applied on `create` and `stateChange` via `mappingChange`.
+- Actions carry no target: every type handling `moveLeft` answers it. Over multiplayer, give each player's entity its `playerId` (add it on `sessionStart`): movement handlers and `jump` then ignore other players' input (events are stamped with the sender); use `isOwnInput(entity, payload)` from `behaviors/controls/event-handlers.js` in your own input handlers. (Engine 24.18+)
 - Decorators replacing `create`/`stateChange` must call `type.create?.(...)` / `type.stateChange?.(...)`, or scenes break silently.
 
 ## Images and audio

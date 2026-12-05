@@ -1,5 +1,11 @@
 # @inglorious/server
 
+## 21.2.1
+
+### Patch Changes
+
+- README and skill corrected: the client middleware does send events its handlers notify (they go through `store.dispatch`); whitelist the causes, not their consequences.
+
 ## 21.2.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@inglorious/server",
-  "version": "21.2.0",
+  "version": "21.2.1",
   "description": "A multiplayer server for Inglorious Store and Engine games: an authoritative store per room, safe defaults, player identity and reconnection.",
   "author": "Matteo Antony Mistretta <antony.mistretta@gmail.com> (https://ingloriouscoderz.it)",
   "license": "MIT",

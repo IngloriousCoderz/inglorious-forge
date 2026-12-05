@@ -25,6 +25,10 @@ multiplayer: {
 },
 ```
 
+## Who moves whom
+
+Input events name an action, not a character: every type that handles `moveUp` answers it, and the server relays it to the other games too. The server stamps each event with the `playerId` of whoever sent it, so each game adds its character when its session starts, with its own `playerId`. The engine's movement and jump handlers ignore input from any player but the entity's own; entities without a `playerId` answer everyone, as in a single-player game.
+
 ## Controls
 
 Once the game is running, you can control your player using a standard keyboard layout.

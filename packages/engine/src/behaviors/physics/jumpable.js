@@ -4,6 +4,7 @@ import { jump } from "@inglorious/utils/physics/jump.js"
 import { angle, magnitude, zero } from "@inglorious/utils/vector.js"
 
 import { findCollision } from "../../collision/detection.js"
+import { isOwnInput } from "../controls/event-handlers.js"
 
 const DEFAULT_PARAMS = {
   maxSpeed: 250,
@@ -36,7 +37,7 @@ export function jumpable(params) {
     jump(entity, payload, api) {
       type.jump?.(entity, payload, api)
 
-      if (entity.jumpsLeft) {
+      if (entity.jumpsLeft && isOwnInput(entity, payload)) {
         entity.vy = jump(entity)
         entity.groundObject = undefined
         entity.jumpsLeft--

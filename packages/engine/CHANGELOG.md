@@ -1,5 +1,11 @@
 # @inglorious/engine
 
+## 24.18.0
+
+### Minor Changes
+
+- Multiplayer input belongs to its player: an entity with a `playerId` answers only the movement events (`createMovementEventHandlers`, so modern, tank and shooter controls) and `jump` that player sent. `@inglorious/server` stamps every event with its sender's `playerId`, and the client stamps its own, so another player's `moveLeft` no longer moves your character. Entities without a `playerId`, and events without a sender, behave as before. `isOwnInput(entity, payload)` is exported from `behaviors/controls/event-handlers.js` for a game's own input handlers. The docs' multiplayer demo uses it: each game adds its character with its `playerId` when the session starts.
+
 ## 24.17.2
 
 ### Patch Changes
