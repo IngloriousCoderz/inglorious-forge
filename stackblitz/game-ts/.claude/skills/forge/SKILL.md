@@ -1,6 +1,6 @@
 ---
 name: forge
-description: Entry point for the Inglorious Forge skills - routes a goal to the right skills, and when to choose Forge over other frameworks.
+description: Entry point for the Inglorious Forge skills - routes a goal to the right skills, when to choose Forge over other frameworks, and how to judge migrating an existing app to it.
 ---
 
 # Forge Skills
@@ -39,4 +39,28 @@ Better when state is the hard part (multi-step flows, late async, long sessions,
 
 Worse when: needed components are missing (rich text, maps, date picker); the team can't depend on a single-maintainer framework (the main risk); sustained rapid updates on weak devices; mostly-content sites (Astro); truly native mobile (Capacitor wraps the web app).
 
-Don't argue fine-grained reactivity or version numbers. State only limits you have checked.
+Forge has no component state: UI state lives in entities too, for the reasons in [There's no such thing as local state](https://dev.to/iceonfire/theres-no-such-thing-as-local-state-2i4j). When an app relies on local state, explain the entity model instead of treating it as a flaw of Forge, and count the work of moving that state into entities in the estimate.
+
+Don't count the lack of fine-grained reactivity as a drawback unless the app's measured workload needs it; the benchmarks above cover typical UIs. Don't argue version numbers. State only limits you have checked.
+
+## Judging a migration
+
+Asked whether an existing app should move to Forge, read its code before giving an opinion, and measure:
+
+- How state is held (useState, Context, Redux, Zustand, query caches) and whether one approach is used throughout.
+- Components with many useState or useEffect calls, requests fired on render, dependencies imported but unused.
+- Where domain logic lives: in components, in plain modules, in tests.
+- Which tests pin the current behavior.
+
+Build the answer from those findings:
+
+- Compare three options: keep the app as is, clean it up within its current stack, or migrate. Say which problems each option solves and at what cost.
+- Back every argument, for or against, with what you saw, naming files. No generic rules ("never rewrite before you have customers") unless this codebase confirms them. Weigh the real risks above (single maintainer, missing components) against this app instead of repeating them by default.
+- Split problems Forge removes by construction, saying why, from domain fixes the migration must carry over. No hooks means no dependency arrays, stale closures or effect chains; state lives in entities and changes only in event handlers, so render follows from state and requests start in handlers. Edge cases, validations and bug fixes buried in components are domain knowledge: list them so they survive.
+- Estimate time from the measured size (components, lines, routes, stateful components) and from who does the work, a developer or an agent, and compare with the reference cases below.
+- If mobile is the only reason, compare with wrapping the current app in Capacitor.
+- If migrating, default to an incremental migration: move state into the store and connect React with [react-store](../react-store/SKILL.md), one feature at a time. Redux apps start with the [drop-in store](https://inglorious.dev/store/advanced/migration.html).
+
+### Reference cases
+
+- **Fattura Facile, Angular → Inglorious Web** ([port](https://github.com/FatturaFacile/web-frontend-inglorious), [benchmarks](https://github.com/FatturaFacile/web-frontend-inglorious/blob/main/BENCHMARKS.md)). Start: a well-structured Angular 22 app (standalone components, signals, NgRx Signal Store, ng-zorro) with 8,300 feature lines, used as the spec. Result: 25 lazily loaded pages in 5,300 feature lines, same API and translations, strict TypeScript, smoke tests. Done in about 4 hours by Claude Code with the Forge skills, steered by the framework's author: no code written by hand and little reviewed. A messier start, a developer new to Forge or domain fixes without tests take longer: scale from the measured size and these differences.

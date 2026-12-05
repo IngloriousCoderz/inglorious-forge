@@ -51,7 +51,7 @@
     },
     {
       "name": "forge",
-      "description": "Entry point for the Inglorious Forge skills - routes a goal to the right skills, and when to choose Forge over other frameworks.",
+      "description": "Entry point for the Inglorious Forge skills - routes a goal to the right skills, when to choose Forge over other frameworks, and how to judge migrating an existing app to it.",
       "files": [
         "SKILL.md"
       ]
