@@ -1,5 +1,11 @@
 # @inglorious/store
 
+## 12.11.0
+
+### Minor Changes
+
+- Multiplayer middleware: `role: "host"` with a `hostKey`, for `@inglorious/server` 21.2's relay mode. The host's store is the authority: it connects as soon as the store is made, dispatches the players' events with `fromServer`, sends every event passing its filters to the players (those from a player to all but the sender; `playerJoin`/`playerLeave` always), and answers the server's requests for the state. Its `sessionStart` payload is `{ room }`. `sessionEnd` has a new reason, `"notHost"` (wrong key), and `"replaced"` also covers a host replaced by a newer one. A `stateInit` without a payload (from a relay) no longer clears the state.
+
 ## 12.10.0
 
 ### Minor Changes

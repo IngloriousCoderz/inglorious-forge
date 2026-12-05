@@ -13,12 +13,17 @@ const DEFAULT_MAX_RECONNECTION_DELAY = 30_000
 const NO_ATTEMPTS = 0
 const BACKOFF_FACTOR = 2
 const STORAGE_PREFIX = "inglorious:multiplayer:"
+const HOST = "host"
+// Events a host relays to the players whatever its filters say, as the server does.
+const PRESENCE_EVENTS = ["playerJoin", "playerLeave"]
 
 // What the server's close codes mean for the game; any other close is retried.
 const END_REASONS = {
   4001: "full",
   4002: "replaced",
+  4003: "replaced",
   4004: "roomMissing",
+  4005: "notHost",
 }
 
 /**
@@ -35,6 +40,12 @@ const END_REASONS = {
  * away for good it dispatches `sessionEnd` with `{ reason }`: `"full"`,
  * `"replaced"` (the same player opened elsewhere) or `"roomMissing"`.
  *
+ * With `role: "host"` and a `hostKey`, on a server in relay mode, this store is
+ * the authority (a projector tab): it connects at once, gets the players' events
+ * stamped with their sender, sends every event passing its filters to all the
+ * players (those from a player to all the others), and answers the server's
+ * requests for the state. A wrong key ends the session with `"notHost"`.
+ *
  * @param {import("../../types/client/multiplayer-middleware.d.ts").MultiplayerMiddlewareConfig} [config]
  * @returns {Function} The middleware function.
  */
@@ -45,6 +56,7 @@ export function multiplayerMiddleware(config = {}) {
     config.maxReconnectionDelay ?? DEFAULT_MAX_RECONNECTION_DELAY
 
   const shouldSend = createEventFilter(config)
+  const isHost = config.role === HOST
   const storage =
     config.storage === undefined ? globalThis.sessionStorage : config.storage
 
@@ -58,6 +70,8 @@ export function multiplayerMiddleware(config = {}) {
   return (store) => {
     const next = store.dispatch
     store.dispatch = (event) => send(store, event, next)
+    // A host has players to hear from even before it has anything to say.
+    if (isHost) establishConnection(store)
     return store
   }
 
@@ -97,7 +111,12 @@ export function multiplayerMiddleware(config = {}) {
 
     const url = new URL(serverUrl)
     const room = config.room ?? session?.room
-    if (session?.token) url.searchParams.set("token", session.token)
+    if (isHost) {
+      url.searchParams.set("role", HOST)
+      url.searchParams.set("key", config.hostKey ?? "")
+    } else if (session?.token) {
+      url.searchParams.set("token", session.token)
+    }
     if (room) url.searchParams.set("room", room)
 
     const socket = new WebSocket(url)
@@ -114,10 +133,30 @@ export function multiplayerMiddleware(config = {}) {
       const serverEvent = deserialize(message.data)
 
       if (serverEvent.type === "stateInit") {
-        store.setState(extend(store.getState(), serverEvent.payload))
-        if (serverEvent.token) startSession(store, serverEvent)
+        // A relay has no state of its own: it comes from the host, as `stateSync`.
+        if (serverEvent.payload !== undefined) {
+          store.setState(extend(store.getState(), serverEvent.payload))
+        }
+        if (isHost || serverEvent.token) startSession(store, serverEvent)
       } else if (serverEvent.type === "stateSync") {
         store.setState(extend(store.getState(), serverEvent.payload))
+      } else if (isHost && serverEvent.type === "stateRequest") {
+        // Events already relayed must be in the state the players get.
+        store.update()
+        socket.send(
+          serialize({
+            type: "stateSync",
+            payload: store.getState(),
+            to: serverEvent.to,
+          }),
+        )
+      } else if (isHost) {
+        const { from, ...event } = serverEvent
+        const received = { ...event, fromServer: true }
+        if (PRESENCE_EVENTS.includes(event.type) || shouldSend(received)) {
+          socket.send(serialize({ ...event, except: from }))
+        }
+        store.dispatch(received)
       } else {
         store.dispatch({ ...serverEvent, fromServer: true })
       }
@@ -142,11 +181,11 @@ export function multiplayerMiddleware(config = {}) {
   }
 
   function startSession(store, { playerId, token, room }) {
-    session = { playerId, token, room }
+    session = isHost ? { room } : { playerId, token, room }
     saveSession(storage, serverUrl, session)
     store.dispatch({
       type: "sessionStart",
-      payload: { playerId, room },
+      payload: isHost ? { room } : { playerId, room },
       fromServer: true,
     })
   }

@@ -26,10 +26,19 @@ createServer({
   rooms: true,
 })
 
+const relay = createServer({ mode: "relay", hostKey: "projector", rooms: true })
+const hasHost: boolean | undefined = relay.rooms.get("ABCD")?.hasHost
+
+// @ts-expect-error - a relay needs a host key
+createServer({ mode: "relay" })
+
+// @ts-expect-error - a relay has no store to tick
+createServer({ mode: "relay", hostKey: "k", fps: 30 })
+
 // @ts-expect-error - a game is required
 createServer({})
 
 // @ts-expect-error - not an option
 createServer({ game: {}, nope: true })
 
-export { marks, port }
+export { hasHost, marks, port }

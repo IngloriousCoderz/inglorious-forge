@@ -34,6 +34,18 @@ export interface MultiplayerMiddlewareConfig {
   room?: string
 
   /**
+   * `"host"` makes this store the authority on a server in relay mode (a
+   * projector tab): it connects at once, hears the players' events and sends
+   * them, and its own, to the players. Needs `hostKey`.
+   *
+   * @default "player"
+   */
+  role?: "player" | "host"
+
+  /** The server's `hostKey`, with `role: "host"`. A wrong one ends the session with `"notHost"`. */
+  hostKey?: string
+
+  /**
    * The first delay (in milliseconds) before reconnecting after the connection
    * drops; each failed attempt doubles it, up to `maxReconnectionDelay`, and
    * the actual wait is a random fraction of it.
@@ -90,7 +102,14 @@ export interface SessionStartPayload {
   room: string
 }
 
+/** `sessionStart` on a host: it is no player, so it has no `playerId`. */
+export interface HostSessionStartPayload {
+  /** `""` on a server without rooms. */
+  room: string
+}
+
 /** Dispatched with `fromServer` when the server turned the client away for good. */
 export interface SessionEndPayload {
-  reason: "full" | "replaced" | "roomMissing"
+  /** `"replaced"`: the same player, or a newer host, connected elsewhere. `"notHost"`: wrong `hostKey`. */
+  reason: "full" | "replaced" | "roomMissing" | "notHost"
 }

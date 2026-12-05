@@ -1,4 +1,5 @@
 import type {
+  HostSessionStartPayload,
   SessionEndPayload,
   SessionStartPayload,
 } from "../types/client/multiplayer-middleware"
@@ -21,6 +22,21 @@ const store = createStore({
 })
 store.notify("markPlace", { cell: 4 })
 
+createStore({
+  entities: {},
+  middlewares: [
+    multiplayerMiddleware({
+      serverUrl: "wss://example.com/ws",
+      role: "host",
+      hostKey: "projector",
+    }),
+  ],
+})
+const hostStart: HostSessionStartPayload = { room: "ABCD" }
+const notHost: SessionEndPayload = { reason: "notHost" }
+// @ts-expect-error - not a role
+multiplayerMiddleware({ role: "referee" })
+
 const start: SessionStartPayload = { playerId: "p1", room: "" }
 const end: SessionEndPayload = { reason: "replaced" }
 // @ts-expect-error - not a reason
@@ -36,4 +52,4 @@ const text: string = stampSender("hi", "p1")
 // @ts-expect-error - not an option
 multiplayerMiddleware({ nope: true })
 
-export { bare, end, stamped, start, text, wrong }
+export { bare, end, hostStart, notHost, stamped, start, text, wrong }

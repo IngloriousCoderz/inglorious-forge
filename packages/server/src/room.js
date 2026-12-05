@@ -10,6 +10,8 @@ const NOT_EMPTY = 0
 
 /** Close code for a socket a newer one with the same token took over from. */
 export const CLOSE_REPLACED = 4002
+/** Close code for a host a newer host took over from. */
+export const CLOSE_HOST_REPLACED = 4003
 
 /**
  * One store and the players sharing it. Players are kept by a secret token,
@@ -17,19 +19,38 @@ export const CLOSE_REPLACED = 4002
  * `playerId`: anyone who sees a `playerJoin` learns the id, so the id alone
  * must never be enough to take a player's place.
  *
+ * Without a config the room is a relay: a host (a projector tab) keeps the
+ * authoritative store, and the room forwards the players' events to it and its
+ * messages to the players, keeping only who is seated.
+ *
  * @param {string} code - The room's code, `""` without rooms.
- * @param {Object} config - A store config: `types`, `entities`, `systems`...
+ * @param {Object | null} config - A store config: `types`, `entities`, `systems`...; `null` for a relay.
  * @param {Object} options
  * @param {number} options.maxPlayers - Players at once, reserved slots included.
  * @param {number} options.reserveMs - How long a disconnected player's slot is kept.
  * @param {() => number} options.now - The clock, in milliseconds.
  */
 export function createRoom(code, config, { maxPlayers, reserveMs, now }) {
-  const store = createStore({ ...config, updateMode: "manual" })
+  const store = config && createStore({ ...config, updateMode: "manual" })
   const slots = new Map()
+  let host = null
   let emptySince = now()
 
-  return { code, store, join, leave, receive, tick, sync, emptyFor }
+  return {
+    code,
+    store,
+    get hasHost() {
+      return Boolean(host)
+    },
+    join,
+    seatHost,
+    leave,
+    receive,
+    receiveFromHost,
+    tick,
+    sync,
+    emptyFor,
+  }
 
   /**
    * Seats a socket, in its old slot when the token is known, and sends it the state.
@@ -53,15 +74,18 @@ export function createRoom(code, config, { maxPlayers, reserveMs, now }) {
     slot.ws = ws
     emptySince = null
 
-    // Events already relayed to the others must be in the state the newcomer gets.
-    store.update()
-    send(ws, {
+    const init = {
       type: "stateInit",
-      payload: store.getState(),
       playerId: slot.playerId,
       token,
       room: code,
-    })
+    }
+    if (store) {
+      // Events already relayed to the others must be in the state the newcomer gets.
+      store.update()
+      init.payload = store.getState()
+    }
+    send(ws, init)
 
     if (previous) {
       previous.close(CLOSE_REPLACED, "replaced")
@@ -69,17 +93,53 @@ export function createRoom(code, config, { maxPlayers, reserveMs, now }) {
       dispatch({ type: "playerJoin", payload: { playerId: slot.playerId } })
     }
 
+    // A relay has no state to give: the host sends it, after the join above.
+    if (!store) {
+      if (host) send(host, { type: "stateRequest", to: slot.playerId })
+      else send(ws, { type: "hostMissing" })
+    }
+
     return true
   }
 
-  /** Frees a socket's seat, keeping its slot for `reserveMs`. */
+  /**
+   * Seats the host of a relay room, replacing any older one, and tells it who
+   * is already seated so its store can catch up; then asks it for the state.
+   */
+  function seatHost(ws) {
+    const previous = host
+    host = ws
+    emptySince = null
+
+    send(ws, { type: "stateInit", room: code })
+    previous?.close(CLOSE_HOST_REPLACED, "replaced")
+
+    const seated = [...slots.values()].filter(({ ws }) => ws)
+    for (const { playerId } of seated) {
+      send(ws, { type: "playerJoin", payload: { playerId } })
+    }
+    if (!seated.length) return
+
+    send(ws, { type: "stateRequest" })
+    // A host replacing one still connected was never missed.
+    if (!previous) broadcast(serialize({ type: "hostBack" }))
+  }
+
+  /** Frees a socket's seat, keeping a player's slot for `reserveMs`. */
   function leave(ws) {
+    if (ws === host) {
+      host = null
+      markIfEmpty()
+      broadcast(serialize({ type: "hostMissing" }))
+      return
+    }
+
     const slot = slotOf(ws)
     if (!slot) return
 
     slot.ws = null
     slot.expiresAt = now() + reserveMs
-    if (![...slots.values()].some(({ ws }) => ws)) emptySince = now()
+    markIfEmpty()
     dispatch({ type: "playerLeave", payload: { playerId: slot.playerId } })
   }
 
@@ -91,14 +151,35 @@ export function createRoom(code, config, { maxPlayers, reserveMs, now }) {
     dispatch({ type, payload: stampSender(payload, slot.playerId) }, ws)
   }
 
+  /**
+   * A message from the host, sent on to the player `to`, or to every player but
+   * `except`. The host holds the key, so whatever it sends goes through.
+   */
+  function receiveFromHost(ws, { to, except, ...event }) {
+    if (ws !== host) return
+
+    const message = serialize(event)
+    if (to === undefined) {
+      broadcast(message, socketOf(except))
+      return
+    }
+    const target = socketOf(to)
+    if (target) sendRaw(target, message)
+  }
+
   /** Runs one frame, as the engine does: `update` with the seconds passed, then the queue. */
   function tick(dt) {
+    if (!store) return
     store.notify("update", dt)
     store.update()
   }
 
-  /** Sends everyone the whole state, to undo any drift between stores. */
+  /** Sends everyone the whole state, to undo any drift between stores; a relay asks its host to. */
   function sync() {
+    if (!store) {
+      if (host) send(host, { type: "stateRequest" })
+      return
+    }
     store.update()
     broadcast(serialize({ type: "stateSync", payload: store.getState() }))
   }
@@ -108,9 +189,30 @@ export function createRoom(code, config, { maxPlayers, reserveMs, now }) {
     return emptySince === null ? NOT_EMPTY : now() - emptySince
   }
 
+  /**
+   * Into the store and out to the other players; in a relay, to the host
+   * alone, with who sent it, and the host decides what the players hear.
+   */
   function dispatch(event, sender) {
-    store.dispatch(event)
-    broadcast(serialize(event), sender)
+    if (store) {
+      store.dispatch(event)
+      broadcast(serialize(event), sender)
+      return
+    }
+    const from = sender && slotOf(sender)?.playerId
+    send(host, from ? { ...event, from } : event)
+  }
+
+  function markIfEmpty() {
+    if (!host && ![...slots.values()].some(({ ws }) => ws)) emptySince = now()
+  }
+
+  function socketOf(playerId) {
+    if (playerId === undefined) return null
+    for (const slot of slots.values()) {
+      if (slot.playerId === playerId) return slot.ws
+    }
+    return null
   }
 
   function broadcast(message, except) {
@@ -138,7 +240,7 @@ export function send(ws, message) {
  * https://github.com/websockets/ws/blob/master/doc/ws.md#websocketbufferedamount
  */
 function sendRaw(ws, message) {
-  if (ws.readyState !== WebSocket.OPEN) return
+  if (ws?.readyState !== WebSocket.OPEN) return
   if (ws.bufferedAmount > MAX_BUFFERED_BYTES) {
     ws.terminate()
     return

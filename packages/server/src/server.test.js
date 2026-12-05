@@ -311,6 +311,25 @@ test("needs a game", () => {
   expect(() => createServer()).toThrow(TypeError)
 })
 
+test("the CLI starts an empty game when given none, for `pnpm start`", async () => {
+  const cli = fileURLToPath(new URL("./cli.js", import.meta.url))
+  const child = execFile("node", [cli], { env: { ...process.env, PORT: "0" } })
+  try {
+    const output = await new Promise((resolve) => {
+      let text = ""
+      child.stdout.on("data", (chunk) => {
+        text += chunk
+        if (text.includes("listening")) resolve(text)
+      })
+    })
+    port = Number(output.match(/:(\d+)/)[1])
+    const ada = await join()
+    expect(ada.of("stateInit")[0].payload).toEqual({})
+  } finally {
+    child.kill()
+  }
+})
+
 test("the CLI resolves the game against the working directory", async () => {
   const folder = await mkdtemp(path.join(tmpdir(), "inglorious-server-"))
   await writeFile(

@@ -127,6 +127,20 @@ test("it should keep the game's own multiplayer blacklist next to the core event
   expect(blacklist).toContain("update")
 })
 
+test("it should keep a host's key out of the state it sends the players", () => {
+  const engine = new Engine(
+    config({
+      multiplayer: { serverUrl: "ws://x", role: "host", hostKey: "secret" },
+    }),
+  )
+
+  expect(multiplayer.configs.at(-1).hostKey).toBe("secret")
+  expect(engine.getState().game.multiplayer).toEqual({
+    serverUrl: "ws://x",
+    role: "host",
+  })
+})
+
 test("it should read the current state", () => {
   const engine = new Engine(config({ score: 0 }))
 

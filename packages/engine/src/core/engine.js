@@ -85,6 +85,8 @@ export class Engine {
           blacklist: [...coreEvents, ...(multiplayer.blacklist ?? [])],
         }),
       )
+      // A host sends its whole state to the players: the key must not be in it.
+      if (multiplayer.hostKey) this._config = withoutHostKey(this._config)
     }
 
     this._store = createStore({
@@ -261,3 +263,13 @@ function isBehavior(value) {
  * @typedef {import("./loops/index.js").LoopType} LoopType - Which loop drives the game.
  * @typedef {import("@inglorious/store/store.js").UpdateStrategy} UpdateStrategy - How the store copies what an event changes.
  */
+
+function withoutHostKey(config) {
+  const { game } = config.entities
+  // eslint-disable-next-line no-unused-vars
+  const { hostKey, ...multiplayer } = game.multiplayer
+  return {
+    ...config,
+    entities: { ...config.entities, game: { ...game, multiplayer } },
+  }
+}

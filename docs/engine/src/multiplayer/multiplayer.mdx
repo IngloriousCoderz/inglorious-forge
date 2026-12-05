@@ -7,9 +7,9 @@ import player2 from './player2?raw'
 
 # Multiplayer
 
-Set `multiplayer` on the game entity and the engine sends its events to an [`@inglorious/server`](https://www.npmjs.com/package/@inglorious/server), which keeps an authoritative store, stamps each event with the player who sent it and relays it to the other players. See its README for player identity, reconnection, rooms and limits.
+Set `multiplayer` on the game entity and the engine sends its events to an [`@inglorious/server`](https://www.npmjs.com/package/@inglorious/server), which keeps an authoritative store, stamps each event with the player who sent it and relays it to the other players. See its README for player identity, reconnection, rooms, limits, and the host relay mode, where a projector tab keeps the authoritative store and phones are the controllers (`role: "host"` and `hostKey` in `multiplayer`).
 
-The server for this example is hosted on render.com with a free plan, so it might take a minute to wake up before you see the players moving.
+The server for this example, `wss://inglorious-server.onrender.com`, is hosted on render.com with a free plan, which puts it to sleep when nobody uses it. The first visit wakes it up: if the players don't move, give it a minute and reload the page.
 
 To run your own, point the CLI at a game from your project's folder:
 

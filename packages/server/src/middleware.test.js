@@ -144,3 +144,85 @@ test("joins the room it is told to, and ends when the room doesn't exist", async
   lost.notify("hello")
   await vi.waitFor(() => expect(session(lost).endedBy).toBe("roomMissing"))
 })
+
+const scoreTypes = {
+  ...types,
+  Score: {
+    goal(entity, { playerId }) {
+      entity.goals.push(playerId)
+    },
+    round(entity, number) {
+      entity.round = number
+    },
+  },
+}
+
+function relayHost(config = {}) {
+  return createStore({
+    types: scoreTypes,
+    entities: {
+      session: { type: "Session", players: [] },
+      score: { type: "Score", goals: [], round: 0 },
+    },
+    middlewares: [
+      multiplayerMiddleware({
+        serverUrl: url,
+        role: "host",
+        hostKey: "projector",
+        whitelist: ["goal", "round"],
+        storage: null,
+        ...config,
+      }),
+    ],
+  })
+}
+
+function relayPlayer() {
+  return createStore({
+    types: scoreTypes,
+    entities: { session: { type: "Session", players: [] } },
+    middlewares: [
+      multiplayerMiddleware({
+        serverUrl: url,
+        reconnectionDelay: 10,
+        whitelist: ["goal", "hello"],
+        storage: tab(),
+      }),
+    ],
+  })
+}
+
+const score = (store) => store.getState().score
+
+test("relay: the host's store is the authority, and relays each player's events to the others", async () => {
+  await start({ mode: "relay", hostKey: "projector" })
+  const screen = relayHost()
+  await vi.waitFor(() => expect(session(screen).room).toBe(""))
+  expect(session(screen).playerId).toBeUndefined()
+
+  screen.notify("round", 1)
+  const ada = relayPlayer()
+  ada.notify("hello")
+  await vi.waitFor(() => expect(score(ada)?.round).toBe(1))
+  const bob = relayPlayer()
+  bob.notify("hello")
+  await vi.waitFor(() => expect(score(bob)?.round).toBe(1))
+
+  ada.notify("goal")
+  const adaId = session(ada).playerId
+  await vi.waitFor(() => expect(score(bob).goals).toEqual([adaId]))
+  await vi.waitFor(() => expect(score(screen).goals).toEqual([adaId]))
+  expect(score(ada).goals).toEqual([adaId])
+
+  screen.notify("round", 2)
+  await vi.waitFor(() => expect(score(ada).round).toBe(2))
+  await vi.waitFor(() => expect(score(bob).round).toBe(2))
+  expect(score(ada).goals).toEqual([adaId])
+  expect(session(screen).players).toEqual([adaId, session(bob).playerId])
+})
+
+test("relay: a host with the wrong key ends its session", async () => {
+  await start({ mode: "relay", hostKey: "projector" })
+  const screen = relayHost({ hostKey: "guess" })
+  await vi.waitFor(() => expect(session(screen).endedBy).toBe("notHost"))
+})

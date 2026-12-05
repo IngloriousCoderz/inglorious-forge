@@ -1,5 +1,13 @@
 # @inglorious/server
 
+## 21.2.0
+
+### Minor Changes
+
+- Host relay mode, from what Cyber Vikings and Echo Chamber built for a projector with phones: `createServer({ mode: "relay", hostKey })` keeps no store and needs no `game`. A host (a client connecting with `role=host` and the key; the store middleware's `role: "host"`) keeps the authoritative store. The server still handles identity, rooms, limits and heartbeat, forwards each player's accepted events to the host, stamped and with `from`, and sends the host's messages to every player, to all but `except`, or to `to`. Players get their identity in `stateInit` and the state from the host: the server asks with `stateRequest` when a player connects, when a host arrives, and every `snapshotSeconds`. Players get `hostMissing`/`hostBack`; a new host gets a `playerJoin` for each connected player; a newer host replaces the older (4003); a wrong key, or a host on a server that keeps the store, is closed with 4005 rather than joining as a player. The key is compared in constant time. With rooms, only a host opens one, and it can reopen its code. A host may send up to 1 MiB per message and 20 times the `rate`.
+- `stateRequest`, `hostMissing` and `hostBack` are reserved: clients can't send them.
+- `inglorious-server` with no game starts an empty one again, and the package's `start` script is back: 21.1 made both fail, which took down the hosted server of the engine docs' multiplayer demo.
+
 ## 21.1.0
 
 ### Minor Changes

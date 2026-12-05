@@ -1,5 +1,11 @@
 # @inglorious/engine
 
+## 24.17.2
+
+### Patch Changes
+
+- A `multiplayer` option with a `hostKey` (a host on an `@inglorious/server` relay) keeps the key out of the `game` entity, so the state the host sends the players doesn't carry it.
+
 ## 24.17.1
 
 ### Patch Changes
