@@ -1,5 +1,12 @@
 # @inglorious/store
 
+## 12.10.0
+
+### Minor Changes
+
+- Multiplayer middleware, for `@inglorious/server` 21.1: keeps the player's token in `sessionStorage` (`storage` option, `null` for none) and sends it back to reconnect as the same player; dispatches `sessionStart` `{ playerId, room }` and `sessionEnd` `{ reason }` locally; stamps its own events with `playerId` as the server does (`stampSender` in `client/sender.js`); `room` option; reconnects with exponential backoff and full jitter (`reconnectionDelay` is now the first ceiling, `maxReconnectionDelay` 30 s), no longer reconnecting twice after an error; stops reconnecting when the server says the room is full or missing or the player opened elsewhere; applies `stateSync`; defaults to `wss:` on an `https:` page.
+- An entity without a `type` no longer crashes the store when it is created.
+
 ## 12.9.6
 
 ### Patch Changes

@@ -1,5 +1,17 @@
 # @inglorious/server
 
+## 21.1.0
+
+### Minor Changes
+
+- Rewritten as a library, from what three hackathon teams had to build for themselves (Cyber Vikings, edge_case, Echo Chamber). `createServer({ game, server, path, ... })` starts nothing on import, attaches to an HTTP server of your own (to serve your build from the same port) or makes one, and returns `{ httpServer, rooms, listen, close }`. The `inglorious-server` command is now a thin wrapper that resolves the game against the working directory (it used to look in the package's own folder, so it never found a project's game).
+- Every event a client sends is stamped with the sender's `playerId` in its payload (plain-object or missing payloads), overwriting what the client put there. Players get `playerJoin`/`playerLeave` events. Clients get a secret token with `stateInit` and reconnect with it to the same player within `reserveSeconds`; a newer socket replaces an older one.
+- Safe defaults: `acceptedEvents` (list or predicate). The server's own events and `update`/`create`/`destroy` are never accepted from clients. `maxPlayers`, `maxPayloadBytes`, a token-bucket `rate` limit, a heartbeat that cuts dead sockets, and cutting clients that stop reading.
+- Optional `rooms`: a store per room code, each from its own copy of `game` (or `game(room)`), dropped when empty for `idleSeconds`.
+- The server now really runs the game: each tick notifies `update` with the seconds passed (capped at 0.25 s), as the engine does. It used to call `store.update()` with no event, so `update` handlers never ran. `fps` sets the rate, and `snapshotSeconds` resends the whole state as `stateSync`.
+- `pino` dropped: `logger` option, `console` by default.
+- README rewritten for installing it as a dependency, with the store and engine versions it pairs with.
+
 ## 21.0.12
 
 ### Patch Changes

@@ -529,7 +529,7 @@ export function createStore({
    * @returns {void}
    */
   function warnIfUndeclared(id, typeName) {
-    if (types[typeName]) return
+    if (typeName === undefined || types[typeName]) return
 
     const near = namesNear(typeName, Object.keys(types))
     if (!near.length) return

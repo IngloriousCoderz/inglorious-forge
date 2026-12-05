@@ -7,17 +7,17 @@ import player2 from './player2?raw'
 
 # Multiplayer
 
-The Inglorious Engine makes it incredibly easy to set up a real-time multiplayer game. The `@inglorious/server` package provides a simple, server-authoritative WebSocket server that handles all communication and state synchronization for you.
+Set `multiplayer` on the game entity and the engine sends its events to an [`@inglorious/server`](https://www.npmjs.com/package/@inglorious/server), which keeps an authoritative store, stamps each event with the player who sent it and relays it to the other players. See its README for player identity, reconnection, rooms and limits.
 
-The server for this example is hosted on render.com with a free plan, so it might take a minute for it to wake up before you see the players moving.
+The server for this example is hosted on render.com with a free plan, so it might take a minute to wake up before you see the players moving.
 
-If you want to use your own server, just navigate to the `packages/server` directory of the `inglorious-forge` monorepo and run the following command:
+To run your own, point the CLI at a game from your project's folder:
 
 ```sh
-pnpm dev
+npx inglorious-server ./src/game.js
 ```
 
-The two client games then should point to the local server by changing the `multiplayer` configuration like so:
+or, in a server of your own, `createServer({ game, acceptedEvents: [...] })`. Then point the games to it:
 
 ```javascript
 multiplayer: {

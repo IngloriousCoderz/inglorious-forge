@@ -761,6 +761,15 @@ test("it should warn about a type that looks misspelled, and about an event noth
   warn.mockRestore()
 })
 
+test("it should keep an entity without a type, as plain data", () => {
+  const store = createStore({
+    types: { Counter: {} },
+    entities: { settings: { volume: 1 } },
+  })
+
+  expect(store.getState().settings).toStrictEqual({ id: "settings", volume: 1 })
+})
+
 test("it should explain an entity touched after an await", async () => {
   const rejections = []
   const onRejection = (error) => rejections.push(error)

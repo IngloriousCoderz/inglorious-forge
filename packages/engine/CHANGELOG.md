@@ -1,5 +1,11 @@
 # @inglorious/engine
 
+## 24.17.1
+
+### Patch Changes
+
+- The `multiplayer` option keeps the game's own `blacklist`: the engine used to replace it with its core events.
+
 ## 24.17.0
 
 ### Minor Changes

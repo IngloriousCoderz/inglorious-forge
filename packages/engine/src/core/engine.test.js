@@ -3,6 +3,14 @@ import { beforeEach, expect, test, vi } from "vitest"
 
 import { Engine } from "./engine.js"
 
+const multiplayer = vi.hoisted(() => ({ configs: [] }))
+vi.mock("@inglorious/store/client/multiplayer-middleware.js", () => ({
+  multiplayerMiddleware: (config) => {
+    multiplayer.configs.push(config)
+    return (store) => store
+  },
+}))
+
 vi.hoisted(() => {
   const noop = () => {}
 
@@ -106,6 +114,17 @@ test("it should append the game systems to the default ones", () => {
   engine.update(1 / 60)
 
   expect(update).toHaveBeenCalled()
+})
+
+test("it should keep the game's own multiplayer blacklist next to the core events", () => {
+  new Engine(
+    config({ multiplayer: { serverUrl: "ws://x", blacklist: ["chatType"] } }),
+  )
+
+  const { blacklist, serverUrl } = multiplayer.configs.at(-1)
+  expect(serverUrl).toBe("ws://x")
+  expect(blacklist).toContain("chatType")
+  expect(blacklist).toContain("update")
 })
 
 test("it should read the current state", () => {

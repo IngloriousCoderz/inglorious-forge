@@ -80,7 +80,10 @@ export class Engine {
     const multiplayer = this._config.entities.game?.multiplayer
     if (multiplayer) {
       middlewares.push(
-        multiplayerMiddleware({ ...multiplayer, blacklist: coreEvents }),
+        multiplayerMiddleware({
+          ...multiplayer,
+          blacklist: [...coreEvents, ...(multiplayer.blacklist ?? [])],
+        }),
       )
     }
 

@@ -1,21 +1,58 @@
-import { deserialize, extend, serialize } from "@inglorious/utils/object.js"
+import {
+  deserialize,
+  extend,
+  serialize,
+} from "@inglorious/utils/data-structures/object.js"
 
 import { createEventFilter } from "./event-filter.js"
+import { stampSender } from "./sender.js"
 
+const DEFAULT_PORT = 3000
 const DEFAULT_RECONNECTION_DELAY = 1000
+const DEFAULT_MAX_RECONNECTION_DELAY = 30_000
+const NO_ATTEMPTS = 0
+const BACKOFF_FACTOR = 2
+const STORAGE_PREFIX = "inglorious:multiplayer:"
+
+// What the server's close codes mean for the game; any other close is retried.
+const END_REASONS = {
+  4001: "full",
+  4002: "replaced",
+  4004: "roomMissing",
+}
 
 /**
- * Creates and returns the multiplayer middleware.
+ * Creates and returns the multiplayer middleware: events that pass its filters
+ * go to an `@inglorious/server`, and the events other players send come back
+ * with `fromServer`.
+ *
+ * The server tells each client who it is in `stateInit`; the middleware then
+ * dispatches `sessionStart` with `{ playerId, room }`, keeps the player's token in
+ * `sessionStorage` (one player per tab, kept across a reload; `storage` to
+ * keep it elsewhere, `null` not to keep it), sends it back on
+ * every reconnection to get the same player, and stamps `playerId` on its own
+ * events as the server stamps them for everyone else. When the server turns it
+ * away for good it dispatches `sessionEnd` with `{ reason }`: `"full"`,
+ * `"replaced"` (the same player opened elsewhere) or `"roomMissing"`.
+ *
+ * @param {import("../../types/client/multiplayer-middleware.d.ts").MultiplayerMiddlewareConfig} [config]
  * @returns {Function} The middleware function.
  */
 export function multiplayerMiddleware(config = {}) {
-  const serverUrl = config.serverUrl ?? defaultServerUrl()
   const reconnectionDelay =
     config.reconnectionDelay ?? DEFAULT_RECONNECTION_DELAY
+  const maxReconnectionDelay =
+    config.maxReconnectionDelay ?? DEFAULT_MAX_RECONNECTION_DELAY
 
   const shouldSend = createEventFilter(config)
+  const storage =
+    config.storage === undefined ? globalThis.sessionStorage : config.storage
 
+  let serverUrl = null
   let ws = null
+  let attempts = NO_ATTEMPTS
+  let isEnded = false
+  let session = null
   const localQueue = []
 
   return (store) => {
@@ -29,63 +66,124 @@ export function multiplayerMiddleware(config = {}) {
    * passes it on to the next middleware, and eventually to the store.
    */
   function send(store, event, next) {
-    if (!shouldSend(event)) {
+    if (event.fromServer || !shouldSend(event)) {
       return next(event)
     }
 
-    if (!ws) {
+    if (!ws && !isEnded) {
       establishConnection(store)
     }
 
-    if (!event.fromServer) {
-      if (ws?.readyState === WebSocket.OPEN) {
-        ws.send(serialize(event))
-      } else {
-        localQueue.push(event)
-      }
+    const stamped = session?.playerId
+      ? { ...event, payload: stampSender(event.payload, session.playerId) }
+      : event
+
+    if (ws?.readyState === WebSocket.OPEN) {
+      ws.send(serialize(stamped))
+    } else if (!isEnded) {
+      localQueue.push(stamped)
     }
 
-    return next(event)
+    return next(stamped)
   }
 
   /**
-   * Attempts to establish a WebSocket connection to the server.
+   * Opens a socket, giving the server the stored token and room to come back as
+   * the same player.
    */
   function establishConnection(store) {
-    if (ws) {
-      ws.close()
-    }
-    ws = new WebSocket(serverUrl)
+    serverUrl ??= config.serverUrl ?? defaultServerUrl()
+    session ??= loadSession(storage, serverUrl)
 
-    ws.onopen = () => {
+    const url = new URL(serverUrl)
+    const room = config.room ?? session?.room
+    if (session?.token) url.searchParams.set("token", session.token)
+    if (room) url.searchParams.set("room", room)
+
+    const socket = new WebSocket(url)
+    ws = socket
+
+    socket.onopen = () => {
+      attempts = NO_ATTEMPTS
       while (localQueue.length) {
-        ws.send(serialize(localQueue.shift()))
+        socket.send(serialize(localQueue.shift()))
       }
     }
 
-    ws.onmessage = (event) => {
-      const serverEvent = deserialize(event.data)
+    socket.onmessage = (message) => {
+      const serverEvent = deserialize(message.data)
 
       if (serverEvent.type === "stateInit") {
-        const nextState = extend(store.getState(), serverEvent.payload)
-        store.setState(nextState)
+        store.setState(extend(store.getState(), serverEvent.payload))
+        if (serverEvent.token) startSession(store, serverEvent)
+      } else if (serverEvent.type === "stateSync") {
+        store.setState(extend(store.getState(), serverEvent.payload))
       } else {
         store.dispatch({ ...serverEvent, fromServer: true })
       }
     }
 
-    ws.onclose = () => {
-      setTimeout(() => establishConnection(store), reconnectionDelay)
+    socket.onclose = ({ code }) => {
+      if (ws !== socket) return
+      ws = null
+
+      const reason = END_REASONS[code]
+      if (reason) {
+        endSession(store, reason)
+        return
+      }
+
+      setTimeout(() => establishConnection(store), nextDelay())
     }
 
-    ws.onerror = () => {
-      ws.close()
+    socket.onerror = () => {
+      socket.close()
     }
+  }
+
+  function startSession(store, { playerId, token, room }) {
+    session = { playerId, token, room }
+    saveSession(storage, serverUrl, session)
+    store.dispatch({
+      type: "sessionStart",
+      payload: { playerId, room },
+      fromServer: true,
+    })
+  }
+
+  function endSession(store, reason) {
+    isEnded = true
+    localQueue.length = 0
+    // A stored room that is gone would turn every later visit away too.
+    if (reason === "roomMissing") {
+      session = null
+      saveSession(storage, serverUrl, null)
+    }
+    store.dispatch({
+      type: "sessionEnd",
+      payload: { reason },
+      fromServer: true,
+    })
+  }
+
+  /**
+   * Exponential backoff with full jitter, so a server coming back up is not
+   * hit by every client at the same instant.
+   * https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/
+   */
+  function nextDelay() {
+    const ceiling = Math.min(
+      maxReconnectionDelay,
+      reconnectionDelay * BACKOFF_FACTOR ** attempts,
+    )
+    attempts++
+    return Math.random() * ceiling
   }
 }
 
 /**
- * Where the server is, when the caller has not said.
+ * Where the server is, when the caller has not said: the page's host on port
+ * 3000, over `wss:` when the page is on `https:`.
  *
  * Read when it is asked for rather than when this module is imported, so that importing it
  * does not require a browser -- which is what lets the store be imported anywhere.
@@ -93,5 +191,25 @@ export function multiplayerMiddleware(config = {}) {
  * @returns {string} The server's WebSocket URL.
  */
 function defaultServerUrl() {
-  return `ws://${window.location.hostname}:3000`
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
+  return `${protocol}//${window.location.hostname}:${DEFAULT_PORT}`
+}
+
+function loadSession(storage, serverUrl) {
+  try {
+    const stored = storage?.getItem(STORAGE_PREFIX + serverUrl)
+    return stored ? JSON.parse(stored) : null
+  } catch {
+    return null
+  }
+}
+
+function saveSession(storage, serverUrl, session) {
+  try {
+    const key = STORAGE_PREFIX + serverUrl
+    if (session) storage?.setItem(key, JSON.stringify(session))
+    else storage?.removeItem(key)
+  } catch {
+    // Storage can be full or blocked: the player then gets a new id after a reload.
+  }
 }
