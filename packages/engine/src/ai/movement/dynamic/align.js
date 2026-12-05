@@ -1,6 +1,8 @@
 import { abs, clamp } from "@inglorious/utils/math/number.js"
 import { toRange } from "@inglorious/utils/math/trigonometry.js"
 
+import { integrate } from "./steering.js"
+
 export const DEFAULT_TARGET_RADIUS = 0.1
 export const DEFAULT_SLOW_RADIUS = 0.1
 export const DEFAULT_TIME_TO_TARGET = 0.1
@@ -11,12 +13,13 @@ const DEFAULT_MAX_ANGULAR_SPEED = 0
 const DEFAULT_ANGULAR_SPEED = 0
 const DEFAULT_ORIENTATION = 0
 
-const HALF_ANGULAR_ACCELERATION = 0.5
-
-export function align(
+/**
+ * Turns towards the target's orientation, slowing within `slowRadius` and asking
+ * nothing within `targetRadius` (radians; *AI for Games*, "Align").
+ */
+export function alignSteering(
   entity,
   target,
-  dt,
   {
     targetRadius = DEFAULT_TARGET_RADIUS,
     slowRadius = DEFAULT_SLOW_RADIUS,
@@ -27,14 +30,14 @@ export function align(
     entity.maxAngularAcceleration ?? DEFAULT_MAX_ANGULAR_ACCELERATION
   const maxAngularSpeed = entity.maxAngularSpeed ?? DEFAULT_MAX_ANGULAR_SPEED
 
-  let angularSpeed = entity.angularSpeed ?? DEFAULT_ANGULAR_SPEED
-  let orientation = entity.orientation ?? DEFAULT_ORIENTATION
+  const angularSpeed = entity.angularSpeed ?? DEFAULT_ANGULAR_SPEED
+  const orientation = entity.orientation ?? DEFAULT_ORIENTATION
 
   const direction = toRange(target.orientation - orientation)
   const distance = abs(direction)
 
   if (distance < targetRadius) {
-    return entity
+    return null
   }
 
   let targetAngularSpeed
@@ -45,19 +48,15 @@ export function align(
   }
   targetAngularSpeed *= direction / distance
 
-  const angularSpeedDelta = targetAngularSpeed - angularSpeed
-
-  let angularAcceleration = angularSpeedDelta / timeToTarget
-  angularAcceleration = clamp(
-    angularAcceleration,
+  const angular = clamp(
+    (targetAngularSpeed - angularSpeed) / timeToTarget,
     -maxAngularAcceleration,
     maxAngularAcceleration,
   )
 
-  angularSpeed += angularAcceleration * dt
-  orientation +=
-    angularSpeed * dt +
-    angularAcceleration * HALF_ANGULAR_ACCELERATION * dt * dt
+  return { angular }
+}
 
-  return { angularSpeed, orientation }
+export function align(entity, target, dt, options) {
+  return integrate(entity, alignSteering(entity, target, options), dt)
 }

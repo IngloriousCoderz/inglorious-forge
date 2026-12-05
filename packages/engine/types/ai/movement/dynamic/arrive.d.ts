@@ -2,6 +2,7 @@ import type {
   DynamicMovement,
   Kinematic,
   Steering,
+  SteeringOutput,
   SteeringTarget,
 } from "../../../index"
 
@@ -20,3 +21,14 @@ export function arrive<TEntity extends Kinematic>(
     timeToTarget?: number
   },
 ): Steering<TEntity, DynamicMovement>
+
+/** The acceleration `arrive` applies; `null` within `targetRadius`. */
+export function arriveSteering(
+  entity: Kinematic,
+  target: Pick<SteeringTarget, "position">,
+  options?: {
+    targetRadius?: number
+    slowRadius?: number
+    timeToTarget?: number
+  },
+): SteeringOutput | null

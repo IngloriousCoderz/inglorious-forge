@@ -2,6 +2,7 @@ import type {
   DynamicMovement,
   Kinematic,
   Steering,
+  SteeringOutput,
   SteeringTarget,
 } from "../../../index"
 
@@ -11,3 +12,9 @@ export function flee<TEntity extends Kinematic>(
   target: Pick<SteeringTarget, "position">,
   dt: number,
 ): Steering<TEntity, DynamicMovement>
+
+/** The acceleration `flee` applies: `maxAcceleration` away from the target. */
+export function fleeSteering(
+  entity: Kinematic,
+  target: Pick<SteeringTarget, "position">,
+): SteeringOutput | null

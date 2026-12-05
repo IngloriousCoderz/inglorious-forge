@@ -1,6 +1,7 @@
 import { magnitude, setMagnitude, subtract } from "@inglorious/utils/vector.js"
 
-import { matchVelocity } from "./match-velocity.js"
+import { matchVelocitySteering } from "./match-velocity.js"
+import { integrate } from "./steering.js"
 
 export const DEFAULT_TARGET_RADIUS = 1
 export const DEFAULT_SLOW_RADIUS = 100
@@ -8,10 +9,13 @@ export const DEFAULT_TIME_TO_TARGET = 0.1
 
 const DEFAULT_MAX_SPEED = 0
 
-export function arrive(
+/**
+ * Seeks the target at full speed, slowing down within `slowRadius` and asking
+ * nothing within `targetRadius` (*AI for Games*, "Arrive").
+ */
+export function arriveSteering(
   entity,
   target,
-  dt,
   {
     targetRadius = DEFAULT_TARGET_RADIUS,
     slowRadius = DEFAULT_SLOW_RADIUS,
@@ -24,7 +28,7 @@ export function arrive(
   const distance = magnitude(direction)
 
   if (distance < targetRadius) {
-    return entity
+    return null
   }
 
   let speed
@@ -35,5 +39,9 @@ export function arrive(
   }
   const velocity = setMagnitude(direction, speed)
 
-  return matchVelocity(entity, { velocity }, dt, { timeToTarget })
+  return matchVelocitySteering(entity, { velocity }, { timeToTarget })
+}
+
+export function arrive(entity, target, dt, options) {
+  return integrate(entity, arriveSteering(entity, target, options), dt)
 }

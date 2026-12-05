@@ -1,46 +1,22 @@
-import {
-  angle,
-  clamp,
-  magnitude,
-  multiply,
-  setMagnitude,
-  subtract,
-  sum,
-  zero,
-} from "@inglorious/utils/vector.js"
+import { magnitude, setMagnitude, subtract } from "@inglorious/utils/vector.js"
+
+import { integrate } from "./steering.js"
 
 const DEFAULT_MAX_ACCELERATION = 0
-const DEFAULT_MAX_SPEED = 0
 
-const MIN_SPEED = 0
-
-const HALF_ACCELERATION = 0.5
-
-export function flee(entity, target, dt) {
+/** Accelerates away from the target at `maxAcceleration` (*AI for Games*, "Flee"). */
+export function fleeSteering(entity, target) {
   const maxAcceleration = entity.maxAcceleration ?? DEFAULT_MAX_ACCELERATION
-  const maxSpeed = entity.maxSpeed ?? DEFAULT_MAX_SPEED
-
-  let velocity = entity.velocity ?? zero()
 
   const direction = subtract(entity.position, target.position)
-  const distance = magnitude(direction)
 
-  if (!distance) {
-    return entity
+  if (!magnitude(direction)) {
+    return null
   }
 
-  const acceleration = setMagnitude(direction, maxAcceleration)
+  return { linear: setMagnitude(direction, maxAcceleration) }
+}
 
-  velocity = sum(velocity, multiply(acceleration, dt))
-  velocity = clamp(velocity, MIN_SPEED, maxSpeed)
-
-  const position = sum(
-    entity.position,
-    multiply(velocity, dt),
-    multiply(acceleration, HALF_ACCELERATION * dt * dt),
-  )
-
-  const orientation = angle(velocity)
-
-  return { velocity, position, orientation }
+export function flee(entity, target, dt) {
+  return integrate(entity, fleeSteering(entity, target), dt)
 }

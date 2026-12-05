@@ -3,12 +3,15 @@ import * as DecisionMaking from './decision-making.stories'
 
 import decisionTree from './decision-tree?raw'
 import states from './states?raw'
+import utility from './utility?raw'
 
 <Meta of={DecisionMaking} />
 
 # Decision Making
 
 This section covers techniques for implementing decision-making logic in non-player characters (NPCs). These methods allow entities to react to their environment and make choices, leading to more complex and believable behaviors.
+
+Chapter 5, "Decision Making", of [*AI for Games*](https://www.oreilly.com/library/view/ai-for-games/9781351053280/) by Ian Millington (3rd edition, CRC Press, 2019) covers each technique in depth.
 
 ## States
 
@@ -33,3 +36,13 @@ This game also showcases sprites!
 <Canvas of={DecisionMaking.DecisionTree} />
 
 <Source dark code={decisionTree} />
+
+## Utility
+
+Instead of fixed rules, each option gets a score every frame and the best one wins: `chooseByUtility` from `@inglorious/utils/algorithms/utility.js` returns the key with the highest score, ready to be the next `fsm` state. Adding an option means adding one line, and the others don't move. The book's "Goal-Oriented Behavior" grows this into goals and actions; Dave Mark's [introduction to utility theory](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter09_An_Introduction_to_Utility_Theory.pdf) (*Game AI Pro*, chapter 9) shows how to shape the scores.
+
+The character below hunts the cursor while it is close and the character still has energy, keeps away from it when tired, and wanders when neither scores above a constant 0.25. Hunting tires it; wandering and keeping away rest it. The score of what it is already doing is doubled: without that commitment, hunting and keeping away would trade places every frame once their scores meet, and the character would freeze between them.
+
+<Canvas of={DecisionMaking.Utility} />
+
+<Source dark code={utility} />

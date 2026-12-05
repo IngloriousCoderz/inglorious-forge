@@ -188,3 +188,14 @@ export type KinematicMovement = {
 }
 
 export type DynamicMovement = KinematicMovement & { acceleration?: Vector3 }
+
+/**
+ * What a dynamic steering behavior asks for, before anything moves: a linear
+ * acceleration, an angular one (radians a second²), or both. `null` asks for
+ * nothing. Apply it with `integrate`, or combine several first with `blend` and
+ * `prioritize` (`@inglorious/engine/ai/movement/dynamic/steering.js`).
+ */
+export interface SteeringOutput {
+  linear?: Vector3
+  angular?: number
+}

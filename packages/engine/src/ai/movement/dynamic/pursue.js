@@ -6,23 +6,36 @@ import {
   zero,
 } from "@inglorious/utils/vector.js"
 
-import { seek } from "./seek.js"
+import { seekSteering } from "./seek.js"
+import { integrate } from "./steering.js"
 
 export const DEFAULT_MAX_PREDICTION = 10
 
-export function pursue(
+/**
+ * Seeks where the target will be, predicting at most `maxPrediction` seconds
+ * ahead (*AI for Games*, "Pursue and Evade").
+ */
+export function pursueSteering(
   entity,
   target,
-  dt,
   { maxPrediction = DEFAULT_MAX_PREDICTION } = {},
 ) {
+  const position = predict(entity, target, maxPrediction)
+  return position && seekSteering(entity, { ...target, position })
+}
+
+export function pursue(entity, target, dt, options) {
+  return integrate(entity, pursueSteering(entity, target, options), dt)
+}
+
+/** The target's position in the time the entity would take to reach it. */
+export function predict(entity, target, maxPrediction) {
   const velocity = entity.velocity ?? zero()
 
-  const direction = subtract(target.position, entity.position)
-  const distance = magnitude(direction)
+  const distance = magnitude(subtract(target.position, entity.position))
 
   if (!distance) {
-    return entity
+    return null
   }
 
   const speed = magnitude(velocity)
@@ -34,7 +47,5 @@ export function pursue(
     prediction = distance / speed
   }
 
-  const position = sum(target.position, multiply(target.velocity, prediction))
-
-  return seek(entity, { ...target, position }, dt)
+  return sum(target.position, multiply(target.velocity ?? zero(), prediction))
 }

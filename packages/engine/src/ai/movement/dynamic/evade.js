@@ -1,40 +1,22 @@
-import {
-  magnitude,
-  multiply,
-  subtract,
-  sum,
-  zero,
-} from "@inglorious/utils/vector.js"
-
-import { flee } from "./flee.js"
+import { fleeSteering } from "./flee.js"
+import { predict } from "./pursue.js"
+import { integrate } from "./steering.js"
 
 export const DEFAULT_MAX_PREDICTION = 10
 
-export function evade(
+/**
+ * Flees from where the target will be, predicting at most `maxPrediction`
+ * seconds ahead (*AI for Games*, "Pursue and Evade").
+ */
+export function evadeSteering(
   entity,
   target,
-  dt,
   { maxPrediction = DEFAULT_MAX_PREDICTION } = {},
 ) {
-  let velocity = entity.velocity ?? zero()
+  const position = predict(entity, target, maxPrediction)
+  return position && fleeSteering(entity, { ...target, position })
+}
 
-  const direction = subtract(target.position, entity.position)
-  const distance = magnitude(direction)
-
-  if (!distance) {
-    return entity
-  }
-
-  const speed = magnitude(velocity)
-
-  let prediction
-  if (speed <= distance / maxPrediction) {
-    prediction = maxPrediction
-  } else {
-    prediction = distance / speed
-  }
-
-  const position = sum(target.position, multiply(target.velocity, prediction))
-
-  return flee(entity, { ...target, position }, dt)
+export function evade(entity, target, dt, options) {
+  return integrate(entity, evadeSteering(entity, target, options), dt)
 }

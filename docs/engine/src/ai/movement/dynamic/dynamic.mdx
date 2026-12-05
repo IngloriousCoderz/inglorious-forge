@@ -11,6 +11,7 @@ import lookWhereYoureGoing from './look-where-youre-going?raw'
 import face from './face?raw'
 import align from './align?raw'
 import matchVelocity from './match-velocity?raw'
+import flocking from './flocking?raw'
 
 <Meta of={Dynamic} />
 
@@ -18,7 +19,9 @@ import matchVelocity from './match-velocity?raw'
 
 The algorithms described here make an NPC entity move by applying forces, which in turn affect its acceleration and velocity. The movement is much smoother and more realistic than its [kinematic](/docs/ai-movement-kinematic-kinematic--docs) counterpart.
 
-Every algorithm returns a steering object, which contains a linear and an angular acceleration. These can be used to update the entity's velocity and orientation.
+They follow chapter 3, "Movement", of [*AI for Games*](https://www.oreilly.com/library/view/ai-for-games/9781351053280/) by Ian Millington (3rd edition, CRC Press, 2019), where each one is explained in depth: the section names below are the book's.
+
+Every algorithm comes in two forms. `seekSteering(entity, target)` returns a steering object, `{ linear, angular }`: the linear and angular acceleration it asks for, or `null` when it has nothing to ask (as `arrive` once there). `seek(entity, target, dt)` is that steering applied for one frame with `integrate`, returning the entity's new `velocity`, `position` and `orientation` to `merge` into it. Use the short form for one behavior at a time, the steering form to combine several (see *Flocking* below).
 
 Most examples here make use of user [input](/docs/games-input--docs), so check those out if you haven't already.
 
@@ -107,3 +110,19 @@ This algorithm adjusts the entity's velocity to match the target's velocity. It'
 <Canvas of={Dynamic.MatchVelocity} />
 
 <Source dark code={matchVelocity} />
+
+## Flocking
+
+Craig Reynolds' [boids](https://www.red3d.com/cwr/boids/) as the book builds them in "Combining Steering Behaviors": three steerings blended with weights,
+
+- `separationSteering` pushes away from neighbors that are too close, harder the closer they are;
+- `cohesionSteering` seeks the neighbors' center of mass;
+- `alignmentSteering` matches their average velocity (not to be confused with `align`, which turns to an orientation);
+
+plus a little `wanderSteering` so the flock never settles. `blend` adds them up and caps the result at `maxAcceleration`. Walls come first: `prioritize` returns `avoidWallsSteering` when a ray cast ahead would leave the arena, and the blended flocking otherwise ("Priorities"), so steering clear of a wall is never averaged away. `integrate` then applies the winner once.
+
+The game decides who the neighbors are: here every boid within 100 pixels, a spatial index or a pool for bigger crowds. To keep a simulation deterministic, give `wanderSteering` a seeded generator: `wanderSteering(entity, { rng: createRng(seed) })`.
+
+<Canvas of={Dynamic.Flocking} />
+
+<Source dark code={flocking} />

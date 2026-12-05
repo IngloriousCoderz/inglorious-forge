@@ -29,6 +29,7 @@ import { random, createRng } from "@inglorious/utils/math/rng.js";
 import { toRange, toRadians, toDegrees } from "@inglorious/utils/math/trigonometry.js";
 import { decide } from "@inglorious/utils/algorithms/decision-tree.js";
 import { findPath } from "@inglorious/utils/algorithms/path-finding.js";
+import { chooseByUtility } from "@inglorious/utils/algorithms/utility.js"; // chooseByUtility({ wander: 0.25, flee: enemy ? 0.8 : 0 }) → "flee": the best-scored key, a ready fsm state
 import { applyVelocity } from "@inglorious/utils/physics/velocity.js";
 import { applyFriction } from "@inglorious/utils/physics/friction.js";
 import { applyGravity } from "@inglorious/utils/physics/gravity.js";

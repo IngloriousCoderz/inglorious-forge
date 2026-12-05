@@ -4,6 +4,7 @@ import arrive from "./arrive.js"
 import evade from "./evade.js"
 import face from "./face.js"
 import flee from "./flee.js"
+import flocking from "./flocking.js"
 import lookWhereYoureGoing from "./look-where-youre-going.js"
 import matchVelocity from "./match-velocity.js"
 import pursue from "./pursue.js"
@@ -54,4 +55,8 @@ export const Face = {
 
 export const MatchVelocity = {
   args: { config: matchVelocity },
+}
+
+export const Flocking = {
+  args: { config: flocking },
 }

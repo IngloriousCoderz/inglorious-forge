@@ -2,6 +2,7 @@ import type {
   DynamicMovement,
   Kinematic,
   Steering,
+  SteeringOutput,
   SteeringTarget,
 } from "../../../index"
 
@@ -14,3 +15,10 @@ export function evade<TEntity extends Kinematic>(
   dt: number,
   options?: { maxPrediction?: number },
 ): Steering<TEntity, DynamicMovement>
+
+/** The acceleration `evade` applies. */
+export function evadeSteering(
+  entity: Kinematic,
+  target: Pick<SteeringTarget, "position" | "velocity">,
+  options?: { maxPrediction?: number },
+): SteeringOutput | null

@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.12.0
+
+### Minor Changes
+
+- Add `chooseByUtility(scores)` (`algorithms/utility.js`): the option with the highest score (`{ wander: 0.25, flee: enemy ? 0.8 : 0 }` → `"flee"`), first listed on a tie, to pick an entity's next `fsm` state by utility.
+
 ## 5.11.0
 
 ### Minor Changes

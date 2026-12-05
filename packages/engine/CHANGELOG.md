@@ -1,5 +1,11 @@
 # @inglorious/engine
 
+## 24.17.0
+
+### Minor Changes
+
+- Steering behaviors can be combined, completing the port of Ian Millington's _AI for Games_ (3rd ed., chapter 3, "Movement"). Every dynamic behavior in `ai/movement/dynamic/` now also has a `…Steering` function (`seekSteering`, `arriveSteering`, `alignSteering`, `wanderSteering`…) returning the acceleration it asks for, `{ linear, angular }`, or `null` when it asks nothing; the existing functions keep their signature and are that steering applied with `integrate(entity, steering, dt)` (they now also return `acceleration`). New in `dynamic/steering.js`: `integrate`, `blend(entity, [[steering, weight], ...])` (weighted blending, capped at `maxAcceleration`/`maxAngularAcceleration`) and `prioritize(steerings, { epsilon })` (the first steering asking for something). New behaviors, from the SWARM hackathon game: `separationSteering`, `cohesionSteering` and `alignmentSteering` (Reynolds' boids, over neighbors the game picks) and `avoidWallsSteering(entity, size, { lookahead, avoidDistance })`, which looks ahead along the velocity and steers away from the arena's walls. `wanderSteering`/`wander` take a seeded `rng` to stay deterministic; `pursue`/`evade` accept a target without `velocity`.
+
 ## 24.16.0
 
 ### Minor Changes

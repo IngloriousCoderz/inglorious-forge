@@ -1,16 +1,19 @@
 import { angle, magnitude, subtract } from "@inglorious/utils/vector.js"
 
-import { align } from "./align.js"
+import { alignSteering } from "./align.js"
+import { integrate } from "./steering.js"
 
-export function face(entity, target, dt, options) {
+/** Turns to look at the target's position (*AI for Games*, "Face"). */
+export function faceSteering(entity, target, options) {
   const direction = subtract(target.position, entity.position)
-  const distance = magnitude(direction)
 
-  if (!distance) {
-    return entity
+  if (!magnitude(direction)) {
+    return null
   }
 
-  const orientation = angle(direction)
+  return alignSteering(entity, { orientation: angle(direction) }, options)
+}
 
-  return align(entity, { ...target, orientation }, dt, options)
+export function face(entity, target, dt, options) {
+  return integrate(entity, faceSteering(entity, target, options), dt)
 }
