@@ -39,12 +39,12 @@
     "@storybook/addon-docs": "^11.0.2",
     "@storybook/addon-vitest": "^11.0.2",
     "@storybook/react-vite": "^11.0.2",
-    "@vitejs/plugin-react": "^6.2.1",
+    "@vitejs/plugin-react": "^6.3.1",
     "remark-gfm": "^4.0.1",
     "sass": "^1.108.1",
     "storybook": "^11.0.2",
     "vite": "^8.4.1",
     "eslint-plugin-storybook": "11.0.2",
-    "typescript": "^6"
+    "typescript": "^7"
   }
 }
