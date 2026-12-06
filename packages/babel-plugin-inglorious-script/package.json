@@ -38,10 +38,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@babel/helper-module-imports": "^8.0.0"
+    "@babel/helper-module-imports": "^8.1.5"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.3",
+    "@babel/core": "^8.1.5",
     "@inglorious/eslint-config": "workspace:*",
     "@inglorious/utils": "workspace:*",
     "vitest": "^5.1.2"
