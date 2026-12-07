@@ -17,6 +17,20 @@ describe("extractPageMetadata", () => {
     expect(consoleSpy).toHaveBeenCalled()
   })
 
+  it("should end the sitemap location in a slash with trailingSlash", () => {
+    const store = { _api: {} }
+    const page = { path: "/about", module: {} }
+    const sitemap = { hostname: "https://example.com" }
+
+    expect(extractPageMetadata(store, page, {}, { sitemap }).loc).toBe(
+      "https://example.com/about",
+    )
+    expect(
+      extractPageMetadata(store, page, {}, { sitemap, trailingSlash: true })
+        .loc,
+    ).toBe("https://example.com/about/")
+  })
+
   it("should fall back on the sitemap's defaults", () => {
     const store = { _api: {} }
     const options = {

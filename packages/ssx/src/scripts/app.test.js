@@ -92,7 +92,7 @@ describe("generateApp", () => {
     )
     expect(app).toContain(`const isDev = false`)
     expect(app).toContain(
-      `import { getLocaleFromPath, syncPageHead, waitForLocale } from "@inglorious/ssx/client"`,
+      `import { getLocaleFromPath, saveLocale, syncPageHead, waitForLocale } from "@inglorious/ssx/client"`,
     )
     expect(app).toContain(
       `await waitForLocale(store, getLocaleFromPath(path, i18n))`,
@@ -103,6 +103,9 @@ describe("generateApp", () => {
       `const locale = getLocaleFromPath(payload.path, i18n)`,
     )
     expect(app).toContain(`if (entity) entity.locale = locale`)
+    expect(app).toContain(
+      `if (i18n.localeDetection && locale !== currentLocale) saveLocale(locale)`,
+    )
     expect(app).toContain(`api.notify("#i18n:localeChange", locale)`)
     expect(app).not.toContain(`type: "I18n"`)
     expect(app).toContain(

@@ -37,6 +37,7 @@ export async function staticPaths() {
 - Pages are static: `load` runs at build time. Dynamic routes need `staticPaths()`.
 - `metadata` is plain text: SSX escapes titles and meta contents, so don't escape them yourself; `head` is raw HTML.
 - CSS a page imports (CSS modules, a component's `style.css`, a package's stylesheet) is linked in its HTML, built or served by `ssx dev`/`ssx ssr`; `site.config.js` `styles` are for files in `public/`.
+- `i18n: { defaultLocale, locales, localeDetection: true }`: pages move to the visitor's locale (their saved choice, else the browser's; without a choice only default-locale pages move). Navigating to another locale saves the choice; `saveLocale(locale)` from `@inglorious/ssx/client` saves one made in place. Localized pages get `hreflang` alternate links (with `x-default`), full URLs from `sitemap.hostname`; `alternates: false` turns them off. `trailingSlash: true` ends the URLs SSX writes (sitemap, RSS links, alternates, locale detection) in a slash, as folder-serving hosts answer them.
 - `export const ssr = true` renders on every request (own store per request, no `staticPaths`); `page` has `params`, `locale`, `request` (Fetch `Request`).
 - Entities go in `src/store/entities.js` as in Inglorious Web. Navigate with `api.notify("#router:navigate", "/posts")` or `{ to, replace: true }`.
 

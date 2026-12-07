@@ -135,6 +135,76 @@ describe("renderPage", () => {
     expect(html).toContain(`<html lang="it" dir="ltr">`)
   })
 
+  it("should move the page to the visitor's locale with localeDetection", async () => {
+    const module = await import(pathToFileURL(path.join(PAGES_DIR, "about.js")))
+    const page = {
+      path: "/it/about",
+      moduleName: "about",
+      module,
+      locale: "it",
+    }
+    const entity = { type: "About", name: "Noi", locale: "it" }
+    const i18n = { defaultLocale: "en", locales: ["en", "it"] }
+
+    const store = createStore({
+      types: { About: module.About },
+      entities: { about: entity },
+      updateMode: "manual",
+    })
+    store.update()
+
+    const render = (config) =>
+      renderPage(store, page, entity, {
+        ...DEFAULT_OPTIONS,
+        wrap: true,
+        head: `<link rel="canonical" href="/it/about">`,
+        i18n: config,
+      })
+
+    const detected = await render({ ...i18n, localeDetection: true })
+    expect(detected).toContain(`<script>(function detectLocale(data)`)
+    expect(detected).toContain(`"paths":{"en":"/about","it":"/it/about"}`)
+    expect(detected.indexOf("detectLocale")).toBeLessThan(
+      detected.indexOf(`rel="canonical"`),
+    )
+
+    const plain = await render(i18n)
+    expect(plain).not.toContain("detectLocale")
+    expect(plain).toContain(`rel="canonical"`)
+  })
+
+  it("should link the page's versions in the other locales", async () => {
+    const module = await import(pathToFileURL(path.join(PAGES_DIR, "about.js")))
+    const page = {
+      path: "/it/about",
+      moduleName: "about",
+      module,
+      locale: "it",
+    }
+    const entity = { type: "About", name: "Noi", locale: "it" }
+
+    const store = createStore({
+      types: { About: module.About },
+      entities: { about: entity },
+      updateMode: "manual",
+    })
+    store.update()
+
+    const html = await renderPage(store, page, entity, {
+      ...DEFAULT_OPTIONS,
+      wrap: true,
+      i18n: { defaultLocale: "en", locales: ["en", "it"] },
+      sitemap: { hostname: "https://example.com" },
+    })
+
+    expect(html).toContain(
+      `<link rel="alternate" hreflang="en" href="https://example.com/about">`,
+    )
+    expect(html).toContain(
+      `<link rel="alternate" hreflang="x-default" href="https://example.com/about">`,
+    )
+  })
+
   it("should prefer the language set in the page metadata", async () => {
     const About = { render: () => "" }
     const module = { About, metadata: { lang: "pt" } }

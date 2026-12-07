@@ -32,11 +32,13 @@ export default {
   outDir: "dist",
   publicDir: "public",
   favicon: "/favicon.ico",
+  trailingSlash: true, // URLs SSX writes end in a slash: /about/
 
   // i18n routing
   i18n: {
     defaultLocale: "en",
     locales: ["en", "it", "pt"],
+    localeDetection: true, // move pages to the visitor's locale
   },
 
   // Vite config passthrough
@@ -54,6 +56,10 @@ export default {
   },
 }
 ```
+
+## Trailing slashes
+
+SSX writes each page to its own folder (`/about/index.html`), which many static hosts serve at `/about/` and redirect `/about` to. With `trailingSlash: true`, the URLs SSX writes end in a slash, so they point to the page rather than to a redirect: the sitemap, the RSS links, the `hreflang` alternates and the locale detection. RSS guids stay as they were, so that turning it on doesn't make feed readers show every item again. Links you write in your pages are up to you.
 
 ## Environment Variables
 

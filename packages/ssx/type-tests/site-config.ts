@@ -2,7 +2,13 @@ import type { SiteConfig } from "../types/index"
 
 export const config: SiteConfig = {
   title: "My Site",
-  i18n: { defaultLocale: "en", locales: ["en", "it"] },
+  trailingSlash: true,
+  i18n: {
+    defaultLocale: "en",
+    locales: ["en", "it"],
+    localeDetection: true,
+    alternates: false,
+  },
   layout: (body, { lang, title }) =>
     `<html lang="${lang}"><title>${title}</title>${body}</html>`,
   sitemap: {

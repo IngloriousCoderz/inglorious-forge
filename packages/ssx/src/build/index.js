@@ -154,7 +154,11 @@ export async function build(options = {}) {
 
   if (rss?.link) {
     console.log("\n📡 Generating RSS feed...\n")
-    await generateRSS(allGeneratedPages, { outDir, ...rss })
+    await generateRSS(allGeneratedPages, {
+      outDir,
+      trailingSlash: mergedOptions.trailingSlash,
+      ...rss,
+    })
   }
 
   console.log("\n📦 Bundling with Vite...\n")

@@ -10,6 +10,44 @@ export function getLocaleFromPath(
   return defaultLocale
 }
 
+/**
+ * The path of a page in a locale: the default locale's path as it is, the others with
+ * the locale as their first segment (`/about` is `/it/about`, `/` is `/it`).
+ *
+ * @param {string} path - The page's path in the default locale.
+ * @param {string} locale - The locale to localize it to.
+ * @param {{ defaultLocale?: string }} config - The site's i18n configuration.
+ * @returns {string} The localized path.
+ */
+export function localizePath(path, locale, { defaultLocale } = {}) {
+  if (locale === defaultLocale) return path
+  if (path === "/") return `/${locale}`
+  return `/${locale}${path}`
+}
+
+/**
+ * The paths of a page in every locale, from its path in one of them.
+ *
+ * @param {{ path: string, locale?: string }} page - A page, as the router lists it.
+ * @param {{ defaultLocale?: string, locales?: string[] }} config - The site's i18n configuration.
+ * @returns {Record<string, string>} The page's path by locale; empty for a page without a locale.
+ */
+export function getLocalizedPaths({ path, locale }, config = {}) {
+  const { defaultLocale, locales = [] } = config
+  if (!locale || !locales.includes(locale)) return {}
+
+  const prefix = `/${locale}`
+  let basePath = path
+  if (locale !== defaultLocale) {
+    if (path === prefix) basePath = "/"
+    else if (path.startsWith(`${prefix}/`)) basePath = path.slice(prefix.length)
+  }
+
+  return Object.fromEntries(
+    locales.map((code) => [code, localizePath(basePath, code, config)]),
+  )
+}
+
 const RTL_SCRIPTS = new Set([
   "Adlm",
   "Arab",

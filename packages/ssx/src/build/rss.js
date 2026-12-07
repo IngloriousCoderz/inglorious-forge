@@ -1,6 +1,8 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 
+import { formatPagePath } from "../utils/paths.js"
+
 /**
  * Generates an RSS feed for the site.
  *
@@ -15,6 +17,7 @@ import path from "node:path"
  * @param {string} [options.copyright] - Copyright notice.
  * @param {number} [options.maxItems=50] - Maximum items to include.
  * @param {Function} [options.filter] - Function to filter pages.
+ * @param {boolean} [options.trailingSlash=false] - Whether page links end in a slash.
  * @returns {Promise<void>}
  */
 export async function generateRSS(pages = [], options = {}) {
@@ -28,6 +31,7 @@ export async function generateRSS(pages = [], options = {}) {
     copyright = "",
     maxItems = 50,
     filter = () => true,
+    trailingSlash = false,
   } = options
 
   if (!link) {
@@ -41,7 +45,7 @@ export async function generateRSS(pages = [], options = {}) {
     .sort(byNewest)
     .slice(0, maxItems)
 
-  const rssItems = items.map(createRenderItem(link))
+  const rssItems = items.map(createRenderItem(link, { trailingSlash }))
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
@@ -68,20 +72,24 @@ ${rssItems.join("\n")}
  * Creates a function to render a single RSS item.
  *
  * @param {string} link - The base URL of the site.
+ * @param {{ trailingSlash?: boolean }} [options] - Whether page links end in a slash.
  * @returns {Function} A function that takes metadata and returns an XML string.
  */
-function createRenderItem(link) {
+function createRenderItem(link, options) {
   return (metadata) => {
     const pubDate =
       metadata.pubDate || metadata.date
         ? new Date(metadata.pubDate || metadata.date).toUTCString()
         : new Date().toUTCString()
 
+    // The guid stays as it was, so that turning `trailingSlash` on doesn't make
+    // readers show every item again.
     const guid = metadata.guid || `${link}${metadata.path}`
+    const url = link + formatPagePath(metadata.path, options)
 
     return `    <item>
       <title>${escapeXml(metadata.title)}</title>
-      <link>${escapeXml(link + metadata.path)}</link>
+      <link>${escapeXml(url)}</link>
       <guid>${escapeXml(guid)}</guid>
       <pubDate>${pubDate}</pubDate>
       ${metadata.description ? `<description>${escapeXml(metadata.description)}</description>` : ""}

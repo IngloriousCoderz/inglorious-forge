@@ -1,5 +1,11 @@
 # @inglorious/renderer-2d
 
+## 22.8.1
+
+### Patch Changes
+
+- The rendering system reads the entities with `api.getEntities()`, so a store that copies on dispatch no longer copies every entity, however large, on every frame
+
 ## 22.8.0
 
 ### Minor Changes

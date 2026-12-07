@@ -96,10 +96,30 @@ export interface SiteConfig {
   /** Whether a build renders only the pages that changed. Defaults to `true`. */
   incremental?: boolean
 
+  /**
+   * Whether the URLs SSX writes end pages' paths in a slash (`/about/`), as hosts that
+   * serve each page from its folder answer them without a redirect: the sitemap, the
+   * RSS links, the `hreflang` alternates and the locale detection. Defaults to `false`.
+   */
+  trailingSlash?: boolean
+
   /** Locales to generate each page in; the default one keeps unprefixed paths. */
   i18n?: {
     defaultLocale: string
     locales: string[]
+    /**
+     * Whether pages move to the visitor's locale before they show: the one they chose,
+     * else the first of the browser's languages the site has. Without a choice, only
+     * pages in the default locale move. Moving to a page in another locale is a choice;
+     * `saveLocale` from `@inglorious/ssx/client` records one made in place. Defaults to `false`.
+     */
+    localeDetection?: boolean
+    /**
+     * Whether each page links its versions in the other locales for search engines, with
+     * `<link rel="alternate" hreflang>` and `x-default` for the default locale. The URLs
+     * start with `sitemap.hostname`. Defaults to `true`.
+     */
+    alternates?: boolean
   }
 
   /** Passed to Vite. */

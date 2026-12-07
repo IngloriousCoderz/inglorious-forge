@@ -57,6 +57,19 @@ describe("generateRSS", () => {
     expect(content).toContain("<pubDate>Mon, 01 Jan 2024")
   })
 
+  it("should end page links in a slash with trailingSlash, keeping the guid", async () => {
+    const pages = [{ metadata: { title: "Post 1", path: "/post-1" } }]
+
+    await generateRSS(pages, {
+      link: "https://example.com",
+      trailingSlash: true,
+    })
+
+    const [, content] = fs.writeFile.mock.calls[0]
+    expect(content).toContain("<link>https://example.com/post-1/</link>")
+    expect(content).toContain("<guid>https://example.com/post-1</guid>")
+  })
+
   it("should warn and skip if link is missing", async () => {
     await generateRSS([], {})
     expect(consoleSpy).toHaveBeenCalledWith(

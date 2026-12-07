@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url"
 
 import { glob } from "glob"
 
+import { localizePath } from "../utils/i18n.js"
 import { getModuleName } from "../utils/module.js"
 
 const NEXT_MATCH = 1
@@ -299,17 +300,9 @@ function addPages(pages, options = {}, pageData) {
   }
 
   for (const locale of i18n.locales) {
-    const isDefault = locale === i18n.defaultLocale
-    const prefix = isDefault ? "" : `/${locale}`
-
-    let localizedPath = prefix + pageData.path
-    if (pageData.path === "/" && !isDefault) {
-      localizedPath = prefix
-    }
-
     pages.push({
       ...pageData,
-      path: localizedPath,
+      path: localizePath(pageData.path, locale, i18n),
       locale,
     })
   }

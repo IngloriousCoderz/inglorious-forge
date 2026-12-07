@@ -128,9 +128,17 @@ function drawing({ entities = {}, game = aGame() } = {}) {
   const { calls, ctx } = createContext()
   const system = renderingSystem({ getContext: () => ctx })
 
-  system.update({ game, ...entities }, 0, {
+  const all = { game, ...entities }
+  // what the store hands a system copies each entity read through it
+  const copying = new Proxy(all, {
+    get() {
+      throw new Error("read through the system's argument")
+    },
+  })
+  system.update(copying, 0, {
     getType: () => ({ render: aRenderer() }),
-    getEntity: () => game,
+    getEntity: (id) => all[id],
+    getEntities: () => all,
   })
 
   return { calls }

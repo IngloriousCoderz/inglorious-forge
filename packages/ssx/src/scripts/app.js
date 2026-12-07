@@ -54,7 +54,7 @@ import { createStore } from "@inglorious/store"
 import { createDevtools } from "@inglorious/store/client/devtools.js"
 import { mount } from "@inglorious/web"
 import { Router, getRoute, setRoutes } from "@inglorious/web/router"
-import { getLocaleFromPath, syncPageHead, waitForLocale } from "@inglorious/ssx/client"
+import { getLocaleFromPath, saveLocale, syncPageHead, waitForLocale } from "@inglorious/ssx/client"
 
 ${typesImport}
 ${entitiesImport}
@@ -122,10 +122,17 @@ if (isDev) {
 
 const systems = []
 if (i18n.defaultLocale && i18n.locales?.length) {
+  let currentLocale = getLocaleFromPath(path, i18n)
+
   systems.push({
     routeChange(state, payload, api) {
       if (!payload?.path) return
       const locale = getLocaleFromPath(payload.path, i18n)
+
+      // Moving to a page in another locale is choosing it: with locale detection,
+      // every page opened from now on moves to it.
+      if (i18n.localeDetection && locale !== currentLocale) saveLocale(locale)
+      currentLocale = locale
 
       const entity = state[payload.route]
       if (entity) entity.locale = locale

@@ -1,4 +1,5 @@
 import { createGetPageOption } from "../utils/page-options.js"
+import { formatPagePath } from "../utils/paths.js"
 
 const DEFAULT_OPTIONS = {
   title: "",
@@ -22,7 +23,7 @@ export function extractPageMetadata(store, page, entity, options = {}) {
   const changefreq = getPageOption("changefreq", sitemapDefaults)
   const priority = getPageOption("priority", sitemapDefaults)
 
-  const loc = `${hostname}${path}`
+  const loc = `${hostname}${formatPagePath(path, options)}`
 
   let lastmod
   try {

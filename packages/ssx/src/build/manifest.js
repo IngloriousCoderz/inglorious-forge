@@ -9,6 +9,9 @@ const RUNTIME_FILES = [
   "./pages.js",
   "./vite-config.js",
   "../utils/i18n.js",
+  "../utils/locale-alternates.js",
+  "../utils/locale-detection.js",
+  "../utils/paths.js",
   "../router/index.js",
   "../render/index.js",
 ]

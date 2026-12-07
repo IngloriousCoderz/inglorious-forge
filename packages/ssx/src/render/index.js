@@ -1,6 +1,8 @@
 import { toCamelCase } from "@inglorious/utils/data-structures/string.js"
 
 import { getTextDirection, selectLocale } from "../utils/i18n.js"
+import { getLocaleAlternateLinks } from "../utils/locale-alternates.js"
+import { getLocaleDetectionScript } from "../utils/locale-detection.js"
 import { createGetPageOption } from "../utils/page-options.js"
 import { toHTML } from "./html.js"
 
@@ -47,7 +49,14 @@ export async function renderPage(store, page, entity, options = {}) {
     ...(options.styles || []),
     ...getPageOption("styles", DEFAULT_OPTIONS),
   ]
-  const head = getPageOption("head", DEFAULT_OPTIONS) || options.head
+  // The locale detection goes first, so that a page about to move loads nothing more.
+  const head = [
+    getLocaleDetectionScript(page, options),
+    getLocaleAlternateLinks(page, options),
+    getPageOption("head", DEFAULT_OPTIONS) || options.head,
+  ]
+    .filter(Boolean)
+    .join("\n")
   const scripts = [
     ...(options.scripts || []),
     ...getPageOption("scripts", DEFAULT_OPTIONS),

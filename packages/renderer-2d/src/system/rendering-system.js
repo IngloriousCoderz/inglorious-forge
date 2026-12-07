@@ -11,11 +11,19 @@ const HALF = 2
 
 const augmentRender = pipe(absolutePosition, infiniteLoop)
 
+/**
+ * Draws every entity with a position, the further first, through the active
+ * camera if there is one. It reads the entities with `api.getEntities()` rather
+ * than through its first argument: a store that copies on dispatch copies each
+ * entity a system reads that way, and drawing changes nothing, so every frame
+ * would copy the whole world.
+ */
 export function renderingSystem(canvas) {
   const ctx = canvas.getContext("2d")
 
   return {
-    update(entities, dt, api) {
+    update(_, dt, api) {
+      const entities = api.getEntities()
       const { game, ...worldEntities } = entities
 
       const [gameWidth, gameHeight] = game.size

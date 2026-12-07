@@ -1,5 +1,13 @@
 # @inglorious/ssx
 
+## 2.8.0
+
+### Minor Changes
+
+- Link each localized page's versions in the other locales with `<link rel="alternate" hreflang>`, and `x-default` for the default locale, with full URLs from `sitemap.hostname`. Turn them off with `i18n.alternates: false`
+- Add `i18n.localeDetection`: pages move to the visitor's locale before they show, the one they chose or else the browser's. Without a choice, only pages in the default locale move, so links to a locale and crawlers keep reaching every locale. Navigating to another locale saves the choice, and `saveLocale` from `@inglorious/ssx/client` saves one made in place
+- Add `trailingSlash`: the URLs SSX writes (sitemap, RSS links, `hreflang` alternates, locale detection) end pages' paths in a slash, as hosts that serve each page from its folder answer them without a redirect. RSS guids stay as they were
+
 ## 2.7.0
 
 ### Minor Changes
