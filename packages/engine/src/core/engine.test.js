@@ -178,6 +178,46 @@ test("it should let the game choose structural sharing", () => {
   expect(before.x[0]).toBe(1)
 })
 
+test("it should draw the world as the frame's events left it", () => {
+  const drawn = []
+  const engine = new Engine({
+    ...config(),
+    types: { Ball: { update: (ball) => void (ball.x += 1) } },
+    entities: { ...config().entities, ball: { type: "Ball", x: 0 } },
+    renderers: [(entities) => drawn.push(entities.ball.x)],
+  })
+
+  engine.update(1 / 60)
+  engine.update(1 / 60)
+
+  expect(drawn).toStrictEqual([1, 2])
+})
+
+test("it should draw without copying what nothing changed", () => {
+  const drawn = []
+  const engine = new Engine({
+    ...config(),
+    entities: { ...config().entities, wall: { type: "Wall" } },
+    types: { Wall: {} },
+    renderers: [(entities) => drawn.push(entities.wall)],
+  })
+
+  engine.update(1 / 60)
+  engine.update(1 / 60)
+
+  expect(drawn[0]).toBe(drawn[1])
+})
+
+test("it should not draw the frame a game quits in", () => {
+  const render = vi.fn()
+  const engine = new Engine({ ...config(), renderers: [render] })
+
+  engine._store.notify("quit")
+  engine.update(1 / 60)
+
+  expect(render).not.toHaveBeenCalled()
+})
+
 test("it should stop when a game asks to quit", () => {
   const engine = new Engine(config())
 

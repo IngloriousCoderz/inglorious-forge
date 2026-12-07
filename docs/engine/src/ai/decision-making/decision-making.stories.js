@@ -1,11 +1,11 @@
-import RendererChooser from "../../renderer-chooser.jsx"
+import Game from "../../game.jsx"
 import decisionTree from "./decision-tree.js"
 import states from "./states.js"
 import utility from "./utility.js"
 
 export default {
   title: "Engine/AI/Decision Making",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const States = {

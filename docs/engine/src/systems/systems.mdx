@@ -47,3 +47,13 @@ Both approaches are valid and have their use cases.
 -   Use **behaviors** for logic that is inherent to an entity type and doesn't require knowledge of other entities.
 -   Use **systems** for logic that coordinates multiple entities or implements global game rules.
 
+## Drawing Is Not a System
+
+Drawing reads the world and changes nothing, so it is not a system. The engine hands the state to its `renderers` once every event of the frame is handled: `createRenderer(canvas)` from `@inglorious/renderer-2d` adds the one that calls each type's `render`. A renderer of your own is a function of the entities and the api:
+
+```javascript
+export default {
+  renderers: [(entities, api) => drawMinimap(entities)],
+}
+```
+

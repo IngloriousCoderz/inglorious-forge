@@ -1,9 +1,9 @@
-import RendererChooser from "../renderer-chooser.jsx"
+import Game from "../game.jsx"
 import camera from "./camera.js"
 
 export default {
   title: "Engine/Camera",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const Default = {

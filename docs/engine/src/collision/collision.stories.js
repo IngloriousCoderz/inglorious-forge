@@ -1,11 +1,11 @@
-import RendererChooser from "../renderer-chooser.jsx"
+import Game from "../game.jsx"
 import circles from "./circles.js"
 import platform from "./platform.js"
 import tilemap from "./tilemap.js"
 
 export default {
   title: "Engine/Collision Detection",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const Circles = {

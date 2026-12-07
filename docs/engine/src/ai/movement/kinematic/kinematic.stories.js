@@ -1,4 +1,4 @@
-import RendererChooser from "../../../renderer-chooser.jsx"
+import Game from "../../../game.jsx"
 import align from "./align.js"
 import arrive from "./arrive.js"
 import face from "./face.js"
@@ -9,7 +9,7 @@ import wanderAsSeek from "./wander-as-seek.js"
 
 export default {
   title: "Engine/AI/Movement/Kinematic",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const Seek = {

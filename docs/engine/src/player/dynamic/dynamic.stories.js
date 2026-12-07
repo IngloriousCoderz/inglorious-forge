@@ -1,4 +1,4 @@
-import RendererChooser from "../../renderer-chooser.jsx"
+import Game from "../../game.jsx"
 import doubleJump from "./double-jump.js"
 import jump from "./jump.js"
 import modernControls from "./modern-controls.js"
@@ -7,7 +7,7 @@ import tankControls from "./tank-controls.js"
 
 export default {
   title: "Engine/Player/Dynamic",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const ModernControls = {

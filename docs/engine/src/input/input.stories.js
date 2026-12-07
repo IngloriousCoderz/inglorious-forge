@@ -1,11 +1,11 @@
-import RendererChooser from "../renderer-chooser.jsx"
+import Game from "../game.jsx"
 import controls from "./controls.js"
 import mouse from "./mouse.js"
 import touch from "./touch.js"
 
 export default {
   title: "Engine/Input",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const Mouse = {

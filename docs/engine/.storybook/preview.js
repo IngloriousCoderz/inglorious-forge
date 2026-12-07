@@ -27,10 +27,6 @@ const preview = {
       order: ["Docs", "Core Concepts"],
     },
   },
-
-  argTypes: { renderer: { control: "radio", options: ["canvas", "react"] } },
-
-  args: { renderer: "canvas" },
 }
 
 preview.parameters.initialStory = "docs-quick-start--docs"

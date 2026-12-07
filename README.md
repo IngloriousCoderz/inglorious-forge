@@ -42,7 +42,7 @@ There are no signals, no component state and no compiler to learn. Types are pla
 
 **Games**
 
-- [`@inglorious/engine`](https://inglorious.dev/engine/): a 2D game engine on the same entity model, with [`renderer-2d`](packages/renderer-2d) for the Canvas and [`renderer-react-dom`](packages/renderer-react-dom) for React.
+- [`@inglorious/engine`](https://inglorious.dev/engine/): a 2D game engine on the same entity model, drawn on a Canvas by [`renderer-2d`](packages/renderer-2d).
 - [`@inglorious/server`](packages/server): real-time state synchronization over WebSockets, for multiplayer games and collaborative apps.
 - [IngloriousScript](packages/babel-plugin-inglorious-script): a JavaScript superset with vector operators, for game logic.
 

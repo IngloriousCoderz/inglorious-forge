@@ -1,5 +1,11 @@
 # @inglorious/store
 
+## 12.11.1
+
+### Patch Changes
+
+- Draw the world outside the store. The engine takes `renderers`, functions of the entities and the api that it calls once a frame's events are all handled, so nothing is copied for drawing and every frame shows the state its events left. renderer-2d's `createRenderer` hands the engine a renderer instead of a system, and `renderingSystem` is now `worldRenderer`.
+
 ## 12.11.0
 
 ### Minor Changes

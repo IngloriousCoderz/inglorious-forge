@@ -95,6 +95,13 @@ const config = {
 
 export const sharing: GameConfig = { updateStrategy: "structural-sharing" }
 
+export const drawn: GameConfig = {
+  renderers: [(entities, api) => api.getEntity(Object.keys(entities)[0])],
+}
+
+// @ts-expect-error: a renderer is a function
+export const wrongRenderer: GameConfig = { renderers: [{ update() {} }] }
+
 // @ts-expect-error: a loop is "animationFrame" or "fixed"
 export const wrongLoop: GameConfig = { loop: { type: "slow" } }
 

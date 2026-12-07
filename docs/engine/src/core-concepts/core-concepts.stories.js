@@ -1,4 +1,4 @@
-import RendererChooser from "../renderer-chooser.jsx"
+import Game from "../game.jsx"
 import bounds from "./bounds.js"
 import codeReuse from "./code-reuse.js"
 import entities from "./entities.js"
@@ -7,7 +7,7 @@ import framerate from "./framerate.js"
 
 export default {
   title: "Engine/Core Concepts",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const Bounds = {

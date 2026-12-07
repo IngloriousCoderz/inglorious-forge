@@ -1,10 +1,10 @@
-import RendererChooser from "../renderer-chooser.jsx"
+import Game from "../game.jsx"
 import bouncingWithBehaviors from "./bouncing-with-behaviors.js"
 import bouncingWithSystems from "./bouncing-with-systems.js"
 
 export default {
   title: "Engine/Systems",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const BouncingWithBehaviors = {

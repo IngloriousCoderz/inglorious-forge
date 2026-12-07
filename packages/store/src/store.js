@@ -674,9 +674,7 @@ function writeThrough(entities) {
  * that could write to it: one of its handlers, a `patch`, or a system. The map
  * is copied once, which costs a reference per entity, and the entities nothing
  * touches are never copied. The copy an earlier event made is what a later
- * event reads, and is copied again if that event writes to it. A system that
- * only reads should go through `api.getEntities()`, since each entity it reads
- * through its first argument is copied.
+ * event reads, and is copied again if that event writes to it.
  *
  * @param {Entities} state - The state to leave as it is.
  * @returns {Draft} The draft.

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest"
 
 import { callsTo, createContext } from "../test/canvas.js"
-import { renderingSystem } from "./rendering-system.js"
+import { worldRenderer } from "./world-renderer.js"
 
 const A_VIEWPORT = [800, 600]
 const NO_LAYER = 0
@@ -123,22 +123,15 @@ function rendered(calls) {
   return callsTo(calls, "fillText").map(([, name]) => name)
 }
 
-/** What one update of the world asks a canvas to do. */
+/** What drawing the world once asks a canvas to do. */
 function drawing({ entities = {}, game = aGame() } = {}) {
   const { calls, ctx } = createContext()
-  const system = renderingSystem({ getContext: () => ctx })
+  const render = worldRenderer({ getContext: () => ctx })
 
   const all = { game, ...entities }
-  // what the store hands a system copies each entity read through it
-  const copying = new Proxy(all, {
-    get() {
-      throw new Error("read through the system's argument")
-    },
-  })
-  system.update(copying, 0, {
+  render(all, {
     getType: () => ({ render: aRenderer() }),
     getEntity: (id) => all[id],
-    getEntities: () => all,
   })
 
   return { calls }

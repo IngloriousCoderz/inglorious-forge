@@ -1,4 +1,4 @@
-import RendererChooser from "../renderer-chooser.jsx"
+import Game from "../game.jsx"
 import image from "./image.js"
 import lazyLoading from "./lazy-loading.js"
 import sprite from "./sprite.js"
@@ -6,7 +6,7 @@ import tilemap from "./tilemap.js"
 
 export default {
   title: "Engine/Image",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const Image = {

@@ -134,6 +134,8 @@ export interface GameConfig {
   types?: Record<string, GameTypeDefinition>
   entities?: Record<string, BaseEntity | EntityConfig>
   systems?: (System | GameSystem)[]
+  /** Draw the world once a frame's events are handled, from the state they left. */
+  renderers?: GameRenderer[]
 }
 
 /** Any type, whatever entity it is for: what a decorator is handed. */
@@ -156,6 +158,9 @@ export type Decorator<THandlers> = (type: AnyGameType) => THandlers
 export type GameSystem = {
   [event: string]: (entities: EntitiesState, payload: any, api: GameApi) => void
 }
+
+/** Draws the world from the state a frame left. It reads and never writes. */
+export type GameRenderer = (entities: EntitiesState, api: GameApi) => void
 
 /** What the steering behaviors read from the entity they move. */
 export interface Kinematic {

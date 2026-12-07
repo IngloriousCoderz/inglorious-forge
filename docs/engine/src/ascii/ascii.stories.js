@@ -1,9 +1,9 @@
-import RendererChooser from "../renderer-chooser.jsx"
+import Game from "../game.jsx"
 import reactor from "./reactor.js"
 
 export default {
   title: "Engine/ASCII",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const Reactor = {

@@ -20,7 +20,7 @@ import { Loop } from "./loops/index.js"
 import { assertTypesAreDeclared } from "./types.js"
 
 /**
- * @type {{loop: {type: LoopType, fps: number}, updateStrategy: UpdateStrategy, systems: Array, types: Object, entities: Object}}
+ * @type {{loop: {type: LoopType, fps: number}, updateStrategy: UpdateStrategy, systems: Array, renderers: Renderer[], types: Object, entities: Object}}
  *   `loop.type` is a {@link LoopType} and defaults to "animationFrame"; `loop.fps` is
  *   what the loops that have a rate measure themselves against, and is ignored by the
  *   ones that do not.
@@ -36,6 +36,9 @@ import { assertTypesAreDeclared } from "./types.js"
  *   proxy passes through and the game changes in place) is as fast but leaves past
  *   states sharing the live world, so time travel and replays lie. A game can still
  *   choose "structural-sharing".
+ *
+ *   `renderers` draw the state each frame's events left, outside the store, so nothing
+ *   is copied for them.
  */
 const DEFAULT_GAME_CONFIG = {
   loop: { type: "animationFrame", fps: 60 },
@@ -43,6 +46,8 @@ const DEFAULT_GAME_CONFIG = {
   updateStrategy: "copy-on-dispatch",
 
   systems: [],
+
+  renderers: [],
 
   types: {
     Game: [game()],
@@ -95,6 +100,7 @@ export class Engine {
       updateMode: "manual",
       devMode: Boolean(devMode),
     })
+    this._api = createApi(this._store)
     this._loop = new Loop[this._config.loop.type]()
 
     this._devtools = createDevtools({
@@ -107,12 +113,11 @@ export class Engine {
   }
 
   async init() {
-    const api = createApi(this._store)
     return Promise.all(
       Object.values(this._config.entities).map((entity) => {
         const originalType = this._config.types[entity.type]
         const type = augmentType(originalType)
-        return type.init?.(entity, null, api)
+        return type.init?.(entity, null, this._api)
       }),
     )
   }
@@ -238,6 +243,8 @@ export class Engine {
       }
       this._devtools.send(action, entities)
     }
+
+    this._config.renderers.forEach((render) => render(entities, this._api))
   }
 }
 
@@ -262,6 +269,7 @@ function isBehavior(value) {
  * @typedef {Object.<string, Entity>} Entities - A collection of entities indexed by id.
  * @typedef {import("./loops/index.js").LoopType} LoopType - Which loop drives the game.
  * @typedef {import("@inglorious/store/store.js").UpdateStrategy} UpdateStrategy - How the store copies what an event changes.
+ * @typedef {(entities: Entities, api: Object) => void} Renderer - Draws the world from the state a frame left.
  */
 
 function withoutHostKey(config) {

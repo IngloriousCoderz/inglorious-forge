@@ -1,4 +1,4 @@
-import RendererChooser from "../renderer-chooser.jsx"
+import Game from "../game.jsx"
 import addAndRemove from "./add-and-remove.js"
 import addEntity from "./add-entity.js"
 import cutscene from "./cutscene.ijs"
@@ -9,7 +9,7 @@ import removeEntity from "./remove-entity.js"
 
 export default {
   title: "Engine/Recipes",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const RandomEntities = {

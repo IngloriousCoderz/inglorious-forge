@@ -1,10 +1,10 @@
-import RendererChooser from "../renderer-chooser.jsx"
+import Game from "../game.jsx"
 import firstGame from "./first-game.js"
 import helloWorld from "./hello-world.js"
 
 export default {
   title: "Quick Start",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const HelloWorld = {

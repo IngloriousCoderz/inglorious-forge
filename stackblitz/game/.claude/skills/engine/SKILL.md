@@ -158,7 +158,9 @@ Movement AI after Millington's *AI for Games* (chapter 3) in `@inglorious/engine
 
 ## Systems
 
-`systems: [{ update(state, deltaTime, api) {...} }]` run after entity handlers.
+`systems: [{ update(entities, deltaTime, api) {...} }]` run after entity handlers and change many entities at once (physics, a clock). Each entity a system reaches is copied, ready to be written.
+
+`renderers: [(entities, api) => {...}]` draw once a frame's events are all handled, from the state they left, outside the store: nothing is copied for them. renderer-2d's `createRenderer(canvas)` adds the one that calls each type's `render`.
 
 ## TypeScript
 

@@ -1,9 +1,9 @@
-import RendererChooser from "../../renderer-chooser.jsx"
+import Game from "../../game.jsx"
 import curves from "./easing-curves.js"
 
 export default {
   title: "Utils/Math/Easing",
-  component: RendererChooser,
+  component: Game,
 }
 
 export const Curves = {
