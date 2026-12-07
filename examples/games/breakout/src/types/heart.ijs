@@ -16,13 +16,17 @@ import { heartFrame } from "@/atlas.js"
 export const Heart = {
   render: renderImage,
 
-  update(entity, dt, api) {
-    const { health } = api.getEntity("game")
+  create: showLives,
 
-    entity.image = {
-      ...entity.image,
-      id: "hearts",
-      ...heartFrame(entity.heart < health),
-    }
-  },
+  update: showLives,
+}
+
+function showLives(entity, payload, api) {
+  const { health } = api.getEntity("game")
+
+  entity.image = {
+    ...entity.image,
+    id: "hearts",
+    ...heartFrame(entity.heart < health),
+  }
 }

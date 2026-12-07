@@ -15,8 +15,11 @@ export function infiniteLoop(render) {
     render(entity, ctx, api)
 
     ctx.save()
-    ctx.translate(-loopX, -loopY - loopZ)
-    render(entity, ctx, api)
-    ctx.restore()
+    try {
+      ctx.translate(-loopX, -loopY - loopZ)
+      render(entity, ctx, api)
+    } finally {
+      ctx.restore()
+    }
   }
 }

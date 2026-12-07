@@ -25,9 +25,11 @@ export function absolutePosition(render) {
 
     ctx.save()
 
-    ctx.translate(x, gameHeight - y - z)
-    render(entity, ctx, api)
-
-    ctx.restore()
+    try {
+      ctx.translate(x, gameHeight - y - z)
+      render(entity, ctx, api)
+    } finally {
+      ctx.restore()
+    }
   }
 }

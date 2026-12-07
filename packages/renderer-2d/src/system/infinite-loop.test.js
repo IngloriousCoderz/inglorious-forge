@@ -41,6 +41,17 @@ test("it should let go of the context between the two", () => {
   ])
 })
 
+test("it should give the context back even when the second drawing fails", () => {
+  const { calls, ctx } = createContext()
+  let drawn = 0
+  const failingTheSecondTime = () => {
+    if (drawn++) throw new Error("cannot draw")
+  }
+
+  expect(() => infiniteLoop(failingTheSecondTime)(entity, ctx)).toThrow()
+  expect(calls.at(-1)[0]).toBe("restore")
+})
+
 const entity = { image: { loop: A_LOOP } }
 
 /** How many times the thing was drawn. */

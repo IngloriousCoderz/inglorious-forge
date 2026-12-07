@@ -31,28 +31,30 @@ export function worldRenderer(canvas) {
 
     ctx.save()
 
-    if (camera && !game.devMode) {
-      const [cameraX, cameraZ] = to2D(camera.position)
-      const zoom = camera.zoom ?? DEFAULT_ZOOM
+    try {
+      if (camera && !game.devMode) {
+        const [cameraX, cameraZ] = to2D(camera.position)
+        const zoom = camera.zoom ?? DEFAULT_ZOOM
 
-      ctx.translate(gameWidth / HALF, gameHeight / HALF)
-      ctx.scale(zoom, zoom)
-      ctx.translate(ORIGIN, -gameHeight)
-      ctx.translate(-cameraX, cameraZ)
+        ctx.translate(gameWidth / HALF, gameHeight / HALF)
+        ctx.scale(zoom, zoom)
+        ctx.translate(ORIGIN, -gameHeight)
+        ctx.translate(-cameraX, cameraZ)
+      }
+
+      Object.values(worldEntities)
+        .filter(({ position }) => position)
+        .toSorted(drawOrder)
+        .forEach((entity) => {
+          const type = api.getType(entity.type)
+          const { render } = type
+          if (render) {
+            const augmentedRender = augmentRender(render)
+            augmentedRender(entity, ctx, api)
+          }
+        })
+    } finally {
+      ctx.restore()
     }
-
-    Object.values(worldEntities)
-      .filter(({ position }) => position)
-      .toSorted(drawOrder)
-      .forEach((entity) => {
-        const type = api.getType(entity.type)
-        const { render } = type
-        if (render) {
-          const augmentedRender = augmentRender(render)
-          augmentedRender(entity, ctx, api)
-        }
-      })
-
-    ctx.restore()
   }
 }

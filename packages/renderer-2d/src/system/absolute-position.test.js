@@ -47,7 +47,20 @@ test("it should pass the entity and the api through to whatever it is drawing", 
   expect(seen).toEqual([[entity, api]])
 })
 
+test("it should give the context back even when the drawing fails", () => {
+  const { calls, ctx } = createContext()
+
+  expect(() =>
+    absolutePosition(failing)({ position: [10, 20, 0] }, ctx, api),
+  ).toThrow()
+  expect(calls.at(-1)[0]).toBe("restore")
+})
+
 function drawingNothing() {}
+
+function failing() {
+  throw new Error("cannot draw")
+}
 
 const game = { size: [432, GAME_HEIGHT] }
 const api = { getEntity: () => game }

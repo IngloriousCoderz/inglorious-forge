@@ -108,6 +108,23 @@ test("it should leave a camera with no zoom as it is", () => {
   expect(callsTo(calls, "scale")[0]).toEqual(["scale", 1, 1])
 })
 
+test("it should put the world back even when something cannot be drawn", () => {
+  const { calls, ctx } = createContext()
+  const render = worldRenderer({ getContext: () => ctx })
+  const all = { game: aGame(), ball: anEntity("ball", [10, 20]) }
+  const failing = () => {
+    throw new Error("cannot draw")
+  }
+
+  expect(() =>
+    render(all, {
+      getType: () => ({ render: failing }),
+      getEntity: (id) => all[id],
+    }),
+  ).toThrow()
+  expect(callsTo(calls, "save").length).toBe(callsTo(calls, "restore").length)
+})
+
 /**
  * Where the world was moved to, as opposed to where the things in it were put.
  *

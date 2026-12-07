@@ -162,8 +162,8 @@ export default {
           entity.image = {
             id: "background",
             imageSize: [302, 129],
-            // The original scales the backdrop by one pixel less than its own size, so
-            // it overshoots the screen slightly on each axis. Taken as written.
+            // The picture's last row and column are transparent: only the rest is drawn.
+            frameSize: [301, 128],
             scale: [WIDTH / 301, HEIGHT / 128],
           }
         },

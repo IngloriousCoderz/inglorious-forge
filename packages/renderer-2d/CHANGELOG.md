@@ -1,5 +1,11 @@
 # @inglorious/renderer-2d
 
+## 22.9.1
+
+### Patch Changes
+
+- Give the canvas back as it was when a `render` throws, so one failed drawing no longer leaves every later frame shifted.
+
 ## 22.9.0
 
 ### Minor Changes
