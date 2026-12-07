@@ -1,6 +1,13 @@
 import { expect, test } from "vitest"
 
-import { renderText, text, wrapLines } from "./text.js"
+import { callsTo, createContext } from "../test/canvas.js"
+import {
+  fillTabular,
+  measureTabular,
+  renderText,
+  text,
+  wrapLines,
+} from "./text.js"
 
 test("it should say what it was given", () => {
   const entity = {}
@@ -131,5 +138,62 @@ test("a word wider than the line stays whole", () => {
     "a",
     "extraordinarily",
     "b",
+  ])
+})
+
+/**
+ * A context with proportional figures, as most fonts have: a "1" 4 wide, the other
+ * digits 8, everything else 6.
+ */
+function proportionalContext() {
+  const { calls, ctx } = createContext()
+  ctx.measureText = (value) => ({
+    width: [...value].reduce(
+      (sum, char) => sum + (char === "1" ? 4 : /[0-9]/.test(char) ? 8 : 6),
+      0,
+    ),
+  })
+  return { calls, ctx }
+}
+
+test("tabular figures sit in cells as wide as the widest digit", () => {
+  const { calls, ctx } = proportionalContext()
+
+  const width = fillTabular(ctx, "x 11", 0, 0)
+
+  // "x " is 12, then two cells of 8, each "1" centred in its own
+  expect(width).toBe(28)
+  expect(callsTo(calls, "fillText")).toEqual([
+    ["fillText", "x ", 0, 0],
+    ["fillText", "1", 14, 0],
+    ["fillText", "1", 22, 0],
+  ])
+})
+
+test("a number keeps its width whatever its digits", () => {
+  const { ctx } = proportionalContext()
+
+  expect(measureTabular(ctx, "11")).toBe(measureTabular(ctx, "80"))
+})
+
+test("tabular text follows the context's alignment, and leaves it as it was", () => {
+  const { calls, ctx } = proportionalContext()
+  ctx.textAlign = "right"
+
+  fillTabular(ctx, "10", 100, 0)
+
+  expect(callsTo(calls, "fillText")[0]).toEqual(["fillText", "1", 86, 0])
+  expect(ctx.textAlign).toBe("right")
+})
+
+test("a tabular text entity draws its digits in cells", () => {
+  const { calls, ctx } = proportionalContext()
+
+  renderText({ value: "1\n10", tabular: true, textAlign: "center" }, ctx)
+
+  expect(callsTo(calls, "fillText")).toEqual([
+    ["fillText", "1", -2, 0],
+    ["fillText", "1", -6, 16],
+    ["fillText", "0", 0, 16],
   ])
 })

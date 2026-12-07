@@ -96,6 +96,7 @@ const entities = {
 - Mirroring: `flippedHorizontally(16)`, `flippedVertically(4)` from `@inglorious/renderer-2d/image/flags.js`.
 - `tint` (multiplied, cached) on images; `color` only for `renderText`/`renderRectangle`.
 - Text: position is the line's top edge; `baseline: "middle"` etc.
+- Numbers that change (score, timer, counter): `tabular: true` on a text entity, or `fillTabular(ctx, text, x, y)`/`measureTabular` from `@inglorious/renderer-2d/shapes/text.js`, digits in equal cells in any font (canvas has no `font-variant-numeric`); no monospace font needed.
 
 ## Particles
 

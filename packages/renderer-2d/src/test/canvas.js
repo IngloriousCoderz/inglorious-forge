@@ -15,6 +15,7 @@ export function createContext() {
     globalAlpha: 1,
     globalCompositeOperation: "source-over",
     font: "10px sans-serif",
+    textAlign: "start",
   }
   const stack = []
   const calls = []
@@ -145,8 +146,12 @@ export function createContext() {
         const size = Number.parseFloat(/([\d.]+)px/.exec(state.font)?.[1] ?? 10)
         return { width: [...text].length * size * 0.5 }
       },
+      get textAlign() {
+        return state.textAlign
+      },
       set textAlign(value) {
         record("textAlign")(value)
+        state.textAlign = value
       },
       set textBaseline(value) {
         record("textBaseline")(value)

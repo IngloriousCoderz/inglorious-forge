@@ -1,5 +1,11 @@
 # @inglorious/renderer-2d
 
+## 22.8.0
+
+### Minor Changes
+
+- Tabular figures, from Out of the Goo's mockup, in `shapes/text.js`: `fillTabular(ctx, text, x, y)` draws each digit centred in a cell as wide as the font's widest digit, the rest as the font sets it, following `textAlign`, so a changing number keeps its width in any font (what CSS `font-variant-numeric: tabular-nums` does, which a canvas has no property for); `measureTabular(ctx, text)` measures it; a text entity takes `tabular: true`. The recording context of `test/canvas.js` now keeps `textAlign`.
+
 ## 22.7.0
 
 ### Minor Changes

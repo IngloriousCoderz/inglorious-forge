@@ -6,6 +6,9 @@ const DEFAULT_VALUE = ""
 const TOP_BASELINE = "top"
 const DEFAULT_POSITION = 0
 const MIN_SIZE = 1
+const DIGITS = "0123456789"
+const IS_DIGIT = /[0-9]/
+const HALF = 2
 const DEFAULT_PARAMS = {
   baseline: TOP_BASELINE,
   color: DEFAULT_COLOR,
@@ -20,7 +23,9 @@ const DEFAULT_PARAMS = {
  *
  * With `maxWidth`, lines longer than that wrap at spaces; with `fit` as well, the text
  * shrinks instead, until its longest line fits, but no smaller than `minSize`: the way a
- * title stays on one line whatever language it is in. `weight` makes it bold.
+ * title stays on one line whatever language it is in. `weight` makes it bold. With
+ * `tabular`, digits are drawn in cells of equal width (`fillTabular`), so a score or a
+ * counter that changes keeps its width.
  *
  * @param {object} entity - The entity being drawn.
  * @param {CanvasRenderingContext2D} ctx - The context to draw into.
@@ -37,7 +42,11 @@ export function renderText(entity, ctx) {
     maxWidth,
     fit = false,
     minSize = MIN_SIZE,
+    tabular = false,
   } = entity
+  const measure = tabular
+    ? (line) => measureTabular(ctx, line)
+    : (line) => ctx.measureText(line).width
 
   ctx.save()
 
@@ -49,7 +58,7 @@ export function renderText(entity, ctx) {
   ctx.font = fontOf(weight, fontSize, font)
   let lines = value.split("\n")
   if (maxWidth && fit) {
-    const widest = Math.max(...lines.map((line) => ctx.measureText(line).width))
+    const widest = Math.max(...lines.map(measure))
     if (widest > maxWidth) {
       fontSize = Math.max(minSize, Math.floor((size * maxWidth) / widest))
       ctx.font = fontOf(weight, fontSize, font)
@@ -60,7 +69,8 @@ export function renderText(entity, ctx) {
 
   const lineHeight = entity.lineHeight ?? fontSize
   lines.forEach((line, index) => {
-    ctx.fillText(line, DEFAULT_POSITION, lineHeight * index)
+    if (tabular) fillTabular(ctx, line, DEFAULT_POSITION, lineHeight * index)
+    else ctx.fillText(line, DEFAULT_POSITION, lineHeight * index)
   })
 
   ctx.restore()
@@ -92,6 +102,78 @@ export function wrapLines(ctx, text, maxWidth) {
     lines.push(line)
   }
   return lines
+}
+
+/**
+ * Draws `text` with tabular figures: each digit centred in a cell as wide as the
+ * font's widest digit, the rest as the font sets it. A number that changes, such as a
+ * score, a timer or a counter, then keeps its width and its digits stay in columns,
+ * in any font.
+ *
+ * CSS says this with `font-variant-numeric: tabular-nums`
+ * (https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric), but a canvas
+ * context has no such property: its text settings stop at `fontKerning`,
+ * `fontStretch`, `fontVariantCaps`, `letterSpacing` and `wordSpacing`
+ * (https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D#text_styles).
+ * Rejected: a monospace font, which changes every letter, not only the figures; turning
+ * on the font's own `tnum` feature with the `font-feature-settings` descriptor of
+ * `@font-face`, which Chrome and Safari ignore
+ * (https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-feature-settings);
+ * a copy of the font with `tnum` frozen in, a build step for every font.
+ *
+ * Follows the context's `textAlign` (`start` and `end` read as left to right).
+ *
+ * @param {CanvasRenderingContext2D} ctx - Draws in its current font and fill.
+ * @param {string} text - What to draw.
+ * @param {number} x - Where it is aligned.
+ * @param {number} y - Its baseline, as the context's `textBaseline` says.
+ * @returns {number} How wide it was drawn.
+ */
+export function fillTabular(ctx, text, x, y) {
+  const cell = digitWidth(ctx)
+  const width = measureTabular(ctx, text)
+  const align = ctx.textAlign
+  let cursor = x
+  if (align === "center") cursor -= width / HALF
+  else if (align === "right" || align === "end") cursor -= width
+
+  ctx.textAlign = "left"
+  // words drawn whole, so the font's kerning inside them is kept
+  for (const run of text.match(/[0-9]|[^0-9]+/g) ?? []) {
+    if (IS_DIGIT.test(run)) {
+      ctx.fillText(run, cursor + (cell - ctx.measureText(run).width) / HALF, y)
+      cursor += cell
+    } else {
+      ctx.fillText(run, cursor, y)
+      cursor += ctx.measureText(run).width
+    }
+  }
+  ctx.textAlign = align
+  return width
+}
+
+/**
+ * How wide `fillTabular` draws `text` in the context's current font.
+ *
+ * @param {CanvasRenderingContext2D} ctx - Measures in its current font.
+ * @param {string} text - What to measure.
+ * @returns {number} Its width.
+ */
+export function measureTabular(ctx, text) {
+  const cell = digitWidth(ctx)
+  let width = 0
+  for (const run of text.match(/[0-9]|[^0-9]+/g) ?? []) {
+    width += IS_DIGIT.test(run) ? cell : ctx.measureText(run).width
+  }
+  return width
+}
+
+function digitWidth(ctx) {
+  let widest = 0
+  for (const digit of DIGITS) {
+    widest = Math.max(widest, ctx.measureText(digit).width)
+  }
+  return widest
 }
 
 function fontOf(weight, size, font) {

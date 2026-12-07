@@ -76,6 +76,13 @@ import { BOTTOM_LEFT, TOP_LEFT } from "@inglorious/engine/physics/anchor.js"
 geometry from the entity (`position`, `size`, `rotation`, `color`, `opacity`) so that a
 shape and the sprite standing in for it cannot drift apart.
 
+A number that changes (a score, a timer, a counter) should keep its width, or the text
+around it shakes as it counts. CSS says so with `font-variant-numeric: tabular-nums`, which
+a canvas lacks: give a text entity `tabular: true`, or draw a line yourself with
+`fillTabular(ctx, text, x, y)` (and measure it with `measureTabular`) from
+`shapes/text.js`. Each digit is centred in a cell as wide as the font's widest, in any
+font, so there is no need for a monospace one.
+
 ## Drawing crowds
 
 A game type's `render` draws one entity. A crowd kept in one entity (a pool, a world of
