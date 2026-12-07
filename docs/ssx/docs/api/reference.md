@@ -66,6 +66,21 @@ Options:
   -p, --port <port>    Server port (default: 3000)
 ```
 
+### `ssx cards`
+
+Takes a picture of each card in `src/social-cards.js` with headless Chrome, and writes it to `public/` (see [Social Cards](../guide/metadata.md#social-cards)):
+
+```bash
+pnpm ssx cards [options]
+
+Options:
+  -c, --config <file>  Config file (default: "site.config.js")
+  -r, --root <dir>     Root directory (default: ".")
+  -o, --out <dir>      Output directory (default: "public")
+  --cards <file>       Cards module, relative to src/ (default: "social-cards.js")
+  --chrome <path>      Chrome binary (default: CHROME_PATH, or found)
+```
+
 ## Programmatic API
 
 ### Build API

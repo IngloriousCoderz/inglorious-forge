@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url"
 import { Command } from "commander"
 
 import { build } from "../src/build/index.js"
+import { cards } from "../src/cards/index.js"
 import { dev } from "../src/dev/index.js"
 import { serve } from "../src/serve/index.js"
 import { ssr } from "../src/ssr/index.js"
@@ -136,6 +137,34 @@ program
       })
     } catch (error) {
       console.error("SSR server failed:", error)
+      process.exit(1)
+    }
+  })
+
+program
+  .command("cards")
+  .description("Render the social cards of src/social-cards.js to PNG")
+  .option("-c, --config <file>", "config file name", "site.config.js")
+  .option("-r, --root <dir>", "root directory", ".")
+  .option("-o, --out <dir>", "output directory (default: public)")
+  .option("--cards <file>", "cards module, relative to src/")
+  .option("--chrome <path>", "Chrome binary (default: CHROME_PATH or found)")
+  .action(async (options) => {
+    const cwd = process.cwd()
+    const rootDir = path.resolve(cwd, options.root)
+    const configPath = resolveConfigFile(rootDir, options.config)
+    const outDir = options.out ? path.resolve(cwd, options.out) : undefined
+
+    try {
+      await cards({
+        configPath,
+        rootDir,
+        outDir,
+        cardsPath: options.cards,
+        chromePath: options.chrome,
+      })
+    } catch (error) {
+      console.error("Social cards failed:", error.message)
       process.exit(1)
     }
   })

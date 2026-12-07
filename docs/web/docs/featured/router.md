@@ -54,7 +54,7 @@ mount(store, renderApp, document.getElementById("root"))
 
 ## Links
 
-The router handles clicks on plain `<a href>` links to the same origin, so they navigate without reloading the page. It leaves a link to the browser when it has `target="_blank"`, `rel="external"`, `data-external` or `download`, or points to another protocol such as `mailto:`.
+The router handles clicks on plain `<a href>` links to the same origin, so they navigate without reloading the page. It leaves a link to the browser when it has `target="_blank"`, `rel="external"`, `data-external` or `download`, or points to another protocol such as `mailto:`. A link to a section of the page shown, such as `#contacts`, is left to the browser too, which scrolls to it.
 
 A link with `data-is-focus-kept` navigates with `state: { isFocusKept: true }`, which tells [accessible navigation](#accessible-navigation) to leave focus where it is.
 
@@ -109,6 +109,8 @@ const UserPage = {
   },
 }
 ```
+
+A trailing slash makes no difference: `/user/42/` matches `/user/:id` just like `/user/42`, as static hosts serve a page built as `user/42/index.html` at both. The hash plays no part in the match either.
 
 ## Programmatic Navigation
 

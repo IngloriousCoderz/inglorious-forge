@@ -1,3 +1,4 @@
+import type { TemplateResult } from "@inglorious/web"
 import type { UserConfig } from "vite"
 
 /** What the build reads from a page to list it in the sitemap and the feed. */
@@ -146,3 +147,25 @@ export interface SiteConfig {
     afterBuild?: (result: BuildResult) => Promise<void> | void
   }
 }
+
+/** A social card, the image link previews show, as `ssx cards` renders it. */
+export interface SocialCard {
+  /** The image's file name, such as `og-en.png`, written to `public/`. */
+  file: string
+  /** The card's content. */
+  body: string | TemplateResult
+  /** The card's styles. Relative URLs resolve against `public/`. */
+  css?: string
+  /** The card's language. Defaults to `"en"`. */
+  lang?: string
+  /** Defaults to 1200, the Open Graph width. */
+  width?: number
+  /** Defaults to 630, the Open Graph height. */
+  height?: number
+  /** The `prefers-color-scheme` the card sees, whatever the system's. Defaults to `"light"`. */
+  colorScheme?: "light" | "dark"
+}
+
+/** What `src/social-cards.js` default-exports. */
+export type SocialCards =
+  SocialCard[] | (() => SocialCard[] | Promise<SocialCard[]>)

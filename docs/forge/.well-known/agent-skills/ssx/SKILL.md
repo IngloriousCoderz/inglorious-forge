@@ -61,3 +61,4 @@ JSX pages are `.jsx`/`.tsx` ([vite-plugin-jsx](../vite-plugin-jsx/SKILL.md)). Vu
 - `ssx build` (`-o dist`, `-i`, `-f`): skips `ssr` pages; optimizes images.
 - `ssx serve` / `preview`: serves `dist/` (+ `src/api/`), no `ssr` pages.
 - `ssx ssr` (`-c`, `-r`, `-p`): renders every page on request, no build; or `import { ssr } from "@inglorious/ssx/ssr"`.
+- `ssx cards` (`-o public`, `--cards`, `--chrome`): pictures the cards `src/social-cards.js` default-exports (`{ file, body, css?, lang?, width?, height?, colorScheme? }`, `body` a lit template or HTML, 1200×630) with headless Chrome into `public/`, for `og:image`. Loads through Vite: aliases and `?inline` CSS work; relative URLs resolve against `public/`.

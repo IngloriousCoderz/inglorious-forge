@@ -10,6 +10,9 @@ const SKIP_FULL_MATCH_GROUP = 1
 const REMOVE_COLON_PREFIX = 1
 const FIRST_HISTORY_INDEX = 0
 const PUSH_HISTORY_STEP = 1
+const ROOT_PATH = "/"
+const START = 0
+const LAST_CHARACTER = -1
 
 export function createHandlers(routeConfig) {
   /**
@@ -69,6 +72,9 @@ export function createHandlers(routeConfig) {
         if (link.hasAttribute("download")) return
 
         if (!["http:", "https:"].includes(link.protocol)) return
+
+        // A link to a section of the page itself scrolls there, as the browser does.
+        if (link.hash && isCurrentPage(link)) return
 
         event.preventDefault()
 
@@ -324,14 +330,16 @@ function buildPath(pattern, params = {}) {
 
 /**
  * Finds a matching route configuration for a given URL path.
- * It supports parameterized routes and a fallback "*" route.
+ * It supports parameterized routes and a fallback "*" route. The hash, if
+ * any, plays no part in the match.
  * @param {Record<string, string>} routeConfig - The routes configuration map.
  * @param {string} pathname - The URL path to match.
  * @returns {{pattern: string, entityType: string, params: Record<string, string>, path: string}|null}
  * The matched route object or null if no match is found.
  */
 function findRoute(routeConfig, pathname) {
-  const [path, search] = pathname.split("?")
+  const [beforeHash] = pathname.split("#")
+  const [path, search] = beforeHash.split("?")
   let fallbackRoute = null
 
   for (const [pattern, route] of Object.entries(routeConfig)) {
@@ -354,6 +362,8 @@ function findRoute(routeConfig, pathname) {
 
 /**
  * Matches a URL path against a route pattern and extracts any parameters.
+ * A trailing slash makes no difference: static hosts serve `/about/` for a
+ * page built as `/about/index.html`, and both match the pattern `/about`.
  * @param {string} pattern - The route pattern (e.g., "/users/:userId").
  * @param {string} path - The URL path to match (e.g., "/users/123").
  * @returns {Record<string, string>|null} An object of extracted parameters,
@@ -361,8 +371,8 @@ function findRoute(routeConfig, pathname) {
  */
 function matchRoute(pattern, path) {
   const paramNames = getParamNames(pattern)
-  const regex = patternToRegex(pattern)
-  const match = path.match(regex)
+  const regex = patternToRegex(trimTrailingSlash(pattern))
+  const match = trimTrailingSlash(path).match(regex)
 
   if (!match) return null
 
@@ -372,6 +382,30 @@ function matchRoute(pattern, path) {
   })
 
   return params
+}
+
+/**
+ * Removes the trailing slash of a path, except from the root path.
+ * @param {string} path - The path, e.g. "/about/".
+ * @returns {string} The path without the trailing slash, e.g. "/about".
+ */
+function trimTrailingSlash(path) {
+  return path.length > ROOT_PATH.length && path.endsWith("/")
+    ? path.slice(START, LAST_CHARACTER)
+    : path
+}
+
+/**
+ * Tells whether a link points to the page currently shown, whatever its hash.
+ * @param {HTMLAnchorElement} link - The link.
+ * @returns {boolean} Whether the link's path and query are the current ones.
+ */
+function isCurrentPage(link) {
+  const { pathname, search } = window.location
+  return (
+    trimTrailingSlash(link.pathname) === trimTrailingSlash(pathname) &&
+    link.search === search
+  )
 }
 
 /**

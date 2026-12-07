@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.34.1
+
+### Patch Changes
+
+- Match routes whatever their trailing slash and hash, and leave links to a section of the current page to the browser
+
 ## 6.34.0
 
 ### Minor Changes

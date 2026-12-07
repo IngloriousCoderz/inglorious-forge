@@ -35,7 +35,10 @@ export default defineConfig({
             { text: "Rendering Modes", link: "/guide/rendering-modes" },
             { text: "Routing", link: "/guide/routing" },
             { text: "Data and State", link: "/guide/data-loading" },
-            { text: "Metadata, Sitemap and RSS", link: "/guide/metadata" },
+            {
+              text: "Metadata, Social Cards, Sitemap and RSS",
+              link: "/guide/metadata",
+            },
             { text: "Internationalization", link: "/guide/i18n" },
             { text: "Markdown, JSX and Vue", link: "/guide/content" },
           ],

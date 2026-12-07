@@ -85,8 +85,12 @@ describe("router", () => {
       return onClick
     }
 
-    const click = (onClick, attributes = "") => {
-      document.body.innerHTML = `<a href="http://localhost:3000/users?page=2" ${attributes}><span>Users</span></a>`
+    const click = (
+      onClick,
+      attributes = "",
+      href = "http://localhost:3000/users?page=2",
+    ) => {
+      document.body.innerHTML = `<a href="${href}" ${attributes}><span>Users</span></a>`
       const event = new MouseEvent("click", { bubbles: true, cancelable: true })
       Object.defineProperty(event, "target", {
         value: document.querySelector("span"),
@@ -118,6 +122,24 @@ describe("router", () => {
       })
     })
 
+    it("should leave a link to a section of the current page to the browser", async () => {
+      const onClick = await initClickListener()
+
+      const event = click(onClick, "", "http://localhost:3000/#contacts")
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(api.notify).not.toHaveBeenCalled()
+    })
+
+    it("should navigate to a section of another page", async () => {
+      const onClick = await initClickListener()
+
+      const event = click(onClick, "", "http://localhost:3000/users#top")
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(api.notify).toHaveBeenCalledWith("#router:navigate", "/users#top")
+    })
+
     it("should leave a data-external link to the browser", async () => {
       const onClick = await initClickListener()
 
@@ -142,6 +164,25 @@ describe("router", () => {
         "/users/456?q=test",
       )
       expect(api.notify).toHaveBeenCalledWith("routeChange", expect.any(Object))
+    })
+
+    it("should match a path with a trailing slash", () => {
+      Router.navigate(entity, "/users/456/", api)
+
+      expect(entity.route).toBe("userPage")
+      expect(entity.params).toEqual({ id: "456" })
+    })
+
+    it("should match a path regardless of its hash", () => {
+      Router.navigate(entity, "/users?page=2#top", api)
+
+      expect(entity.route).toBe("userListPage")
+      expect(entity.query).toEqual({ page: "2" })
+      expect(history.pushState).toHaveBeenCalledWith(
+        expect.any(Object),
+        "",
+        "/users?page=2#top",
+      )
     })
 
     it("should use replaceState when replace is true", () => {

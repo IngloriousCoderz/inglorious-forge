@@ -1,5 +1,17 @@
 # @inglorious/ssx
 
+## 2.7.0
+
+### Minor Changes
+
+- Add `ssx cards`, which renders the social cards of `src/social-cards.js` to PNG with headless Chrome
+
+### Patch Changes
+
+- Don't open Vite's WebSocket server during `ssx build`, which failed when a dev server held its port
+- Updated dependencies
+  - @inglorious/web@6.34.1
+
 ## 2.6.1
 
 ### Patch Changes
