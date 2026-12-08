@@ -83,11 +83,15 @@ const types = {
 ```javascript
 const entities = {
   images: { type: "Images", images: { breakout: { url: "/images/breakout.png" } } },
-  audio: { type: "Audio", sounds: { paddleHit: { url: "/sounds/paddle-hit.wav" }, music: { url: "/sounds/music.mp3", loop: true, volume: 0.25 } } },
+  audio: { type: "Audio", sounds: { paddleHit: { url: "/sounds/paddle-hit.wav" }, music: { url: "/sounds/music.mp3", loop: true, volume: 0.25, stream: true } } },
 };
 ```
 
-- Sounds are played by the Audio type's own handlers, answering what happened: `Audio: { start(entity) { playSound(entity, "music") }, ballPaddleHit(entity) { playSound(entity, "paddleHit") } }`, with `playSound`/`stopSound` from `behaviors/audio.js`. There is no `soundPlay` event. The game's `Audio` handlers are added to the engine's `audio()`; don't name one `create`, `init`, `stop`, `destroy` or `visibilityChange` (it would replace the engine's) unless it is a decorator calling `type.<event>?.(...)`.
+- Sounds are played by the Audio type's own handlers, answering what happened: `Audio: { start(entity) { playSound(entity, "music") }, ballPaddleHit(entity) { playSound(entity, "paddleHit") } }`, with `playSound`/`stopSound` from `behaviors/audio.js`. There is no `soundPlay` event. The game's `Audio` handlers are added to the engine's `audio()`; don't name one `create`, `init`, `stop`, `destroy`, `visibilityChange`, `audioVolumeChange` or `audioMutedChange` (it would replace the engine's) unless it is a decorator calling `type.<event>?.(...)`.
+- Short sounds are decoded whole and can overlap: playing one again doesn't cut the copy still playing; `stopSound` stops every copy. A looping sound played again starts over. Music takes `stream: true`: it plays from an `<audio>` element as it downloads instead of being decoded whole (tens of MB, and the start waits for it).
+- Before the player's first tap or key, browsers keep sound off: one-shots asked for then are dropped, looping sounds start with the first gesture. A hidden page goes quiet on its own.
+- Each Audio entity has its own sounds, volume and mute (music and effects as two entities, one slider each); one added while the game runs loads its sounds on `create`.
+- Settings: the Audio entity's `volume` (0 to 1, default 1) and `muted` apply to every sound; change them with `api.notify("audioVolumeChange", 0.5)` and `api.notify("audioMutedChange", true)`.
 
 - Declare assets in config, not the document (stories have no document). Preload with `<link rel="preload">` if wanted. An `image.src` on an entity loads on first draw.
 - Frames: `image` `{ id, src, imageSize (whole sheet), tileSize (default whole), x, y (pixels), frameSize }`. Uniform grids: `renderSprite` with tile indices. Frame-by-number helpers belong in the game.

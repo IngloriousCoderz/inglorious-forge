@@ -1,6 +1,6 @@
 ---
 title: Native Features
-description: Native behaviours a generated app has, and the device features available as entities
+description: Native behaviours a generated app has, and where to find the device features
 ---
 
 # Native Features
@@ -19,7 +19,7 @@ A mobile app starts with these in `src/main`:
 | [App Links](https://inglorious.dev/web/featured/app-links)                                                                                | Links to the app's domain open the app (with routing)                                      |
 | [Live updates](https://inglorious.dev/web/featured/live-updates) and [native updates](https://inglorious.dev/web/featured/native-updates) | With `--push`; see [App Updates](./updates.md)                                             |
 
-## Available as entities
+## Device features
 
 Device features in `@inglorious/web/device` are types like any other: an entity holds their state, events drive them, and each works in the browser and switches to a Capacitor plugin in the native app when you pass one. Install the plugin, then register the type:
 
@@ -30,17 +30,7 @@ import { createShare } from "@inglorious/web/device/share"
 const types = { Share: createShare({ plugin: Share }) }
 ```
 
-| Feature                                                                        | Native plugin                                                      |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| [Share](https://inglorious.dev/web/featured/share)                             | `@capacitor/share`                                                 |
-| [Storage](https://inglorious.dev/web/featured/storage)                         | `@capacitor/preferences`, or the Keychain and Keystore for secrets |
-| [Biometrics](https://inglorious.dev/web/featured/biometrics)                   | `@capgo/capacitor-native-biometric`                                |
-| [Local notifications](https://inglorious.dev/web/featured/local-notifications) | `@capacitor/local-notifications`                                   |
-| [Geolocation](https://inglorious.dev/web/featured/geolocation)                 | `@capacitor/geolocation`                                           |
-| [Compass](https://inglorious.dev/web/featured/compass)                         | Browser sensors                                                    |
-| [Network status](https://inglorious.dev/web/featured/network-status)           | Browser events                                                     |
-| [Page visibility](https://inglorious.dev/web/featured/page-visibility)         | Browser events                                                     |
-| [Media queries](https://inglorious.dev/web/featured/media-query)               | Browser events                                                     |
+[Device](https://inglorious.dev/web/featured/device) lists them all, with the plugin each one uses.
 
 The camera and photo library need no plugin: a file input that accepts images offers both in the native app. Add `NSCameraUsageDescription` to `native.ios.infoPlist`, or iOS closes the app when the camera opens.
 

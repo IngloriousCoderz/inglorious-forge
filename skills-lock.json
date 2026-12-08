@@ -38,11 +38,11 @@
       "wellKnownDigest": "sha256:a9f5bbd3e5cc2c9a2d5ddfb96c10d1581112991d7c8b2b8885736a081d1ad7a6"
     },
     "engine": {
-      "computedHash": "ebf5d90c940ae6202e09d563df6bec0a26802b0259edf61b552b1a8ac80a0818",
+      "computedHash": "8517c423a5feb0898b1a825631c12a46e439dc1e6960174335ca587cfca5395c",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:12c940b4d817d261c87d609a5e3d2a2b37530b5530d46a00fd74a4ace821de22"
+      "wellKnownDigest": "sha256:c6a1073254908fa95d7b055ee87fa8b9c3bb7c83f3f91c86451845d4b169c21c"
     },
     "engine-best-practices": {
       "computedHash": "733aba88bdd8656bf3b7c7a17dca32380b38e86ff720057bb5bff2a3d8cf8018",
@@ -101,18 +101,18 @@
       "wellKnownDigest": "sha256:229b6bf8db3a208d9df234b82eb791a08bc837643958ae8ccaa152902361963c"
     },
     "server": {
-      "computedHash": "f5b724a917e6221f3a8d0ec4fb9dfcfd99923350dfd8378cacaca8433ecef8b8",
+      "computedHash": "ac14ebf6bf73e63f71374979757dafa2d782804ef3454fef68865737170b9755",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:4d20186fddf88070c26a1ed8e9d1d7e6a81c388710a2f0a6ab702562bab1c8cd"
+      "wellKnownDigest": "sha256:23c4c5076c7c307761c0e8b970e4fd8d3163d440dbb35d3da7d8bb9ec9120e3b"
     },
     "ssx": {
-      "computedHash": "63e0ceea005b38f5fd2d471d4f7d768cc9568fd70e646055c566eabe49bdc31b",
+      "computedHash": "b2bcabaac3c68b0924a966eb5e9a0b6f04acf0ea48cd92d10f00c14161787113",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:4574cfe06aaf02b0366e13fb7efeb14bb5e1111e722fe629b6642a06d4f9ef5b"
+      "wellKnownDigest": "sha256:6941e10dc3b8ccc3cf949269f4bb919558b58b83f0ee3a117bf168a49f10d92e"
     },
     "store": {
       "computedHash": "0bef7d12dc65ff5f9b439569f0ad195f2fdd709611d8831e45bb48dd0d7e8733",

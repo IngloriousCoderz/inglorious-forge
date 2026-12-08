@@ -40,6 +40,7 @@ export function createGame(gameConfig, extendWith = {}) {
   const engine = new Engine(gameConfig)
   const playedSounds = []
 
+  vi.spyOn(speaker, "load").mockResolvedValue()
   vi.spyOn(speaker, "play").mockImplementation(function play(_, name) {
     playedSounds.push(name)
   })

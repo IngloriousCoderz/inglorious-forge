@@ -51,6 +51,7 @@ The root entry is small on purpose: everything else has its own subpath, so it c
 | `@inglorious/web/rendering/pixel-sprite`     | `pixelSprite`: pixel art kept as text, as an inline SVG                                                                                           |
 | `@inglorious/web/rendering/static`           | `staticHtml`, `unsafeStatic`                                                                                                                      |
 | `@inglorious/web/directives/*`               | lit-html directives: `class-map`, `ref`, `repeat`, `style-map`, `unsafe-html`, `when`, ..., and [`spread`](/guide/entity-renders#spreading-props) |
+| `@inglorious/web/device/audio-player`        | [`AudioPlayer`](/featured/audio-player)                                                                                                           |
 | `@inglorious/web/device/biometrics`          | [`createBiometrics`](/featured/biometrics)                                                                                                        |
 | `@inglorious/web/device/compass`             | [`Compass`](/featured/compass)                                                                                                                    |
 | `@inglorious/web/device/element-size`        | [`ElementSize`](/featured/element-size)                                                                                                           |

@@ -9,7 +9,7 @@ Conventions: [web-best-practices](../web-best-practices/SKILL.md). Store, events
 
 Subpaths follow the source folders: `@inglorious/web` (`html`, `svg`, `nothing`, `mount`), `rendering/*` (`hydrate`, `static`, `pixel-sprite`), `directives/*`, `device/*`, `app` and `app/*` (native and PWA), `decorators/*`, `test`. Features standing on their own sit at the root: `router`, `form`, `auth`, `analytics`, `push`, `places`.
 
-The whole tree re-renders; lit-html patches the DOM. All state lives in entities; change it only in handlers via `api.notify`. Prefer `#id:event` with a bare event name.
+The whole tree re-renders; lit-html patches the DOM. All state lives in entities; change it only in handlers via `api.notify`. Prefer `#id:event` with a bare event name. A promise in a handler (a `fetch`, a plugin call) goes through `handleRequest`, or `handleAsync`, from the [store](../store/SKILL.md); wire `api.notify` callbacks by hand only for listeners that fire again and again (DOM events, observers).
 
 ```javascript
 import { createStore } from "@inglorious/store";
@@ -106,6 +106,16 @@ api.notify("#share:share", { title, text, url }); // fileName too: a file
 ```
 
 Native app with the plugin: system sheet. Browser: a `url` with `fileName` downloads; else Web Share; else the link is copied. Entity: `result` `shared|downloaded|copied|cancelled` (closing the sheet isn't an error), `status`/`error` (`unsupported|failed`) from `handleRequest`, `canShare` (a link can be shared at all).
+
+### Audio player
+
+```javascript
+import { AudioPlayer } from "@inglorious/web/device/audio-player";
+// entity: { type: "AudioPlayer", src, title?, artist?, album?, artwork?, volume?, loop? }
+api.notify("#player:audioPlayerPlay"); // also Pause, Seek(seconds), Load(src), VolumeChange(0..1), LoopChange(bool)
+```
+
+One `<audio>` element per entity, kept outside it. State follows the element's events: `isPlaying`, `isLoading` (buffering), `currentTime`, `duration` (`null` until known), `error` (`aborted|network|decode|unsupported`), `isBlocked` (played before the user's first tap: show a play button). A file the app has plays as `URL.createObjectURL(blob)`; `downloadAudio(url, init?)` (same import) fetches one whole → `blob:` URL, rejects on a non-OK status: the `run` of a `handleRequest` (`status`/`error` fields renamed, the player has `error`), for files behind a header `<audio>` can't send. The keeper revokes the URL. Track end notifies `#id:audioPlayerEnded`: add the handler to the type. With a `title`, the lock screen shows the track and its progress, and its play/pause/seek send the same events (Media Session; the last player to play owns it).
 
 ### Haptics
 

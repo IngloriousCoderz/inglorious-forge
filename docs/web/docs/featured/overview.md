@@ -47,7 +47,7 @@ Client-side routing that integrates directly with your store.
 What the phone or browser can sense or do, through web APIs, and Capacitor plugins in a native app.
 
 - Sensors: Compass, Geolocation, ElementSize, MediaQuery, NetworkStatus, PageVisibility and [Keyboard](./keyboard.md)
-- [Share](./share.md), [Haptics](./haptics.md), [Local Notifications](./local-notifications.md), [Biometrics](./biometrics.md) and [Storage](./storage.md)
+- [AudioPlayer](./audio-player.md), [Share](./share.md), [Haptics](./haptics.md), [Local Notifications](./local-notifications.md), [Biometrics](./biometrics.md) and [Storage](./storage.md)
 - Entity types, with serializable state and listeners kept outside entities
 
 **[Learn more →](./device.md)**

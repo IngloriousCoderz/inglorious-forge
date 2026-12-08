@@ -72,6 +72,7 @@ export default defineConfig({
           text: "Device",
           items: [
             { text: "Overview", link: "/featured/device" },
+            { text: "AudioPlayer", link: "/featured/audio-player" },
             { text: "Biometrics", link: "/featured/biometrics" },
             { text: "Compass", link: "/featured/compass" },
             { text: "ElementSize", link: "/featured/element-size" },

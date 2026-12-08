@@ -1,0 +1,34 @@
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks"
+import * as Audio from "./audio.stories"
+
+import audio from "./audio?raw"
+
+<Meta of={Audio} />
+
+# Audio
+
+An `Audio` entity loads its `sounds` and plays them when its own handlers call `playSound`. Other entities only say what happened (`characterJump`); the Audio entity decides what it sounds like.
+
+Click the game or press a key first: browsers keep sound off until the player interacts with the page. Then jump with Space or the arrows, drag the sliders and press the mute buttons.
+
+<Canvas of={Audio.Audio} />
+
+## Sounds
+
+- A short sound is decoded whole, so it plays at once. Playing it again doesn't cut the copy still playing: jump twice quickly and both jumps sound.
+- A looping sound played again starts over. `stopSound` stops every copy of a sound.
+- `stream: true` plays a sound from an `<audio>` element as it downloads instead of decoding it whole first. Use it for music: a decoded three-minute track takes tens of megabytes, and the game would wait for it before starting.
+- One-shots asked for before the player's first click or key are dropped; looping sounds start with it. A hidden page goes quiet, and its sound comes back with it.
+
+## Volume and mute
+
+Each Audio entity has its own `volume` (from 0 to 1, default 1) and `muted`, applied to all of its sounds. Here music and effects are two entities, so each has its own slider and mute button. Change them with events:
+
+```javascript
+api.notify("#music:audioVolumeChange", 0.5)
+api.notify("#effects:audioMutedChange", true)
+```
+
+An Audio entity added while the game runs loads its sounds when it is created.
+
+<Source dark code={audio} />

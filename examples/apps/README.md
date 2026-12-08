@@ -9,6 +9,7 @@ Available demos:
 - [react-todomvc-rt](./react-todomvc-rt/README.md) — React TodoMVC + runtime/mock-api demo
 - [react-todomvc-rtk](./react-todomvc-rtk/README.md) — React TodoMVC using RTK slices via Inglorious migration adapters
 - [react-todomvc-ts](./react-todomvc-ts/README.md) — React TodoMVC in TypeScript
+- [web-audio](./web-audio/README.md) — `AudioPlayer` demo: URLs, downloads, local files, blocked playback, the lock screen
 - [web-form](./web-form/README.md) — form type demo (validation, arrays, field helpers)
 - [ui-virtualized-list](./ui-virtualized-list/README.md) — virtualized list demo (extends `virtualList` and uses `renderItem`)
 - [ui-data-grid](./ui-data-grid/README.md) — data grid demo (sorting, filtering, pagination)

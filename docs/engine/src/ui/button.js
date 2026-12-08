@@ -26,7 +26,7 @@ export default {
     play: {
       type: "Button",
       position: v(400, 0, 300),
-      size: v(160, 60, 0),
+      size: v(160, 0, 60),
       label: "Play",
       color: "#393664",
       backgroundColor: "white",

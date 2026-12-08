@@ -1334,6 +1334,37 @@ importers:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
 
+  examples/apps/web-audio:
+    dependencies:
+      '@inglorious/store':
+        specifier: workspace:*
+        version: link:../../../packages/store
+      '@inglorious/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      '@inglorious/web':
+        specifier: workspace:*
+        version: link:../../../packages/web
+    devDependencies:
+      '@inglorious/eslint-config':
+        specifier: workspace:*
+        version: link:../../../packages/eslint-config
+      '@inglorious/vite-plugin-hmr':
+        specifier: workspace:*
+        version: link:../../../packages/vite-plugin-hmr
+      eslint:
+        specifier: ^10.15.0
+        version: 10.16.0(jiti@2.7.0)
+      prettier:
+        specifier: ^3.10.1
+        version: 3.10.1
+      rollup-plugin-minify-template-literals:
+        specifier: ^2.2.0
+        version: 2.2.0(rollup@4.69.3)
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
+
   examples/apps/web-charts:
     dependencies:
       '@inglorious/charts':

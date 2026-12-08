@@ -23,11 +23,14 @@ Most sensors have `isSupported`, and the ones that follow changes have `isWatchi
 
 ## Actions and features
 
-- [Share](./share.md): the system's share sheet, a download or a copied link
-- [Haptics](./haptics.md): taps the user can feel
-- [Local Notifications](./local-notifications.md): reminders at a given time
-- [Biometrics](./biometrics.md): unlocking with Face ID or a fingerprint
-- [Storage](./storage.md): Preferences and the Keychain, for `withStorage` and Supabase
+- [AudioPlayer](./audio-player.md): a song, a podcast or a recording, with lock-screen controls
+- [Share](./share.md): the system's share sheet, a download or a copied link, through `@capacitor/share` in a native app
+- [Haptics](./haptics.md): taps the user can feel, through `@capacitor/haptics` in a native app
+- [Local Notifications](./local-notifications.md): reminders at a given time, through `@capacitor/local-notifications` in a native app
+- [Biometrics](./biometrics.md): unlocking with Face ID or a fingerprint, through `@capgo/capacitor-native-biometric`, in a native app only
+- [Storage](./storage.md): Preferences and the Keychain, for `withStorage` and Supabase, through `@capacitor/preferences` and `@capgo/capacitor-native-biometric` in a native app
+
+The ones with no plugin named use the browser's own APIs, in a native app too.
 
 ## Example
 

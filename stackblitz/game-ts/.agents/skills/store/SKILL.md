@@ -70,7 +70,7 @@ const Todos = {
 };
 ```
 
-- Prefer `handleRequest`: `status` `"loading"` → `"success"`/`"error"`, `error` cleared on start and set to `toError(error)` (default the message), latest call only (an answer from a replaced call is dropped). `error(entity, value)` runs after the field is set and may override it. Options: `status`/`error` field names (several requests per entity), `toError`, `isLatestOnly: false` (every call counts). Debounce with `[Type, withDebounce(300, ["todosFetch"])]` from web.
+- Prefer `handleRequest`: `status` `"loading"` → `"success"`/`"error"`, `error` cleared on start and set to `toError(error)` (default the message), latest call only (an answer from a replaced call is dropped). `error(entity, value)` runs after the field is set and may override it. Options: `status`/`error` field names (several requests per entity, or an entity whose `error` already means something else, such as a device type's), `toError`, `isLatestOnly: false` (every call counts). Debounce with `[Type, withDebounce(300, ["todosFetch"])]` from web.
 - `handleAsync` is the lower level, same events, no status, every answer kept: background saves, failures only logged, checks that keep their last answer. `scope` (both helpers): `"entity"` (default, `#id:event`), `"type"` (`Type:event`), `"global"` (`event`, common in games).
 - Generates `todosFetch`, `todosFetchStart` (always for `handleRequest`, else only if given), `Run`, `Success`, `Error`, `Finally`. `run` gets `(payload, api)`, not the entity.
 - `optimistic(handleRequest(...) or handleAsync(...), patch, { rollback })`: patch (object or function) applied on start, rolled back on error per call. Events carry `callId`.

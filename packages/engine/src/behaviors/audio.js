@@ -1,4 +1,5 @@
 const DEFAULT_VOLUME = 1
+const SILENT = 0
 
 // What each Audio entity plays with, by id. Decoded buffers, sources and the
 // AudioContext cannot live in the state: the store copies entities, and these
@@ -6,10 +7,15 @@ const DEFAULT_VOLUME = 1
 const players = new Map()
 
 /**
- * What `playSound` and `stopSound` go through, so the test harness can listen
- * to the sounds a game plays without a browser (`createGame`'s `playedSounds`).
+ * What `playSound`, `stopSound` and an Audio entity's `create` go through, so the
+ * test harness can listen to the sounds a game plays without a browser
+ * (`createGame`'s `playedSounds`), and load none.
  */
 export const speaker = {
+  load(entity) {
+    return players.get(entity.id)?.load(entity.sounds)
+  },
+
   play(entity, name) {
     players.get(entity.id)?.play(entity, name)
   },
@@ -37,7 +43,7 @@ export function playSound(entity, name) {
 }
 
 /**
- * Stops one of the Audio entity's sounds, by name (a looping one: music).
+ * Stops one of the Audio entity's sounds, by name: every copy still playing.
  *
  * @param {Object} entity - The Audio entity, as its handler was given it.
  * @param {string} name - A key of its `sounds`.
@@ -48,11 +54,13 @@ export function stopSound(entity, name) {
 
 /**
  * The behaviour of an Audio entity: loads its `sounds`, plays them through
- * `playSound` and `stopSound`, and goes quiet while the page is hidden.
+ * `playSound` and `stopSound`, goes quiet while the page is hidden, and follows
+ * the entity's `volume` and `muted`. Each Audio entity has its own sounds and
+ * levels, through one context shared by all of them; one added while the game runs
+ * loads its sounds when it is created.
  */
 export function audio() {
-  const audioBufferCache = new Map()
-  const activeSources = new Map()
+  const rigs = new Map()
 
   // The context is made when something first asks for sound rather than when this is
   // called, because the engine's own default configuration builds every behaviour as it is
@@ -68,95 +76,241 @@ export function audio() {
     return audioContext
   }
 
-  function resume() {
-    window.removeEventListener("pointerdown", resume)
-    window.removeEventListener("keydown", resume)
+  function unlock() {
+    stopListening()
     context().resume()
+    for (const rig of rigs.values()) rig.playPending()
   }
 
-  function release() {
-    window.removeEventListener("pointerdown", resume)
-    window.removeEventListener("keydown", resume)
+  function stopListening() {
+    window.removeEventListener("pointerdown", unlock)
+    window.removeEventListener("keydown", unlock)
+  }
 
-    for (const source of activeSources.values()) {
-      source.stop()
+  function rigFor(entity) {
+    let rig = rigs.get(entity.id)
+    if (!rig) {
+      rig = createRig(context)
+      rigs.set(entity.id, rig)
     }
-
-    activeSources.clear()
-  }
-
-  function play(entity, name) {
-    const { volume = DEFAULT_VOLUME, loop } = entity.sounds[name] || {}
-    const audioBuffer = audioBufferCache.get(name)
-
-    if (!audioBuffer) return
-
-    activeSources.get(name)?.stop()
-
-    const source = context().createBufferSource()
-    const gainNode = context().createGain()
-
-    source.buffer = audioBuffer
-    gainNode.gain.value = volume
-
-    source.connect(gainNode)
-    gainNode.connect(context().destination)
-
-    source.loop = loop
-    source.start()
-
-    activeSources.set(name, source)
-  }
-
-  function stop(name) {
-    const source = activeSources.get(name)
-    source?.stop()
-    activeSources.delete(name)
+    return rig
   }
 
   return {
     create(entity) {
-      if (entity) players.set(entity.id, { play, stop })
+      if (entity) {
+        const rig = rigFor(entity)
+        rig.setLevels(entity)
+        players.set(entity.id, rig)
+        speaker.load(entity)
+      }
 
       // Browsers keep an AudioContext suspended until the user interacts with
       // the page, so playback would be silently dropped until then.
-      window.addEventListener("pointerdown", resume)
-      window.addEventListener("keydown", resume)
+      window.addEventListener("pointerdown", unlock)
+      window.addEventListener("keydown", unlock)
     },
 
-    async init(entity) {
-      const sounds = entity.sounds || {}
+    init(entity) {
+      return rigFor(entity).load(entity.sounds)
+    },
 
-      await Promise.all(
-        Object.entries(sounds).map(([name, { url }]) =>
-          load(context(), audioBufferCache, name, url),
-        ),
-      )
+    audioVolumeChange(entity, volume) {
+      entity.volume = volume
+      rigs.get(entity.id)?.setLevels(entity)
+    },
+
+    audioMutedChange(entity, muted) {
+      entity.muted = muted
+      rigs.get(entity.id)?.setLevels(entity)
     },
 
     // A hidden page goes quiet, and its sound comes back with it. Browsers keep
     // playing Web Audio in a background tab, so a game would go on sounding from a
     // tab the player has left. Suspending the context rather than stopping the
-    // sources keeps every sound where it was, music included. A context still
-    // waiting for the user's first gesture is left waiting: resuming it without one
-    // is refused by autoplay policy (https://developer.chrome.com/blog/autoplay).
+    // sources keeps every sound where it was, music included; streamed music is
+    // paused, or it would run on silently. A context still waiting for the user's
+    // first gesture is left waiting: resuming it without one is refused by autoplay
+    // policy (https://developer.chrome.com/blog/autoplay).
     visibilityChange(entity, state) {
+      const rig = rigs.get(entity?.id)
+
       if (state === "hidden") {
-        if (audioContext?.state !== "running") return
-        audioContext.suspend()
-        hushed = true
+        if (audioContext?.state === "running") {
+          audioContext.suspend()
+          hushed = true
+        }
+        if (hushed) rig?.hush()
         return
       }
-      if (!hushed) return
-      hushed = false
-      audioContext.resume()
+
+      if (hushed) {
+        hushed = false
+        audioContext.resume()
+      }
+      rig?.wake()
     },
 
-    stop: release,
+    stop() {
+      stopListening()
+      for (const rig of rigs.values()) rig.release()
+    },
 
     destroy(entity) {
+      const rig = rigs.get(entity?.id)
+      rig?.release()
+      rigs.delete(entity?.id)
       if (entity) players.delete(entity.id)
-      release()
+      if (!rigs.size) stopListening()
+    },
+  }
+}
+
+/**
+ * What one Audio entity plays: its sounds, the copies playing, and the gain its
+ * `volume` and `muted` set, made on the shared context when first needed.
+ */
+function createRig(context) {
+  const buffers = new Map()
+  const streams = new Map()
+  const playing = new Map()
+  // Looping streams waiting for the context to run: the first gesture, or the page shown again.
+  const pending = new Set()
+  const levels = { volume: DEFAULT_VOLUME, muted: false }
+  let master
+  let loading
+  let isHushed = false
+
+  function output() {
+    if (!master) {
+      master = context().createGain()
+      master.connect(context().destination)
+      applyLevels()
+    }
+    return master
+  }
+
+  function applyLevels() {
+    if (master) master.gain.value = levels.muted ? SILENT : levels.volume
+  }
+
+  function isRunning() {
+    return context().state === "running"
+  }
+
+  function play(entity, name) {
+    const { volume = DEFAULT_VOLUME, loop = false } =
+      entity.sounds?.[name] || {}
+
+    if (streams.has(name)) {
+      playStream(name, volume, loop)
+      return
+    }
+
+    const audioBuffer = buffers.get(name)
+    if (!audioBuffer) return
+
+    // A one-shot asked for before the first gesture, or while the page is hidden,
+    // would wait in the suspended context and burst out with the others when it runs.
+    if (!loop && !isRunning()) return
+    if (loop) stop(name)
+
+    const destination = output()
+    const source = context().createBufferSource()
+    const gainNode = context().createGain()
+
+    source.buffer = audioBuffer
+    source.loop = loop
+    gainNode.gain.value = volume
+
+    source.connect(gainNode)
+    gainNode.connect(destination)
+
+    const copies = playing.get(name) ?? new Set()
+    playing.set(name, copies)
+    copies.add(source)
+    source.onended = () => copies.delete(source)
+
+    source.start()
+  }
+
+  function playStream(name, volume, loop) {
+    const { element, gainNode } = streams.get(name)
+
+    element.loop = loop
+    element.currentTime = 0
+    gainNode.gain.value = volume
+
+    if (isRunning()) {
+      element.play()?.catch(warnRefused(name))
+      return
+    }
+
+    if (loop) pending.add(name)
+  }
+
+  function stop(name) {
+    for (const source of playing.get(name) ?? []) {
+      source.stop()
+    }
+    playing.delete(name)
+
+    pending.delete(name)
+    const stream = streams.get(name)
+    if (stream) {
+      stream.element.pause()
+      stream.element.currentTime = 0
+    }
+  }
+
+  function playPending() {
+    for (const name of pending) {
+      streams.get(name)?.element.play()?.catch(warnRefused(name))
+    }
+    pending.clear()
+  }
+
+  return {
+    play,
+    stop,
+    playPending,
+
+    load(sounds = {}) {
+      loading ??= Promise.all(
+        Object.entries(sounds).map(([name, { url, stream }]) =>
+          stream
+            ? streams.set(name, openStream(context(), output(), name, url))
+            : load(context(), buffers, name, url),
+        ),
+      )
+      return loading
+    },
+
+    setLevels({ volume = DEFAULT_VOLUME, muted = false }) {
+      levels.volume = volume
+      levels.muted = muted
+      applyLevels()
+    },
+
+    hush() {
+      isHushed = true
+      for (const [name, { element }] of streams) {
+        if (element.paused) continue
+        element.pause()
+        if (element.loop) pending.add(name)
+      }
+    },
+
+    wake() {
+      if (!isHushed) return
+      isHushed = false
+      playPending()
+    },
+
+    release() {
+      for (const name of [...playing.keys(), ...streams.keys()]) {
+        stop(name)
+      }
     },
   }
 }
@@ -182,5 +336,33 @@ async function load(context, cache, name, url) {
     cache.set(name, audioBuffer)
   } catch (error) {
     console.warn(`Sound '${name}' could not be loaded from ${url}`, error)
+  }
+}
+
+/**
+ * A sound played from an `<audio>` element as it downloads, for music: decoded
+ * whole, a three-minute track would take tens of megabytes and hold up the start.
+ * It goes through the same context, so it follows the volume and goes quiet with it.
+ */
+function openStream(context, master, name, url) {
+  const element = new Audio()
+  element.crossOrigin = "anonymous"
+  element.preload = "auto"
+  element.addEventListener("error", () =>
+    console.warn(`Sound '${name}' could not be streamed from ${url}`),
+  )
+  element.src = url
+
+  const gainNode = context.createGain()
+  context.createMediaElementSource(element).connect(gainNode)
+  gainNode.connect(master)
+
+  return { element, gainNode }
+}
+
+function warnRefused(name) {
+  return (error) => {
+    if (error?.name === "AbortError") return
+    console.warn(`Sound '${name}' could not play`, error)
   }
 }

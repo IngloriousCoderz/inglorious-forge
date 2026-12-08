@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.35.0
+
+### Minor Changes
+
+- Add the `AudioPlayer` device type: plays a track through an `<audio>` element, keeps playback state in the store, tells when the browser blocks playback before a tap, and shows the track on the lock screen through the Media Session API. `downloadAudio` downloads a file whole into a `blob:` URL to play, for files behind a header
+
 ## 6.34.1
 
 ### Patch Changes

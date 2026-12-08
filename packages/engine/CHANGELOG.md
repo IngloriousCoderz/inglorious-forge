@@ -1,5 +1,11 @@
 # @inglorious/engine
 
+## 24.20.0
+
+### Minor Changes
+
+- Improve the `Audio` type: `stream: true` plays a sound (music) from an `<audio>` element as it downloads instead of decoding it whole before the game starts; the entity's `volume` and `muted` set how loud every sound is, changed with `audioVolumeChange` and `audioMutedChange`; a one-shot played again no longer cuts the copy still playing, and `stopSound` stops every copy; one-shots asked for before the first gesture are dropped instead of all sounding at once when it comes; each Audio entity has its own sounds and levels, and one added while the game runs loads its sounds on `create`
+
 ## 24.19.0
 
 ### Minor Changes

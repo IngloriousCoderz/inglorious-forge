@@ -114,10 +114,10 @@ export class Engine {
 
   async init() {
     return Promise.all(
-      Object.values(this._config.entities).map((entity) => {
+      Object.entries(this._config.entities).map(([id, entity]) => {
         const originalType = this._config.types[entity.type]
         const type = augmentType(originalType)
-        return type.init?.(entity, null, this._api)
+        return type.init?.({ id, ...entity }, null, this._api)
       }),
     )
   }
