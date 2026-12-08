@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.6.4
+
+### Patch Changes
+
+- Install the `server` skill with the other agent skills.
+
 ## 1.6.3
 
 ### Patch Changes

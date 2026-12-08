@@ -74,7 +74,7 @@ The game gets [Capacitor](https://capacitorjs.com/) and [@inglorious/capacitor](
 
 ### Agent skills
 
-Saying yes runs the [skills CLI](https://skills.sh) in the new project. It asks which coding agents to install for, and installs the [Inglorious Forge skills](https://github.com/IngloriousCoderz/inglorious-forge/tree/main/docs/forge/.well-known/agent-skills) for games: `forge`, `forge-best-practices`, `store`, `utils`, `engine`, `engine-best-practices` and `game-recipe`. If the install fails, the CLI prints the command to retry it. The StackBlitz versions of the `ijs` and `its` templates come with the same skills installed: in `.agents/skills` and `.claude/skills`, and listed in `.bolt/prompt` for Bolt.
+Saying yes runs the [skills CLI](https://skills.sh) in the new project. It asks which coding agents to install for, and installs the [Inglorious Forge skills](https://github.com/IngloriousCoderz/inglorious-forge/tree/main/docs/forge/.well-known/agent-skills) for games: `forge`, `forge-best-practices`, `store`, `utils`, `engine`, `engine-best-practices`, `game-recipe` and `server`. If the install fails, the CLI prints the command to retry it. The StackBlitz versions of the `ijs` and `its` templates come with the same skills installed: in `.agents/skills` and `.claude/skills`, and listed in `.bolt/prompt` for Bolt.
 
 ## After scaffolding
 

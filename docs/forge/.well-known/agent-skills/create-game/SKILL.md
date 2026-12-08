@@ -17,6 +17,6 @@ Every template is a playable coin-collecting game in `src/game.*` (in `ts` and `
 - `minimal`: one `index.html` with a jsDelivr import map pinned to the latest versions; serve it, don't open it as a file.
 - `--pwa`: vite-plugin-pwa, fullscreen manifest, auto-updating service worker in `src/pwa.*` (off inside Capacitor).
 - `--mobile`: Capacitor and `@inglorious/capacitor` as in [create-app](../create-app/SKILL.md) (`mobile:*` scripts, `native` in `package.json`), plus Changesets for releases.
-- Skills: `forge`, `forge-best-practices`, `store`, `utils`, `engine`, `engine-best-practices`, `game-recipe` (how to make a game: brief, mockup, batches, demo).
+- Skills: `forge`, `forge-best-practices`, `store`, `utils`, `engine`, `engine-best-practices`, `game-recipe` (how to make a game: brief, mockup, batches, demo), `server` (multiplayer).
 
 Shares its helpers with create-app (`@inglorious/create-app/bin/lib/*`). Every template has a `vercel.json` deploying only `main`. Every non-minimal one gets Husky hooks (`.husky/pre-commit`: `lint-staged`, ESLint `--max-warnings=0` and Prettier on staged files; `.husky/pre-push`: `pnpm typecheck` when present, then `pnpm test`).

@@ -96,6 +96,14 @@ Systems: `systems: [{ taskComplete(state, payload) {...} }]` run after entity ha
 
 Middlewares: `(store) => store`, usually wrapping `store.dispatch`; the first wraps the rest.
 
+Shared live state (multiplayer, rooms, a shared board, phones as controllers): `multiplayerMiddleware` with [server](../server/SKILL.md), never a WebSocket of your own. Each store runs the same handlers on the events it gets.
+
+```javascript
+import { multiplayerMiddleware } from "@inglorious/store/client/multiplayer-middleware.js";
+
+createStore({ types, entities, middlewares: [multiplayerMiddleware({ whitelist: ["cardPlay"] })] });
+```
+
 ## fsm and scenes
 
 ```javascript

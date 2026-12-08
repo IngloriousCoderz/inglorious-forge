@@ -7,6 +7,8 @@ description: "@inglorious/server, a multiplayer WebSocket server with an authori
 
 Server 21.1+ pairs with `@inglorious/store` 12.10+ and `@inglorious/engine` 24.17.1+; relay mode (21.2+) with store 12.11+ and engine 24.17.2+. Node 26+. A library: importing it starts nothing.
 
+Use it whenever players or devices share state live: an online game, a room joined with a code, phones as controllers of a game on a projector (relay mode), a shared board in an app. The same types and entities run on the server and in each client, and the middleware keeps them in step, so there is no WebSocket code to write. Persistent data in a database belongs to [supabase](../supabase/SKILL.md) instead.
+
 ```javascript
 import { createServer } from "@inglorious/server";
 

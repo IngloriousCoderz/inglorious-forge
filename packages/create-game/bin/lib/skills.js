@@ -6,4 +6,5 @@ export const SKILLS = [
   "engine",
   "engine-best-practices",
   "game-recipe",
+  "server",
 ]

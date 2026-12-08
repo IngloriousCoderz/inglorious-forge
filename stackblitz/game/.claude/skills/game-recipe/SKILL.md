@@ -12,6 +12,7 @@ The path a Forge game takes from idea to a stage demo. APIs live in [engine](../
 - One paragraph: the fantasy, the player's verb, the short loop (what a player does in the first 30 seconds, and again).
 - **Success as numbers**: "a stranger is playing within 15 s", "a round lasts 3 minutes", "a protocell forms in 7 runs out of 10". **Anti-goals** too: "players can't tell which piece is theirs".
 - Non-goals that narrow the work on purpose ("no sprites, ASCII only"). A narrow style is cheap and looks deliberate.
+- Who plays where: one screen, online with friends, or phones as controllers of a projector. Any of the last two means [server](../server/SKILL.md) from the start: keep handlers deterministic (seeded RNG in state) and inputs as events stamped with the sender.
 
 ## 2. Visual brief
 

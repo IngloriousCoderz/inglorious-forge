@@ -160,6 +160,23 @@ Movement AI after Millington's *AI for Games* (chapter 3) in `@inglorious/engine
 - `recorded(options)` (`behaviors/recorded.js`), last in the type: records an entity holding a deterministic simulation (seeded `createRng`, turned on fixed ticks) as how each run started and the input at each turn, saves it as JSON on `recordingSave` and plays it back on `replayLoad` (a dropped file: `onDroppedJSON` + `engine.notify`), notifying `replayStart`. The game says what its turn, state, start and input are through the options. With `storageKey` the session is also kept in local storage and carried on when the page opens again. The recorder underneath is `createRecorder`/`isSession` in `core/recorder.js`.
 - `core/address.js` keeps what is being played in the page's address so a reload keeps it: `pageInAddress`, `choiceInAddress(name, choices, fallback)`, `countInAddress(name, fallback)` read it; `noteInAddress`/`notePageInAddress` write it with `replaceState`, leaving a page served from a file alone.
 
+## Multiplayer
+
+Players sharing a game: [server](../server/SKILL.md), never a WebSocket of your own. The engine adds the client middleware when the `game` entity has `multiplayer`; the server runs the same `types` and `entities`.
+
+```javascript
+// game.js, shared
+entities.game.multiplayer = { whitelist: ["cardPlay"] };
+export default { types, entities, systems };
+
+// server.js
+import { createServer } from "@inglorious/server";
+import game from "./game.js";
+await createServer({ game, acceptedEvents: ["cardPlay"] }).listen(3000);
+```
+
+Give each player's entity its `playerId` (see Screens). Phones as controllers of a projector: relay mode, the projector's game with `multiplayer: { role: "host", hostKey }`.
+
 ## Systems
 
 `systems: [{ update(entities, deltaTime, api) {...} }]` run after entity handlers and change many entities at once (physics, a clock). Each entity a system reaches is copied, ready to be written.

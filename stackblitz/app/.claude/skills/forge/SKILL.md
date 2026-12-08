@@ -24,12 +24,15 @@ Every package built on the store is given it as a peer dependency, so an app or 
 | Translations | [i18n](../i18n/SKILL.md) |
 | Generative UI | [openui](../openui/SKILL.md) |
 | Supabase, live data | [supabase](../supabase/SKILL.md) |
+| Multiplayer, rooms, phones as controllers | [server](../server/SKILL.md) |
 | Push, analytics | [firebase](../firebase/SKILL.md) |
 | SSG/SSR | [ssx](../ssx/SKILL.md) |
 | Games | [engine](../engine/SKILL.md), [engine-best-practices](../engine-best-practices/SKILL.md) |
 | Helpers any project could use | [utils](../utils/SKILL.md) |
 | JSX / Vue syntax | [vite-plugin-jsx](../vite-plugin-jsx/SKILL.md), [vite-plugin-vue](../vite-plugin-vue/SKILL.md) |
 | Scaffolding | [create-app](../create-app/SKILL.md), [create-game](../create-game/SKILL.md) |
+
+State that players or devices share while they play (online multiplayer, rooms, phones as controllers of a projector) goes through [server](../server/SKILL.md) and the store's `multiplayerMiddleware`, never hand-rolled WebSockets, polling or a database table. Data kept in a database that changes under an app goes through [supabase](../supabase/SKILL.md)'s `realtimeSource`.
 
 ## Choosing Forge
 
