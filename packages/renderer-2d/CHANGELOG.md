@@ -1,5 +1,11 @@
 # @inglorious/renderer-2d
 
+## 22.10.0
+
+### Minor Changes
+
+- Add `form/card.js`: `cardLayout` and `cardButtons` place a card's buttons side by side, stacked as a menu or in a column, as entities ready for the engine's `button()` and `pressable()`; `veilOver` keeps clicks off the scene while the card is up; `renderCard` draws a plain card with its title and wrapped text.
+
 ## 22.9.1
 
 ### Patch Changes
