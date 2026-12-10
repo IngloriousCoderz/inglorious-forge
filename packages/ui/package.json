@@ -401,7 +401,7 @@
     "remark-gfm": "^4.0.1",
     "storybook": "^11.0.2",
     "typescript": "~7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2",
     "eslint-plugin-storybook": "11.0.2"
   },
