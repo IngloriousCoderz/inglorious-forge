@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.14.1
+
+### Patch Changes
+
+- `separateDiscs` does nothing when there are no discs or the largest radius is 0, instead of building a spatial index with buckets of size 0.
+
 ## 5.14.0
 
 ### Minor Changes

@@ -121,3 +121,21 @@ test("it should settle a crowd over a few steps", () => {
 
   expect(closest(discs)).toBeGreaterThan(8 * 0.9)
 })
+
+test("it should do nothing with no discs or no size", () => {
+  const none = discsAt([])
+  const points = discsAt([
+    [50, 50],
+    [50, 50],
+  ])
+
+  separateDiscs(none, { radius: 5, width: WIDTH, depth: DEPTH })
+  separateDiscs(points, {
+    radius: () => 0,
+    largest: 0,
+    width: WIDTH,
+    depth: DEPTH,
+  })
+
+  expect(Array.from(points.x)).toStrictEqual([50, 50])
+})

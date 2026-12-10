@@ -51,6 +51,7 @@ export function separateDiscs(discs, options) {
   const { radius, width, depth, skip, moved } = options
   const radiusOf = typeof radius === "number" ? () => radius : radius
   const largest = options.largest ?? radius
+  if (!discs.count || !(largest > NOTHING)) return
   indexPoints(
     index,
     discs.x,
