@@ -1,5 +1,22 @@
 # @inglorious/renderer-2d
 
+## 22.11.0
+
+### Minor Changes
+
+- Add a current, conservative transport and solid discs to `@inglorious/utils/physics`, `forEachNear` to the spatial index, and `zoomOn` to `@inglorious/renderer-2d`.
+
+  - `physics/fluid.js`: `stepCurrent`, `pushCurrent` and `divergence`, a deterministic Stam-style current over a field grid that settles at rest or on a background current.
+  - `physics/transport.js`: `measureFlow` and `transport`, carrying concentrations along a current without creating or losing any.
+  - `physics/disc.js`: `separateDiscs`, pushing overlapping discs apart through the spatial index.
+  - `data-structures/spatial-index.js`: `forEachNear`, visiting every point within a radius in a fixed order.
+  - `renderer-2d/zoom.js`: `zoomOn`, a camera easing between a whole frame and a point close up.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/utils@5.14.0
+
 ## 22.10.0
 
 ### Minor Changes

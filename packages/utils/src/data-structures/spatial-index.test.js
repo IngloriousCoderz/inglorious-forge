@@ -4,6 +4,7 @@ import {
   countNear,
   createSpatialIndex,
   findNear,
+  forEachNear,
   indexPoints,
 } from "./spatial-index.js"
 
@@ -101,4 +102,21 @@ test("it should be built again, with more points or more buckets", () => {
   expect(index.columns).toBe(20)
   expect(countNear(index, 10, 10, 5)).toBe(2)
   expect(countNear(index, 90, 40, 1)).toBe(1)
+})
+
+test("it should visit every point within a radius, in the same order each time", () => {
+  const index = build([
+    [10, 10],
+    [80, 40],
+    [12, 10],
+    [10, 14],
+  ])
+  const visit = () => {
+    const visited = []
+    forEachNear(index, 10, 10, 5, (point) => visited.push(point))
+    return visited
+  }
+
+  expect(visit().toSorted()).toStrictEqual([0, 2, 3])
+  expect(visit()).toStrictEqual(visit())
 })

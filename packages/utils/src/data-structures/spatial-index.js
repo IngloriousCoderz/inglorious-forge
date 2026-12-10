@@ -132,6 +132,22 @@ export function findNear(index, x, z, radius, accept = always) {
   return NONE
 }
 
+/**
+ * Calls `visit(point)` for every indexed point within `radius` of a point, by its place
+ * among the points the index was built from, always in the same order.
+ * @param {Object} index
+ * @param {number} x
+ * @param {number} z
+ * @param {number} radius
+ * @param {(point: number) => void} visit
+ */
+export function forEachNear(index, x, z, radius, visit) {
+  findNear(index, x, z, radius, (point) => {
+    visit(point)
+    return false
+  })
+}
+
 function makeRoom(index, buckets, count) {
   if (index.start.length < buckets + MIN_ONE) {
     index.start = new Int32Array(buckets + MIN_ONE)

@@ -18,7 +18,7 @@ import { ensureArray, contains, remove } from "@inglorious/utils/data-structures
 import { createBoard, toString } from "@inglorious/utils/data-structures/board.js";
 import { createGrid, createField, sample, cellsInCircle } from "@inglorious/utils/data-structures/field.js";
 import { createPool, addTo, removeFrom } from "@inglorious/utils/data-structures/pool.js";
-import { createSpatialIndex, indexPoints, countNear, findNear } from "@inglorious/utils/data-structures/spatial-index.js";
+import { createSpatialIndex, indexPoints, countNear, findNear, forEachNear } from "@inglorious/utils/data-structures/spatial-index.js";
 import { scratch } from "@inglorious/utils/data-structures/scratch.js";
 import { pixelRuns } from "@inglorious/utils/data-structures/pixels.js";
 import { magnitude, sum, subtract, clamp, ZERO_VECTOR, UNIT_VECTOR } from "@inglorious/utils/math/vector.js";
@@ -33,6 +33,9 @@ import { chooseByUtility } from "@inglorious/utils/algorithms/utility.js"; // ch
 import { applyVelocity } from "@inglorious/utils/physics/velocity.js";
 import { applyFriction } from "@inglorious/utils/physics/friction.js";
 import { applyGravity } from "@inglorious/utils/physics/gravity.js";
+import { stepCurrent, pushCurrent, divergence } from "@inglorious/utils/physics/fluid.js";
+import { measureFlow, transport } from "@inglorious/utils/physics/transport.js";
+import { separateDiscs } from "@inglorious/utils/physics/disc.js";
 import { readJSON, writeJSON } from "@inglorious/utils/storage.js";
 import { saveJSON, onDroppedJSON } from "@inglorious/utils/files.js";
 ```
@@ -49,7 +52,9 @@ Namespace form: `import { algorithms, dataStructures, functions, math, physics, 
 - `createRng(seed)` has its own `random`/`choose`/`randomBinomial`, same draws for the same seed. Keep `getState()` (four numbers) in the game state; resume with `createRng({ state })` or `setState`.
 - Board vs field: a board holds discrete things per cell; a field holds a number that varies smoothly over an area (`Float64Array`, row-major like a board), read anywhere with `sample(field, grid, x, z)` (bilinear). `createGrid(width, depth, columns)` makes square cells; `cellsInCircle` gives weighted cells for brushes and sources.
 - Crowds (thousands of particles or agents) as a pool, one typed array per property: `createPool(capacity, { x: Float64Array, genome: { type: Uint8Array, stride: 24 }, host: { type: Int32Array, fill: -1 } })`, read as `pool.x[i]`. `addTo(pool)` returns the new index (-1 when full) with every slot at its `fill`; `removeFrom(pool, i)` moves the last thing into `i` and returns its old index, so references by index can follow. Indexes are not stable: keep an id property. A plain object, so `structuredClone` and the store copy it; keep the whole crowd in one entity rather than one entity per thing.
-- `createSpatialIndex()` once, then `indexPoints(index, x, z, count, width, depth, bucketSize)` every tick (buffers reused); `countNear(index, x, z, radius, limit)` and `findNear(index, x, z, radius, accept)` (returns the point's place in `x`/`z`, or -1) only look at the buckets the circle touches.
+- `createSpatialIndex()` once, then `indexPoints(index, x, z, count, width, depth, bucketSize)` every tick (buffers reused); `countNear(index, x, z, radius, limit)` and `findNear(index, x, z, radius, accept)` (returns the point's place in `x`/`z`, or -1) and `forEachNear(index, x, z, radius, visit)` only look at the buckets the circle touches. Prefer it to a hand-rolled grid of linked lists.
+- A current (water, air) over a field grid, after Stam's "Stable Fluids": `u`, `v` = two fields, speeds in world units per step. `pushCurrent(u, v, grid, { x, z, dx, dz, radius })` stirs it, `stepCurrent(u, v, grid, { damping, viscosity, maxSpeed, pressureIterations, backgroundU, backgroundV })` moves it on in place (swirls, fades, never through the edges, settles on the background fields or at rest; deterministic). Concentrations carried by it without loss: `const flow = measureFlow(u, v, grid)` once a step, then `transport(field, flow, diffusion)` for each field (heat, food, scent); `total(field)` changes only through what you add.
+- Solid discs that never overlap (cells, coins, a crowd from above): `separateDiscs(pool, { radius, width, depth, largest, skip, moved })` once a step after moving; `radius` a number or `(i) => r` (then give `largest`), `skip(i)` for dead slots, `moved: { dx, dz }` adds up each push to move what goes with the disc. Position-based, no velocities; a dense crowd settles over a few steps.
 - `scratch(name, length, Type = Float64Array)`: a typed array reused across calls for the same name, length and type; not state, fill it before reading it.
 - `pixelRuns(rows, palette)`: pixel art as text (one string per row, one character per pixel; `.`, spaces and keys mapped to `null` transparent; a key missing from the palette throws) → `{ width, height, runs: [{ x, y, length, color }] }`. Drawn by `@inglorious/renderer-2d/image/pixels.js` (canvas) and `@inglorious/web/rendering/pixel-sprite` (SVG).
 - `createTextGrid(columns, rows, color)` (`data-structures/text-grid.js`): a screen of coloured characters as plain data, row 0 at the top. `putChar(grid, col, row, char, { color, background })` (rounded, outside ignored; background kept unless given, `null` clears), `putText(..., { align: "left" | "center" | "right" })` (one code point per cell; `grid.columns / 2` centres), `fillCells`, `putBox(..., { border: "single" | "double" | "heavy" | "round" })`, `bar(width, fraction)` → `"███░░"`, `clearTextGrid`, `cellAt`, `textGridLines(grid)` to assert a screen in tests. Drawn by `@inglorious/renderer-2d/text-grid.js`.

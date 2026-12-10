@@ -43,3 +43,12 @@ export function findNear(
   radius: number,
   accept?: (point: number) => boolean,
 ): number
+
+/** Calls `visit` for every indexed point within `radius` of a point, by its place, in a fixed order. */
+export function forEachNear(
+  index: SpatialIndex,
+  x: number,
+  z: number,
+  radius: number,
+  visit: (point: number) => void,
+): void
