@@ -31,18 +31,18 @@
       "wellKnownDigest": "sha256:1aa96fa292c548104d534e65474788b3a44426d8ec6563480b605657bb343cd2"
     },
     "create-game": {
-      "computedHash": "1cfe476588dac0883417c433491e7929b5c1bfec06cd5d265a03223dea516ef7",
+      "computedHash": "b3046ec7520121249d08255da5d84f7b3a7478ee936d21ad8e650dcec157fd5d",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:a9f5bbd3e5cc2c9a2d5ddfb96c10d1581112991d7c8b2b8885736a081d1ad7a6"
+      "wellKnownDigest": "sha256:bcf7e160d40edd6bcc113508482d039cdb96bd73c5e650e7a8ffb9253a7caee4"
     },
     "engine": {
-      "computedHash": "8517c423a5feb0898b1a825631c12a46e439dc1e6960174335ca587cfca5395c",
+      "computedHash": "fdee5f8584663e5bdfc145126b60061aaaf1a98291e78930c6304b81c90251f4",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:c6a1073254908fa95d7b055ee87fa8b9c3bb7c83f3f91c86451845d4b169c21c"
+      "wellKnownDigest": "sha256:79a913758743cd0eb1b059edb6681cdd12308fe1c58e7d8816f852b9ecb5702b"
     },
     "engine-best-practices": {
       "computedHash": "733aba88bdd8656bf3b7c7a17dca32380b38e86ff720057bb5bff2a3d8cf8018",
@@ -59,11 +59,11 @@
       "wellKnownDigest": "sha256:6bd7d3ffe29e79181f0c42cf4c33ed34ad4e3591ed477da74f5cae3d116c5940"
     },
     "forge": {
-      "computedHash": "1777ad461e24f22c3ba7f0408574e579550260c52a075e04aaba1d528a6439c6",
+      "computedHash": "547e05f613e89e3b11a06b83a36c367f8d8c593814247a910b156e5e7a18c4a1",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:7a46a87d615070beda41005a8e4d8a18cd45eac8e583e27dca1bfacdd6af6cf0"
+      "wellKnownDigest": "sha256:c19b40b2f6ce83e7e44f308e2dc7aa80107e62f6f3b1f58015e819a2fa68b3ee"
     },
     "forge-best-practices": {
       "computedHash": "c48a30c6737de7b29c959b952b3a7229b8de4b153023a58c2c2a8cfe717718b5",
@@ -73,11 +73,11 @@
       "wellKnownDigest": "sha256:8001b8a059357263ada4b0efe35441a9c44abc0e9066c9054a8acca388cdbf7e"
     },
     "game-recipe": {
-      "computedHash": "27849c82832da6c60b23878eea5f951f385baff9b15a25e79bc57aa12c33c6fa",
+      "computedHash": "5c9b801610219526f35137359146a18121514113da87ce14ab399ec830f926a2",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:775085f1a882c92f2e2e038a9ad0986819d6ae0becb9bbec10f021b707594aba"
+      "wellKnownDigest": "sha256:daaebb6c327454e9f425ae6f9d7027d1326c124400022b31c5e69937f49f5f1d"
     },
     "i18n": {
       "computedHash": "ef0a6f653bce2f812d0b5701b33b8a9a2ff8a27101ea9444318cc50ef86a345a",
@@ -101,11 +101,11 @@
       "wellKnownDigest": "sha256:229b6bf8db3a208d9df234b82eb791a08bc837643958ae8ccaa152902361963c"
     },
     "server": {
-      "computedHash": "ac14ebf6bf73e63f71374979757dafa2d782804ef3454fef68865737170b9755",
+      "computedHash": "73d63c131884806938efefe56517e34c89d6a2fba14185bac2ffa2cbfb1e29c7",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:23c4c5076c7c307761c0e8b970e4fd8d3163d440dbb35d3da7d8bb9ec9120e3b"
+      "wellKnownDigest": "sha256:6721ebbf97b0df13b5a13602731098cd08bc135f103940ba46eeab949ef9f680"
     },
     "ssx": {
       "computedHash": "b2bcabaac3c68b0924a966eb5e9a0b6f04acf0ea48cd92d10f00c14161787113",
@@ -115,11 +115,11 @@
       "wellKnownDigest": "sha256:6941e10dc3b8ccc3cf949269f4bb919558b58b83f0ee3a117bf168a49f10d92e"
     },
     "store": {
-      "computedHash": "0bef7d12dc65ff5f9b439569f0ad195f2fdd709611d8831e45bb48dd0d7e8733",
+      "computedHash": "027983220dbf46c6a73b948aa8b9140b73d2ca0d2c7b061afabb386cf025f391",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:c5ef4bfda5d7c8b6a631c1b7b4178bdf6e58a004c446b112665c3e81468de7ae"
+      "wellKnownDigest": "sha256:5b0ea542eb2e31c9ad0a80165b2faa980a984e463150b022302b3f8ce685c6c2"
     },
     "storybook-init": {
       "commit": "2c124c53511fe9db437557833f72a1984aa66226",
@@ -209,11 +209,11 @@
       "wellKnownDigest": "sha256:06929d4179358e2812653534277b62df8ab0ce602b274a3d52513bf66d478f72"
     },
     "web": {
-      "computedHash": "aa5a436c5c1766a80b590f393045e87313578f205496eba3ab3200866e6afef8",
+      "computedHash": "b149e0bdbd2cf16d21e75136f47167cc8839bcc03d45db900c66ae0df248ae44",
       "source": "inglorious.dev",
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
-      "wellKnownDigest": "sha256:a7307d934e16a45d0855657db0cc67fc63805aaa0cb9cb026e62308c76fea6fb"
+      "wellKnownDigest": "sha256:ac9cc049175cfcbe8fe6b8cd37cbc2590048a5f5ec37a60f0cd07701b44d3a55"
     },
     "web-best-practices": {
       "computedHash": "2beaf0629c1f9409c65ac2c59aee97dbf207ec620432eb2d183e93decb0884b2",

@@ -40,7 +40,7 @@
     ],
     "*.{json,md,css,scss,html,yml,yaml}": "prettier --write"
   },
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": ">= 26"
   }
