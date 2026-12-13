@@ -52,7 +52,7 @@
     "test:types": "tsc -p type-tests"
   },
   "dependencies": {
-    "ws": "^8.23.0"
+    "ws": "^8.23.2"
   },
   "peerDependencies": {
     "@inglorious/store": "workspace:^",
@@ -62,7 +62,7 @@
     "@inglorious/eslint-config": "workspace:*",
     "@inglorious/store": "workspace:*",
     "@inglorious/utils": "workspace:*",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "typescript": "~7.0.2",
     "vitest": "^5.1.2"
   },

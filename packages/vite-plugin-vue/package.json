@@ -36,9 +36,9 @@
   "dependencies": {
     "@babel/core": "^8.1.5",
     "@babel/generator": "^8.1.5",
-    "@babel/parser": "^8.1.5",
+    "@babel/parser": "^8.1.6",
     "@babel/plugin-syntax-typescript": "^8.1.5",
-    "@babel/types": "^8.1.5",
+    "@babel/types": "^8.1.6",
     "@inglorious/utils": "workspace:^",
     "domhandler": "^6.0.1",
     "htmlparser2": "^12.0.0"
