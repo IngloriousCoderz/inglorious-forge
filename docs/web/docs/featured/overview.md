@@ -123,9 +123,8 @@ const types = {
 
 ❌ **Consider alternatives if:**
 
-- You need complex features (like calendar, date picker)
+- You need a component that neither this package nor Inglorious UI has, such as a calendar: integrate a JavaScript library or a Web Component
 - You need framework-agnostic components
-- You want a design system out of the box
 
 ## Integration with Third-Party UI
 
@@ -133,7 +132,7 @@ Inglorious Web plays nicely with:
 
 - **Web Components** — Shoelace, Material Web Components, etc.
 - **Design Systems** — Any CSS framework
-- **Specialized Libraries** — Date pickers, rich editors, etc.
+- **Specialized Libraries** — Any library that mounts on a DOM element, such as [maps](./maps.md) and [rich text editors](./rich-text-editor.md)
 - **Data Grids** — AG Grid can be integrated directly (no adapter required)
 
 **[Learn more →](./web-components.md)**

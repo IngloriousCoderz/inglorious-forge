@@ -114,7 +114,7 @@ The [examples](examples/) show the packages at work, from TodoMVC to a point-of-
 
 ## Status
 
-Forge is used in production. Every package has a changelog, and every change to its public API is described there, breaking ones first. The high major numbers are a legacy of the packages' early years, when they were published while still in development. If you find a sharp edge, please [open an issue](https://github.com/IngloriousCoderz/inglorious-forge/issues).
+Forge is used in production. Since December 2026, breaking changes ship only in major versions, and the package's changelog explains how to migrate. The high major numbers are a legacy of the packages' early years, when they were published while still in development. If you find a sharp edge, please [open an issue](https://github.com/IngloriousCoderz/inglorious-forge/issues).
 
 ## Contributing
 

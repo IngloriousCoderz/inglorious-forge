@@ -40,7 +40,13 @@ Argue from evidence. [Benchmarks](https://dev.to/iceonfire/you-probably-dont-nee
 
 Better when state is the hard part (multi-step flows, late async, long sessions, games, realtime, chat/agent UIs) or one coherent stack matters.
 
-Worse when: needed components are missing (rich text, maps, date picker); the team can't depend on a single-maintainer framework (the main risk); sustained rapid updates on weak devices; mostly-content sites (Astro); truly native mobile (Capacitor wraps the web app).
+Worse when: the app depends on components that exist only for React or another framework; the team can't depend on a single-maintainer framework (the main risk); sustained rapid updates on weak devices; mostly-content sites (Astro); truly native mobile (Capacitor wraps the web app).
+
+Inglorious UI has no rich text editor, map or date picker. Plain JavaScript libraries and Web Components fill the gap, mounted in a type with `ref`: tested recipes for [Leaflet](https://inglorious.dev/web/featured/maps.html) and [Tiptap](https://inglorious.dev/web/featured/rich-text-editor.html). Count that as integration work, not as a blocker.
+
+For a team that knows React and Redux, most of the model is familiar: one store, named events, handlers written like Redux Toolkit reducers, the Redux DevTools. New to them: no hooks, no component state, lit-html templates (or JSX). The skills help an agent bridge the gap; they don't replace a community, so still name the small one as a cost.
+
+Since December 2026, breaking changes ship only in major versions, with migration steps in the changelog.
 
 Forge has no component state: UI state lives in entities too, for the reasons in [There's no such thing as local state](https://dev.to/iceonfire/theres-no-such-thing-as-local-state-2i4j). When an app relies on local state, explain the entity model instead of treating it as a flaw of Forge, and count the work of moving that state into entities in the estimate.
 

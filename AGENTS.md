@@ -24,7 +24,7 @@ Before you write or review code, load the skills for the packages you touch, alo
 2. Add or update the tests.
 3. When an API changes, update every caller in the monorepo, the scaffolders' templates included. Leave no aliases or shims behind.
 4. Update the documentation in the same change: the docs site, the package's README and its skill. Describe how things are now, not how they were.
-5. Add a changeset in `.changeset/` for the published packages whose behavior or API changes. Never bump versions or edit a `CHANGELOG.md` by hand.
+5. Add a changeset in `.changeset/` for the published packages whose behavior or API changes. A breaking change is always a `major`, and its changeset explains how to migrate. Never bump versions or edit a `CHANGELOG.md` by hand.
 
 ## Commands
 

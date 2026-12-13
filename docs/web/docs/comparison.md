@@ -17,7 +17,7 @@ Inglorious Web is not the fastest framework: Solid is. It sits in the same "fast
 
 Something else is the better choice when:
 
-- You need components Inglorious UI does not have yet, such as a rich-text editor, maps or a date picker.
+- You depend on components that exist only for React or another framework. Inglorious UI has no rich text editor, map or date picker, but plain JavaScript libraries and Web Components work in a type: see the recipes for [maps](./featured/maps.md) and [rich text](./featured/rich-text-editor.md).
 - The app must be maintained by a team that cannot take on a framework with a small community.
 - Updates are sustained, rapid and sparse on weak devices, where Solid's fine-grained updates win, or the site is mostly content, where Astro ships almost no JavaScript.
 - The mobile app must be truly native: Inglorious apps reach Android and iOS through Capacitor, which wraps the web app.
@@ -37,6 +37,12 @@ Something else is the better choice when:
 | **SSR/SSG**     | ✅ Yes (Next.js)              | ✅ Yes (SSX)                            |
 | **Mobile**      | React Native (native UI)      | Capacitor (the web app, packaged)       |
 | **Ecosystem**   | Huge                          | Small, but batteries included           |
+
+### Coming from React and Redux
+
+Most of the model is familiar: one store, named events instead of actions, handlers that write like Redux Toolkit reducers, and the Redux DevTools. What changes is that there are no hooks and no component state: UI state lives in entities too, and templates are lit-html, or [JSX](./featured/jsx.md) if you prefer it. A React app can also keep its components and [adopt the store first](https://inglorious.dev/store/advanced/migration.html).
+
+[Agent skills](https://inglorious.dev/create-app/features/skills.html) teach a coding agent the same conventions, so it can write and explain code in a project whose team is new to the framework.
 
 ### Example: Counter
 
@@ -83,7 +89,7 @@ The count lives in the store, so any other entity, a test or the Redux DevTools 
 
 **Choose React if:**
 
-- You need a third-party component Inglorious UI does not have yet
+- You need a third-party component that exists only for React
 - You need React Native for a truly native mobile UI
 - Your team knows React and must maintain the app without outside help
 

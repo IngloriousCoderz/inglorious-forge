@@ -32,4 +32,4 @@ Handlers mutate the entity they are given, and [Mutative](https://github.com/una
 
 It suits you when state is the hard part: multi-step flows, requests that answer after the user has moved on, long sessions, realtime data, games, chat and agent interfaces. One store holds it all, every change is an event you can see in the DevTools, and handlers are tested as functions, with no rendering.
 
-It may not, when the app needs components the ecosystem does not have yet, when a team cannot take on a framework with a small community, when updates are sustained, rapid and sparse on weak devices, or when the site is mostly content. The [comparison](../comparison.md) goes framework by framework.
+It may not, when the app depends on components that exist only for another framework, when a team cannot take on a framework with a small community, when updates are sustained, rapid and sparse on weak devices, or when the site is mostly content. The [comparison](../comparison.md) goes framework by framework.

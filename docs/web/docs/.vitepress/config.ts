@@ -112,6 +112,8 @@ export default defineConfig({
               text: "AG Grid (No Adapter)",
               link: "/featured/ag-grid-no-adapter",
             },
+            { text: "Maps", link: "/featured/maps" },
+            { text: "Rich Text Editor", link: "/featured/rich-text-editor" },
             { text: "Web Components", link: "/featured/web-components" },
             { text: "JSX Support", link: "/featured/jsx" },
             { text: "Vue Templates", link: "/featured/vue-templates" },
