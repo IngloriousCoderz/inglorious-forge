@@ -26,7 +26,7 @@
     "@inglorious/vite-plugin-hmr": "workspace:*",
     "@types/node": "^26.6.11",
     "eslint": "^10.15.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "rollup-plugin-minify-template-literals": "^2.2.0",
     "sharp": "^0.35.5",
     "svgo": "^4.1.0",

@@ -10,10 +10,10 @@
   },
   "dependencies": {
     "@benchmarks/deep-tree-shared": "workspace:*",
-    "svelte": "^5.60.0"
+    "svelte": "^5.60.2"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "vite": "^8.4.2"
   }
 }
