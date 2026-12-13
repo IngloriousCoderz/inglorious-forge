@@ -7,6 +7,8 @@ export default defineConfig({
 
   base: "/create-app/",
 
+  sitemap: { hostname: "https://inglorious.dev/create-app/" },
+
   head: [["meta", { name: "theme-color", content: "#3c3c3c" }]],
 
   themeConfig: {

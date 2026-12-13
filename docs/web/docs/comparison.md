@@ -404,7 +404,7 @@ All frameworks side by side. Bundle sizes are for the same dashboard app in each
 
 ✅ **Type composition** — Extend behaviors without inheritance
 
-✅ **Agent-ready** — Skills that teach coding agents the conventions
+✅ **Agent-ready** — [Skills](https://inglorious.dev/create-app/features/skills.html) that teach coding agents the conventions
 
 ## Next Steps
 

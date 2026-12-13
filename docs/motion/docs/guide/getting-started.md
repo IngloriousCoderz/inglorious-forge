@@ -11,6 +11,16 @@ description: Install and use @inglorious/motion in an Inglorious Web app.
 pnpm add @inglorious/web @inglorious/motion
 ```
 
+## Agent skills
+
+Using a coding agent, such as Claude Code, Codex, Cursor or Gemini? Teach it the framework's API and conventions:
+
+```bash
+pnpm dlx skills add https://inglorious.dev --skill web web-best-practices
+```
+
+See [all the skills](https://inglorious.dev/create-app/features/skills.html).
+
 ## Compose a type with motion
 
 ```js

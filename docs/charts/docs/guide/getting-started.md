@@ -11,6 +11,16 @@ description: Install and render your first chart.
 pnpm add @inglorious/store @inglorious/charts @inglorious/web
 ```
 
+## Agent skills
+
+Using a coding agent, such as Claude Code, Codex, Cursor or Gemini? Teach it the charts' API:
+
+```bash
+pnpm dlx skills add https://inglorious.dev --skill charts
+```
+
+See [all the skills](https://inglorious.dev/create-app/features/skills.html).
+
 ## Register chart types
 
 ```js

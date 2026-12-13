@@ -7,6 +7,8 @@ export default defineConfig({
 
   base: "/charts/",
 
+  sitemap: { hostname: "https://inglorious.dev/charts/" },
+
   head: [["meta", { name: "theme-color", content: "#3c3c3c" }]],
 
   themeConfig: {

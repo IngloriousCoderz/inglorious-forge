@@ -14,15 +14,6 @@
       "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:58e812746187588362ea2eff0ce8c952e8d45592b4c73a38eb2017827ff87695"
     },
-    "component-docs": {
-      "commit": "2c124c53511fe9db437557833f72a1984aa66226",
-      "computedHash": "9023298e1534c5dfc4d807c87374645dc9da4975424ef2caac55222407cd1797",
-      "installMode": "copy",
-      "ref": "v11.0.2",
-      "skillPath": "skills/component-docs/SKILL.md",
-      "source": "storybookjs/skills",
-      "sourceType": "github"
-    },
     "create-app": {
       "computedHash": "5d0a1d4245b866738cde781129faa76e37867f01c29a45fd9d05113d672856c3",
       "source": "inglorious.dev",
@@ -120,24 +111,6 @@
       "sourceType": "well-known",
       "sourceUrl": "https://inglorious.dev",
       "wellKnownDigest": "sha256:5b0ea542eb2e31c9ad0a80165b2faa980a984e463150b022302b3f8ce685c6c2"
-    },
-    "storybook-init": {
-      "commit": "2c124c53511fe9db437557833f72a1984aa66226",
-      "computedHash": "5f69de886d5f079f02d3f111b8fe91f2497110d127d190c47f19ad235feaa42a",
-      "installMode": "copy",
-      "ref": "v11.0.2",
-      "skillPath": "skills/storybook-init/SKILL.md",
-      "source": "storybookjs/skills",
-      "sourceType": "github"
-    },
-    "storybook-setup": {
-      "commit": "2c124c53511fe9db437557833f72a1984aa66226",
-      "computedHash": "a7d19d80e3362781a5c39a2c45eca1eda5d5d0947fd18b831a79c62759a55586",
-      "installMode": "copy",
-      "ref": "v11.0.2",
-      "skillPath": "skills/storybook-setup/SKILL.md",
-      "source": "storybookjs/skills",
-      "sourceType": "github"
     },
     "storybook-upgrade": {
       "commit": "2c124c53511fe9db437557833f72a1984aa66226",

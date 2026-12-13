@@ -36,6 +36,16 @@ Open your browser to `http://localhost:5173` and you'll see "Hello world, Hello 
 
 > **Want more control?** See the [Installation](./installation.md) guide for manual setup options (no build step, Vite, TypeScript).
 
+## Agent skills
+
+The scaffolder offers to install skills for coding agents. To add them to an existing project, for Claude Code, Codex, Cursor, Gemini and others:
+
+```bash
+pnpm dlx skills add https://inglorious.dev --skill web store web-best-practices
+```
+
+See [all the skills](https://inglorious.dev/create-app/features/skills.html).
+
 ## Understanding the Starter Code
 
 The scaffolding created a simple app that demonstrates Inglorious Web's key strength: **multiple instances sharing the same behavior**.

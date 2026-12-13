@@ -7,6 +7,8 @@ export default defineConfig({
 
   base: "/ssx/",
 
+  sitemap: { hostname: "https://inglorious.dev/ssx/" },
+
   head: [["meta", { name: "theme-color", content: "#3c3c3c" }]],
 
   themeConfig: {

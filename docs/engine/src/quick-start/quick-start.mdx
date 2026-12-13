@@ -42,6 +42,14 @@ pnpm create @inglorious/game
 
 It asks for a template (JavaScript, TypeScript or IngloriousScript, or a single HTML file), whether to make the game an installable PWA, whether to ship it to the app stores with Capacitor, and whether to add agent skills for coding agents. See [@inglorious/create-game](https://www.npmjs.com/package/@inglorious/create-game) for the flags that skip the questions. In the project, `@/` points to `src/`: a file imports from outside its folder with `@/` (the tests import `@/game.js`) and from its own folder with `./`.
 
+To add the skills to an existing game, for Claude Code, Codex, Cursor, Gemini and other agents:
+
+```bash
+pnpm dlx skills add https://inglorious.dev --skill engine engine-best-practices
+```
+
+See [all the skills](https://inglorious.dev/create-app/features/skills.html).
+
 To see the pieces one at a time instead, start from a "Hello World" example and build up a simple game.
 
 ### Step 1: Basic Setup

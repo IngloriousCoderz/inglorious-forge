@@ -13,6 +13,16 @@ Install Inglorious Store using your favorite package manager:
 pnpm add @inglorious/store
 ```
 
+## Agent skills
+
+Using a coding agent, such as Claude Code, Codex, Cursor or Gemini? Teach it the store's API and conventions:
+
+```bash
+pnpm dlx skills add https://inglorious.dev --skill store
+```
+
+See [all the skills](https://inglorious.dev/create-app/features/skills.html).
+
 ## Basic Usage
 
 Inglorious Store exposes the store methods Redux tooling expects, `dispatch`, `subscribe` and `getState`, so `react-redux` and the Redux DevTools work with it unchanged. The way you define state and logic is different from Redux.

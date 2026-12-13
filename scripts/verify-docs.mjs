@@ -15,6 +15,7 @@ import { SKILLS, SKILLS_INDEX, skillsIndex } from "./skills-index.mjs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const SKILLS_README = join(SKILLS, "README.md")
+const LLMS = join(ROOT, "docs/forge/llms.txt")
 
 const EXIT_PROBLEMS = 1
 const EXIT_UNREADABLE = 2
@@ -87,16 +88,18 @@ function checkSkills() {
     }
   }
 
-  if (existsSync(SKILLS_README)) {
+  for (const catalog of [SKILLS_README, LLMS]) {
+    const where = relative(ROOT, catalog)
     const listed = new Set(
-      [
-        ...read(SKILLS_README).matchAll(/\]\((?<skill>[\w-]+)\/SKILL\.md\)/g),
-      ].map(({ groups }) => groups.skill),
+      [...read(catalog).matchAll(/(?<skill>[\w-]+)\/SKILL\.md\)/g)].map(
+        ({ groups }) => groups.skill,
+      ),
     )
     for (const skill of skills) {
-      if (!listed.has(skill)) {
-        fail("agent-skills/README.md", `${skill}/SKILL.md is not listed`)
-      }
+      if (!listed.has(skill)) fail(where, `${skill}/SKILL.md is not listed`)
+    }
+    for (const skill of listed) {
+      if (!skills.includes(skill)) fail(where, `${skill} does not exist`)
     }
   }
 

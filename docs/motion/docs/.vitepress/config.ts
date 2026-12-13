@@ -7,6 +7,8 @@ export default defineConfig({
 
   base: "/motion/",
 
+  sitemap: { hostname: "https://inglorious.dev/motion/" },
+
   head: [["meta", { name: "theme-color", content: "#3c3c3c" }]],
 
   themeConfig: {

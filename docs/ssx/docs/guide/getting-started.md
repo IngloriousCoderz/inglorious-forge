@@ -15,6 +15,16 @@ The quickest start is the scaffolder, which sets up a site with pages, a config 
 pnpm add @inglorious/ssx @inglorious/web
 ```
 
+### Agent skills
+
+Using a coding agent, such as Claude Code, Codex, Cursor or Gemini? Teach it SSX's API and conventions:
+
+```bash
+pnpm dlx skills add https://inglorious.dev --skill ssx web web-best-practices
+```
+
+See [all the skills](https://inglorious.dev/create-app/features/skills.html).
+
 ### Create Your First Site
 
 ```bash

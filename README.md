@@ -88,6 +88,16 @@ const store = createStore({
 mount(store, (api) => api.render("counter"), document.getElementById("root"))
 ```
 
+## Agent skills
+
+Forge has skills for coding agents, such as Claude Code, Codex, Cursor and Gemini: focused references that teach them each package's API and conventions, loaded only when a task needs them. Add them to a project with:
+
+```bash
+pnpm dlx skills add https://inglorious.dev
+```
+
+The scaffolders offer to install the ones that match a new project. See the [whole catalog](docs/forge/.well-known/agent-skills#skills).
+
 ## Documentation
 
 1. [Store](https://inglorious.dev/store/): entities, types, events and the store's API.

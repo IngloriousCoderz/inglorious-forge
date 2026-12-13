@@ -5,6 +5,26 @@ description: Skills that teach coding agents the framework's conventions
 
 # Agent Skills
 
+Inglorious Forge has skills for coding agents, such as Claude Code, Codex, Cursor and Gemini: focused references on each package's API and conventions, which an agent loads only when a task needs them. They cover the whole ecosystem, from the store and the web framework to the game engine.
+
+## In an existing project
+
+Choose the skills and the agents to install them for:
+
+```bash
+pnpm dlx skills add https://inglorious.dev
+```
+
+Or name the skills you want:
+
+```bash
+pnpm dlx skills add https://inglorious.dev --skill store web web-best-practices
+```
+
+The [catalog](https://github.com/IngloriousCoderz/inglorious-forge/tree/main/docs/forge/.well-known/agent-skills#skills) lists them all. Start from `forge`, which routes an agent to the right ones.
+
+## In a new project
+
 | Question                            | Flag                       |
 | ----------------------------------- | -------------------------- |
 | Add agent skills for coding agents? | `--skills` / `--no-skills` |
