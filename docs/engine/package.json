@@ -42,7 +42,7 @@
     "remark-gfm": "^4.0.1",
     "sass": "^1.109.0",
     "storybook": "^11.0.2",
-    "vite": "^8.4.2",
+    "vite": "^8.4.3",
     "eslint-plugin-storybook": "11.0.3",
     "typescript": "^7"
   }
