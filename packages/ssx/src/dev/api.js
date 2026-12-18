@@ -68,6 +68,8 @@ export function createRequest(req) {
     method: req.method,
     headers: req.headers,
     body: req.method !== "GET" && req.method !== "HEAD" ? req : undefined,
+    // Node requires it to send a stream as the body.
+    duplex: "half",
   })
 }
 

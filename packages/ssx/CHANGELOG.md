@@ -1,5 +1,11 @@
 # @inglorious/ssx
 
+## 2.8.1
+
+### Patch Changes
+
+- Fix the `Request` that `ssx dev`, `ssx serve` and `ssx ssr` give to pages and API routes: a POST, PUT, PATCH or DELETE with a body no longer fails with "duplex option is required when sending a body"
+
 ## 2.8.0
 
 ### Minor Changes
