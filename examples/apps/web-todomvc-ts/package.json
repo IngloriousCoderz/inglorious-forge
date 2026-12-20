@@ -24,14 +24,14 @@
   "devDependencies": {
     "@inglorious/eslint-config": "workspace:*",
     "@inglorious/vite-plugin-hmr": "workspace:*",
-    "@types/node": "^26.6.11",
-    "eslint": "^10.15.0",
-    "prettier": "^3.10.2",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
     "rollup-plugin-minify-template-literals": "^2.2.0",
     "sharp": "^0.35.5",
     "svgo": "^4.1.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vite-plugin-image-optimizer": "^2.0.3",
     "vitest": "^5.1.2"
   },
