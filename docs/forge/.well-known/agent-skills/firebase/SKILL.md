@@ -6,12 +6,12 @@ description: "@inglorious/firebase: firebasePush (FCM) for createPushPrompt and 
 # @inglorious/firebase
 
 ```bash
-pnpm add @inglorious/firebase @inglorious/web @capacitor/core firebase@^12
+pnpm add @inglorious/firebase @inglorious/web @capacitor/core firebase@^13
 pnpm add @capacitor-firebase/messaging   # push
 pnpm add @capacitor-firebase/analytics   # analytics
 ```
 
-Keep `firebase` on 12.x. Native apps read `google-services.json` and `GoogleService-Info.plist`: keep both in the project root, and `inglorious-capacitor configure` copies them into `android/app/` and the iOS target on `cap sync`; browsers take the `firebase` option (web config, not secret).
+Keep `firebase` on 13.x and Capacitor on 9, as the Capacitor Firebase plugins (9.x) require. Native apps read `google-services.json` and `GoogleService-Info.plist`: keep both in the project root, and `inglorious-capacitor configure` copies them into `android/app/` and the iOS target on `cap sync`; browsers take the `firebase` option (web config, not secret).
 
 ## Push
 

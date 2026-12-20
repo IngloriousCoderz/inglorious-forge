@@ -7,7 +7,7 @@ vi.mock("@capacitor/core", () => ({
 vi.mock("firebase/app", () => ({ getApps: () => [], initializeApp: vi.fn() }))
 vi.mock("@capacitor-firebase/messaging", () => ({
   FirebaseMessaging: {
-    isSupported: vi.fn(async () => ({ isSupported: true })),
+    isAvailable: vi.fn(async () => ({ isAvailable: true })),
     checkPermissions: vi.fn(async () => ({
       receive: "prompt-with-rationale",
     })),

@@ -41,7 +41,7 @@
     "@babel/helper-module-imports": "^8.1.5"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.5",
+    "@babel/core": "^8.1.8",
     "@inglorious/eslint-config": "workspace:*",
     "@inglorious/utils": "workspace:*",
     "vitest": "^5.1.2"

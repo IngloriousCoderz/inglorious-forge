@@ -1,12 +1,20 @@
 import { render } from "@inglorious/web/test"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { isPopoverOpen } from "../../../vitest.setup.js"
 import { Drawer } from "."
 
 describe("drawer", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: false,
+      addEventListener() {},
+    }))
+  })
+
   afterEach(() => {
     document.body.replaceChildren()
+    vi.unstubAllGlobals()
   })
 
   it("shows as a popover while open", async () => {
@@ -70,7 +78,6 @@ describe("drawer", () => {
     await settle()
 
     expect(isPopoverOpen(container.querySelector("aside"))).toBe(false)
-    vi.unstubAllGlobals()
   })
 
   it("fires onCollapseToggle", () => {

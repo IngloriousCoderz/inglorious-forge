@@ -1,16 +1,6 @@
-import {
-  ConsentStatus,
-  ConsentType,
-  FirebaseAnalytics,
-} from "@capacitor-firebase/analytics"
+import { ConsentStatus, FirebaseAnalytics } from "@capacitor-firebase/analytics"
 
 import { IS_WEB, isConfigured, startFirebase } from "../app.js"
-
-const AD_CONSENTS = [
-  ConsentType.AdStorage,
-  ConsentType.AdUserData,
-  ConsentType.AdPersonalization,
-]
 
 /**
  * An analytics adapter over Google Analytics for Firebase, for
@@ -49,14 +39,15 @@ export function firebaseAnalytics({ firebase }) {
     async setConsent(isGranted) {
       if (!isGranted && !hasStarted) return
       hasStarted = true
-      const status = isGranted ? ConsentStatus.Granted : ConsentStatus.Denied
+      // One call for every consent: a browser forgets those left out.
       await analytics().setConsent({
-        type: ConsentType.AnalyticsStorage,
-        status,
+        analyticsStorage: isGranted
+          ? ConsentStatus.Granted
+          : ConsentStatus.Denied,
+        adStorage: ConsentStatus.Denied,
+        adUserData: ConsentStatus.Denied,
+        adPersonalization: ConsentStatus.Denied,
       })
-      for (const type of AD_CONSENTS) {
-        await analytics().setConsent({ type, status: ConsentStatus.Denied })
-      }
       await analytics().setEnabled({ enabled: isGranted })
     },
 

@@ -43,8 +43,8 @@ export function firebasePush({
   return {
     async isSupported() {
       if (!isConfigured(firebase) || (IS_WEB && !vapidKey)) return false
-      const { isSupported } = await messaging().isSupported()
-      return isSupported
+      const { isAvailable } = await messaging().isAvailable()
+      return isAvailable
     },
 
     // "prompt" covers never asked and asked but dismissed, which Android

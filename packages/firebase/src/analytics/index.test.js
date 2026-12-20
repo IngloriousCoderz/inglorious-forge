@@ -7,12 +7,6 @@ vi.mock("@capacitor/core", () => ({
 vi.mock("firebase/app", () => ({ getApps: () => [], initializeApp: vi.fn() }))
 vi.mock("@capacitor-firebase/analytics", () => ({
   ConsentStatus: { Granted: "GRANTED", Denied: "DENIED" },
-  ConsentType: {
-    AnalyticsStorage: "ANALYTICS_STORAGE",
-    AdStorage: "AD_STORAGE",
-    AdUserData: "AD_USER_DATA",
-    AdPersonalization: "AD_PERSONALIZATION",
-  },
   FirebaseAnalytics: {
     setConsent: vi.fn(async () => {}),
     setEnabled: vi.fn(async () => {}),
@@ -59,16 +53,13 @@ describe("firebaseAnalytics", () => {
     const { analytics, plugin } = await load("android")
     await analytics.setConsent(true)
 
+    expect(plugin.setConsent).toHaveBeenCalledOnce()
     expect(plugin.setConsent).toHaveBeenCalledWith({
-      type: "ANALYTICS_STORAGE",
-      status: "GRANTED",
+      analyticsStorage: "GRANTED",
+      adStorage: "DENIED",
+      adUserData: "DENIED",
+      adPersonalization: "DENIED",
     })
-    for (const type of ["AD_STORAGE", "AD_USER_DATA", "AD_PERSONALIZATION"]) {
-      expect(plugin.setConsent).toHaveBeenCalledWith({
-        type,
-        status: "DENIED",
-      })
-    }
     expect(plugin.setEnabled).toHaveBeenCalledWith({ enabled: true })
   })
 

@@ -10,7 +10,7 @@ Each works in a browser (the PWA) and in the Android and iOS apps alike, through
 ## Install
 
 ```bash
-pnpm add @inglorious/firebase @inglorious/web @capacitor/core firebase@^12
+pnpm add @inglorious/firebase @inglorious/web @capacitor/core firebase@^13
 pnpm add @capacitor-firebase/messaging   # for push
 pnpm add @capacitor-firebase/analytics   # for analytics
 ```

@@ -177,11 +177,15 @@ describe("dialog", () => {
     beforeEach(() => {
       vi.useFakeTimers()
       vi.stubGlobal("matchMedia", () => ({ matches: true }))
+      vi.spyOn(Element.prototype, "setPointerCapture").mockImplementation(
+        () => {},
+      )
     })
 
     afterEach(() => {
       vi.useRealTimers()
       vi.unstubAllGlobals()
+      vi.restoreAllMocks()
     })
 
     it("has a handle only when it can be dismissed", () => {

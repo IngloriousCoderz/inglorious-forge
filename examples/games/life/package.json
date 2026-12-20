@@ -23,11 +23,11 @@
   },
   "devDependencies": {
     "@inglorious/eslint-config": "workspace:*",
-    "eslint": "^10.15.0",
-    "prettier": "^3.10.2",
-    "vite": "^8.4.3",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2",
-    "jsdom": "^31.0.1"
+    "jsdom": "^31.3.0"
   },
   "packageManager": "pnpm@12.15.0",
   "engines": {

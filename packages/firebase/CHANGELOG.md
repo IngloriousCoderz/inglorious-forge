@@ -1,5 +1,18 @@
 # @inglorious/firebase
 
+## 1.0.0
+
+### Major Changes
+
+- `@inglorious/firebase` now runs on Capacitor Firebase 9: the peer ranges are `@capacitor-firebase/analytics` and `@capacitor-firebase/messaging` `^9.0.0`, `@capacitor/core` `^9.0.0` and `firebase` `^13.4.0`.
+
+  - Analytics sets every consent in one `setConsent` call, the form version 9 takes (its `ConsentType` is gone). Usage measuring follows the user's choice; advertising stays denied.
+  - Push checks support with `isAvailable()`, which also says no on an Android phone without working Google Play services. Tokens still come from `getToken()`, so what the server stores stays an FCM token.
+
+  To upgrade an app, move Capacitor and its plugins to 9 and `firebase` to 13. On iOS the version 9 plugins come through Swift Package Manager only, not CocoaPods.
+
+  New apps from `@inglorious/create-app` start on Capacitor 9 and `firebase` 13.
+
 ## 0.2.1
 
 ### Patch Changes
