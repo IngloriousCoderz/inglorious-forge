@@ -1,6 +1,6 @@
 {
   "name": "@inglorious/web",
-  "version": "6.35.0",
+  "version": "6.36.0",
   "description": "A new web framework that leverages the power of the Inglorious Store combined with the performance and simplicity of lit-html.",
   "author": "Matteo Antony Mistretta <antony.mistretta@gmail.com> (https://ingloriouscoderz.it)",
   "contributors": [
@@ -145,6 +145,10 @@
     "./form": {
       "types": "./types/form.d.ts",
       "import": "./src/form/index.js"
+    },
+    "./link-preview": {
+      "types": "./types/link-preview.d.ts",
+      "import": "./src/link-preview/index.js"
     },
     "./places": {
       "types": "./types/places.d.ts",

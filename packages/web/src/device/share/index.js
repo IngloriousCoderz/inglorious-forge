@@ -23,14 +23,30 @@ const NATIVE_CANCEL = /cancel/i
  * `"failed"`) are those of `handleRequest`. `canShare` says whether a link can
  * be shared at all, to hide the button otherwise; a file can always download.
  *
- * @param {{ plugin?: { share(options: object): Promise<unknown> } }} [config]
+ * `onResult(result, api)` and `onError(error, api)` hear how the latest share
+ * ended, for what the entity alone can't do, such as a toast for a copied link
+ * that nothing else on screen shows.
+ *
+ * @param {{
+ *   plugin?: { share(options: object): Promise<unknown> },
+ *   onResult?: (result: string, api: object) => void,
+ *   onError?: (error: string, api: object) => void,
+ * }} [config]
  *
  * @example
  * import { Share } from "@capacitor/share"
- * const types = { Share: createShare({ plugin: Share }) }
+ * const types = {
+ *   Share: createShare({
+ *     plugin: Share,
+ *     onResult(result, api) {
+ *       if (result !== "copied") return
+ *       api.notify("#toasts:show", { message: "Link copied" })
+ *     },
+ *   }),
+ * }
  * api.notify("#share:share", { title: "My job", url })
  */
-export function createShare({ plugin } = {}) {
+export function createShare({ plugin, onResult, onError } = {}) {
   return {
     create(entity) {
       entity.status ??= "idle"
@@ -46,8 +62,12 @@ export function createShare({ plugin } = {}) {
           entity.result = null
         },
         run: (content) => share(content, plugin),
-        success(entity, result) {
+        success(entity, result, api) {
           entity.result = result
+          onResult?.(result, api)
+        },
+        error(entity, error, api) {
+          onError?.(error, api)
         },
       },
       {

@@ -7,7 +7,7 @@ description: "@inglorious/web: lit-html rendering over @inglorious/store - mount
 
 Conventions: [web-best-practices](../web-best-practices/SKILL.md). Store, events and handlers: [store](../store/SKILL.md).
 
-Subpaths follow the source folders: `@inglorious/web` (`html`, `svg`, `nothing`, `mount`), `rendering/*` (`hydrate`, `static`, `pixel-sprite`), `directives/*`, `device/*`, `app` and `app/*` (native and PWA), `decorators/*`, `test`. Features standing on their own sit at the root: `router`, `form`, `auth`, `analytics`, `push`, `places`.
+Subpaths follow the source folders: `@inglorious/web` (`html`, `svg`, `nothing`, `mount`), `rendering/*` (`hydrate`, `static`, `pixel-sprite`), `directives/*`, `device/*`, `app` and `app/*` (native and PWA), `decorators/*`, `test`. Features standing on their own sit at the root: `router`, `form`, `auth`, `analytics`, `push`, `places`, `link-preview`.
 
 The whole tree re-renders; lit-html patches the DOM. All state lives in entities; change it only in handlers via `api.notify`. Prefer `#id:event` with a bare event name. A promise in a handler (a `fetch`, a plugin call) goes through `handleRequest`, or `handleAsync`, from the [store](../store/SKILL.md); wire `api.notify` callbacks by hand only for listeners that fire again and again (DOM events, observers).
 
@@ -69,7 +69,7 @@ api.notify("#router:navigate", "/users/456"); // or { to, replace: true }
 - `mount` announces navigation and moves focus; `data-is-focus-kept` or `state: { isFocusKept: true }` keeps it; `getPageName`, `hasAccessibleNavigation: false` options.
 - In `routeChange` read the route from the payload; the router entity still names the old one.
 - Page loads: `routeChange: pageRouteChange({ select: (p) => p.params.jobId, open: (entity, id, api) => ..., close: (entity) => ... })`.
-- Guards: a decorator whose `routeChange` checks `payload.route !== entity.id`, reads the session with `api.getEntity("session")` (events in a chain see each other's changes), redirects with `replace: true`, else calls `type.routeChange?.(...)`. Redirect back with `safePath(router.query.from) ?? "/"`.
+- Guards: a decorator whose `routeChange` checks `payload.route !== entity.id`, reads the session with `api.getEntity("session")` (events in a chain see each other's changes), redirects with `replace: true`, else calls `type.routeChange?.(...)`. Redirect back with `safePath(router.query.from) ?? "/"`; carry `from` through onboarding (`/onboarding?from=...`) too, or a sign-up from a shared link loses it.
 
 ## Form
 
@@ -105,7 +105,7 @@ const types = { Share: createShare({ plugin: Share }) };
 api.notify("#share:share", { title, text, url }); // fileName too: a file
 ```
 
-Native app with the plugin: system sheet. Browser: a `url` with `fileName` downloads; else Web Share; else the link is copied. Entity: `result` `shared|downloaded|copied|cancelled` (closing the sheet isn't an error), `status`/`error` (`unsupported|failed`) from `handleRequest`, `canShare` (a link can be shared at all).
+Native app with the plugin: system sheet. Browser: a `url` with `fileName` downloads; else Web Share; else the link is copied (silently: toast it from `onResult(result, api)`; `onError(error, api)` too, both for the latest share only). Entity: `result` `shared|downloaded|copied|cancelled` (closing the sheet isn't an error), `status`/`error` (`unsupported|failed`) from `handleRequest`, `canShare` (a link can be shared at all).
 
 ### Audio player
 
@@ -192,6 +192,8 @@ const entities = { appLinks: { type: "AppLinks" } };
 ```
 
 `router` names another router entity; entity `url` is the last link opened. The domain must vouch for the app with `/.well-known/apple-app-site-association` (iOS) and `/.well-known/assetlinks.json` (Android): `native.appLinks` in `package.json` generates both, plus the Associated Domains entitlement and the intent filter ([create-app](../create-app/SKILL.md)). Exclude links carrying auth tokens so sign-in stays in the browser.
+
+Links to share: `appUrl(path, import.meta.env.VITE_APP_URL)` from `@inglorious/web/app`, the page's origin in a browser, the App Links domain in a native app (whose own origin is local). create-app's Vite config sets `VITE_APP_URL` from `native.appLinks.domain`.
 
 ### Back button
 
@@ -284,6 +286,17 @@ const entities = { venue: { type: "PlaceSearch", noOptionsMessage: "Type a place
 ```
 
 Makes the Combobox `isRemote`; searches after `delay` (300 ms) of pause, none under `minLength` (3), only the latest answer counts. Config/entity `near` `{ lat, lng }` and `language`. Place: `value`, `label`, `kind`, `name`, `street`, `houseNumber`, `postcode`, `city`, `region`, `country`, `countryCode`, `lat`, `lng`. Entity `placesStatus`, `placesError` (the Combobox's `error` stays validation). Adapter: `search({ text, near, language })` → places; `photonPlaces({ url, limit, languages, fetch })` is OpenStreetMap, free, no key, fair use.
+
+## Link previews
+
+```javascript
+// middleware.js (Vercel Routing Middleware), matcher on the shareable paths
+import { isPreviewAgent, previewPage } from "@inglorious/web/link-preview";
+if (!isPreviewAgent(request.headers.get("user-agent"))) return; // browsers get the app
+return new Response(previewPage({ title, description, url, image, siteName, locale }), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+```
+
+Chats and social networks read a link's meta tags without running scripts, so a browser-rendered app previews every link alike. Answer only the preview fetchers: `previewPage` writes OG/Twitter tags, `noindex`, escaped, description cut to 200. Read the data with the public key, so a preview shows no more than the page; return nothing to let the request through. Pages for search engines: SSX instead.
 
 ## Pixel sprites
 

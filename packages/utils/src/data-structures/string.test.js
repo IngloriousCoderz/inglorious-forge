@@ -1,6 +1,6 @@
 import { expect, test } from "vitest"
 
-import { editDistance, namesNear, toCamelCase } from "./string.js"
+import { editDistance, escapeHTML, namesNear, toCamelCase } from "./string.js"
 
 test("it should convert kebab-case to camelCase", () => {
   expect(toCamelCase("my-element")).toBe("myElement")
@@ -34,4 +34,11 @@ test("it should suggest the name that was nearly meant", () => {
 
 test("it should not suggest a name that is nothing like", () => {
   expect(namesNear("elephant", ["Game", "Audio"])).toStrictEqual([])
+})
+
+test("it should escape text for HTML", () => {
+  expect(escapeHTML('<a href="x">Tom & Jerry</a>')).toBe(
+    "&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&lt;/a&gt;",
+  )
+  expect(escapeHTML(42)).toBe("42")
 })

@@ -1,4 +1,4 @@
-import { escapeHTML } from "../utils/escape-html.js"
+import { escapeHTML } from "@inglorious/utils/data-structures/string.js"
 
 /**
  * Default layout function for wrapping content in a full HTML document.

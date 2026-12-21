@@ -213,6 +213,8 @@ const { query } = api.getEntity("router")
 api.notify("navigate", safePath(query.from) ?? "/")
 ```
 
+A new account that goes through onboarding first has to carry `from` along, `/onboarding?from=...`, and leave onboarding the same way: otherwise whoever signs up from a shared link lands on the home page instead of what they opened.
+
 ## Lazy Loading Routes
 
 ```javascript

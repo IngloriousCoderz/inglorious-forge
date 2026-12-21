@@ -1,5 +1,28 @@
 # @inglorious/react-store
 
+## 6.36.0
+
+### Minor Changes
+
+- `appUrl(path, nativeOrigin)` from `@inglorious/web/app` builds a link others can open: on the page's origin in a browser, on the App Links domain in a native app, whose own origin is local. The Vite config of new apps sets `import.meta.env.VITE_APP_URL` from `native.appLinks.domain`; in an existing app, add to `define` in `vite.config.js`:
+
+  ```js
+  "import.meta.env.VITE_APP_URL": JSON.stringify(
+    native?.appLinks?.domain ? `https://${native.appLinks.domain}` : "",
+  ),
+  ```
+
+  reading `native` from `package.json` next to `version`.
+
+- `@inglorious/web/link-preview`: `isPreviewAgent(userAgent)` tells a link-preview fetcher from a browser, and `previewPage(preview)` writes the page of Open Graph and Twitter meta tags it reads, for an app rendered in the browser that answers them from a middleware
+- `createShare` takes `onResult(result, api)` and `onError(error, api)`, which hear how the latest share ended: for a toast when a link was copied, which nothing else on screen shows
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/utils@5.15.0
+  - @inglorious/store@12.11.1
+
 ## 6.35.0
 
 ### Minor Changes

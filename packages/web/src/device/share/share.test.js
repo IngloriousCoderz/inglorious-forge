@@ -131,4 +131,44 @@ describe("createShare", () => {
 
     expect(share).toMatchObject({ status: "error", error: "failed" })
   })
+
+  it("tells onResult how a share ended", async () => {
+    const writeText = vi.fn(async () => {})
+    stubNavigator({ clipboard: { writeText } })
+    const onResult = vi.fn()
+
+    await shareWith(storeWith({ onResult }), LINK)
+
+    expect(onResult).toHaveBeenCalledWith("copied", expect.anything())
+  })
+
+  it("tells onError how a share failed", async () => {
+    stubNavigator({})
+    const onError = vi.fn()
+
+    await shareWith(storeWith({ onError }), LINK)
+
+    expect(onError).toHaveBeenCalledWith("unsupported", expect.anything())
+  })
+
+  it("tells only the latest of overlapping shares", async () => {
+    let finishFirst
+    const writeText = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          finishFirst ??= resolve
+          if (writeText.mock.calls.length > 1) resolve()
+        }),
+    )
+    stubNavigator({ clipboard: { writeText } })
+    const onResult = vi.fn()
+    const store = storeWith({ onResult })
+
+    store.notify("#share:share", LINK)
+    await shareWith(store, LINK)
+    finishFirst()
+    await new Promise((resolve) => setTimeout(resolve))
+
+    expect(onResult).toHaveBeenCalledTimes(1)
+  })
 })

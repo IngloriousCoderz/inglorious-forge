@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.15.0
+
+### Minor Changes
+
+- `escapeHTML` in `@inglorious/utils/data-structures/string.js`, which SSX now uses for its pages
+
 ## 5.14.1
 
 ### Patch Changes

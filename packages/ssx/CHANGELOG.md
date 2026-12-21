@@ -1,5 +1,18 @@
 # @inglorious/ssx
 
+## 2.8.2
+
+### Patch Changes
+
+- `escapeHTML` in `@inglorious/utils/data-structures/string.js`, which SSX now uses for its pages
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @inglorious/web@6.36.0
+  - @inglorious/utils@5.15.0
+  - @inglorious/store@12.11.1
+
 ## 2.8.1
 
 ### Patch Changes

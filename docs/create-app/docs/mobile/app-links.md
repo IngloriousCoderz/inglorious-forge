@@ -24,3 +24,5 @@ With routing, a link to the app's domain opens the installed app instead of the 
 Patterns end in `*` to match a prefix: `/jobs*` is every path that starts with `/jobs`. `exclude` takes paths and, starting with `#`, fragments.
 
 Test on a device by tapping a link in Notes or Messages; typing it in Safari doesn't count. Both files are cached, so a change can take a few hours to arrive, and Android checks the domain when the app is installed or updated: `adb shell pm get-app-links <app id>` should say `verified`.
+
+The domain is also where links shared from the app should point: `vite.config.js` hands it to the app as `import.meta.env.VITE_APP_URL`, for [`appUrl`](https://inglorious.dev/web/featured/app-links#links-to-share).

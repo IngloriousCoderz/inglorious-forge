@@ -36,7 +36,7 @@ Added to the store's api: renders the entity `id` through its type's `render`, o
 
 ## Entry points
 
-The root entry is small on purpose: everything else has its own subpath, so it can be tree-shaken. Subpaths follow the source folders. Features that stand on their own sit at the top level (`router`, `form`, `auth`, `analytics`, `push`, `places`); families have a folder: `rendering` (mounting, server rendering, template helpers), `directives`, `device`, `app` (the installed app: native and PWA), `decorators`; and `test`.
+The root entry is small on purpose: everything else has its own subpath, so it can be tree-shaken. Subpaths follow the source folders. Features that stand on their own sit at the top level (`router`, `form`, `auth`, `analytics`, `push`, `places`, `link-preview`); families have a folder: `rendering` (mounting, server rendering, template helpers), `directives`, `device`, `app` (the installed app: native and PWA), `decorators`; and `test`.
 
 | Subpath                                      | What it holds                                                                                                                                     |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -46,6 +46,7 @@ The root entry is small on purpose: everything else has its own subpath, so it c
 | `@inglorious/web/auth`                       | [`createAuth`](/featured/sign-in)                                                                                                                 |
 | `@inglorious/web/analytics`                  | [`createAnalytics`](/featured/analytics)                                                                                                          |
 | `@inglorious/web/push`                       | [`createPushPrompt`](/featured/push)                                                                                                              |
+| `@inglorious/web/link-preview`               | [`isPreviewAgent`, `previewPage`](/featured/link-previews)                                                                                        |
 | `@inglorious/web/places`                     | [`createPlaceSearch`, `photonPlaces`](/featured/places)                                                                                           |
 | `@inglorious/web/rendering/hydrate`          | Hydration support for server-rendered pages                                                                                                       |
 | `@inglorious/web/rendering/pixel-sprite`     | `pixelSprite`: pixel art kept as text, as an inline SVG                                                                                           |
@@ -64,7 +65,7 @@ The root entry is small on purpose: everything else has its own subpath, so it c
 | `@inglorious/web/device/page-visibility`     | [`PageVisibility`](/featured/page-visibility)                                                                                                     |
 | `@inglorious/web/device/share`               | [`createShare`](/featured/share)                                                                                                                  |
 | `@inglorious/web/device/storage`             | [`createNativeStorage`, `createSecureStorage`](/featured/storage)                                                                                 |
-| `@inglorious/web/app`                        | `isNative`                                                                                                                                        |
+| `@inglorious/web/app`                        | `isNative`, `appUrl`                                                                                                                              |
 | `@inglorious/web/app/app-links`              | [`createAppLinks`](/featured/app-links)                                                                                                           |
 | `@inglorious/web/app/back-button`            | [`createBackButton`](/featured/back-button)                                                                                                       |
 | `@inglorious/web/app/live-update`            | [`createLiveUpdate`, `isLiveUpdateWanted`](/featured/live-updates)                                                                                |

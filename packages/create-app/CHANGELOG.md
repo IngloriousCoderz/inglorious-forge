@@ -1,5 +1,19 @@
 # @inglorious/create-game
 
+## 1.35.0
+
+### Minor Changes
+
+- `appUrl(path, nativeOrigin)` from `@inglorious/web/app` builds a link others can open: on the page's origin in a browser, on the App Links domain in a native app, whose own origin is local. The Vite config of new apps sets `import.meta.env.VITE_APP_URL` from `native.appLinks.domain`; in an existing app, add to `define` in `vite.config.js`:
+
+  ```js
+  "import.meta.env.VITE_APP_URL": JSON.stringify(
+    native?.appLinks?.domain ? `https://${native.appLinks.domain}` : "",
+  ),
+  ```
+
+  reading `native` from `package.json` next to `version`.
+
 ## 1.34.2
 
 ### Patch Changes

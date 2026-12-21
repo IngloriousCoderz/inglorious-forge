@@ -1,5 +1,7 @@
 import type { AsyncEvents } from "@inglorious/store/async"
 
+import type { Api } from "../rendering/mount"
+
 /** What `createShare` needs of `Share` from `@capacitor/share`. */
 export interface SharePlugin {
   share(options: {
@@ -39,4 +41,8 @@ export type ShareType = {
  */
 export declare function createShare(config?: {
   plugin?: SharePlugin
+  /** How the latest share ended, as `result` says it. */
+  onResult?: (result: NonNullable<ShareEntity["result"]>, api: Api) => void
+  /** How the latest share failed, as `error` says it. */
+  onError?: (error: NonNullable<ShareEntity["error"]>, api: Api) => void
 }): ShareType

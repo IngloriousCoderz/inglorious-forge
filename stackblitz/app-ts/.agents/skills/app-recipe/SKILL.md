@@ -89,6 +89,7 @@ supabase functions deploy   # db push never deploys functions
 
 - Dashboard only: Auth Site URL and Redirect URLs, email confirmation, CAPTCHA (turn on only once builds with the site key are live everywhere), rate limits under Resend's quota.
 - Vercel: every `VITE_*` variable as a build-time env var; rewrite non-file paths to `index.html`; Ignored Build Step per project so app and landing rebuild only on their own changes.
+- Shareable pages (a job, a post): a Routing Middleware answers link-preview fetchers with `previewPage` from `@inglorious/web/link-preview` ([web](../web/SKILL.md)), so chats show their title and picture; its `VITE_*` variables must exist at runtime too. Search-engine pages instead: SSX.
 - A missing function is a 404 that looks like a CORS error (`Failed to fetch`): check `supabase functions list`.
 
 ## 8. Releases

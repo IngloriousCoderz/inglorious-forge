@@ -23,6 +23,25 @@ const entities = { share: { type: "Share" } }
 
 Without `plugin`, the native app falls back to what a browser does.
 
+## Hearing how it went
+
+A copied link changes nothing on screen, so say so. `onResult(result, api)` and `onError(error, api)` hear how the latest share ended, with the same values as the entity's `result` and `error`; an answer to a share that a newer one replaced is not heard.
+
+```javascript
+const types = {
+  Share: createShare({
+    plugin: Share,
+    onResult(result, api) {
+      if (result !== "copied") return
+      api.notify("#toasts:show", { message: "Link copied", color: "success" })
+    },
+    onError(error, api) {
+      api.notify("#toasts:show", { message: "Couldn't share", color: "error" })
+    },
+  }),
+}
+```
+
 ## Sharing
 
 ```javascript

@@ -1,4 +1,5 @@
-import { escapeHTML } from "./escape-html.js"
+import { escapeHTML } from "@inglorious/utils/data-structures/string.js"
+
 import { getLocalizedPaths } from "./i18n.js"
 import { formatPagePath } from "./paths.js"
 

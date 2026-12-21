@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest"
 
-import { isNative } from "."
+import { appUrl, isNative } from "."
 
 describe("native", () => {
   afterEach(() => {
@@ -44,5 +44,36 @@ describe("native", () => {
     }
 
     expect(isNative()).toBe(true)
+  })
+})
+
+describe("appUrl", () => {
+  afterEach(() => {
+    delete globalThis.Capacitor
+    delete globalThis.location
+  })
+
+  it("uses the page's origin in a browser", () => {
+    globalThis.location = { origin: "https://example.com" }
+
+    expect(appUrl("/jobs/1", "https://app.example.com")).toBe(
+      "https://example.com/jobs/1",
+    )
+  })
+
+  it("uses the App Links origin in a native app", () => {
+    globalThis.Capacitor = { isNativePlatform: () => true }
+    globalThis.location = { origin: "capacitor://localhost" }
+
+    expect(appUrl("/jobs/1", "https://app.example.com")).toBe(
+      "https://app.example.com/jobs/1",
+    )
+  })
+
+  it("falls back to the page's origin in a native app with no domain", () => {
+    globalThis.Capacitor = { isNativePlatform: () => true }
+    globalThis.location = { origin: "capacitor://localhost" }
+
+    expect(appUrl("/jobs/1", "")).toBe("capacitor://localhost/jobs/1")
   })
 })

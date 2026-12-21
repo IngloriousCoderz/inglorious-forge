@@ -1,4 +1,4 @@
-import { escapeHTML } from "../utils/escape-html.js"
+import { escapeHTML } from "@inglorious/utils/data-structures/string.js"
 
 /**
  * Links stylesheets at the end of a page's `<head>`, marked so that running it
