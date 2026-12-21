@@ -67,16 +67,16 @@
     "commander": "^15.1.0",
     "connect": "^3.7.0",
     "fast-xml-parser": "^5.12.1",
-    "glob": "^15.0.3",
+    "glob": "^15.0.8",
     "gray-matter": "^4.0.3",
-    "highlight.js": "^11.12.0",
+    "highlight.js": "^11.13.0",
     "katex": "^0.19.1",
-    "markdown-it": "^15.0.3",
+    "markdown-it": "^15.1.0",
     "markdown-it-texmath": "^1.0.0",
-    "mermaid": "^12.3.0",
+    "mermaid": "^13.0.0",
     "sharp": "^0.35.5",
     "svgo": "^4.1.0",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vite-plugin-image-optimizer": "^2.0.3"
   },
   "peerDependencies": {
@@ -85,8 +85,8 @@
   "devDependencies": {
     "@inglorious/eslint-config": "workspace:*",
     "@inglorious/logo": "workspace:*",
-    "prettier": "^3.10.2",
-    "typescript": "~7.0.2",
+    "prettier": "^3.10.3",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.15.0",
