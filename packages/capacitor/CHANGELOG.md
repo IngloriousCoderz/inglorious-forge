@@ -1,5 +1,11 @@
 # @inglorious/capacitor
 
+## 0.7.0
+
+### Minor Changes
+
+- `inglorious-capacitor dev` runs on Capacitor 9, which dropped `cap run --live-reload`: it now runs `cap run --url http://<this computer's address>:<port>`, with the computer's first address on the local network. It needs `@capacitor/cli` 9.
+
 ## 0.6.0
 
 ### Minor Changes

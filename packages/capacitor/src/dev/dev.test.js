@@ -36,6 +36,7 @@ describe("dev", () => {
     const code = await dev({
       root,
       platform: "ios",
+      host: "192.168.1.10",
       args: ["--target", "ABC"],
       spawn,
       isReady: async () => true,
@@ -46,7 +47,7 @@ describe("dev", () => {
       ["vite", ["--host", "--port", "5173", "--strictPort"]],
       [
         "cap",
-        ["run", "ios", "--live-reload", "--port", "5173", "--target", "ABC"],
+        ["run", "ios", "--url", "http://192.168.1.10:5173", "--target", "ABC"],
       ],
     ])
     expect(spawn.children[0].kill).toHaveBeenCalled()
