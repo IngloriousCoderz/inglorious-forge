@@ -88,6 +88,10 @@ In the browser, the page leaves for the provider and comes back to where it was,
 
 A Facebook app signs in only its developers and testers until it is live, a LinkedIn app needs a company page and the **Sign In with LinkedIn using OpenID Connect** product, and a GitHub OAuth app takes a single callback, so the local stack needs an app of its own.
 
+## Ways to sign in
+
+With any provider, people signed in connect the others to their account, beside **Sign out**, and then sign in with any of them. They disconnect one as long as another way in is left, and a provider account that already signs in to another account can't be connected. Supabase links accounts only with manual linking on: `supabase/config.toml` turns it on locally; for the hosted project, turn on **Allow manual linking** under **Authentication → Sign In / Providers**.
+
 ## Passkeys
 
 People add a passkey once signed in, then sign in with it from the first screen, with Face ID, a fingerprint or the device's PIN. Supabase runs WebAuthn: `supabase/config.toml` turns passkeys on locally, with `localhost` as the relying party, so open the app at `http://localhost:5173`. For the hosted project, turn them on in the Auth settings, with the site's domain as relying party ID and its address as origin.

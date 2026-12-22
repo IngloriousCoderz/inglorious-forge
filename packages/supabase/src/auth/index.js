@@ -13,6 +13,9 @@ const PASSKEY_EXISTS = "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED"
 // What a browser throws for a passkey prompt that was closed or timed out.
 const NOT_ALLOWED = "NotAllowedError"
 const PROVIDER_NAMES = { microsoft: "azure", linkedin: "linkedin_oidc" }
+const OUR_NAMES = Object.fromEntries(
+  Object.entries(PROVIDER_NAMES).map(([ours, theirs]) => [theirs, ours]),
+)
 // Microsoft leaves out the email unless asked for it.
 const PROVIDER_SCOPES = { microsoft: "email" }
 const DENIED = "access_denied"
@@ -26,6 +29,8 @@ const ERROR_CODES = {
   otp_expired: "invalidCode",
   otp_disabled: "invalidCode",
   user_already_exists: "accountExists",
+  identity_already_exists: "identityExists",
+  single_identity_not_deletable: "lastIdentity",
   email_exists: "accountExists",
   email_address_invalid: "invalidEmail",
   over_email_send_rate_limit: "rateLimited",
@@ -38,8 +43,9 @@ const ERROR_CODES = {
  * code for a new account, a sign-in code, a reset code. Google and Apple sign
  * in with their ID token, any other provider of Supabase Auth with a redirect
  * (`"microsoft"` and `"linkedin"` for its `azure` and `linkedin_oidc`), and
- * passkeys through Supabase's WebAuthn. Erasing an
- * account calls the Edge Function `eraseFunction`, which `eraseUser` from
+ * passkeys through Supabase's WebAuthn. The same providers link to the
+ * signed-in account, with Supabase's manual linking on. Erasing an account
+ * calls the Edge Function `eraseFunction`, which `eraseUser` from
  * `@inglorious/supabase/edge` makes short.
  *
  * @param {import("@supabase/supabase-js").SupabaseClient} client
@@ -246,16 +252,19 @@ export function supabaseAuth(
       return { user, isNew: isNewAccount(user) }
     },
 
-    async startRedirect(provider, redirectTo) {
+    async startRedirect(provider, redirectTo, { link = false } = {}) {
+      const credentials = {
+        provider: PROVIDER_NAMES[provider] ?? provider,
+        options: {
+          redirectTo,
+          skipBrowserRedirect: true,
+          scopes: PROVIDER_SCOPES[provider],
+        },
+      }
       const { data } = await check(
-        auth.signInWithOAuth({
-          provider: PROVIDER_NAMES[provider] ?? provider,
-          options: {
-            redirectTo,
-            skipBrowserRedirect: true,
-            scopes: PROVIDER_SCOPES[provider],
-          },
-        }),
+        link
+          ? auth.linkIdentity(credentials)
+          : auth.signInWithOAuth(credentials),
       )
       return data.url
     },
@@ -263,10 +272,48 @@ export function supabaseAuth(
     // Back in the browser, the client has read the page's address itself.
     async finishRedirect(callbackUrl) {
       if (callbackUrl) await sessionFromUrl(auth, callbackUrl)
-      else unlessDenied((await auth.initialize()).error)
+      else {
+        const { error } = await auth.initialize()
+        if (error) {
+          unlessDenied({
+            error: error.details?.error,
+            code: error.details?.code ?? error.code,
+            message: error.message,
+          })
+        }
+      }
       const { data } = await check(auth.getSession())
       const user = data.session?.user
       return user ? { user, isNew: isNewAccount(user) } : null
+    },
+
+    async listIdentities() {
+      const { data } = await check(auth.getUserIdentities())
+      return data.identities.map((identity) => ({
+        id: identity.identity_id,
+        provider: OUR_NAMES[identity.provider] ?? identity.provider,
+        email: identity.identity_data?.email,
+      }))
+    },
+
+    async linkIdToken(provider, { token, nonce, accessToken }) {
+      await check(
+        auth.linkIdentity({
+          provider,
+          token,
+          nonce,
+          access_token: accessToken,
+        }),
+      )
+    },
+
+    async unlinkIdentity(id) {
+      const { data } = await check(auth.getUserIdentities())
+      const identity = data.identities.find(
+        (candidate) => candidate.identity_id === id,
+      )
+      if (!identity) return
+      await check(auth.unlinkIdentity(identity))
     },
 
     async signInWithPasskey() {
@@ -315,7 +362,11 @@ async function sessionFromUrl(auth, url) {
   searchParams.forEach((value, key) => params.set(key, value))
   const error = params.get("error")
   if (error) {
-    unlessDenied({ code: error, message: params.get("error_description") })
+    unlessDenied({
+      error,
+      code: params.get("error_code"),
+      message: params.get("error_description"),
+    })
     return
   }
   const code = params.get("code")
@@ -332,11 +383,9 @@ async function sessionFromUrl(auth, url) {
 }
 
 // Saying no to the provider is no error: there is just no session.
-function unlessDenied(error) {
-  if (!error) return
-  const code = error.details?.error ?? error.code
-  if (code === DENIED) return
-  throw Object.assign(new Error(error.message), { code })
+function unlessDenied({ error, code, message }) {
+  if (error === DENIED) return
+  throw Object.assign(new Error(message), { code: code ?? error })
 }
 
 function isNewAccount(user) {

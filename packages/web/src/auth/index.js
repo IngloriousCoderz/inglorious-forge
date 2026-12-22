@@ -10,6 +10,8 @@ const PROVIDERS = ["google", "apple"]
 const OWN_METHODS = ["password", "code", "passkey"]
 const REDIRECT_KEY = "inglorious-auth-redirect"
 const CALLBACK_HOST = "auth"
+const SIGN_IN = "signIn"
+const LINK = "link"
 const APPLE_SCOPES = ["email", "name"]
 const NONCE_BYTES = 32
 const HEX = 16
@@ -49,15 +51,22 @@ const USER_CANCELLED = "USER_CANCELLED"
  *
  * The entity's `step` says what to ask for: `"email"`, `"password"`,
  * `"signUp"`, `"code"` or `"reset"`. `status` is `"loading"` while waiting,
- * then `"success"` or `"error"`, and `error` is a key: `"invalidEmail"`, `"invalidCode"`, `"weakPassword"`,
- * `"invalidCredentials"`, `"accountExists"`, `"passkeyExists"`,
- * `"rateLimited"`, `"captcha"`, `"network"` or `"unknown"`. Closing Google's,
+ * then `"success"` or `"error"`, and `error` is a key: `"invalidEmail"`,
+ * `"invalidCode"`, `"weakPassword"`, `"invalidCredentials"`,
+ * `"accountExists"`, `"passkeyExists"`, `"identityExists"` (the provider's
+ * account is another one's way in), `"lastIdentity"`, `"rateLimited"`,
+ * `"captcha"`, `"network"` or `"unknown"`. Closing Google's,
  * Apple's or the passkey's prompt is no error.
  *
  * Whoever signs in, by password, code, link, password reset, provider or
  * passkey, the entity gets `#id:signedIn` with `{ user, isNew }`, `isNew` for
  * an account just created. Give the type a `signedIn` handler to move on, such
  * as to an onboarding for new accounts.
+ *
+ * Once someone is signed in, the entity's `identities` lists the account's
+ * ways in, as `{ id, provider, email }`. `identityLink(provider)` adds a
+ * provider to the account, as its sign-in would, the page leaving for it and
+ * coming back in a browser, and `identityUnlink(id)` removes one.
  *
  * `linkSubmit({ tokenHash, purpose })` signs in with the link of an email
  * instead of its code, for a page the link opens.
@@ -72,8 +81,10 @@ const USER_CANCELLED = "USER_CANCELLED"
  * `accountExists`, which skips straight to the password or the new account,
  * `prepare(action)`, called as soon as the next step is known, such as
  * to solve a CAPTCHA before the person submits, `signInWithIdToken` for Google
- * and Apple, `startRedirect` and `finishRedirect` for the other providers,
- * and `signInWithPasskey` and `addPasskey` for passkeys.
+ * and Apple, `startRedirect(provider, redirectTo, { link })` and
+ * `finishRedirect` for the other providers, `signInWithPasskey` and
+ * `addPasskey` for passkeys, and `listIdentities`, `linkIdToken` and
+ * `unlinkIdentity` for linking.
  * `supabaseAuth` from `@inglorious/supabase` is one.
  *
  * @param {Object} config
@@ -110,10 +121,13 @@ export function createAuth({
     create(entity, _, api) {
       entity.user ??= null
       entity.isReady ??= false
+      entity.identities ??= []
       entity.methods = methods.filter(isAvailable)
       reset(entity)
       startPlugins()
-      if (isBackFromRedirect()) api.notify(`#${entity.id}:redirectFinish`)
+      const purpose = backFromRedirect()
+      if (purpose === LINK) api.notify(`#${entity.id}:linkFinish`)
+      else if (purpose) api.notify(`#${entity.id}:redirectFinish`)
 
       if (!adapter.onSessionChange) return
       const { id } = entity
@@ -131,10 +145,13 @@ export function createAuth({
       sessions.delete(entity.id)
     },
 
-    sessionChange(entity, user) {
+    sessionChange(entity, user, api) {
+      const isSomeoneElse = user?.id !== entity.user?.id
       entity.user = user ?? null
       entity.isReady = true
+      if (!user) entity.identities = []
       if (user) reset(entity)
+      if (user && isSomeoneElse) loadIdentities(entity, api)
     },
 
     emailSubmit(entity, email, api) {
@@ -324,30 +341,10 @@ export function createAuth({
 
     ...request("providerSignIn", {
       async run(provider) {
-        if (!PROVIDERS.includes(provider)) return signInWithRedirect(provider)
-        await startSocialLogin()
-        const nonce = await createNonce()
-        let response
-        try {
-          response = await socialLogin.plugin.login({
-            provider,
-            options: {
-              ...(provider === "apple" && { scopes: APPLE_SCOPES }),
-              ...(nonce && { nonce: nonce.hashed }),
-            },
-          })
-        } catch (error) {
-          if (error?.code === USER_CANCELLED) return null
-          throw error
-        }
-        const { idToken, accessToken, profile } = response.result
-        if (!idToken) throw new Error(`${provider} gave no ID token`)
-        return adapter.signInWithIdToken(provider, {
-          token: idToken,
-          nonce: nonce?.raw,
-          accessToken: provider === "google" ? accessToken?.token : undefined,
-          name: fullName(profile),
-        })
+        if (!PROVIDERS.includes(provider)) return redirect(provider, SIGN_IN)
+        const credentials = await idToken(provider)
+        if (!credentials) return null
+        return adapter.signInWithIdToken(provider, credentials)
       },
       success(entity, signIn, api) {
         if (!signIn) {
@@ -366,6 +363,50 @@ export function createAuth({
           return
         }
         signedIn(entity, signIn, api)
+      },
+    }),
+
+    ...request("identitiesLoad", {
+      run: async () => (await adapter.listIdentities?.()) ?? [],
+      success(entity, identities) {
+        entity.identities = identities
+        entity.status = "idle"
+      },
+      // A list that can't be read is an empty one, not an error on the screen.
+      error(entity) {
+        entity.status = "idle"
+        entity.error = null
+      },
+    }),
+
+    ...request("identityLink", {
+      async run(provider) {
+        if (!PROVIDERS.includes(provider)) {
+          return Boolean(await redirect(provider, LINK))
+        }
+        const credentials = await idToken(provider)
+        if (!credentials) return false
+        await adapter.linkIdToken(provider, credentials)
+        return true
+      },
+      success(entity, isLinked, api) {
+        if (isLinked) loadIdentities(entity, api)
+        else entity.status = "idle"
+      },
+      error: unlessCancelled,
+    }),
+
+    ...request("linkFinish", {
+      run: () => adapter.finishRedirect(),
+      success(entity, _, api) {
+        loadIdentities(entity, api)
+      },
+    }),
+
+    ...request("identityUnlink", {
+      run: (id) => adapter.unlinkIdentity(id),
+      success(entity, _, api) {
+        loadIdentities(entity, api)
       },
     }),
 
@@ -395,6 +436,7 @@ export function createAuth({
       run: () => adapter.signOut(),
       success(entity) {
         entity.user = null
+        entity.identities = []
         reset(entity)
       },
     }),
@@ -411,6 +453,7 @@ export function createAuth({
       run: () => adapter.eraseAccount(),
       success(entity) {
         entity.user = null
+        entity.identities = []
         reset(entity)
       },
     }),
@@ -437,13 +480,43 @@ export function createAuth({
     )
   }
 
-  async function signInWithRedirect(provider) {
+  // The provider's ID token, with a nonce the token signs, or null when the
+  // person closes its prompt.
+  async function idToken(provider) {
+    await startSocialLogin()
+    const nonce = await createNonce()
+    let response
+    try {
+      response = await socialLogin.plugin.login({
+        provider,
+        options: {
+          ...(provider === "apple" && { scopes: APPLE_SCOPES }),
+          ...(nonce && { nonce: nonce.hashed }),
+        },
+      })
+    } catch (error) {
+      if (error?.code === USER_CANCELLED) return null
+      throw error
+    }
+    const { idToken: token, accessToken, profile } = response.result
+    if (!token) throw new Error(`${provider} gave no ID token`)
+    return {
+      token,
+      nonce: nonce?.raw,
+      accessToken: provider === "google" ? accessToken?.token : undefined,
+      name: fullName(profile),
+    }
+  }
+
+  async function redirect(provider, purpose) {
+    const options = { link: purpose === LINK }
     if (!isNative()) {
       const url = await adapter.startRedirect(
         provider,
         globalThis.location.href,
+        options,
       )
-      globalThis.sessionStorage.setItem(REDIRECT_KEY, provider)
+      globalThis.sessionStorage.setItem(REDIRECT_KEY, purpose)
       globalThis.location.assign(url)
       return new Promise(() => {})
     }
@@ -451,6 +524,7 @@ export function createAuth({
     const url = await adapter.startRedirect(
       provider,
       `${scheme}://${CALLBACK_HOST}`,
+      options,
     )
     let callbackURL
     try {
@@ -491,11 +565,17 @@ function unlessCancelled(entity, code) {
   entity.error = null
 }
 
-function isBackFromRedirect() {
+// What a page that left for a provider went for, once back: SIGN_IN or LINK.
+function backFromRedirect() {
   const storage = globalThis.sessionStorage
-  if (isNative() || !storage?.getItem(REDIRECT_KEY)) return false
+  if (isNative() || !storage) return null
+  const purpose = storage.getItem(REDIRECT_KEY)
   storage.removeItem(REDIRECT_KEY)
-  return true
+  return purpose
+}
+
+function loadIdentities(entity, api) {
+  api.notify(`#${entity.id}:identitiesLoad`)
 }
 
 function fullName(profile) {
@@ -538,6 +618,7 @@ function signedIn(entity, { user, isNew }, api) {
   entity.user = user
   reset(entity)
   api.notify(`#${entity.id}:signedIn`, { user, isNew })
+  loadIdentities(entity, api)
 }
 
 function reset(entity, email = "") {

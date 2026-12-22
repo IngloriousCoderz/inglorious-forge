@@ -34,12 +34,16 @@ secret = "env(${env}_SECRET)"
 `
 }
 
-// Where a redirect may come back to: the dev server, and the native app.
-function redirectConfig(appId) {
+// Where a redirect may come back to, the dev server and the native app, and
+// the profile's linking of providers to the account.
+function providersAuthConfig({ hasRedirects, appId }) {
   const urls = ["http://localhost:5173/**", ...(appId ? [`${appId}://**`] : [])]
+  const redirects = hasRedirects
+    ? `additional_redirect_urls = ${JSON.stringify(urls).replaceAll(",", ", ")}\n`
+    : ""
   return `
 [auth]
-additional_redirect_urls = ${JSON.stringify(urls).replaceAll(",", ", ")}
+${redirects}enable_manual_linking = true
 `
 }
 
@@ -78,7 +82,7 @@ export function addSupabaseConfig(
     path.join(dir, "config.toml"),
     `# Settings left out keep the Supabase CLI's defaults.
 project_id = "${path.basename(targetDir)}"
-${hasRedirects ? redirectConfig(appId) : ""}${auth ? AUTH_CONFIG : ""}${providers.map(providerConfig).join("")}${authMethods.includes("passkey") ? passkeyConfig(appName) : ""}`,
+${providers.length ? providersAuthConfig({ hasRedirects, appId }) : ""}${auth ? AUTH_CONFIG : ""}${providers.map(providerConfig).join("")}${authMethods.includes("passkey") ? passkeyConfig(appName) : ""}`,
   )
   fs.writeFileSync(
     path.join(dir, ".gitignore"),

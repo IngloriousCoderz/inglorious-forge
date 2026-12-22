@@ -1,5 +1,15 @@
 # @inglorious/supabase
 
+## 0.16.0
+
+### Minor Changes
+
+- Connect more ways to sign in to an account.
+
+  - `@inglorious/web`: `createAuth`'s entity lists the account's providers in `identities` once signed in. `identityLink(provider)` connects another one, with an ID token for Google and Apple or a redirect for the others, and `identityUnlink(id)` disconnects one. The adapter's `startRedirect` takes `{ link }` as a third argument, and linking needs `listIdentities`, `linkIdToken` and `unlinkIdentity`. New error keys: `identityExists` and `lastIdentity`.
+  - `@inglorious/supabase`: `supabaseAuth` implements them with Supabase's manual linking, which has to be turned on (**Allow manual linking**, `[auth] enable_manual_linking = true` locally).
+  - `@inglorious/create-app`: with any provider, the account actions show a section to connect and disconnect the providers, and `supabase/config.toml` turns on manual linking.
+
 ## 0.15.0
 
 ### Minor Changes

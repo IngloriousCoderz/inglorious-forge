@@ -519,6 +519,7 @@ describe("providers that sign in with a redirect", () => {
     expect(adapter.startRedirect).toHaveBeenCalledWith(
       "microsoft",
       "http://localhost:5173/sign-in",
+      { link: false },
     )
     expect(location.assign).toHaveBeenCalledWith(PROVIDER_URL)
     expect(adapter.finishRedirect).not.toHaveBeenCalled()
@@ -555,6 +556,7 @@ describe("providers that sign in with a redirect", () => {
     expect(adapter.startRedirect).toHaveBeenCalledWith(
       "facebook",
       "app.example://auth",
+      { link: false },
     )
     expect(plugin.openAuthSession).toHaveBeenCalledWith({
       url: PROVIDER_URL,
@@ -590,6 +592,121 @@ describe("providers that sign in with a redirect", () => {
     delete adapter.startRedirect
     vi.unstubAllGlobals()
     expect(auth(storeWith({ methods })).methods).toEqual(["code"])
+  })
+})
+
+describe("linking ways in to the account", () => {
+  const GOOGLE = { id: "i2", provider: "google", email: EMAIL }
+  const EMAIL_IDENTITY = { id: "i1", provider: "email", email: EMAIL }
+  let identities
+  let storage
+  let plugin
+
+  beforeEach(() => {
+    identities = [EMAIL_IDENTITY]
+    adapter.listIdentities = vi.fn(async () => identities)
+    adapter.linkIdToken = vi.fn(async () => {
+      identities = [EMAIL_IDENTITY, GOOGLE]
+    })
+    adapter.unlinkIdentity = vi.fn(async (id) => {
+      identities = identities.filter((identity) => identity.id !== id)
+    })
+    adapter.startRedirect = vi.fn(async () => "https://auth.example.com/link")
+    adapter.finishRedirect = vi.fn(async () => ({ user: USER, isNew: false }))
+    plugin = {
+      initialize: vi.fn(async () => {}),
+      login: vi.fn(async () => ({ result: { idToken: "id-token" } })),
+    }
+    storage = new Map()
+    vi.stubGlobal("sessionStorage", {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key),
+    })
+    vi.stubGlobal("location", {
+      href: "http://localhost:5173/profile",
+      assign: vi.fn(),
+    })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const signedInStore = async (methods) => {
+    let report
+    adapter.onSessionChange = (listener) => {
+      report = listener
+      return () => {}
+    }
+    const store = storeWith({
+      methods,
+      socialLogin: { plugin, google: { webClientId: "web" } },
+    })
+    report(USER)
+    await settle()
+    return store
+  }
+
+  it("lists the account's ways in once someone is signed in", async () => {
+    const store = await signedInStore(["password", "google"])
+
+    expect(auth(store).identities).toEqual([EMAIL_IDENTITY])
+  })
+
+  it("links Google with its ID token, and unlinks it", async () => {
+    const store = await signedInStore(["password", "google"])
+
+    store.notify("#auth:identityLink", "google")
+    await vi.waitFor(() => expect(auth(store).identities).toHaveLength(2))
+    expect(adapter.linkIdToken.mock.calls[0]).toMatchObject([
+      "google",
+      { token: "id-token" },
+    ])
+
+    await send(store, "identityUnlink", "i2")
+    expect(adapter.unlinkIdentity).toHaveBeenCalledWith("i2")
+    expect(auth(store).identities).toEqual([EMAIL_IDENTITY])
+  })
+
+  it("leaves the page to link a provider, and lists it once back", async () => {
+    const methods = ["password", "microsoft"]
+    const leaving = await signedInStore(methods)
+
+    await send(leaving, "identityLink", "microsoft")
+    expect(adapter.startRedirect).toHaveBeenCalledWith(
+      "microsoft",
+      "http://localhost:5173/profile",
+      { link: true },
+    )
+    expect(location.assign).toHaveBeenCalledWith(
+      "https://auth.example.com/link",
+    )
+
+    identities = [EMAIL_IDENTITY, { id: "i3", provider: "microsoft" }]
+    const back = await signedInStore(methods)
+    await settle()
+
+    expect(adapter.finishRedirect).toHaveBeenCalledWith()
+    expect(auth(back).identities).toHaveLength(2)
+    expect(auth(back).signIns).toBeUndefined()
+  })
+
+  it("says so when the provider's account belongs to someone else", async () => {
+    adapter.linkIdToken = rejecting("identityExists")
+    const store = await signedInStore(["password", "google"])
+
+    store.notify("#auth:identityLink", "google")
+    await vi.waitFor(() => expect(auth(store).status).toBe("error"))
+    expect(auth(store).error).toBe("identityExists")
+  })
+
+  it("forgets the ways in on signing out", async () => {
+    const store = await signedInStore(["password", "google"])
+
+    await send(store, "signOut")
+
+    expect(auth(store).identities).toEqual([])
   })
 })
 

@@ -513,6 +513,68 @@ describe("supabaseAuth", () => {
     ).rejects.toMatchObject({ code: "server_error" })
   })
 
+  it("lists, links and unlinks the account's ways in", async () => {
+    const client = fakeClient()
+    const identities = [
+      { identity_id: "i1", provider: "email", identity_data: { email: EMAIL } },
+      { identity_id: "i2", provider: "azure", identity_data: { email: EMAIL } },
+    ]
+    client.auth.getUserIdentities = vi.fn(async () => ({
+      data: { identities },
+      error: null,
+    }))
+    client.auth.linkIdentity = vi.fn(async () => ({
+      data: { url: "https://auth.example.com/link" },
+      error: null,
+    }))
+    client.auth.unlinkIdentity = vi.fn(async () => ({ data: {}, error: null }))
+    const auth = supabaseAuth(client)
+
+    expect(await auth.listIdentities()).toEqual([
+      { id: "i1", provider: "email", email: EMAIL },
+      { id: "i2", provider: "microsoft", email: EMAIL },
+    ])
+    expect(
+      await auth.startRedirect("linkedin", "app.example://auth", {
+        link: true,
+      }),
+    ).toBe("https://auth.example.com/link")
+    expect(client.auth.linkIdentity).toHaveBeenLastCalledWith({
+      provider: "linkedin_oidc",
+      options: {
+        redirectTo: "app.example://auth",
+        skipBrowserRedirect: true,
+        scopes: undefined,
+      },
+    })
+    await auth.linkIdToken("google", { token: "id", nonce: "raw" })
+    expect(client.auth.linkIdentity).toHaveBeenLastCalledWith({
+      provider: "google",
+      token: "id",
+      nonce: "raw",
+      access_token: undefined,
+    })
+    await auth.unlinkIdentity("i2")
+    expect(client.auth.unlinkIdentity).toHaveBeenCalledWith(identities[1])
+  })
+
+  it("names a provider's account that is already another's way in", async () => {
+    const client = fakeClient()
+    const auth = supabaseAuth(client)
+
+    await expect(
+      auth.finishRedirect(
+        "app.example://auth#error=server_error&error_code=identity_already_exists",
+      ),
+    ).rejects.toMatchObject({ code: "identity_already_exists" })
+    expect(auth.errorCode({ code: "identity_already_exists" })).toBe(
+      "identityExists",
+    )
+    expect(auth.errorCode({ code: "single_identity_not_deletable" })).toBe(
+      "lastIdentity",
+    )
+  })
+
   it("signs in with a passkey, and adds one", async () => {
     const client = fakeClient()
     client.auth.signInWithPasskey = vi.fn(async () => ({

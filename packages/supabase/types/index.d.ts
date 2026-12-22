@@ -123,6 +123,8 @@ type AuthError =
   | "emailNotConfirmed"
   | "accountExists"
   | "passkeyExists"
+  | "identityExists"
+  | "lastIdentity"
   | "rateLimited"
   | "captcha"
   | "network"
@@ -132,7 +134,8 @@ type AuthError =
 /**
  * The adapter of `createAuth` from `@inglorious/web/auth`, over Supabase
  * Auth: passwords, codes sent by email (the templates' `{{ .Token }}`),
- * password resets, Google and Apple ID tokens, passkeys, and account erasure
+ * password resets, Google and Apple ID tokens, other providers by redirect,
+ * linking them to the account, passkeys, and account erasure
  * through an Edge Function.
  */
 export declare function supabaseAuth(
@@ -169,12 +172,27 @@ export declare function supabaseAuth(
       name?: string
     },
   ): Promise<{ user: AuthUser; isNew: boolean }>
-  /** `"microsoft"` and `"linkedin"` stand for Supabase's `azure` and `linkedin_oidc`. */
-  startRedirect(provider: string, redirectTo: string): Promise<string>
+  /**
+   * `"microsoft"` and `"linkedin"` stand for Supabase's `azure` and
+   * `linkedin_oidc`. With `link`, the provider joins the signed-in account.
+   */
+  startRedirect(
+    provider: string,
+    redirectTo: string,
+    options?: { link?: boolean },
+  ): Promise<string>
   /** Without `callbackUrl`, from the page's address the client has read. */
   finishRedirect(
     callbackUrl?: string,
   ): Promise<{ user: AuthUser; isNew: boolean } | null>
+  /** The signed-in account's ways in, with our names for the providers. */
+  listIdentities(): Promise<{ id: string; provider: string; email?: string }[]>
+  /** Adds Google or Apple to the signed-in account with its ID token. */
+  linkIdToken(
+    provider: "google" | "apple",
+    credentials: { token: string; nonce?: string; accessToken?: string },
+  ): Promise<void>
+  unlinkIdentity(id: string): Promise<void>
   signInWithPasskey(): Promise<AuthUser>
   /** Adds a passkey to the signed-in user's account. */
   addPasskey(): Promise<void>

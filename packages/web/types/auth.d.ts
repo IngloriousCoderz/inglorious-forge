@@ -35,6 +35,8 @@ export type AuthError =
   | "emailNotConfirmed"
   | "accountExists"
   | "passkeyExists"
+  | "identityExists"
+  | "lastIdentity"
   | "rateLimited"
   | "captcha"
   | "network"
@@ -83,16 +85,33 @@ export interface AuthAdapter {
   signInWithPasskey?(): Promise<AuthUser>
   /** Adds a passkey to the signed-in user's account. */
   addPasskey?(): Promise<void>
-  /** The provider's address to go to, which comes back to `redirectTo`. */
+  /**
+   * The provider's address to go to, which comes back to `redirectTo`, to sign
+   * in or, with `link`, to add the provider to the signed-in account.
+   */
   startRedirect?(
     provider: AuthRedirectProvider,
     redirectTo: string,
+    options?: { link?: boolean },
   ): Promise<string>
   /**
    * Signs in with the address the provider came back to, or in a browser
    * with the page's own. `null` when the person said no.
    */
   finishRedirect?(callbackUrl?: string): Promise<AuthSignIn | null>
+  /** The signed-in account's ways in. */
+  listIdentities?(): Promise<AuthIdentity[]>
+  /** Adds a provider to the signed-in account with its ID token. */
+  linkIdToken?(provider: AuthProvider, credentials: AuthIdToken): Promise<void>
+  /** Removes a way in from the signed-in account. */
+  unlinkIdentity?(id: string): Promise<void>
+}
+
+/** A way into the account: `"email"` for its email, or a provider. */
+export interface AuthIdentity {
+  id: string
+  provider: string
+  email?: string
 }
 
 /** What a provider's sign-in hands over to the backend. */
@@ -180,6 +199,8 @@ export interface AuthEntity {
   isEraseAsked: boolean
   /** A passkey was just added to the account. */
   isPasskeyAdded: boolean
+  /** The signed-in account's ways in, empty until read. */
+  identities: AuthIdentity[]
 }
 
 type Handler<TPayload = void> = (
@@ -257,6 +278,15 @@ export type AuthType = {
     AuthSignIn | null
   > &
   AsyncEvents<"redirectFinish", AuthEntity, void, AuthSignIn | null> &
+  AsyncEvents<"identitiesLoad", AuthEntity, void, AuthIdentity[]> &
+  AsyncEvents<
+    "identityLink",
+    AuthEntity,
+    AuthProvider | AuthRedirectProvider,
+    boolean
+  > &
+  AsyncEvents<"linkFinish", AuthEntity, void, AuthSignIn | null> &
+  AsyncEvents<"identityUnlink", AuthEntity, string, void> &
   AsyncEvents<"passkeySignIn", AuthEntity, void, AuthUser> &
   AsyncEvents<"passkeyAdd", AuthEntity, void, void> &
   AsyncEvents<"signOut", AuthEntity, void, void> &

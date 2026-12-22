@@ -39,6 +39,9 @@ export const AUTH_TEXTS = {
     passkey: "Sign in with a passkey",
     passkeyAdd: "Add a passkey",
     passkeyAdded: "Passkey added: next time, sign in with it.",
+    waysIn: "Ways to sign in",
+    link: "Connect {{provider}}",
+    unlink: "Disconnect {{provider}}",
     errors: {
       invalidEmail: "That doesn't look like an email address.",
       invalidCode: "That code is wrong or has expired.",
@@ -49,6 +52,8 @@ export const AUTH_TEXTS = {
       captcha: "We couldn't check you're human. Try again.",
       network: "No connection. Check it and try again.",
       passkeyExists: "This device already has a passkey for your account.",
+      identityExists: "That account already signs in to another account here.",
+      lastIdentity: "It's the only way left to sign in.",
       unknown: "Something went wrong. Try again.",
     },
   },
@@ -92,6 +97,9 @@ export const AUTH_TEXTS = {
     passkey: "Accedi con una passkey",
     passkeyAdd: "Aggiungi una passkey",
     passkeyAdded: "Passkey aggiunta: la prossima volta accedi con quella.",
+    waysIn: "Modi di accedere",
+    link: "Collega {{provider}}",
+    unlink: "Scollega {{provider}}",
     errors: {
       invalidEmail: "Non sembra un indirizzo email.",
       invalidCode: "Il codice è sbagliato o scaduto.",
@@ -103,6 +111,8 @@ export const AUTH_TEXTS = {
       network: "Nessuna connessione. Controllala e riprova.",
       passkeyExists:
         "Questo dispositivo ha già una passkey per il tuo account.",
+      identityExists: "Quell'account accede già a un altro account qui.",
+      lastIdentity: "È l'unico modo rimasto per accedere.",
       unknown: "Qualcosa è andato storto. Riprova.",
     },
   },
@@ -147,6 +157,9 @@ export const AUTH_TEXTS = {
     passkeyAdd: "Ajouter une clé d'accès",
     passkeyAdded:
       "Clé d'accès ajoutée : la prochaine fois, connectez-vous avec.",
+    waysIn: "Moyens de connexion",
+    link: "Associer {{provider}}",
+    unlink: "Dissocier {{provider}}",
     errors: {
       invalidEmail: "Ce n'est pas une adresse e-mail valide.",
       invalidCode: "Ce code est erroné ou a expiré.",
@@ -157,6 +170,9 @@ export const AUTH_TEXTS = {
       captcha: "Nous n'avons pas pu vérifier que vous êtes humain. Réessayez.",
       network: "Pas de connexion. Vérifiez-la et réessayez.",
       passkeyExists: "Cet appareil a déjà une clé d'accès pour votre compte.",
+      identityExists:
+        "Ce compte permet déjà de se connecter à un autre compte ici.",
+      lastIdentity: "C'est le seul moyen de connexion qui reste.",
       unknown: "Une erreur s'est produite. Réessayez.",
     },
   },
@@ -200,6 +216,9 @@ export const AUTH_TEXTS = {
     passkey: "Mit einem Passkey anmelden",
     passkeyAdd: "Passkey hinzufügen",
     passkeyAdded: "Passkey hinzugefügt: Melde dich nächstes Mal damit an.",
+    waysIn: "Anmeldemöglichkeiten",
+    link: "{{provider}} verknüpfen",
+    unlink: "{{provider}} trennen",
     errors: {
       invalidEmail: "Das sieht nicht nach einer E-Mail-Adresse aus.",
       invalidCode: "Der Code ist falsch oder abgelaufen.",
@@ -211,6 +230,9 @@ export const AUTH_TEXTS = {
         "Wir konnten nicht prüfen, ob du ein Mensch bist. Versuche es erneut.",
       network: "Keine Verbindung. Prüfe sie und versuche es erneut.",
       passkeyExists: "Dieses Gerät hat bereits einen Passkey für dein Konto.",
+      identityExists:
+        "Mit diesem Konto meldet sich hier schon ein anderes Konto an.",
+      lastIdentity: "Das ist die einzige verbleibende Anmeldemöglichkeit.",
       unknown: "Etwas ist schiefgelaufen. Versuche es erneut.",
     },
   },
@@ -255,6 +277,9 @@ export const AUTH_TEXTS = {
     passkeyAdd: "Añadir una llave de acceso",
     passkeyAdded:
       "Llave de acceso añadida: la próxima vez, inicia sesión con ella.",
+    waysIn: "Formas de iniciar sesión",
+    link: "Vincular {{provider}}",
+    unlink: "Desvincular {{provider}}",
     errors: {
       invalidEmail: "No parece una dirección de correo.",
       invalidCode: "El código es incorrecto o ha caducado.",
@@ -266,6 +291,8 @@ export const AUTH_TEXTS = {
       network: "Sin conexión. Compruébala e inténtalo de nuevo.",
       passkeyExists:
         "Este dispositivo ya tiene una llave de acceso para tu cuenta.",
+      identityExists: "Esa cuenta ya inicia sesión en otra cuenta aquí.",
+      lastIdentity: "Es la única forma de iniciar sesión que queda.",
       unknown: "Algo salió mal. Inténtalo de nuevo.",
     },
   },
@@ -310,6 +337,9 @@ export const AUTH_TEXTS = {
     passkeyAdd: "Adicionar uma chave de acesso",
     passkeyAdded:
       "Chave de acesso adicionada: da próxima vez, inicia sessão com ela.",
+    waysIn: "Formas de entrar",
+    link: "Associar {{provider}}",
+    unlink: "Desassociar {{provider}}",
     errors: {
       invalidEmail: "Isso não parece um endereço de email.",
       invalidCode: "O código está errado ou expirou.",
@@ -321,6 +351,8 @@ export const AUTH_TEXTS = {
       network: "Sem ligação. Verifica-a e tenta de novo.",
       passkeyExists:
         "Este dispositivo já tem uma chave de acesso para a tua conta.",
+      identityExists: "Essa conta já entra em outra conta aqui.",
+      lastIdentity: "É a única forma de entrar que resta.",
       unknown: "Algo correu mal. Tenta de novo.",
     },
   },
@@ -365,6 +397,9 @@ export const AUTH_TEXTS = {
     passkeyAdd: "パスキーを追加",
     passkeyAdded:
       "パスキーを追加しました。次回はパスキーでサインインできます。",
+    waysIn: "ログイン方法",
+    link: "{{provider}}を連携",
+    unlink: "{{provider}}の連携を解除",
     errors: {
       invalidEmail: "メールアドレスの形式ではありません。",
       invalidCode: "コードが違うか、有効期限が切れています。",
@@ -376,6 +411,9 @@ export const AUTH_TEXTS = {
       network: "接続がありません。確認してもう一度お試しください。",
       passkeyExists:
         "このデバイスにはすでにこのアカウントのパスキーがあります。",
+      identityExists:
+        "そのアカウントは、ここで別のアカウントにすでに連携されています。",
+      lastIdentity: "残っているログイン方法はこれだけです。",
       unknown: "問題が発生しました。もう一度お試しください。",
     },
   },
@@ -418,6 +456,9 @@ export const AUTH_TEXTS = {
     passkey: "تسجيل الدخول باستخدام مفتاح مرور",
     passkeyAdd: "إضافة مفتاح مرور",
     passkeyAdded: "تمت إضافة مفتاح المرور: في المرة القادمة، سجّل الدخول به.",
+    waysIn: "طرق تسجيل الدخول",
+    link: "ربط {{provider}}",
+    unlink: "إلغاء ربط {{provider}}",
     errors: {
       invalidEmail: "لا يبدو هذا عنوان بريد إلكتروني.",
       invalidCode: "الرمز خاطئ أو منتهي الصلاحية.",
@@ -428,6 +469,8 @@ export const AUTH_TEXTS = {
       captcha: "لم نتمكن من التحقق من أنك إنسان. حاول مجددًا.",
       network: "لا يوجد اتصال. تحقق منه وحاول مجددًا.",
       passkeyExists: "يحتوي هذا الجهاز بالفعل على مفتاح مرور لحسابك.",
+      identityExists: "هذا الحساب مرتبط بالفعل بحساب آخر هنا.",
+      lastIdentity: "هذه هي الطريقة الوحيدة المتبقية لتسجيل الدخول.",
       unknown: "حدث خطأ ما. حاول مجددًا.",
     },
   },

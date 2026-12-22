@@ -500,6 +500,12 @@ ${Object.entries(english.errors)
   const passkeyCall = app.hasPasskey
     ? "\n    ${passkeyAction(entity, api)}"
     : ""
+  const hasLinking = Boolean(linkable(app).length)
+  // Prettier keeps two expressions in a row on one line.
+  const waysInCall = hasLinking
+    ? `${app.hasPasskey ? " " : "\n    "}\${waysIn(entity, api)}`
+    : ""
+  const hasAccountRequests = app.hasPasskey || hasLinking
 
   const account = app.ui
     ? `function account(${params}) {
@@ -508,7 +514,7 @@ ${Object.entries(english.errors)
 ${buttonLook}
       onClick: () => ${notify("signOut")},
       children: ${value("signOut")},
-    })}${passkeyCall}
+    })}${passkeyCall}${waysInCall}
     \${Button.render({
 ${buttonLook}
       color: "error",
@@ -525,7 +531,7 @@ ${prop("message", value("eraseConfirm"), "      ")}
       onConfirm: () => ${notify("accountErase")},
       onCancel: () => ${notify("accountEraseCancel")},
       children: errorMessage(entity),
-    })}${app.hasPasskey ? "\n    ${accountError(entity)}" : ""}
+    })}${hasAccountRequests ? "\n    ${accountError(entity)}" : ""}
   </${tag}>\`
 }`
     : `function account(${params}) {
@@ -538,8 +544,8 @@ ${element("      ", "button", [`@click=\${() => ${notify("accountEraseCancel")}}
     </${tag}>\`
   }
   return html\`<${tag} class="${className}">${intro}
-${element("    ", "button", [`@click=\${() => ${notify("signOut")}}`], text("signOut"))}${passkeyCall}
-${element("    ", "button", [`@click=\${() => ${notify("accountEraseAsk")}}`], text("erase"))}${app.hasPasskey ? "\n    ${errorMessage(entity)}" : ""}
+${element("    ", "button", [`@click=\${() => ${notify("signOut")}}`], text("signOut"))}${passkeyCall}${waysInCall}
+${element("    ", "button", [`@click=\${() => ${notify("accountEraseAsk")}}`], text("erase"))}${hasAccountRequests ? "\n    ${errorMessage(entity)}" : ""}
   </${tag}>\`
 }`
 
@@ -604,6 +610,8 @@ ${errorMessage}
 ${[
   hasOtherWays && otherWaysSource(app),
   app.hasPasskey && passkeySources(app),
+  hasLinking && waysInSource(app),
+  app.ui && hasAccountRequests && accountErrorSource(app),
   hasEmail && emailHelpers,
 ]
   .filter(Boolean)
@@ -713,19 +721,89 @@ ${look}
   >
     ${text("passkeyAdd")}
   </button>\``
-  const accountError = app.ui
-    ? `
-
-// Errors of erasing show in its dialog.
-function accountError(${ts ? "entity: AppAuthEntity" : "entity"}) {
-  return entity.isEraseAsked ? nothing : errorMessage(entity)
-}`
-    : ""
   return `function passkeyAction(${params}) {
   if (!entity.methods.includes("passkey")) return nothing
 ${ifReturn("entity.isPasskeyAdded", `html\`<p>${text("passkeyAdded")}</p>\``)}
 ${action}
-}${accountError}`
+}`
+}
+
+function accountErrorSource(app) {
+  return `// Errors of erasing show in its dialog.
+function accountError(${app.isTypeScript ? "entity: AppAuthEntity" : "entity"}) {
+  return entity.isEraseAsked ? nothing : errorMessage(entity)
+}`
+}
+
+function linkable(app) {
+  return [...app.providers, ...app.redirectProviders]
+}
+
+// Each provider this device offers, connected to the account or not: the last
+// way in can't be disconnected.
+function waysInSource(app) {
+  const ts = app.isTypeScript
+  const params = ts ? "entity: AppAuthEntity, api: AppApi" : "entity, api"
+  const providers = linkable(app)
+  const names = providers
+    .map((provider) => `  ${provider}: "${AUTH_METHODS[provider].title}",`)
+    .join("\n")
+  const label = (key) =>
+    app.i18n
+      ? `t("auth.${key}", { provider: name })`
+      : `\`${AUTH_TEXTS.en[key].replace("{{provider}}", "${name}")}\``
+  const heading = app.i18n ? '${t("auth.waysIn")}' : AUTH_TEXTS.en.waysIn
+  const look = app.routing
+    ? ['variant: "outline",']
+    : ['variant: "ghost",', 'size: "sm",']
+  // Laid out for a `return` indented by `indent`.
+  const button = (indent, key, event, payload, isDisabled) => {
+    const inner = `${indent}  `
+    const lines = app.ui
+      ? [
+          ...look,
+          `isDisabled: ${isDisabled},`,
+          `onClick: () => api.notify(\`#\${entity.id}:${event}\`, ${payload}),`,
+          `children: ${label(key)},`,
+        ]
+      : [
+          `?disabled=\${${isDisabled}}`,
+          `@click=\${() => api.notify(\`#\${entity.id}:${event}\`, ${payload})}`,
+        ]
+    const body = lines.map((line) => `${inner}${line}`).join("\n")
+    return app.ui
+      ? `Button.render({\n${body}\n${indent}})`
+      : `html\`<button\n${body}\n${indent}>\n${inner}\${${label(key)}}\n${indent}</button>\``
+  }
+  return `const PROVIDER_NAMES${ts ? ": Record<string, string>" : ""} = {
+${names}
+}
+
+function waysIn(${params}) {
+  const providers = Object.keys(PROVIDER_NAMES).filter((provider) =>
+    entity.methods.includes(provider),
+  )
+  if (!providers.length) return nothing
+  return html\`<div class="app-auth-ways-in">${
+    app.routing
+      ? `
+    <h2>${heading}</h2>`
+      : ""
+  }
+    \${providers.map((provider) => wayIn(entity, api, provider))}
+  </div>\`
+}
+
+function wayIn(${params}, provider${ts ? ": string" : ""}) {
+  const name = PROVIDER_NAMES[provider]
+  const identity = entity.identities.find((way) => way.provider === provider)
+  const isBusy = entity.status === "loading"
+  if (!identity) {
+    return ${button("    ", "link", "identityLink", "provider", "isBusy")}
+  }
+  const isLastWayIn = entity.identities.every((way) => way === identity)
+  return ${button("  ", "unlink", "identityUnlink", "identity.id", "isBusy || isLastWayIn")}
+}`
 }
 
 function providersReadme(mobile, authMethods) {
@@ -770,6 +848,15 @@ In Supabase, turn on Apple under Authentication → Sign In / Providers, with ${
     authMethods.includes(method),
   )
   if (redirects.length) sections.push(redirectReadme(mobile, redirects))
+  if (
+    ["google", "apple", ...redirects].some((method) =>
+      authMethods.includes(method),
+    )
+  ) {
+    sections.push(`### Ways to sign in
+
+Once signed in, people connect the other providers to their account, beside **Sign out**, and then sign in with any of them; they disconnect one as long as another way in is left. Supabase links accounts only with manual linking on: \`supabase/config.toml\` turns it on locally, and for the hosted project it is **Allow manual linking** under Authentication → Sign In / Providers. A provider account that already signs in to another account here can't be connected.`)
+  }
   if (authMethods.includes("passkey")) {
     sections.push(`### Passkeys
 
