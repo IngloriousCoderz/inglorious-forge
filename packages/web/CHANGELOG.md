@@ -1,5 +1,12 @@
 # @inglorious/react-store
 
+## 6.38.1
+
+### Patch Changes
+
+- - `@inglorious/web`: when `createAuth` fails to start the social login plugin, for example because the page's content security policy blocks a provider's script or the device is offline, the next Google or Apple sign-in starts it again instead of failing until the page reloads.
+  - `@inglorious/create-app`: the generated README no longer asks for Google's client secret, which an ID token doesn't need.
+
 ## 6.38.0
 
 ### Minor Changes

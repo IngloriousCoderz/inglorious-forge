@@ -821,7 +821,7 @@ The button signs in with \`@capgo/capacitor-social-login\`${mobile ? ", in the b
         : ""
     }
 
-In Supabase, turn on Google under Authentication → Sign In / Providers, with ${mobile ? "the web and iOS client IDs, separated by a comma," : "the web client ID"} and the web client's secret. Locally, \`supabase/config.toml\` reads them from \`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID\` and \`SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET\` in \`supabase/.env\`.`)
+In Supabase, turn on Google under Authentication → Sign In / Providers, with ${mobile ? "the web and iOS client IDs, separated by a comma" : "the web client ID"}. Locally, \`supabase/config.toml\` reads them from \`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID\` in \`supabase/.env\`; \`SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET\` can stay empty, since an ID token needs no secret.`)
   }
   if (authMethods.includes("apple")) {
     sections.push(`### Apple

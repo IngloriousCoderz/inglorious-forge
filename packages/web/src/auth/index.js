@@ -549,12 +549,18 @@ export function createAuth({
     }
   }
 
+  // A start that failed, such as offline, is tried again by the next sign-in.
   function startSocialLogin() {
-    socialLoginReady ??= socialLogin.plugin.initialize(
-      Object.fromEntries(
-        providers.map((provider) => [provider, socialLogin[provider]]),
-      ),
-    )
+    socialLoginReady ??= socialLogin.plugin
+      .initialize(
+        Object.fromEntries(
+          providers.map((provider) => [provider, socialLogin[provider]]),
+        ),
+      )
+      .catch((error) => {
+        socialLoginReady = null
+        throw error
+      })
     return socialLoginReady
   }
 }

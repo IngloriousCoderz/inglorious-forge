@@ -361,6 +361,20 @@ describe("Google and Apple", () => {
     })
   })
 
+  it("starts the plugin again when its first start failed", async () => {
+    plugin.initialize = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("blocked"))
+      .mockResolvedValue()
+    const store = storeWith({ methods: ["google"], socialLogin: socialLogin() })
+
+    await signInWith(store, "google")
+    await signInWith(store, "google")
+
+    expect(plugin.initialize).toHaveBeenCalledTimes(2)
+    expect(auth(store).user).toEqual(USER)
+  })
+
   it("asks Apple for the email and name, without its access token", async () => {
     const store = storeWith({ methods: ["apple"], socialLogin: socialLogin() })
 
