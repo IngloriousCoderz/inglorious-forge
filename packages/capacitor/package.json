@@ -50,7 +50,7 @@
     "@capacitor/assets": "^4.0.0",
     "@trapezedev/project": "^7.1.13",
     "playwright-core": "^1.66.0",
-    "plist": "^5.2.2",
+    "plist": "^6.0.0",
     "sharp": "^0.35.5"
   },
   "devDependencies": {
