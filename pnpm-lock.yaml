@@ -257,7 +257,7 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -277,8 +277,8 @@ importers:
         specifier: ^1.66.0
         version: 1.66.0
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/inglorious:
     dependencies:
@@ -293,8 +293,8 @@ importers:
         version: link:../../../packages/web
     devDependencies:
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/inglorious-memo:
     dependencies:
@@ -312,8 +312,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/react:
     dependencies:
@@ -329,10 +329,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/react-inglorious:
     dependencies:
@@ -354,10 +354,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/react-inglorious-memo:
     dependencies:
@@ -379,10 +379,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/react-memo:
     dependencies:
@@ -398,10 +398,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/react-rtk:
     dependencies:
@@ -423,10 +423,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/react-rtk-inglorious:
     dependencies:
@@ -451,10 +451,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/react-rtk-inglorious-memo:
     dependencies:
@@ -479,10 +479,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/react-rtk-memo:
     dependencies:
@@ -504,10 +504,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/shared: {}
 
@@ -521,11 +521,11 @@ importers:
         version: 1.9.21
     devDependencies:
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-solid:
         specifier: ^2.11.17
-        version: 2.11.17(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.11.17(solid-js@1.9.21)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   benchmarks/dashboard/solid-memo:
     dependencies:
@@ -537,11 +537,11 @@ importers:
         version: 1.9.21
     devDependencies:
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-solid:
         specifier: ^2.11.17
-        version: 2.11.17(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.11.17(solid-js@1.9.21)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   benchmarks/dashboard/solid-store:
     dependencies:
@@ -553,11 +553,11 @@ importers:
         version: 1.9.21
     devDependencies:
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-solid:
         specifier: ^2.11.17
-        version: 2.11.17(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.11.17(solid-js@1.9.21)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   benchmarks/dashboard/solid-store-memo:
     dependencies:
@@ -569,11 +569,11 @@ importers:
         version: 1.9.21
     devDependencies:
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-solid:
         specifier: ^2.11.17
-        version: 2.11.17(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.11.17(solid-js@1.9.21)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   benchmarks/dashboard/svelte:
     dependencies:
@@ -586,10 +586,10 @@ importers:
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3
-        version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.75.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.75.0))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/svelte-runes:
     dependencies:
@@ -602,10 +602,10 @@ importers:
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3
-        version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.75.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.75.0))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/svelte-store:
     dependencies:
@@ -618,10 +618,10 @@ importers:
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3
-        version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.75.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.75.0))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/vue:
     dependencies:
@@ -634,10 +634,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^6.1.1
-        version: 6.1.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+        version: 6.1.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/dashboard/vue-pinia:
     dependencies:
@@ -653,10 +653,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^6.1.1
-        version: 6.1.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+        version: 6.1.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/deep-tree/inglorious:
     dependencies:
@@ -674,8 +674,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/deep-tree/react:
     dependencies:
@@ -691,10 +691,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/deep-tree/shared: {}
 
@@ -708,11 +708,11 @@ importers:
         version: 1.9.21
     devDependencies:
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-solid:
         specifier: ^2.11.17
-        version: 2.11.17(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.11.17(solid-js@1.9.21)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   benchmarks/deep-tree/svelte:
     dependencies:
@@ -725,10 +725,10 @@ importers:
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3
-        version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.75.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 7.3.3(svelte@5.61.1(@typescript-eslint/types@8.75.0))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   benchmarks/deep-tree/vue:
     dependencies:
@@ -741,10 +741,10 @@ importers:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^6.1.1
-        version: 6.1.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
+        version: 6.1.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   docs/charts:
     devDependencies:
@@ -808,13 +808,13 @@ importers:
         version: 11.0.7(@types/react@19.3.4)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
       '@storybook/addon-vitest':
         specifier: ^11.0.7
-        version: 11.0.7(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)))
+        version: 11.0.7(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)))
       '@storybook/react-vite':
         specifier: ^11.0.7
-        version: 11.0.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 11.0.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       eslint-plugin-storybook:
         specifier: 11.0.7
         version: 11.0.7(eslint@10.17.0(jiti@2.7.0))(typescript@7.0.2)
@@ -831,8 +831,8 @@ importers:
         specifier: ^7
         version: 7.0.2
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   docs/motion:
     devDependencies:
@@ -911,7 +911,7 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -925,11 +925,11 @@ importers:
         specifier: ^17.14.0
         version: 17.15.0
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/react-todomvc-cs:
     dependencies:
@@ -960,7 +960,7 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -974,11 +974,11 @@ importers:
         specifier: ^17.14.0
         version: 17.15.0
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/react-todomvc-rt:
     dependencies:
@@ -1012,7 +1012,7 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -1026,11 +1026,11 @@ importers:
         specifier: ^17.14.0
         version: 17.15.0
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/react-todomvc-rtk:
     dependencies:
@@ -1064,7 +1064,7 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -1078,11 +1078,11 @@ importers:
         specifier: ^17.14.0
         version: 17.15.0
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/react-todomvc-ts:
     dependencies:
@@ -1116,7 +1116,7 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -1136,11 +1136,11 @@ importers:
         specifier: ^8.76.0
         version: 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0))
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/ui-combobox:
     dependencies:
@@ -1170,8 +1170,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/ui-data-grid:
     dependencies:
@@ -1204,8 +1204,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/ui-mobile:
     dependencies:
@@ -1235,8 +1235,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/ui-view-transitions:
     dependencies:
@@ -1266,8 +1266,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/ui-virtualized-list:
     dependencies:
@@ -1297,8 +1297,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-ag-grid:
     dependencies:
@@ -1331,8 +1331,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-audio:
     dependencies:
@@ -1362,8 +1362,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-charts:
     dependencies:
@@ -1393,8 +1393,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-charts-ssx:
     dependencies:
@@ -1418,8 +1418,8 @@ importers:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-components:
     dependencies:
@@ -1446,8 +1446,8 @@ importers:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-components-ssx:
     dependencies:
@@ -1477,8 +1477,8 @@ importers:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-element-size:
     dependencies:
@@ -1508,8 +1508,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-finance-dashboard:
     dependencies:
@@ -1542,11 +1542,11 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/web-form:
     dependencies:
@@ -1576,8 +1576,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-logo:
     dependencies:
@@ -1610,8 +1610,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-motion:
     dependencies:
@@ -1644,8 +1644,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-nextgen-pos:
     dependencies:
@@ -1675,11 +1675,11 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/web-openui-chat:
     dependencies:
@@ -1718,8 +1718,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-router:
     dependencies:
@@ -1746,8 +1746,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   examples/apps/web-todomvc:
     dependencies:
@@ -1774,11 +1774,11 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/web-todomvc-ace:
     dependencies:
@@ -1805,11 +1805,11 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/web-todomvc-cs:
     dependencies:
@@ -1836,11 +1836,11 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/web-todomvc-jsx:
     dependencies:
@@ -1870,11 +1870,11 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(rollup@4.70.2)
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/web-todomvc-ts:
     dependencies:
@@ -1913,14 +1913,14 @@ importers:
         specifier: ~7.0.2
         version: 7.0.2
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-image-optimizer:
         specifier: ^2.0.3
-        version: 2.0.3(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.0.3(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/apps/web-todomvc-tsx:
     dependencies:
@@ -1959,14 +1959,14 @@ importers:
         specifier: ~7.0.2
         version: 7.0.2
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-image-optimizer:
         specifier: ^2.0.3
-        version: 2.0.3(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.0.3(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/games/breakout:
     dependencies:
@@ -1990,14 +1990,14 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/eslint-config
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-babel:
         specifier: ^1.7.3
-        version: 1.7.3(@babel/core@7.29.16)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 1.7.3(@babel/core@7.29.16)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/games/flapper:
     dependencies:
@@ -2021,14 +2021,14 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/eslint-config
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-babel:
         specifier: ^1.7.3
-        version: 1.7.3(@babel/core@7.29.16)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 1.7.3(@babel/core@7.29.16)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/games/life:
     dependencies:
@@ -2058,11 +2058,11 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/games/pong:
     dependencies:
@@ -2086,14 +2086,14 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/eslint-config
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-babel:
         specifier: ^1.7.3
-        version: 1.7.3(@babel/core@7.29.16)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 1.7.3(@babel/core@7.29.16)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/ijs:
     devDependencies:
@@ -2107,11 +2107,11 @@ importers:
         specifier: workspace:*
         version: link:../../packages/utils
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-babel:
         specifier: ^1.7.3
-        version: 1.7.3(@babel/core@7.29.16)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 1.7.3(@babel/core@7.29.16)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   examples/its:
     devDependencies:
@@ -2134,11 +2134,11 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-babel:
         specifier: ^1.7.3
-        version: 1.7.3(@babel/core@7.29.16)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 1.7.3(@babel/core@7.29.16)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/ag-grid:
     dependencies:
@@ -2163,7 +2163,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/babel-plugin-inglorious-script:
     dependencies:
@@ -2182,7 +2182,7 @@ importers:
         version: link:../utils
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/babel-preset-inglorious-script:
     dependencies:
@@ -2223,7 +2223,7 @@ importers:
         version: 3.10.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/charts:
     dependencies:
@@ -2262,11 +2262,11 @@ importers:
         specifier: ~7.0.2
         version: 7.0.2
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/create-app:
     dependencies:
@@ -2322,11 +2322,11 @@ importers:
         specifier: ~7.0.2
         version: 7.0.2
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/eslint-config:
     dependencies:
@@ -2385,7 +2385,7 @@ importers:
         version: 3.10.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/i18n:
     dependencies:
@@ -2404,7 +2404,7 @@ importers:
         version: 3.10.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/jsx:
     devDependencies:
@@ -2429,7 +2429,7 @@ importers:
         version: 3.10.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/motion:
     devDependencies:
@@ -2444,7 +2444,7 @@ importers:
         version: 3.10.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/openui:
     dependencies:
@@ -2484,7 +2484,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/react-store:
     dependencies:
@@ -2505,8 +2505,8 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   packages/renderer-2d:
     devDependencies:
@@ -2530,7 +2530,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/server:
     dependencies:
@@ -2555,7 +2555,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/ssx:
     dependencies:
@@ -2608,11 +2608,11 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-image-optimizer:
         specifier: ^2.0.3
-        version: 2.0.3(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.0.3(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
     devDependencies:
       '@inglorious/eslint-config':
         specifier: workspace:*
@@ -2628,7 +2628,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/store:
     dependencies:
@@ -2652,11 +2652,11 @@ importers:
         specifier: ~7.0.2
         version: 7.0.2
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/supabase:
     dependencies:
@@ -2675,7 +2675,7 @@ importers:
         version: 3.10.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/ui:
     dependencies:
@@ -2721,7 +2721,7 @@ importers:
         version: 11.0.7(@types/react@19.3.4)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
       '@storybook/web-components-vite':
         specifier: ^11.0.7
-        version: 11.0.7(lit@3.3.3)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 11.0.7(lit@3.3.3)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       eslint-plugin-storybook:
         specifier: 11.0.7
         version: 11.0.7(eslint@10.17.0(jiti@2.7.0))(typescript@7.0.2)
@@ -2744,11 +2744,11 @@ importers:
         specifier: ~7.0.2
         version: 7.0.2
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/utils:
     devDependencies:
@@ -2759,11 +2759,11 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       vite:
-        specifier: ^8.4.4
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/vite-plugin-hmr:
     dependencies:
@@ -2775,7 +2775,7 @@ importers:
         version: 1.5.1
       vite:
         specifier: ^7.1.3 || ^8.0.0
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
     devDependencies:
       '@inglorious/eslint-config':
         specifier: workspace:*
@@ -2785,7 +2785,7 @@ importers:
         version: 5.0.0
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/vite-plugin-jsx:
     dependencies:
@@ -2803,14 +2803,14 @@ importers:
         version: link:../utils
       vite:
         specifier: ^7.1.3 || ^8.0.0
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
     devDependencies:
       '@inglorious/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/vite-plugin-vue:
     dependencies:
@@ -2840,14 +2840,14 @@ importers:
         version: 12.0.0
       vite:
         specifier: ^7.1.3 || ^8.0.0
-        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
     devDependencies:
       '@inglorious/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/web:
     dependencies:
@@ -2878,7 +2878,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
 packages:
 
@@ -9110,8 +9110,8 @@ packages:
       terser:
         optional: true
 
-  vite@8.4.4:
-    resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
+  vite@8.4.5:
+    resolution: {integrity: sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -11880,19 +11880,19 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@storybook/addon-vitest@11.0.7(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)))':
+  '@storybook/addon-vitest@11.0.7(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)))':
     dependencies:
       '@storybook/icons': 2.2.0(react@19.3.1)
       storybook: 11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
     optionalDependencies:
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
     transitivePeerDependencies:
       - react
 
-  '@storybook/builder-vite@11.0.7(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@storybook/builder-vite@11.0.7(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       storybook: 11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   '@storybook/global@5.0.0': {}
 
@@ -11900,15 +11900,15 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@storybook/react-vite@11.0.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@storybook/react-vite@11.0.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@storybook/builder-vite': 11.0.7(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+      '@storybook/builder-vite': 11.0.7(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       '@storybook/react': 11.0.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.0.2)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       storybook: 11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
       typescript: 7.0.2
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/react'
       - '@types/react-dom'
@@ -11923,13 +11923,13 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
-  '@storybook/web-components-vite@11.0.7(lit@3.3.3)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@storybook/web-components-vite@11.0.7(lit@3.3.3)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.0.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@storybook/builder-vite': 11.0.7(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+      '@storybook/builder-vite': 11.0.7(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       '@storybook/web-components': 11.0.7(lit@3.3.3)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.0.2)
       storybook: 11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
       typescript: 7.0.2
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
       - lit
 
@@ -11982,12 +11982,12 @@ snapshots:
     dependencies:
       acorn: 8.19.0
 
-  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1(@typescript-eslint/types@8.75.0))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.1(@typescript-eslint/types@8.75.0))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       obug: 3.0.0
       svelte: 5.61.1(@typescript-eslint/types@8.75.0)
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vitefu: 1.1.4(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
 
   '@tinyhttp/accepts@2.3.2':
     dependencies:
@@ -12535,30 +12535,30 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@vitejs/plugin-react@6.3.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   '@vitejs/plugin-vue@5.2.4(vite@5.4.21(@types/node@26.6.12)(lightningcss@1.33.0)(sass@2.1.0)(terser@5.51.4))(vue@3.5.47(typescript@7.0.2))':
     dependencies:
       vite: 5.4.21(@types/node@26.6.12)(lightningcss@1.33.0)(sass@2.1.0)(terser@5.51.4)
       vue: 3.5.47(typescript@7.0.2)
 
-  '@vitejs/plugin-vue@6.1.1(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))':
+  '@vitejs/plugin-vue@6.1.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@7.0.2))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       vue: 3.5.47(typescript@7.0.2)
 
-  '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.5.1
     optionalDependencies:
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -16091,21 +16091,21 @@ snapshots:
       d3-time: 3.1.1
       d3-timer: 3.0.2
 
-  vite-plugin-babel@1.7.3(@babel/core@7.29.16)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)):
+  vite-plugin-babel@1.7.3(@babel/core@7.29.16)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@babel/core': 7.29.16
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
-  vite-plugin-image-optimizer@2.0.3(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)):
+  vite-plugin-image-optimizer@2.0.3(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       ansi-colors: 4.1.3
       pathe: 2.0.3
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
     optionalDependencies:
       sharp: 0.35.6(@types/node@26.6.12)
       svgo: 4.1.0
 
-  vite-plugin-solid@2.11.17(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)):
+  vite-plugin-solid@2.11.17(solid-js@1.9.21)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@babel/core': 7.29.16
       '@types/babel__core': 7.20.5
@@ -16113,8 +16113,8 @@ snapshots:
       merge-anything: 5.1.7
       solid-js: 1.9.21
       solid-refresh: 0.6.3(solid-js@1.9.21)
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
-      vitefu: 1.1.4(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vitefu: 1.1.4(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
     transitivePeerDependencies:
       - supports-color
 
@@ -16130,7 +16130,7 @@ snapshots:
       sass: 2.1.0
       terser: 5.51.4
 
-  vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1):
+  vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -16147,9 +16147,9 @@ snapshots:
       terser: 5.51.4
       yaml: 2.9.1
 
-  vitefu@1.1.4(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)):
+  vitefu@1.1.4(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)):
     optionalDependencies:
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
 
   vitepress@1.6.4(@algolia/client-search@5.65.1)(@types/node@26.6.12)(lightningcss@1.33.0)(postcss@8.5.34)(sass@2.1.0)(search-insights@2.17.3)(terser@5.51.4)(typescript@7.0.2):
     dependencies:
@@ -16201,10 +16201,10 @@ snapshots:
       - typescript
       - universal-cookie
 
-  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)):
+  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(happy-dom@21.0.4)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -16215,7 +16215,7 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
-      vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass@2.1.0)(terser@5.51.4)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.10.0

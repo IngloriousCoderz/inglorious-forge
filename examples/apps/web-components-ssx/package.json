@@ -22,7 +22,7 @@
     "@inglorious/eslint-config": "workspace:*",
     "@inglorious/vite-plugin-hmr": "workspace:*",
     "eslint": "^10.17.0",
-    "vite": "^8.4.4"
+    "vite": "^8.4.5"
   },
   "packageManager": "pnpm@12.15.0",
   "engines": {

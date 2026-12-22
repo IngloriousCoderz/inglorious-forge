@@ -53,7 +53,7 @@
   "devDependencies": {
     "@inglorious/eslint-config": "workspace:*",
     "prettier": "^3.10.3",
-    "vite": "^8.4.4"
+    "vite": "^8.4.5"
   },
   "packageManager": "pnpm@12.15.0",
   "engines": {
