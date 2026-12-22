@@ -1,5 +1,16 @@
 # @inglorious/capacitor
 
+## 0.8.0
+
+### Minor Changes
+
+- Sign in with Google, Apple, Microsoft, Facebook, LinkedIn, GitHub, Discord and passkeys.
+
+  - `@inglorious/web`: `createAuth` takes the methods `"google"`, `"apple"` and `"passkey"`, and any other provider name, such as `"microsoft"`, `"facebook"` or `"linkedin"`, which signs in with a redirect through the adapter's `startRedirect` and `finishRedirect`. It takes `socialLogin: { plugin, google, apple, callbackScheme }` (`@capgo/capacitor-social-login`) and, in a native app, `passkey: { plugin }` (`@capgo/capacitor-passkey`). New events `providerSignIn`, `redirectFinish`, `passkeySignIn` and `passkeyAdd`, the entity's `isPasskeyAdded` and the error `"passkeyExists"`. The entity's `methods` now lists only what the device can use: no Apple in an Android app, no passkeys without WebAuthn. `AppLinks` routes only `http` and `https` URLs, leaving the app's own scheme to the plugins.
+  - `@inglorious/supabase`: `supabaseAuth` adds `signInWithIdToken`, `startRedirect`, `finishRedirect`, `signInWithPasskey` and `addPasskey`, and names passkey errors. Apple's name, which only the app receives, goes into the account's `full_name` metadata.
+  - `@inglorious/capacitor`: `native.ios.entitlements` adds entitlements, such as Sign in with Apple's, and `native.urlSchemes` registers URL schemes on iOS and Android. With `plugins.CapacitorPasskey.origin` in the Capacitor config, `configure` writes `webcredentials` into `apple-app-site-association` and `get_login_creds` into `assetlinks.json`.
+  - `@inglorious/create-app`: `--auth-methods` takes `google`, `apple`, `microsoft`, `facebook`, `linkedin`, `github`, `discord` and `passkey`, generating the buttons, the plugins' setup, the Supabase config and the README steps.
+
 ## 0.7.0
 
 ### Minor Changes

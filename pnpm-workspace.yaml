@@ -37,3 +37,7 @@ minimumReleaseAgeExclude:
   - playwright-core@1.65.2
   - vite@8.4.1
   - eslint-plugin-storybook@11.0.2
+  - "@inglorious/capacitor@0.7.0"
+  - "@inglorious/firebase@1.0.0"
+  - "@inglorious/utils@5.15.0"
+  - "@inglorious/web@6.36.0"

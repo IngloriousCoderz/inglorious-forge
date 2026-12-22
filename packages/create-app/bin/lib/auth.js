@@ -16,6 +16,80 @@ export const AUTH_METHODS = {
     title: "Code by email",
     description: "No password: a code sent by email signs in",
   },
+  google: {
+    title: "Google",
+    description: "In the browser and the native app; on iOS, Apple too",
+  },
+  apple: {
+    title: "Apple",
+    description: "On iOS and the web, not in the Android app",
+  },
+  microsoft: {
+    title: "Microsoft",
+    description: "Work, school and personal accounts, through the browser",
+  },
+  facebook: {
+    title: "Facebook",
+    description: "Through the browser",
+  },
+  linkedin: {
+    title: "LinkedIn",
+    description: "Through the browser",
+  },
+  github: {
+    title: "GitHub",
+    description: "Through the browser",
+  },
+  discord: {
+    title: "Discord",
+    description: "Through the browser",
+  },
+  passkey: {
+    title: "Passkey",
+    description: "Added from the profile once signed in another way",
+  },
+}
+
+const EMAIL_METHODS = ["password", "code"]
+export const ID_TOKEN_PROVIDERS = ["google", "apple"]
+export const REDIRECT_PROVIDERS = [
+  "microsoft",
+  "facebook",
+  "linkedin",
+  "github",
+  "discord",
+]
+// Supabase's names for them, in config.toml and its dashboard.
+export const SUPABASE_PROVIDERS = {
+  google: "google",
+  apple: "apple",
+  microsoft: "azure",
+  facebook: "facebook",
+  linkedin: "linkedin_oidc",
+  github: "github",
+  discord: "discord",
+}
+
+/**
+ * Why the sign-in methods don't fit together, or null.
+ *
+ * @param {string[]} methods - Keys of AUTH_METHODS.
+ * @param {{ mobile: boolean }} options
+ */
+export function authMethodsError(methods, { mobile }) {
+  const has = (method) => methods.includes(method)
+  const hasEmail = EMAIL_METHODS.some(has)
+  const others = ["google", ...REDIRECT_PROVIDERS].filter(has)
+  if (!hasEmail && !others.length && !has("apple")) {
+    return "--auth-methods needs password, code or a provider: a passkey is added to an account already signed in."
+  }
+  if (mobile && others.length && !has("apple")) {
+    return `--auth-methods=${others.join(",")} needs apple too with --mobile: the App Store asks an app that signs in with another company's account to offer Sign in with Apple (rule 4.8).`
+  }
+  if (mobile && !hasEmail && !others.length) {
+    return "--auth-methods needs password, code or a provider other than apple with --mobile: the Android app offers no Sign in with Apple."
+  }
+  return null
 }
 
 /**
@@ -35,14 +109,18 @@ export function authFiles(app) {
  * Adds what sign-in needs outside src/: the Edge Function that erases an
  * account, the email templates with the codes, and the setup in the README.
  */
-export function addAuthSupport(targetDir, templatesRoot, { mobile }) {
+export function addAuthSupport(
+  targetDir,
+  templatesRoot,
+  { mobile, authMethods = [] },
+) {
   copyDir(path.join(templatesRoot, "features/auth"), targetDir)
   const readmePath = path.join(targetDir, "README.md")
   if (!fs.existsSync(readmePath)) return
   const readme = fs.readFileSync(readmePath, "utf-8")
   fs.writeFileSync(
     readmePath,
-    `${readme.trimEnd()}${EOL}${EOL}${authSection(mobile)}${EOL}`,
+    `${readme.trimEnd()}${EOL}${EOL}${authSection(mobile, authMethods)}${EOL}`,
   )
 }
 
@@ -51,10 +129,17 @@ export function authCatalogue(language) {
 }
 
 function adapterSource(app) {
-  const imports = [
+  const imports = []
+  if (app.hasPasskey && app.mobile) {
+    imports.push('import { CapacitorPasskey } from "@capgo/capacitor-passkey"')
+  }
+  if (app.socialLogin) {
+    imports.push('import { SocialLogin } from "@capgo/capacitor-social-login"')
+  }
+  imports.push(
     'import { createCaptcha, supabaseAuth } from "@inglorious/supabase"',
     'import { supabase } from "./supabase"',
-  ]
+  )
   if (app.push) imports.push('import { signOut } from "./push"')
 
   const adapter = app.push
@@ -71,6 +156,52 @@ const captcha = createCaptcha({
 })
 
 ${adapter}
+${socialLoginSource(app)}${passkeySource(app)}`
+}
+
+function socialLoginSource(app) {
+  if (!app.socialLogin) return ""
+  const providers = []
+  if (app.providers.includes("google")) {
+    const ios = app.mobile
+      ? `
+    iOSClientId: import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID,
+    // Only the ID token is needed, not access to Google's APIs.
+    skipAuthOnlyAuthorizationAfterSignIn: true,`
+      : ""
+    providers.push(`  google: {
+    webClientId: import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID,${ios}
+    redirectUrl: location.origin,
+  },`)
+  }
+  if (app.providers.includes("apple")) {
+    providers.push(`  apple: {
+    clientId: import.meta.env.VITE_APPLE_SERVICES_ID,
+    redirectUrl: location.origin,
+  },`)
+  }
+  if (app.callbackScheme) {
+    providers.push(`  // native.urlSchemes registers it: the system browser comes back to it.
+  callbackScheme: "${app.callbackScheme}",`)
+  }
+  const popup = app.providers.length
+    ? `// In the browser, the provider's popup comes back to this address, which its
+// console must list.
+`
+    : ""
+  return `
+${popup}export const socialLogin = {
+  plugin: SocialLogin,
+${providers.join("\n")}
+}
+`
+}
+
+function passkeySource(app) {
+  if (!app.hasPasskey || !app.mobile) return ""
+  return `
+// The browser's WebAuthn, for passkeys in the native app.
+export const passkey = { plugin: CapacitorPasskey }
 `
 }
 
@@ -78,6 +209,10 @@ function screenSource(app) {
   const ts = app.isTypeScript
   const hasPassword = app.authMethods.includes("password")
   const hasCode = app.authMethods.includes("code")
+  const hasEmail = hasPassword || hasCode
+  const hasOtherWays =
+    Boolean(app.providers.length + app.redirectProviders.length) ||
+    app.hasPasskey
   const english = AUTH_TEXTS.en
 
   const value = (key) =>
@@ -186,11 +321,13 @@ ${payload.map((field) => `        ${field},`).join("\n")}
     isFullWidth: "true",
   })
 
+  const otherWaysCall = hasOtherWays ? "\n    ${otherWays(entity, api)}" : ""
   const steps = [
-    form(
-      "email",
-      send("emailSubmit", 'field(data, "email")'),
-      `    <h1>${text("title")}</h1>
+    hasEmail
+      ? form(
+          "email",
+          send("emailSubmit", 'field(data, "email")'),
+          `    <h1>${text("title")}</h1>
 ${input({
   name: '"email"',
   inputType: '"email"',
@@ -200,8 +337,13 @@ ${input({
   isRequired: "true",
   isFullWidth: "true",
 })}
-${submit("continue")}`,
-    ),
+${submit("continue")}${otherWaysCall}`,
+        )
+      : `function emailStep(${params}) {
+  return html\`<div class="app-auth-ways">
+    <h1>${text("title")}</h1>${otherWaysCall}
+  </div>\`
+}`,
   ]
   const stepNames = ["email"]
 
@@ -247,19 +389,21 @@ ${changeEmail}`,
     )
   }
 
-  stepNames.push("code")
-  steps.push(
-    form(
-      "code",
-      send("codeSubmit", 'field(data, "code")'),
-      `    <h1>${text("codeTitle")}</h1>
+  if (hasEmail) {
+    stepNames.push("code")
+    steps.push(
+      form(
+        "code",
+        send("codeSubmit", 'field(data, "code")'),
+        `    <h1>${text("codeTitle")}</h1>
     <p>${sentTo}</p>
 ${codeInput}
 ${submit("continue")}
     \${resendAction(entity, api)}
 ${changeEmail}`,
-    ),
-  )
+      ),
+    )
+  }
 
   const imports = []
   if (app.ui) {
@@ -267,13 +411,16 @@ ${changeEmail}`,
       'import { Alert } from "@inglorious/ui/alert"',
       'import { Button } from "@inglorious/ui/button"',
       'import { ConfirmDialog } from "@inglorious/ui/confirm-dialog"',
-      'import { Input } from "@inglorious/ui/input"',
     )
+    if (hasEmail) imports.push('import { Input } from "@inglorious/ui/input"')
   }
+  const apiNames = ["authAdapter"]
+  if (app.hasPasskey && app.mobile) apiNames.push("passkey")
+  if (app.socialLogin) apiNames.push("socialLogin")
   imports.push(
     'import { html, nothing } from "@inglorious/web"',
     'import { createAuth } from "@inglorious/web/auth"',
-    `import { authAdapter } from "${importPath(app.layout.auth, "src/api/auth")}"`,
+    namedImport(apiNames, importPath(app.layout.auth, "src/api/auth")),
   )
   if (app.i18n) {
     imports.push(
@@ -285,9 +432,12 @@ ${changeEmail}`,
       'import type { AppApi, AppAuthEntity } from "#types"',
       'import type { TemplateResult } from "@inglorious/web"',
     )
+    if (hasOtherWays) {
+      imports.push('import type { AuthMethod } from "@inglorious/web/auth"')
+    }
   }
 
-  const methods = `[${app.authMethods.map((method) => `"${method}"`).join(", ")}]`
+  const methods = app.authMethods.map((method) => `"${method}"`)
   const stepsType = ts
     ? `: Partial<
   Record<
@@ -347,6 +497,10 @@ ${Object.entries(english.errors)
     : `      variant: "ghost",
       size: "sm",`
 
+  const passkeyCall = app.hasPasskey
+    ? "\n    ${passkeyAction(entity, api)}"
+    : ""
+
   const account = app.ui
     ? `function account(${params}) {
   return html\`<${tag} class="${className}">${intro}
@@ -354,7 +508,7 @@ ${Object.entries(english.errors)
 ${buttonLook}
       onClick: () => ${notify("signOut")},
       children: ${value("signOut")},
-    })}
+    })}${passkeyCall}
     \${Button.render({
 ${buttonLook}
       color: "error",
@@ -371,7 +525,7 @@ ${prop("message", value("eraseConfirm"), "      ")}
       onConfirm: () => ${notify("accountErase")},
       onCancel: () => ${notify("accountEraseCancel")},
       children: errorMessage(entity),
-    })}
+    })}${app.hasPasskey ? "\n    ${accountError(entity)}" : ""}
   </${tag}>\`
 }`
     : `function account(${params}) {
@@ -384,8 +538,8 @@ ${element("      ", "button", [`@click=\${() => ${notify("accountEraseCancel")}}
     </${tag}>\`
   }
   return html\`<${tag} class="${className}">${intro}
-${element("    ", "button", [`@click=\${() => ${notify("signOut")}}`], text("signOut"))}
-${element("    ", "button", [`@click=\${() => ${notify("accountEraseAsk")}}`], text("erase"))}
+${element("    ", "button", [`@click=\${() => ${notify("signOut")}}`], text("signOut"))}${passkeyCall}
+${element("    ", "button", [`@click=\${() => ${notify("accountEraseAsk")}}`], text("erase"))}${app.hasPasskey ? "\n    ${errorMessage(entity)}" : ""}
   </${tag}>\`
 }`
 
@@ -393,11 +547,27 @@ ${element("    ", "button", [`@click=\${() => ${notify("accountEraseAsk")}}`], t
   const formTarget = ts ? "event.target as HTMLFormElement" : "event.target"
   const handleType = ts ? ": (data: FormData) => void" : ""
   const entityOnly = ts ? "entity: AppAuthEntity" : "entity"
+  const emailHelpers = `function resendAction(${params}) {
+  if (entity.isCodeResent) return html\`<p>${text("resent")}</p>\`
+${resendAction}
+}
+
+// Reads the fields when the form is sent, rather than every keystroke.
+function onSubmit(handle${handleType}) {
+  return (${submitEvent}) => {
+    event.preventDefault()
+    handle(new FormData(${formTarget}))
+  }
+}
+
+function field(data${ts ? ": FormData" : ""}, name${ts ? ": string" : ""}) {
+  return String(data.get(name) ?? "")
+}`
 
   return `${importBlock(imports)}
 ${errors}
 export const Auth = {
-  ...createAuth({ adapter: authAdapter, methods: ${methods} }),
+${createAuthCall(app, methods)}
 
 ${
   isPage
@@ -431,23 +601,238 @@ function errorMessage(${entityOnly}) {
 ${errorMessage}
 }
 
-function resendAction(${params}) {
-  if (entity.isCodeResent) return html\`<p>${text("resent")}</p>\`
-${resendAction}
-}
-
-// Reads the fields when the form is sent, rather than every keystroke.
-function onSubmit(handle${handleType}) {
-  return (${submitEvent}) => {
-    event.preventDefault()
-    handle(new FormData(${formTarget}))
-  }
-}
-
-function field(data${ts ? ": FormData" : ""}, name${ts ? ": string" : ""}) {
-  return String(data.get(name) ?? "")
-}
+${[
+  hasOtherWays && otherWaysSource(app),
+  app.hasPasskey && passkeySources(app),
+  hasEmail && emailHelpers,
+]
+  .filter(Boolean)
+  .join("\n\n")}
 `
+}
+
+function createAuthCall(app, methods) {
+  const methodsLine = `    methods: [${methods.join(", ")}],`
+  const methodsOption =
+    methodsLine.length <= LINE_WIDTH
+      ? `methods: [${methods.join(", ")}]`
+      : `methods: [\n${methods.map((method) => `      ${method},`).join("\n")}\n    ]`
+  const options = [
+    "adapter: authAdapter",
+    methodsOption,
+    ...(app.socialLogin ? ["socialLogin"] : []),
+    ...(app.hasPasskey && app.mobile ? ["passkey"] : []),
+  ]
+  const oneLine = `  ...createAuth({ ${options.join(", ")} }),`
+  if (oneLine.length <= LINE_WIDTH) return oneLine
+  return `  ...createAuth({
+${options.map((option) => `    ${option},`).join("\n")}
+  }),`
+}
+
+const PASSKEY_WAY = { event: "passkeySignIn" }
+
+// The buttons beside the email: each a way in, if this device can use it.
+function otherWaysSource(app) {
+  const ts = app.isTypeScript
+  const params = ts ? "entity: AppAuthEntity, api: AppApi" : "entity, api"
+  const label = (key) =>
+    app.i18n ? `t("auth.${key}")` : JSON.stringify(AUTH_TEXTS.en[key])
+  const methods = [
+    ...app.providers,
+    ...app.redirectProviders,
+    ...(app.hasPasskey ? ["passkey"] : []),
+  ]
+  const ways = methods.map((method) => {
+    const { event, payload } =
+      method === "passkey"
+        ? PASSKEY_WAY
+        : { event: "providerSignIn", payload: JSON.stringify(method) }
+    const args = [`\`#\${entity.id}:${event}\``, ...(payload ? [payload] : [])]
+    return `    {
+      method: "${method}",
+      label: ${label(method)},
+      onClick: () => api.notify(${args.join(", ")}),
+    },`
+  })
+  const type = ts
+    ? ": { method: AuthMethod; label: string; onClick: () => void }[]"
+    : ""
+  const render = app.ui
+    ? `    .map((way) =>
+      Button.render({
+        variant: "outline",
+        isFullWidth: true,
+        isDisabled: entity.status === "loading",
+        onClick: way.onClick,
+        children: way.label,
+      }),
+    )`
+    : `    .map(
+      (way) =>
+        html\`<button
+          type="button"
+          ?disabled=\${entity.status === "loading"}
+          @click=\${way.onClick}
+        >
+          \${way.label}
+        </button>\`,
+    )`
+  return `// No Apple in the Android app, no passkeys without WebAuthn: entity.methods
+// holds only the ways this device can use.
+function otherWays(${params}) {
+  const ways${type} = [
+${ways.join("\n")}
+  ]
+  return ways
+    .filter((way) => entity.methods.includes(way.method))
+${render}
+}`
+}
+
+function passkeySources(app) {
+  const ts = app.isTypeScript
+  const params = ts ? "entity: AppAuthEntity, api: AppApi" : "entity, api"
+  const text = (key) => (app.i18n ? `\${t("auth.${key}")}` : AUTH_TEXTS.en[key])
+  const label = (key) =>
+    app.i18n ? `t("auth.${key}")` : JSON.stringify(AUTH_TEXTS.en[key])
+  const look = app.routing
+    ? `    variant: "outline",`
+    : `    variant: "ghost",
+    size: "sm",`
+  const action = app.ui
+    ? `  return Button.render({
+${look}
+    isDisabled: entity.status === "loading",
+    onClick: () => api.notify(\`#\${entity.id}:passkeyAdd\`),
+    children: ${label("passkeyAdd")},
+  })`
+    : `  return html\`<button
+    ?disabled=\${entity.status === "loading"}
+    @click=\${() => api.notify(\`#\${entity.id}:passkeyAdd\`)}
+  >
+    ${text("passkeyAdd")}
+  </button>\``
+  const accountError = app.ui
+    ? `
+
+// Errors of erasing show in its dialog.
+function accountError(${ts ? "entity: AppAuthEntity" : "entity"}) {
+  return entity.isEraseAsked ? nothing : errorMessage(entity)
+}`
+    : ""
+  return `function passkeyAction(${params}) {
+  if (!entity.methods.includes("passkey")) return nothing
+${ifReturn("entity.isPasskeyAdded", `html\`<p>${text("passkeyAdded")}</p>\``)}
+${action}
+}${accountError}`
+}
+
+function providersReadme(mobile, authMethods) {
+  const sections = []
+  if (authMethods.includes("google")) {
+    sections.push(`### Google
+
+The button signs in with \`@capgo/capacitor-social-login\`${mobile ? ", in the browser and the native app" : ""}, and hands Google's ID token to Supabase. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), under APIs & Services → Credentials, create OAuth client IDs:
+
+- **Web application**: add \`http://localhost:5173\` and the site's address to both the authorized JavaScript origins and the redirect URIs. Its client ID is \`VITE_GOOGLE_WEB_CLIENT_ID\`.${
+      mobile
+        ? `
+- **iOS**, with the app's bundle ID: its client ID is \`VITE_GOOGLE_IOS_CLIENT_ID\`. Add its iOS URL scheme, \`com.googleusercontent.apps.…\`, to \`native.urlSchemes\` in \`package.json\`, so Google can come back to the app.
+- **Android**, with the app's id and the SHA-1 fingerprint of each key that signs it: the debug key, the upload key and Google Play's app signing key.`
+        : ""
+    }
+
+In Supabase, turn on Google under Authentication → Sign In / Providers, with ${mobile ? "the web and iOS client IDs, separated by a comma," : "the web client ID"} and the web client's secret. Locally, \`supabase/config.toml\` reads them from \`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID\` and \`SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET\` in \`supabase/.env\`.`)
+  }
+  if (authMethods.includes("apple")) {
+    sections.push(`### Apple
+
+The button signs in with Apple${mobile ? " on iOS and in the browser; the Android app doesn't show it" : ""}. In the [Apple Developer account](https://developer.apple.com/account/resources/identifiers/list), under Identifiers:
+
+${
+  mobile
+    ? `- Turn on Sign in with Apple for the app's App ID. \`native.ios.entitlements\` in \`package.json\` already asks for it.
+`
+    : ""
+}- Create a Services ID for the web, with Sign in with Apple configured for the site's domain and its address as the return URL. Apple accepts no \`localhost\`: try it on the deployed site. The Services ID is \`VITE_APPLE_SERVICES_ID\`.
+
+In Supabase, turn on Apple under Authentication → Sign In / Providers, with ${mobile ? "the Services ID and the app's bundle ID, separated by a comma, as client IDs" : "the Services ID as client ID"}. Locally, \`supabase/config.toml\` reads them from \`SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID\` in \`supabase/.env\`; \`SUPABASE_AUTH_EXTERNAL_APPLE_SECRET\` can stay empty, since an ID token needs no secret. Apple's guidelines ask for its own look on the button (its logo, black or white), and for its tokens to be revoked when an account is deleted, which \`erase-account\` leaves to you.${
+      mobile &&
+      ["google", ...REDIRECT_PROVIDERS].some((method) =>
+        authMethods.includes(method),
+      )
+        ? " The App Store asks an app that signs in with another company's account to offer Sign in with Apple too (rule 4.8)."
+        : ""
+    }`)
+  }
+  const redirects = REDIRECT_PROVIDERS.filter((method) =>
+    authMethods.includes(method),
+  )
+  if (redirects.length) sections.push(redirectReadme(mobile, redirects))
+  if (authMethods.includes("passkey")) {
+    sections.push(`### Passkeys
+
+Once signed in, people add a passkey with **Add a passkey**, beside **Sign out**; from then on, **Sign in with a passkey** on the first screen signs them in with Face ID, a fingerprint or the device's PIN. Passkeys need a secure page: locally, open the app at \`http://localhost:5173\`, which \`supabase/config.toml\` names as the relying party, not at the computer's network address.
+
+For the hosted project, turn on passkeys in Supabase's Auth settings, with the site's domain as relying party ID and its address as origin.${
+      mobile
+        ? `
+
+The native app shares the site's passkeys through \`@capgo/capacitor-passkey\`:
+
+1. Set \`plugins.CapacitorPasskey.origin\` in \`capacitor.config.ts\` to the site's address, such as \`https://app.example.com\`.
+2. Set \`native.ios.teamId\` and \`native.android.sha256\` in \`package.json\`. \`pnpm mobile:sync\` writes \`public/.well-known/apple-app-site-association\` and \`assetlinks.json\`, which let the app use the domain's passkeys, and the plugin adds the domain to the native projects.
+3. Deploy the site, so the domain serves both files.
+4. Android signs passkeys with the app's own origin: add \`android:apk-key-hash:<hash>\` to the origins in Supabase for each signing key, where \`<hash>\` is its SHA-256 fingerprint in base64url: \`echo AA:BB:… | tr -d : | xxd -r -p | base64 | tr '+/' '-_' | tr -d =\`.`
+        : ""
+    }`)
+  }
+  return sections.map((section) => `\n\n${section}`).join("")
+}
+
+const REDIRECT_SETUP = {
+  microsoft: `- **Microsoft**: in the [Azure portal](https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade), under App registrations, register an app for accounts in any organizational directory and personal Microsoft accounts, with the callback URL as a Web redirect URI. Under Certificates & secrets, add a client secret. In Supabase, it is the Azure provider: the application (client) ID and the secret's value.`,
+  facebook: `- **Facebook**: in [Meta for Developers](https://developers.facebook.com/apps), create an app that authenticates people with Facebook Login, and add the callback URL to its valid OAuth redirect URIs. In Supabase, give the Facebook provider the app ID and secret. Until the app is live, only its developers and testers can sign in.`,
+  linkedin: `- **LinkedIn**: in [LinkedIn Developers](https://www.linkedin.com/developers/apps), create an app, which needs a company page, add the Sign In with LinkedIn using OpenID Connect product, and the callback URL to its authorized redirect URLs. In Supabase, it is the LinkedIn (OIDC) provider: the client ID and secret.`,
+  github: `- **GitHub**: under Settings → Developer settings → OAuth Apps in [GitHub](https://github.com/settings/developers), register an app with the callback URL as its authorization callback URL, and generate a client secret. An OAuth app takes one callback URL: register a second one for the local stack. In Supabase, give the GitHub provider the client ID and secret.`,
+  discord: `- **Discord**: in the [Discord Developer Portal](https://discord.com/developers/applications), create an application and add the callback URL to its OAuth2 redirects. In Supabase, give the Discord provider the client ID and secret.`,
+}
+
+function redirectReadme(mobile, methods) {
+  const names = methods.map((method) => AUTH_METHODS[method].title)
+  const last = names.pop()
+  const list = names.length ? `${names.join(", ")} and ${last}` : last
+  const env = methods
+    .map((method) => SUPABASE_PROVIDERS[method].toUpperCase())
+    .map(
+      (name) =>
+        `\`SUPABASE_AUTH_EXTERNAL_${name}_CLIENT_ID\` and \`SUPABASE_AUTH_EXTERNAL_${name}_SECRET\``,
+    )
+    .join(", ")
+  return `### ${list}
+
+Their buttons leave for the provider's page, which comes back to the app signed in through Supabase: ${mobile ? "in the browser the page itself goes, and in the native app the system browser opens and comes back to the app's own URL scheme, its id, which `native.urlSchemes` in `package.json` registers" : "the page itself goes and comes back"}. The app needs no keys of its own: each provider's app gives Supabase a client ID and a secret, and lists Supabase's callback URL, \`https://<project ref>.supabase.co/auth/v1/callback\`, and \`http://127.0.0.1:54321/auth/v1/callback\` for the local stack.
+
+${methods.map((method) => REDIRECT_SETUP[method]).join("\n")}
+
+Under Authentication → URL Configuration, add the site's address with \`/**\`, such as \`https://app.example.com/**\`${mobile ? ", and the app's, `<app id>://**`," : ","} to the redirect URLs: \`supabase/config.toml\` lists them for the local stack. Locally, it reads the providers' keys from ${env} in \`supabase/.env\`.`
+}
+
+// `if (condition) return value`, the value on a line of its own if too long.
+function ifReturn(condition, value) {
+  const oneLine = `  if (${condition}) return ${value}`
+  if (oneLine.length <= LINE_WIDTH) return oneLine
+  return `  if (${condition})\n    return ${value}`
+}
+
+// `import { a, b } from "x"`, one name per line when it doesn't fit.
+function namedImport(names, from) {
+  const oneLine = `import { ${names.join(", ")} } from "${from}"`
+  if (oneLine.length <= LINE_WIDTH) return oneLine
+  return `import {
+${names.map((name) => `  ${name},`).join("\n")}
+} from "${from}"`
 }
 
 // An element as Prettier lays it out: on one line if it fits, then with its
@@ -501,10 +886,14 @@ function prop(name, value, indent) {
   return `${indent}${name}:\n${indent}  ${value},`
 }
 
-function authSection(mobile) {
+function authSection(mobile, authMethods) {
+  const hasEmail = authMethods.some((method) => EMAIL_METHODS.includes(method))
+  const intro = hasEmail
+    ? "asks for the email, then a password, a new account or a code sent by email"
+    : "offers the ways in"
   return `## Sign-in
 
-People sign in with Supabase Auth: \`src/app/auth\` asks for the email, then a password, a new account or a code sent by email. Until someone is signed in, \`src/main\` shows that screen instead of the app. Codes, rather than links, work in the native app too, since nobody has to open anything.
+People sign in with Supabase Auth: \`src/app/auth\` ${intro}. Until someone is signed in, \`src/main\` shows that screen instead of the app.${hasEmail ? " Codes, rather than links, work in the native app too, since nobody has to open anything." : ""}
 
 \`supabase/config.toml\` turns on email confirmation and sends the emails in \`supabase/templates\`, which carry the codes. With the [Supabase CLI](https://supabase.com/docs/guides/cli) and Docker installed, \`supabase start\` runs it locally: the emails arrive in Mailpit, which \`supabase status\` lists. Copy \`.env.example\` to \`.env.local\` and fill in \`VITE_SUPABASE_URL\` and \`VITE_SUPABASE_ANON_KEY\` from \`supabase status\`.
 
@@ -519,7 +908,7 @@ To stop bots from creating accounts, turn on CAPTCHA protection with Cloudflare 
 
 ### Deleting an account
 
-Apple and Google require apps that create accounts to delete them from inside the app. **Delete account**, on the profile page (or in the app bar without routing), calls the \`erase-account\` Edge Function, which deletes the user with \`eraseUser\` from \`@inglorious/supabase/edge\`. Tables whose rows belong to a user should reference \`auth.users\` with \`on delete cascade\`, and files under a folder named after the user's id go too, in the buckets listed in \`USER_BUCKETS\`.${
+Apple and Google require apps that create accounts to delete them from inside the app. **Delete account**, on the profile page (or in the app bar without routing), calls the \`erase-account\` Edge Function, which deletes the user with \`eraseUser\` from \`@inglorious/supabase/edge\`. Tables whose rows belong to a user should reference \`auth.users\` with \`on delete cascade\`, and files under a folder named after the user's id go too, in the buckets listed in \`USER_BUCKETS\`.${providersReadme(mobile, authMethods)}${
     mobile
       ? `
 

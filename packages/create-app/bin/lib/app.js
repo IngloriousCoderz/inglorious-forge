@@ -5,7 +5,12 @@ import path from "path"
 import * as jsxComponents from "./app-jsx.js"
 import * as litComponents from "./app-lit.js"
 import * as vueComponents from "./app-vue.js"
-import { authCatalogue, authFiles } from "./auth.js"
+import {
+  authCatalogue,
+  authFiles,
+  ID_TOKEN_PROVIDERS,
+  REDIRECT_PROVIDERS,
+} from "./auth.js"
 import {
   CAPACITOR_APP_VERSION,
   CAPACITOR_FIREBASE_VERSION,
@@ -14,6 +19,8 @@ import {
   FIREBASE_VERSION,
   INDENTATION,
   NATIVE_BIOMETRIC_VERSION,
+  PASSKEY_VERSION,
+  SOCIAL_LOGIN_VERSION,
   SUPABASE_VERSION,
 } from "./constants.js"
 import {
@@ -81,6 +88,15 @@ export function addAppFeatures(targetDir, pkg, options) {
   // Keychain or Keystore instead.
   app.secureSession = app.mobile && app.auth
   app.gate = app.nativeUpdate || app.auth
+  const offered = (methods) =>
+    app.auth ? methods.filter((method) => app.authMethods.includes(method)) : []
+  app.providers = offered(ID_TOKEN_PROVIDERS)
+  app.redirectProviders = offered(REDIRECT_PROVIDERS)
+  // In the native app, the plugin opens the system browser for redirects too.
+  app.callbackScheme =
+    app.mobile && app.redirectProviders.length ? app.appId : null
+  app.socialLogin = Boolean(app.providers.length || app.callbackScheme)
+  app.hasPasskey = app.auth && app.authMethods.includes("passkey")
   app.appLinks = app.mobile && app.routing
   app.backButton = app.mobile && app.routing
   app.layout = layout(app)
@@ -172,6 +188,13 @@ function addDependencies(pkg, app) {
   if (app.secureSession) {
     pkg.dependencies["@capgo/capacitor-native-biometric"] =
       NATIVE_BIOMETRIC_VERSION
+  }
+  if (app.socialLogin) {
+    pkg.dependencies["@capacitor/core"] = CAPACITOR_VERSION
+    pkg.dependencies["@capgo/capacitor-social-login"] = SOCIAL_LOGIN_VERSION
+  }
+  if (app.hasPasskey && app.mobile) {
+    pkg.dependencies["@capgo/capacitor-passkey"] = PASSKEY_VERSION
   }
   if (app.nativeUpdate || app.appLinks || app.backButton) {
     pkg.dependencies["@capacitor/app"] = CAPACITOR_APP_VERSION
@@ -449,7 +472,8 @@ const AUTH_SCREEN = `
   margin: 3rem auto;
 }
 
-.app-auth form {
+.app-auth form,
+.app-auth-ways {
   display: flex;
   flex-direction: column;
   gap: 1rem;

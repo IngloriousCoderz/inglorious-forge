@@ -2,12 +2,14 @@ import { isNative } from "../index.js"
 
 const DEFAULT_ROUTER = "router"
 const URL_OPEN_EVENT = "appUrlOpen"
+const WEB_PROTOCOLS = ["https:", "http:"]
 
 /**
  * The type that opens Universal Links and App Links in the app's router: a
  * link to the app's domain, tapped while the app is installed, opens the app
  * instead of the browser, and the router goes to the link's path. It covers a
- * link that starts the app as well as one that arrives while it runs. The
+ * link that starts the app as well as one that arrives while it runs. A URL
+ * of the app's own scheme, such as a sign-in coming back, isn't routed. The
  * entity's `url` is the last link opened. Does nothing outside a native app.
  *
  * @param {Object} config
@@ -60,7 +62,8 @@ export function createAppLinks({ plugin, router = DEFAULT_ROUTER }) {
 
 function toPath(url) {
   try {
-    const { pathname, search, hash } = new URL(url)
+    const { protocol, pathname, search, hash } = new URL(url)
+    if (!WEB_PROTOCOLS.includes(protocol)) return null
     return `${pathname}${search}${hash}`
   } catch {
     return null

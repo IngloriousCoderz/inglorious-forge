@@ -84,7 +84,7 @@ Pair it with the `NetworkStatus` sensor of `@inglorious/web` to tell people they
 
 ## Sign-in
 
-`supabaseAuth` is the adapter of `createAuth` from `@inglorious/web/auth`, over Supabase Auth: passwords, codes sent by email, password resets, and erasing the account through an Edge Function.
+`supabaseAuth` is the adapter of `createAuth` from `@inglorious/web/auth`, over Supabase Auth: passwords, codes sent by email, password resets, Google and Apple, other providers through a redirect, passkeys, and erasing the account through an Edge Function.
 
 ```javascript
 import { createCaptcha, supabaseAuth } from "@inglorious/supabase"
@@ -103,7 +103,10 @@ export const authAdapter = supabaseAuth(supabase, { captcha })
 - **CAPTCHA**: with `captcha`, every call that signs in or sends an email carries a Turnstile token, and the challenge of the next step starts as soon as the email check knows it. Without a site key, no CAPTCHA is asked.
 - **Links**: `verifyLink` signs in with an email's `{{ .TokenHash }}`, for templates that offer a link next to the code.
 - **The session**: `onSessionChange` reads the session after every Auth event, so a late event never brings back a session that is gone. A session restored from storage is checked with the server before its user is reported: if the account was erased since, on another device or by resetting a local backend, the app signs out instead of sending requests nobody can answer. Offline, the session stays. A session that can't be read, as when the Keychain or Keystore fails while the app starts, reports nothing, so the app is neither signed in nor out, and is read again shortly, waiting longer each time.
-- **Errors**: `errorCode` turns Supabase's error codes into the keys `createAuth` expects, network failures and CAPTCHA refusals included.
+- **Google and Apple**: `signInWithIdToken` hands the provider's ID token and its nonce to `auth.signInWithIdToken`, puts the `name` Apple tells the app on the first sign-in into the account's `full_name` metadata when it has none, and tells a new account apart by its first sign-in coming within a minute of its creation. Turn the providers on in Supabase with the client IDs the tokens are issued for.
+- **Other providers**: `startRedirect(provider, redirectTo)` asks `auth.signInWithOAuth` for the provider's address without going there; `"microsoft"` and `"linkedin"` stand for Supabase's `azure` (asking for the email) and `linkedin_oidc`, and any other name goes as it is. `finishRedirect(callbackUrl)` reads the tokens or the code from the address a native app came back to; in a browser, without one, it waits for the client to read the page's own. A provider the person said no to finishes with `null`. Turn the providers on in Supabase, and add the addresses they come back to under Authentication → URL Configuration.
+- **Passkeys**: `signInWithPasskey` and `addPasskey` run Supabase's WebAuthn (`auth.signInWithPasskey`, `auth.registerPasskey`). Turn passkeys on in Supabase, with the site's domain as relying party.
+- **Errors**: `errorCode` turns Supabase's error codes into the keys `createAuth` expects, network failures, CAPTCHA refusals, a passkey already on the device (`passkeyExists`) and a closed passkey prompt (`cancelled`) included.
 
 ### Options
 

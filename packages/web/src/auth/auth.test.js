@@ -1,5 +1,5 @@
 import { createStore } from "@inglorious/store"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createAuth } from "./index.js"
 
@@ -311,3 +311,300 @@ describe("the session", () => {
     expect(stop).toHaveBeenCalled()
   })
 })
+
+describe("Google and Apple", () => {
+  let plugin
+
+  beforeEach(() => {
+    plugin = {
+      initialize: vi.fn(async () => {}),
+      login: vi.fn(async () => ({
+        result: { idToken: "id-token", accessToken: { token: "access" } },
+      })),
+    }
+    adapter.signInWithIdToken = vi.fn(async () => ({ user: USER, isNew: true }))
+  })
+
+  const socialLogin = () => ({
+    plugin,
+    google: { webClientId: "web" },
+    apple: { clientId: "service" },
+  })
+
+  it("starts the plugin with the providers offered", () => {
+    storeWith({ methods: ["google"], socialLogin: socialLogin() })
+
+    expect(plugin.initialize).toHaveBeenCalledWith({
+      google: { webClientId: "web" },
+    })
+  })
+
+  it("hands the provider's ID token over with a nonce the token signs", async () => {
+    const store = storeWith({
+      methods: ["google", "apple"],
+      socialLogin: socialLogin(),
+    })
+
+    await signInWith(store, "google")
+
+    const { options } = plugin.login.mock.calls[0][0]
+    const [provider, credentials] = adapter.signInWithIdToken.mock.calls[0]
+    expect(provider).toBe("google")
+    expect(credentials).toMatchObject({
+      token: "id-token",
+      accessToken: "access",
+    })
+    expect(options.nonce).toBe(await sha256(credentials.nonce))
+    expect(auth(store)).toMatchObject({
+      user: USER,
+      signIns: [{ id: USER.id, isNew: true }],
+    })
+  })
+
+  it("asks Apple for the email and name, without its access token", async () => {
+    const store = storeWith({ methods: ["apple"], socialLogin: socialLogin() })
+
+    await signInWith(store, "apple")
+
+    expect(plugin.login.mock.calls[0][0]).toMatchObject({
+      provider: "apple",
+      options: { scopes: ["email", "name"] },
+    })
+    expect(adapter.signInWithIdToken.mock.calls[0][1].accessToken).toBe(
+      undefined,
+    )
+  })
+
+  it("hands over the name Apple tells the app on the first sign-in", async () => {
+    plugin.login = vi.fn(async () => ({
+      result: {
+        idToken: "id-token",
+        profile: { givenName: "Ada", familyName: "Lovelace" },
+      },
+    }))
+    const store = storeWith({ methods: ["apple"], socialLogin: socialLogin() })
+
+    await signInWith(store, "apple")
+
+    expect(adapter.signInWithIdToken.mock.calls[0][1].name).toBe("Ada Lovelace")
+  })
+
+  it("stays put when the person closes the provider's prompt", async () => {
+    plugin.login = rejecting("USER_CANCELLED")
+    const store = storeWith({ methods: ["google"], socialLogin: socialLogin() })
+
+    await signInWith(store, "google")
+
+    expect(adapter.signInWithIdToken).not.toHaveBeenCalled()
+    expect(auth(store)).toMatchObject({
+      user: null,
+      status: "idle",
+      error: null,
+    })
+  })
+
+  it("offers neither without the plugin, nor Apple in an Android app", () => {
+    expect(
+      auth(storeWith({ methods: ["password", "google"] })).methods,
+    ).toEqual(["password"])
+
+    vi.stubGlobal("Capacitor", { getPlatform: () => "android" })
+    try {
+      const store = storeWith({
+        methods: ["google", "apple"],
+        socialLogin: socialLogin(),
+      })
+      expect(auth(store).methods).toEqual(["google"])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+describe("passkeys", () => {
+  beforeEach(() => {
+    adapter.signInWithPasskey = vi.fn(async () => USER)
+    adapter.addPasskey = vi.fn(async () => {})
+  })
+
+  it("signs in with one", async () => {
+    const store = storeWith({ methods: ["password", "passkey"] })
+
+    await send(store, "passkeySignIn")
+
+    expect(auth(store)).toMatchObject({
+      user: USER,
+      signIns: [{ id: USER.id, isNew: false }],
+    })
+  })
+
+  it("adds one to the account", async () => {
+    const store = storeWith({ methods: ["password", "passkey"] })
+
+    await send(store, "passkeyAdd")
+
+    expect(adapter.addPasskey).toHaveBeenCalled()
+    expect(auth(store).isPasskeyAdded).toBe(true)
+  })
+
+  it("stays put when the person closes the prompt, and says why else", async () => {
+    adapter.signInWithPasskey = rejecting("cancelled")
+    adapter.addPasskey = rejecting("passkeyExists")
+    const store = storeWith({ methods: ["password", "passkey"] })
+
+    await send(store, "passkeySignIn")
+    expect(auth(store)).toMatchObject({ status: "idle", error: null })
+
+    await send(store, "passkeyAdd")
+    expect(auth(store)).toMatchObject({
+      status: "error",
+      error: "passkeyExists",
+      isPasskeyAdded: false,
+    })
+  })
+
+  it("is offered where WebAuthn is, or with the plugin in a native app", async () => {
+    const methods = ["password", "passkey"]
+    expect(auth(storeWith({ methods })).methods).toEqual(["password"])
+
+    vi.stubGlobal("PublicKeyCredential", function PublicKeyCredential() {})
+    vi.stubGlobal("navigator", { credentials: { get() {} } })
+    try {
+      expect(auth(storeWith({ methods })).methods).toEqual(methods)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+
+    const plugin = { autoShimWebAuthn: vi.fn(async () => {}) }
+    vi.stubGlobal("Capacitor", { isNativePlatform: () => true })
+    try {
+      const store = storeWith({ methods, passkey: { plugin } })
+      expect(auth(store).methods).toEqual(methods)
+      expect(plugin.autoShimWebAuthn).toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+describe("providers that sign in with a redirect", () => {
+  const PROVIDER_URL = "https://auth.example.com/authorize"
+  let storage
+
+  beforeEach(() => {
+    storage = new Map()
+    vi.stubGlobal("sessionStorage", {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key),
+    })
+    vi.stubGlobal("location", {
+      href: "http://localhost:5173/sign-in",
+      assign: vi.fn(),
+    })
+    adapter.startRedirect = vi.fn(async () => PROVIDER_URL)
+    adapter.finishRedirect = vi.fn(async () => ({ user: USER, isNew: true }))
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("leaves the page for the provider, and finishes once back", async () => {
+    const methods = ["code", "microsoft"]
+    const leaving = storeWith({ methods })
+
+    await send(leaving, "providerSignIn", "microsoft")
+
+    expect(adapter.startRedirect).toHaveBeenCalledWith(
+      "microsoft",
+      "http://localhost:5173/sign-in",
+    )
+    expect(location.assign).toHaveBeenCalledWith(PROVIDER_URL)
+    expect(adapter.finishRedirect).not.toHaveBeenCalled()
+
+    const back = storeWith({ methods })
+    await settle()
+
+    expect(adapter.finishRedirect).toHaveBeenCalledWith()
+    expect(auth(back)).toMatchObject({
+      user: USER,
+      signIns: [{ id: USER.id, isNew: true }],
+    })
+
+    storeWith({ methods })
+    await settle()
+    expect(adapter.finishRedirect).toHaveBeenCalledTimes(1)
+  })
+
+  it("opens the system browser in a native app, which comes back to the app", async () => {
+    vi.stubGlobal("Capacitor", { isNativePlatform: () => true })
+    const plugin = {
+      initialize: vi.fn(async () => {}),
+      openAuthSession: vi.fn(async () => ({
+        callbackURL: "app.example://auth#access_token=a",
+      })),
+    }
+    const store = storeWith({
+      methods: ["facebook"],
+      socialLogin: { plugin, callbackScheme: "app.example" },
+    })
+
+    await send(store, "providerSignIn", "facebook")
+
+    expect(adapter.startRedirect).toHaveBeenCalledWith(
+      "facebook",
+      "app.example://auth",
+    )
+    expect(plugin.openAuthSession).toHaveBeenCalledWith({
+      url: PROVIDER_URL,
+      callbackURLScheme: "app.example",
+    })
+    expect(adapter.finishRedirect).toHaveBeenCalledWith(
+      "app.example://auth#access_token=a",
+    )
+    expect(auth(store).user).toEqual(USER)
+  })
+
+  it("stays put when the person closes the system browser", async () => {
+    vi.stubGlobal("Capacitor", { isNativePlatform: () => true })
+    const plugin = { openAuthSession: rejecting("USER_CANCELLED") }
+    const store = storeWith({
+      methods: ["linkedin"],
+      socialLogin: { plugin, callbackScheme: "app.example" },
+    })
+
+    await send(store, "providerSignIn", "linkedin")
+
+    expect(adapter.finishRedirect).not.toHaveBeenCalled()
+    expect(auth(store)).toMatchObject({ status: "idle", error: null })
+  })
+
+  it("is offered with an adapter that redirects, and a scheme in a native app", () => {
+    const methods = ["code", "microsoft"]
+    expect(auth(storeWith({ methods })).methods).toEqual(methods)
+
+    vi.stubGlobal("Capacitor", { isNativePlatform: () => true })
+    expect(auth(storeWith({ methods })).methods).toEqual(["code"])
+
+    delete adapter.startRedirect
+    vi.unstubAllGlobals()
+    expect(auth(storeWith({ methods })).methods).toEqual(["code"])
+  })
+})
+
+// Hashing the nonce takes longer than a tick.
+async function signInWith(store, provider) {
+  store.notify("#auth:providerSignIn", provider)
+  await vi.waitFor(() => expect(auth(store).status).not.toBe("loading"))
+}
+
+async function sha256(text) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(text),
+  )
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("")
+}

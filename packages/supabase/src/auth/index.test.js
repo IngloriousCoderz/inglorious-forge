@@ -358,6 +358,187 @@ describe("supabaseAuth", () => {
     expect(auth.errorCode({ code: "mystery" })).toBe("unknown")
   })
 
+  it("names the passkey's errors, and a closed prompt", () => {
+    const auth = supabaseAuth(fakeClient())
+
+    expect(
+      auth.errorCode({ code: "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED" }),
+    ).toBe("passkeyExists")
+    expect(
+      auth.errorCode({
+        code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
+        cause: { name: "NotAllowedError" },
+      }),
+    ).toBe("cancelled")
+  })
+
+  it("signs in with a provider's ID token, telling a new account apart", async () => {
+    const client = fakeClient()
+    const captcha = { token: vi.fn(async (action) => `token-${action}`) }
+    const created = "2026-12-01T10:00:00Z"
+    const newUser = { ...USER, created_at: created, last_sign_in_at: created }
+    const oldUser = {
+      ...USER,
+      created_at: created,
+      last_sign_in_at: "2026-12-20T10:00:00Z",
+    }
+    client.auth.signInWithIdToken = vi
+      .fn()
+      .mockResolvedValueOnce({ data: { user: newUser }, error: null })
+      .mockResolvedValueOnce({ data: { user: oldUser }, error: null })
+    const auth = supabaseAuth(client, { captcha })
+
+    const first = await auth.signInWithIdToken("google", {
+      token: "id",
+      nonce: "raw",
+      accessToken: "access",
+    })
+    const second = await auth.signInWithIdToken("apple", { token: "id" })
+
+    expect(client.auth.signInWithIdToken).toHaveBeenCalledWith({
+      provider: "google",
+      token: "id",
+      nonce: "raw",
+      access_token: "access",
+      options: { captchaToken: "token-signIn" },
+    })
+    expect(first).toEqual({ user: newUser, isNew: true })
+    expect(second).toEqual({ user: oldUser, isNew: false })
+  })
+
+  it("keeps the name Apple gives the app, unless the account has one", async () => {
+    const client = fakeClient()
+    const named = { ...USER, user_metadata: { full_name: "Ada Lovelace" } }
+    client.auth.signInWithIdToken = vi
+      .fn()
+      .mockResolvedValueOnce({ data: { user: USER }, error: null })
+      .mockResolvedValueOnce({ data: { user: named }, error: null })
+    client.auth.updateUser = vi.fn(async () => ({
+      data: { user: named },
+      error: null,
+    }))
+    const auth = supabaseAuth(client)
+
+    const first = await auth.signInWithIdToken("apple", {
+      token: "id",
+      name: "Ada Lovelace",
+    })
+    await auth.signInWithIdToken("apple", { token: "id", name: "Ada L." })
+
+    expect(client.auth.updateUser).toHaveBeenCalledTimes(1)
+    expect(client.auth.updateUser).toHaveBeenCalledWith({
+      data: { full_name: "Ada Lovelace" },
+    })
+    expect(first.user).toEqual(named)
+  })
+
+  it("starts a redirect with Supabase's name for the provider", async () => {
+    const client = fakeClient()
+    client.auth.signInWithOAuth = vi.fn(async () => ({
+      data: { url: "https://auth.example.com/authorize" },
+      error: null,
+    }))
+    const auth = supabaseAuth(client)
+
+    const url = await auth.startRedirect("microsoft", "app.example://auth")
+    await auth.startRedirect("facebook", "http://localhost:5173/")
+
+    expect(url).toBe("https://auth.example.com/authorize")
+    expect(client.auth.signInWithOAuth).toHaveBeenNthCalledWith(1, {
+      provider: "azure",
+      options: {
+        redirectTo: "app.example://auth",
+        skipBrowserRedirect: true,
+        scopes: "email",
+      },
+    })
+    expect(client.auth.signInWithOAuth).toHaveBeenNthCalledWith(2, {
+      provider: "facebook",
+      options: {
+        redirectTo: "http://localhost:5173/",
+        skipBrowserRedirect: true,
+        scopes: undefined,
+      },
+    })
+  })
+
+  it("finishes a redirect from the address it came back to", async () => {
+    const client = fakeClient()
+    const user = {
+      ...USER,
+      created_at: "2026-12-01T10:00:00Z",
+      last_sign_in_at: "2026-12-01T10:00:00Z",
+    }
+    client.auth.setSession = vi.fn(async () => ({ data: {}, error: null }))
+    client.auth.exchangeCodeForSession = vi.fn(async () => ({
+      data: {},
+      error: null,
+    }))
+    client.auth.getSession = vi.fn(async () => ({
+      data: { session: { user } },
+      error: null,
+    }))
+    const auth = supabaseAuth(client)
+
+    const signIn = await auth.finishRedirect(
+      "app.example://auth#access_token=a&refresh_token=r",
+    )
+    await auth.finishRedirect("app.example://auth?code=c")
+
+    expect(client.auth.setSession).toHaveBeenCalledWith({
+      access_token: "a",
+      refresh_token: "r",
+    })
+    expect(client.auth.exchangeCodeForSession).toHaveBeenCalledWith("c")
+    expect(signIn).toEqual({ user, isNew: true })
+  })
+
+  it("finishes a redirect with nothing when the provider was refused", async () => {
+    const client = fakeClient()
+    client.auth.getSession = vi.fn(async () => ({
+      data: { session: null },
+      error: null,
+    }))
+    client.auth.initialize = vi.fn(async () => ({
+      error: { message: "denied", details: { error: "access_denied" } },
+    }))
+    const auth = supabaseAuth(client)
+
+    expect(
+      await auth.finishRedirect("app.example://auth?error=access_denied"),
+    ).toBeNull()
+    expect(await auth.finishRedirect()).toBeNull()
+    await expect(
+      auth.finishRedirect("app.example://auth#error=server_error"),
+    ).rejects.toMatchObject({ code: "server_error" })
+  })
+
+  it("signs in with a passkey, and adds one", async () => {
+    const client = fakeClient()
+    client.auth.signInWithPasskey = vi.fn(async () => ({
+      data: { user: USER, session: {} },
+      error: null,
+    }))
+    client.auth.registerPasskey = vi.fn(async () => ({ data: {}, error: null }))
+    const auth = supabaseAuth(client)
+
+    expect(await auth.signInWithPasskey()).toEqual(USER)
+    await auth.addPasskey()
+
+    expect(client.auth.registerPasskey).toHaveBeenCalled()
+  })
+
+  it("throws when the passkey can't be added", async () => {
+    const client = fakeClient()
+    const refused = { code: "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED" }
+    client.auth.registerPasskey = vi.fn(async () => ({
+      data: null,
+      error: refused,
+    }))
+
+    await expect(supabaseAuth(client).addPasskey()).rejects.toBe(refused)
+  })
+
   it("signs in with the link of an email", async () => {
     const client = fakeClient()
 

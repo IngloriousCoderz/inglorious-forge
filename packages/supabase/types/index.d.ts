@@ -122,15 +122,18 @@ type AuthError =
   | "invalidCredentials"
   | "emailNotConfirmed"
   | "accountExists"
+  | "passkeyExists"
   | "rateLimited"
   | "captcha"
   | "network"
+  | "cancelled"
   | "unknown"
 
 /**
  * The adapter of `createAuth` from `@inglorious/web/auth`, over Supabase
  * Auth: passwords, codes sent by email (the templates' `{{ .Token }}`),
- * password resets and account erasure through an Edge Function.
+ * password resets, Google and Apple ID tokens, passkeys, and account erasure
+ * through an Edge Function.
  */
 export declare function supabaseAuth(
   client: SupabaseClient,
@@ -153,6 +156,28 @@ export declare function supabaseAuth(
   verifyLink(tokenHash: string, purpose: AuthCodePurpose): Promise<AuthUser>
   resendCode(email: string, purpose: AuthCodePurpose): Promise<void>
   sendResetCode(email: string): Promise<void>
+  /**
+   * `isNew` for an account first signed into within a minute of its creation.
+   * A `name` goes into the metadata's `full_name` when it has none.
+   */
+  signInWithIdToken(
+    provider: "google" | "apple",
+    credentials: {
+      token: string
+      nonce?: string
+      accessToken?: string
+      name?: string
+    },
+  ): Promise<{ user: AuthUser; isNew: boolean }>
+  /** `"microsoft"` and `"linkedin"` stand for Supabase's `azure` and `linkedin_oidc`. */
+  startRedirect(provider: string, redirectTo: string): Promise<string>
+  /** Without `callbackUrl`, from the page's address the client has read. */
+  finishRedirect(
+    callbackUrl?: string,
+  ): Promise<{ user: AuthUser; isNew: boolean } | null>
+  signInWithPasskey(): Promise<AuthUser>
+  /** Adds a passkey to the signed-in user's account. */
+  addPasskey(): Promise<void>
   updatePassword(password: string): Promise<AuthUser>
   signOut(): Promise<void>
   eraseAccount(): Promise<void>

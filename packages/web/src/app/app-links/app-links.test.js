@@ -90,6 +90,14 @@ describe("createAppLinks", () => {
     expect(navigate).not.toHaveBeenCalled()
   })
 
+  it("ignores a URL of the app's own scheme", async () => {
+    storeWith()
+    await settle()
+    urlOpen({ url: "com.example.app://auth?code=abc" })
+
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
   it("does nothing outside a native app", async () => {
     vi.stubGlobal("Capacitor", undefined)
 

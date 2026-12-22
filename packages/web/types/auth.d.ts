@@ -12,10 +12,21 @@ export interface AuthUser {
 /** What a code sent by email is for. */
 export type AuthCodePurpose = "signIn" | "signUp" | "reset"
 
-/** How people sign in: a password, a code sent by email, or both. */
-export type AuthMethod = "password" | "code"
+/** How people sign in: a password, a code sent by email, a passkey or a provider. */
+export type AuthMethod =
+  "password" | "code" | "passkey" | AuthProvider | AuthRedirectProvider
 
-/** What went wrong, as a key the screen turns into words. */
+/** The providers whose ID token signs in. */
+export type AuthProvider = "google" | "apple"
+
+/** The providers that sign in with a redirect, by the backend's name for them. */
+export type AuthRedirectProvider =
+  "microsoft" | "facebook" | "linkedin" | "github" | "discord" | (string & {})
+
+/**
+ * What went wrong, as a key the screen turns into words. `"cancelled"`, for a
+ * prompt the person closed, never stays on the entity.
+ */
 export type AuthError =
   | "invalidEmail"
   | "invalidCode"
@@ -23,9 +34,11 @@ export type AuthError =
   | "invalidCredentials"
   | "emailNotConfirmed"
   | "accountExists"
+  | "passkeyExists"
   | "rateLimited"
   | "captcha"
   | "network"
+  | "cancelled"
   | "unknown"
 
 /** Where accounts live. Each call rejects on failure. */
@@ -61,6 +74,63 @@ export interface AuthAdapter {
   errorCode?(error: unknown): AuthError
   /** Called as soon as the next step is known, such as to solve a CAPTCHA early. */
   prepare?(action: "signIn" | "signUp"): void
+  /** Signs in with a provider's ID token, creating the account on first use. */
+  signInWithIdToken?(
+    provider: AuthProvider,
+    credentials: AuthIdToken,
+  ): Promise<AuthSignIn>
+  /** Signs in with a passkey the person picks. */
+  signInWithPasskey?(): Promise<AuthUser>
+  /** Adds a passkey to the signed-in user's account. */
+  addPasskey?(): Promise<void>
+  /** The provider's address to go to, which comes back to `redirectTo`. */
+  startRedirect?(
+    provider: AuthRedirectProvider,
+    redirectTo: string,
+  ): Promise<string>
+  /**
+   * Signs in with the address the provider came back to, or in a browser
+   * with the page's own. `null` when the person said no.
+   */
+  finishRedirect?(callbackUrl?: string): Promise<AuthSignIn | null>
+}
+
+/** What a provider's sign-in hands over to the backend. */
+export interface AuthIdToken {
+  token: string
+  /** The nonce whose hash the provider signed into the token. */
+  nonce?: string
+  /** Google's access token, which its ID token may carry the hash of. */
+  accessToken?: string
+  /**
+   * The person's name, as the provider told the app: Apple does on the first
+   * sign-in only, and never in its token.
+   */
+  name?: string
+}
+
+/** `SocialLogin` from `@capgo/capacitor-social-login`, as far as sign-in goes. */
+export interface SocialLoginPlugin {
+  initialize(options: Record<string, unknown>): Promise<void>
+  login(options: {
+    provider: AuthProvider
+    options: { scopes?: string[]; nonce?: string }
+  }): Promise<{
+    /**
+     * Google's and Apple's carry `idToken` and `profile`, and Google's
+     * `accessToken.token`.
+     */
+    result: object
+  }>
+  openAuthSession(options: {
+    url: string
+    callbackURLScheme: string
+  }): Promise<{ callbackURL: string }>
+}
+
+/** `CapacitorPasskey` from `@capgo/capacitor-passkey`, as far as sign-in goes. */
+export interface PasskeyPlugin {
+  autoShimWebAuthn(): Promise<unknown>
 }
 
 /** What `#id:signedIn` carries, whoever signed in and however. */
@@ -76,6 +146,19 @@ export interface AuthConfig {
   methods?: AuthMethod[]
   /** Defaults to 8. */
   minPasswordLength?: number
+  /**
+   * For `"google"` and `"apple"`: the plugin, and the options of its
+   * `initialize` for each. For the other providers in a native app: the
+   * plugin, and the URL scheme the app registers, which they come back to.
+   */
+  socialLogin?: {
+    plugin: SocialLoginPlugin
+    google?: Record<string, unknown>
+    apple?: Record<string, unknown>
+    callbackScheme?: string
+  }
+  /** For `"passkey"` in a native app, which has no WebAuthn of its own. */
+  passkey?: { plugin: PasskeyPlugin }
 }
 
 export interface AuthEntity {
@@ -84,6 +167,7 @@ export interface AuthEntity {
   user: AuthUser | null
   /** The saved session has been read: until then, the user is unknown. */
   isReady: boolean
+  /** The methods this device can use. */
   methods: AuthMethod[]
   step: "email" | "password" | "signUp" | "code" | "reset"
   email: string
@@ -94,6 +178,8 @@ export interface AuthEntity {
   isCodeResent: boolean
   /** The user asked to erase their account and hasn't confirmed yet. */
   isEraseAsked: boolean
+  /** A passkey was just added to the account. */
+  isPasskeyAdded: boolean
 }
 
 type Handler<TPayload = void> = (
@@ -103,7 +189,7 @@ type Handler<TPayload = void> = (
 ) => void
 
 export type AuthType = {
-  create(entity: AuthEntity): void
+  create(entity: AuthEntity, payload?: unknown, api?: Api): void
   destroy(entity: AuthEntity): void
   sessionChange: Handler<AuthUser | null>
   emailSubmit: Handler<string>
@@ -164,6 +250,15 @@ export type AuthType = {
     { email: string; code: string; password: string },
     AuthUser
   > &
+  AsyncEvents<
+    "providerSignIn",
+    AuthEntity,
+    AuthProvider | AuthRedirectProvider,
+    AuthSignIn | null
+  > &
+  AsyncEvents<"redirectFinish", AuthEntity, void, AuthSignIn | null> &
+  AsyncEvents<"passkeySignIn", AuthEntity, void, AuthUser> &
+  AsyncEvents<"passkeyAdd", AuthEntity, void, void> &
   AsyncEvents<"signOut", AuthEntity, void, void> &
   AsyncEvents<"accountErase", AuthEntity, void, void>
 

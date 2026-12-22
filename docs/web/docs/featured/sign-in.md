@@ -1,6 +1,6 @@
 ---
 title: Sign-in
-description: "The type behind a sign-in screen: passwords, codes by email, password reset and account erasure"
+description: "The type behind a sign-in screen: passwords, codes by email, password reset, Google, Apple, Microsoft, Facebook, LinkedIn, GitHub, Discord, passkeys and account erasure"
 ---
 
 # Sign-in
@@ -18,11 +18,11 @@ const types = {
 }
 ```
 
-`methods` lists what the screen offers: `"password"` (sign in, create an account confirmed with a code, reset a forgotten password with a code) and `"code"` (sign in with a code alone, creating the account on first use).
+`methods` lists what the screen offers: `"password"` (sign in, create an account confirmed with a code, reset a forgotten password with a code), `"code"` (sign in with a code alone, creating the account on first use), `"google"` and `"apple"` (creating the account on first use), `"passkey"` (sign in with a passkey added once signed in), and any other provider the backend signs in with a redirect, such as `"microsoft"`, `"facebook"`, `"linkedin"`, `"github"` or `"discord"`. The entity's `methods` keeps only those this device can use: Apple's sign-in isn't offered in an Android app, passkeys need WebAuthn, and a redirect in a native app needs `socialLogin.callbackScheme`.
 
 The entity's `step` says what to ask for: `"email"`, `"password"`, `"signUp"`, `"code"` or `"reset"`. Its events take what the person typed: `emailSubmit(email)`, `signInSubmit(password)`, `signUpSubmit({ password, data })`, `codeSubmit(code)`, `resetSubmit({ code, password })`, and move between steps: `signUpShow`, `signInShow`, `codeRequest`, `codeResend`, `resetRequest`, `back`. Signed in, `signOut` and `accountEraseAsk`, then `accountErase` or `accountEraseCancel`. From the moment the entity is created, `user` follows the backend's session, signed in or out, from this tab or another. `isReady` turns true once the saved session is read: until then, render nothing rather than the sign-in screen.
 
-Whoever signs in, by password, code, link or password reset, the entity gets `signedIn` with `{ user, isNew }`, `isNew` for an account just created. Add a handler to move on:
+Whoever signs in, by password, code, link, password reset, provider or passkey, the entity gets `signedIn` with `{ user, isNew }`, `isNew` for an account just created. Add a handler to move on:
 
 ```javascript
 const types = {
@@ -39,8 +39,33 @@ const types = {
 
 For a page that a confirmation email's link opens, `linkSubmit({ tokenHash })` signs in with the link instead of the code. Ask for a tap first: mail scanners open links too.
 
-`status` is `"loading"` while waiting, and `error` is a key to put into words: `"invalidEmail"`, `"invalidCode"`, `"weakPassword"`, `"invalidCredentials"`, `"accountExists"`, `"rateLimited"`, `"captcha"`, `"network"` or `"unknown"`. An account not confirmed yet goes straight to the code.
+`status` is `"loading"` while waiting, and `error` is a key to put into words: `"invalidEmail"`, `"invalidCode"`, `"weakPassword"`, `"invalidCredentials"`, `"accountExists"`, `"passkeyExists"`, `"rateLimited"`, `"captcha"`, `"network"` or `"unknown"`. An account not confirmed yet goes straight to the code.
 
-The adapter talks to the backend. `supabaseAuth` from `@inglorious/supabase` is one (with `codeCreatesAccount: false`, a code signs in existing accounts only, leaving new ones to sign-up); another backend needs `onSessionChange`, `signIn`, `signUp`, `sendCode`, `verifyCode`, `verifyLink`, `resendCode`, `sendResetCode`, `updatePassword`, `signOut`, `eraseAccount` and `errorCode`, plus `accountExists` to skip straight to the password or the new account, and `prepare(action)`, called once the next step is known (`"signIn"` or `"signUp"`), such as to solve a CAPTCHA before the person submits.
+The adapter talks to the backend. `supabaseAuth` from `@inglorious/supabase` is one (with `codeCreatesAccount: false`, a code signs in existing accounts only, leaving new ones to sign-up); another backend needs `onSessionChange`, `signIn`, `signUp`, `sendCode`, `verifyCode`, `verifyLink`, `resendCode`, `sendResetCode`, `updatePassword`, `signOut`, `eraseAccount` and `errorCode`, plus `accountExists` to skip straight to the password or the new account, and `prepare(action)`, called once the next step is known (`"signIn"` or `"signUp"`), such as to solve a CAPTCHA before the person submits. Google and Apple need `signInWithIdToken(provider, { token, nonce, accessToken, name })`, resolving to `{ user, isNew }`; the other providers need `startRedirect(provider, redirectTo)`, resolving to the provider's address, and `finishRedirect(callbackUrl)`, resolving to `{ user, isNew }` or `null` when the person said no; passkeys need `signInWithPasskey()` and `addPasskey()`. `errorCode` names a closed passkey prompt `"cancelled"`.
 
-`create-app --auth` generates the screen, the account actions in the app bar, the Edge Function that erases accounts and the email templates.
+## Providers and passkeys
+
+```javascript
+import { CapacitorPasskey } from "@capgo/capacitor-passkey"
+import { SocialLogin } from "@capgo/capacitor-social-login"
+
+const Auth = createAuth({
+  adapter,
+  methods: ["password", "google", "apple", "microsoft", "passkey"],
+  socialLogin: {
+    plugin: SocialLogin,
+    google: { webClientId, iOSClientId, redirectUrl: location.origin },
+    apple: { clientId: servicesId, redirectUrl: location.origin },
+    callbackScheme: "com.example.app",
+  },
+  passkey: { plugin: CapacitorPasskey },
+})
+```
+
+`socialLogin` takes `SocialLogin` from [`@capgo/capacitor-social-login`](https://github.com/Cap-go/capacitor-social-login), which works in a native app and, with a popup, in the browser, and the options of its `initialize` for each provider. `providerSignIn("google")` or `providerSignIn("apple")` gets the provider's ID token, signed with the hash of a fresh nonce, and hands both to the adapter's `signInWithIdToken`, with the person's `name` when the provider tells the app: Apple does on the first sign-in only, and never puts it in its token. Closing the provider's prompt is no error: the screen stays as it was.
+
+Any other provider, such as `providerSignIn("microsoft")`, signs in with a redirect, through the adapter's `startRedirect` and `finishRedirect`. In a browser, the page leaves for the provider and comes back to the address it left from; the entity created when the app starts again finishes signing in. In a native app, the plugin's `openAuthSession` opens the system browser, which comes back to `<callbackScheme>://auth`: register the scheme with `native.urlSchemes` from `@inglorious/capacitor`. `AppLinks` leaves such addresses to the plugin rather than routing them. Closing the system browser is no error either.
+
+`passkeySignIn` signs in with a passkey the person picks, and `passkeyAdd`, once signed in, adds one to the account, then sets `isPasskeyAdded`. A browser has WebAuthn of its own; a native app needs `passkey.plugin`, `CapacitorPasskey` from [`@capgo/capacitor-passkey`](https://github.com/Cap-go/capacitor-passkey), which stands in for it. `error` is `"passkeyExists"` when the device already has a passkey for the account.
+
+`create-app --auth` generates the screen, the account actions in the app bar, the Edge Function that erases accounts and the email templates; `--auth-methods=google,apple,microsoft,facebook,linkedin,github,discord,passkey` adds the buttons and the plugins.

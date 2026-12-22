@@ -18,7 +18,8 @@ Logger.debug = () => {}
 
 /**
  * Applies the `native` settings in `package.json` to the native projects that
- * exist, and writes the files the app's domain serves for App Links. Safe to
+ * exist, and writes the files the app's domain serves for App Links and
+ * passkeys. Safe to
  * run any number of times: it runs after every `cap sync`.
  *
  * @param {{ root?: string, env?: NodeJS.ProcessEnv }} [options]
@@ -56,7 +57,8 @@ export async function configure({
 }
 
 function writeWellKnown(settings) {
-  if (!settings.appLinks) return
+  const hasPasskeys = Boolean(settings.passkeyDomains.length)
+  if (!settings.appLinks && !hasPasskeys) return
 
   const dir = path.join(settings.root, WELL_KNOWN)
   if (settings.ios.teamId) {
@@ -66,6 +68,7 @@ function writeWellKnown(settings) {
         appId: settings.appId,
         teamId: settings.ios.teamId,
         appLinks: settings.appLinks,
+        hasPasskeys,
       }),
     )
   }
@@ -75,6 +78,8 @@ function writeWellKnown(settings) {
       assetLinks({
         appId: settings.appId,
         sha256: settings.android.sha256,
+        hasAppLinks: Boolean(settings.appLinks),
+        hasPasskeys,
       }),
     )
   }

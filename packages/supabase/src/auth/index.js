@@ -6,6 +6,16 @@ const FIRST_RETRY_MS = 500
 const MAX_RETRY_MS = 30_000
 const RETRY_BACKOFF = 2
 const NOW = 0
+// An account first signed into this close to its creation is a new one: a
+// provider's sign-in creates the account and signs it in at once.
+const NEW_ACCOUNT_MS = 60_000
+const PASSKEY_EXISTS = "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED"
+// What a browser throws for a passkey prompt that was closed or timed out.
+const NOT_ALLOWED = "NotAllowedError"
+const PROVIDER_NAMES = { microsoft: "azure", linkedin: "linkedin_oidc" }
+// Microsoft leaves out the email unless asked for it.
+const PROVIDER_SCOPES = { microsoft: "email" }
+const DENIED = "access_denied"
 // What Supabase Auth answers for a session whose account or session no
 // longer exists, as opposed to a network failure.
 const GONE_CODES = new Set(["user_not_found", "session_not_found"])
@@ -25,8 +35,11 @@ const ERROR_CODES = {
 /**
  * The adapter of `createAuth` from `@inglorious/web/auth`, over Supabase
  * Auth. Codes come from the email templates' `{{ .Token }}`: a confirmation
- * code for a new account, a sign-in code, a reset code. Erasing an account
- * calls the Edge Function `eraseFunction`, which `eraseUser` from
+ * code for a new account, a sign-in code, a reset code. Google and Apple sign
+ * in with their ID token, any other provider of Supabase Auth with a redirect
+ * (`"microsoft"` and `"linkedin"` for its `azure` and `linkedin_oidc`), and
+ * passkeys through Supabase's WebAuthn. Erasing an
+ * account calls the Edge Function `eraseFunction`, which `eraseUser` from
  * `@inglorious/supabase/edge` makes short.
  *
  * @param {import("@supabase/supabase-js").SupabaseClient} client
@@ -211,6 +224,64 @@ export function supabaseAuth(
 
     sendResetCode,
 
+    // Apple tells only the app the person's name, once: it goes into the
+    // account's metadata, as sign-up's own `full_name` would.
+    async signInWithIdToken(provider, { token, nonce, accessToken, name }) {
+      const { data } = await check(
+        auth.signInWithIdToken({
+          provider,
+          token,
+          nonce,
+          access_token: accessToken,
+          options: { captchaToken: await captchaToken("signIn") },
+        }),
+      )
+      let { user } = data
+      if (name && !user.user_metadata?.full_name) {
+        const updated = await check(
+          auth.updateUser({ data: { full_name: name } }),
+        )
+        user = updated.data.user
+      }
+      return { user, isNew: isNewAccount(user) }
+    },
+
+    async startRedirect(provider, redirectTo) {
+      const { data } = await check(
+        auth.signInWithOAuth({
+          provider: PROVIDER_NAMES[provider] ?? provider,
+          options: {
+            redirectTo,
+            skipBrowserRedirect: true,
+            scopes: PROVIDER_SCOPES[provider],
+          },
+        }),
+      )
+      return data.url
+    },
+
+    // Back in the browser, the client has read the page's address itself.
+    async finishRedirect(callbackUrl) {
+      if (callbackUrl) await sessionFromUrl(auth, callbackUrl)
+      else unlessDenied((await auth.initialize()).error)
+      const { data } = await check(auth.getSession())
+      const user = data.session?.user
+      return user ? { user, isNew: isNewAccount(user) } : null
+    },
+
+    async signInWithPasskey() {
+      const { data } = await check(
+        auth.signInWithPasskey({
+          options: { captchaToken: await captchaToken("signIn") },
+        }),
+      )
+      return data.user
+    },
+
+    async addPasskey() {
+      await check(auth.registerPasskey())
+    },
+
     async updatePassword(password) {
       const { data } = await check(auth.updateUser({ password }))
       return data.user
@@ -231,9 +302,47 @@ export function supabaseAuth(
     errorCode(error) {
       if (isNetworkError(error)) return "network"
       if (isCaptchaError(error)) return "captcha"
+      if (error?.code === PASSKEY_EXISTS) return "passkeyExists"
+      if (error?.cause?.name === NOT_ALLOWED) return "cancelled"
       return ERROR_CODES[error?.code] ?? "unknown"
     },
   }
+}
+
+async function sessionFromUrl(auth, url) {
+  const { searchParams, hash } = new URL(url)
+  const params = new URLSearchParams(hash.replace(/^#/, ""))
+  searchParams.forEach((value, key) => params.set(key, value))
+  const error = params.get("error")
+  if (error) {
+    unlessDenied({ code: error, message: params.get("error_description") })
+    return
+  }
+  const code = params.get("code")
+  if (code) {
+    await check(auth.exchangeCodeForSession(code))
+    return
+  }
+  await check(
+    auth.setSession({
+      access_token: params.get("access_token"),
+      refresh_token: params.get("refresh_token"),
+    }),
+  )
+}
+
+// Saying no to the provider is no error: there is just no session.
+function unlessDenied(error) {
+  if (!error) return
+  const code = error.details?.error ?? error.code
+  if (code === DENIED) return
+  throw Object.assign(new Error(error.message), { code })
+}
+
+function isNewAccount(user) {
+  const created = Date.parse(user?.created_at)
+  const signedIn = Date.parse(user?.last_sign_in_at)
+  return signedIn - created < NEW_ACCOUNT_MS
 }
 
 async function check(call) {

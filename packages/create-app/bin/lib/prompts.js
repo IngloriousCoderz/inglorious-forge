@@ -38,6 +38,11 @@ export function envExample(app) {
   if (app.push) keys.push("VITE_FIREBASE_VAPID_KEY")
   if (app.hasSupabase) keys.push("VITE_SUPABASE_URL", "VITE_SUPABASE_ANON_KEY")
   if (app.auth) keys.push("VITE_TURNSTILE_SITE_KEY")
+  if (app.providers.includes("google")) {
+    keys.push("VITE_GOOGLE_WEB_CLIENT_ID")
+    if (app.mobile) keys.push("VITE_GOOGLE_IOS_CLIENT_ID")
+  }
+  if (app.providers.includes("apple")) keys.push("VITE_APPLE_SERVICES_ID")
   return keys.map((key) => `${key}=`).join("\n") + "\n"
 }
 

@@ -1,9 +1,21 @@
 import { handleRequest } from "@inglorious/store/async"
 
+import { isNative } from "../app/index.js"
+
 const DEFAULT_METHODS = ["password"]
 const DEFAULT_MIN_PASSWORD_LENGTH = 8
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const CODE = /^\d{6,10}$/
+const PROVIDERS = ["google", "apple"]
+const OWN_METHODS = ["password", "code", "passkey"]
+const REDIRECT_KEY = "inglorious-auth-redirect"
+const CALLBACK_HOST = "auth"
+const APPLE_SCOPES = ["email", "name"]
+const NONCE_BYTES = 32
+const HEX = 16
+const BYTE_HEX_LENGTH = 2
+const CANCELLED = "cancelled"
+const USER_CANCELLED = "USER_CANCELLED"
 
 /**
  * The type behind a sign-in screen: it walks from the email to a password, a
@@ -11,19 +23,41 @@ const CODE = /^\d{6,10}$/
  * work everywhere, a native app included, since nobody has to open a link.
  *
  * `methods` lists what the screen offers: `"password"` (sign in, create an
- * account, confirm it with a code, reset a forgotten password) and `"code"`
- * (sign in with a code sent by email, creating the account on first use).
+ * account, confirm it with a code, reset a forgotten password), `"code"`
+ * (sign in with a code sent by email, creating the account on first use),
+ * `"google"` and `"apple"` (through `socialLogin`, creating the account on
+ * first use), `"passkey"` (sign in with a passkey added to the account once
+ * signed in), and any other provider the backend signs in with a redirect,
+ * such as `"microsoft"`, `"facebook"`, `"linkedin"`, `"github"` or
+ * `"discord"`. The entity's `methods` keeps those this device can use:
+ * Apple's sign-in isn't offered in an Android app, passkeys need WebAuthn, or `passkey.plugin` in a native app,
+ * and a redirect in a native app needs `socialLogin.callbackScheme`.
+ *
+ * `socialLogin` is `{ plugin, google, apple, callbackScheme }`: `SocialLogin`
+ * from `@capgo/capacitor-social-login`, in a native app and in the browser,
+ * and the options of its `initialize` for each provider. It hands over the
+ * provider's ID token, with a nonce, to the adapter's `signInWithIdToken`,
+ * and the person's name, which Apple tells the app on the first sign-in only,
+ * and never puts in its token.
+ * The other providers go through the adapter's `startRedirect` and
+ * `finishRedirect`: in a browser, the page leaves for the provider and comes
+ * back, and the entity created on its return finishes signing in; in a native
+ * app, the plugin opens the system browser, which comes back to
+ * `<callbackScheme>://auth`, a URL scheme the app registers.
+ * `passkey` is `{ plugin }`: `CapacitorPasskey` from `@capgo/capacitor-passkey`,
+ * which gives a native app the browser's WebAuthn.
  *
  * The entity's `step` says what to ask for: `"email"`, `"password"`,
  * `"signUp"`, `"code"` or `"reset"`. `status` is `"loading"` while waiting,
  * then `"success"` or `"error"`, and `error` is a key: `"invalidEmail"`, `"invalidCode"`, `"weakPassword"`,
- * `"invalidCredentials"`, `"accountExists"`, `"rateLimited"`, `"captcha"`,
- * `"network"` or `"unknown"`.
+ * `"invalidCredentials"`, `"accountExists"`, `"passkeyExists"`,
+ * `"rateLimited"`, `"captcha"`, `"network"` or `"unknown"`. Closing Google's,
+ * Apple's or the passkey's prompt is no error.
  *
- * Whoever signs in, by password, code, link or password reset, the entity
- * gets `#id:signedIn` with `{ user, isNew }`, `isNew` for an account just
- * created. Give the type a `signedIn` handler to move on, such as to an
- * onboarding for new accounts.
+ * Whoever signs in, by password, code, link, password reset, provider or
+ * passkey, the entity gets `#id:signedIn` with `{ user, isNew }`, `isNew` for
+ * an account just created. Give the type a `signedIn` handler to move on, such
+ * as to an onboarding for new accounts.
  *
  * `linkSubmit({ tokenHash, purpose })` signs in with the link of an email
  * instead of its code, for a page the link opens.
@@ -36,14 +70,18 @@ const CODE = /^\d{6,10}$/
  * `sendCode`, `verifyCode`, `verifyLink`, `resendCode`, `sendResetCode`,
  * `updatePassword`, `signOut`, `eraseAccount`, `errorCode`, and optionally
  * `accountExists`, which skips straight to the password or the new account,
- * and `prepare(action)`, called as soon as the next step is known, such as
- * to solve a CAPTCHA before the person submits. `supabaseAuth` from
- * `@inglorious/supabase` is one.
+ * `prepare(action)`, called as soon as the next step is known, such as
+ * to solve a CAPTCHA before the person submits, `signInWithIdToken` for Google
+ * and Apple, `startRedirect` and `finishRedirect` for the other providers,
+ * and `signInWithPasskey` and `addPasskey` for passkeys.
+ * `supabaseAuth` from `@inglorious/supabase` is one.
  *
  * @param {Object} config
  * @param {Object} config.adapter
- * @param {("password" | "code")[]} [config.methods]
+ * @param {string[]} [config.methods]
  * @param {number} [config.minPasswordLength] Defaults to 8.
+ * @param {{ plugin: Object, google?: Object, apple?: Object, callbackScheme?: string }} [config.socialLogin]
+ * @param {{ plugin: Object }} [config.passkey]
  *
  * @example
  * const types = { Auth: [createAuth({ adapter: supabaseAuth(supabase) }), screen] }
@@ -52,17 +90,30 @@ export function createAuth({
   adapter,
   methods = DEFAULT_METHODS,
   minPasswordLength = DEFAULT_MIN_PASSWORD_LENGTH,
+  socialLogin,
+  passkey,
 }) {
   const hasPassword = methods.includes("password")
   const hasCode = methods.includes("code")
   const sessions = new Map()
+  const providers = PROVIDERS.filter(
+    (provider) =>
+      methods.includes(provider) &&
+      socialLogin?.plugin &&
+      socialLogin[provider],
+  )
+  const nativePasskey = isNative() ? passkey?.plugin : null
+  let socialLoginReady
+  let passkeyReady
 
   return {
     create(entity, _, api) {
       entity.user ??= null
       entity.isReady ??= false
-      entity.methods = methods
+      entity.methods = methods.filter(isAvailable)
       reset(entity)
+      startPlugins()
+      if (isBackFromRedirect()) api.notify(`#${entity.id}:redirectFinish`)
 
       if (!adapter.onSessionChange) return
       const { id } = entity
@@ -271,6 +322,75 @@ export function createAuth({
       },
     }),
 
+    ...request("providerSignIn", {
+      async run(provider) {
+        if (!PROVIDERS.includes(provider)) return signInWithRedirect(provider)
+        await startSocialLogin()
+        const nonce = await createNonce()
+        let response
+        try {
+          response = await socialLogin.plugin.login({
+            provider,
+            options: {
+              ...(provider === "apple" && { scopes: APPLE_SCOPES }),
+              ...(nonce && { nonce: nonce.hashed }),
+            },
+          })
+        } catch (error) {
+          if (error?.code === USER_CANCELLED) return null
+          throw error
+        }
+        const { idToken, accessToken, profile } = response.result
+        if (!idToken) throw new Error(`${provider} gave no ID token`)
+        return adapter.signInWithIdToken(provider, {
+          token: idToken,
+          nonce: nonce?.raw,
+          accessToken: provider === "google" ? accessToken?.token : undefined,
+          name: fullName(profile),
+        })
+      },
+      success(entity, signIn, api) {
+        if (!signIn) {
+          entity.status = "idle"
+          return
+        }
+        signedIn(entity, signIn, api)
+      },
+    }),
+
+    ...request("redirectFinish", {
+      run: () => adapter.finishRedirect(),
+      success(entity, signIn, api) {
+        if (!signIn) {
+          entity.status = "idle"
+          return
+        }
+        signedIn(entity, signIn, api)
+      },
+    }),
+
+    ...request("passkeySignIn", {
+      async run() {
+        await passkeyReady
+        return adapter.signInWithPasskey()
+      },
+      success(entity, user, api) {
+        signedIn(entity, { user, isNew: false }, api)
+      },
+      error: unlessCancelled,
+    }),
+
+    ...request("passkeyAdd", {
+      async run() {
+        await passkeyReady
+        await adapter.addPasskey()
+      },
+      success(entity) {
+        entity.isPasskeyAdded = true
+      },
+      error: unlessCancelled,
+    }),
+
     ...request("signOut", {
       run: () => adapter.signOut(),
       success(entity) {
@@ -301,6 +421,117 @@ export function createAuth({
       toError: (error) => adapter.errorCode?.(error) ?? "unknown",
     })
   }
+
+  function isAvailable(method) {
+    if (PROVIDERS.includes(method)) {
+      return (
+        providers.includes(method) &&
+        !(method === "apple" && platform() === "android")
+      )
+    }
+    if (method === "passkey") return Boolean(nativePasskey) || hasWebAuthn()
+    if (OWN_METHODS.includes(method)) return true
+    if (!adapter.startRedirect) return false
+    return (
+      !isNative() || Boolean(socialLogin?.plugin && socialLogin.callbackScheme)
+    )
+  }
+
+  async function signInWithRedirect(provider) {
+    if (!isNative()) {
+      const url = await adapter.startRedirect(
+        provider,
+        globalThis.location.href,
+      )
+      globalThis.sessionStorage.setItem(REDIRECT_KEY, provider)
+      globalThis.location.assign(url)
+      return new Promise(() => {})
+    }
+    const scheme = socialLogin.callbackScheme
+    const url = await adapter.startRedirect(
+      provider,
+      `${scheme}://${CALLBACK_HOST}`,
+    )
+    let callbackURL
+    try {
+      ;({ callbackURL } = await socialLogin.plugin.openAuthSession({
+        url,
+        callbackURLScheme: scheme,
+      }))
+    } catch (error) {
+      if (error?.code === USER_CANCELLED) return null
+      throw error
+    }
+    return adapter.finishRedirect(callbackURL)
+  }
+
+  // A plugin that fails to start fails the sign-ins that need it, not the
+  // entity's creation.
+  function startPlugins() {
+    if (providers.length) startSocialLogin().catch(() => {})
+    if (nativePasskey && methods.includes("passkey")) {
+      passkeyReady ??= nativePasskey.autoShimWebAuthn()
+      passkeyReady.catch(() => {})
+    }
+  }
+
+  function startSocialLogin() {
+    socialLoginReady ??= socialLogin.plugin.initialize(
+      Object.fromEntries(
+        providers.map((provider) => [provider, socialLogin[provider]]),
+      ),
+    )
+    return socialLoginReady
+  }
+}
+
+function unlessCancelled(entity, code) {
+  if (code !== CANCELLED) return
+  entity.status = "idle"
+  entity.error = null
+}
+
+function isBackFromRedirect() {
+  const storage = globalThis.sessionStorage
+  if (isNative() || !storage?.getItem(REDIRECT_KEY)) return false
+  storage.removeItem(REDIRECT_KEY)
+  return true
+}
+
+function fullName(profile) {
+  if (profile?.name) return profile.name
+  const parts = [profile?.givenName, profile?.familyName].filter(Boolean)
+  return parts.length ? parts.join(" ") : undefined
+}
+
+function platform() {
+  return globalThis.Capacitor?.getPlatform?.() ?? "web"
+}
+
+function hasWebAuthn() {
+  return (
+    typeof globalThis.PublicKeyCredential === "function" &&
+    typeof globalThis.navigator?.credentials?.get === "function"
+  )
+}
+
+// The provider signs the hash into its ID token; the backend gets the nonce
+// itself and compares. Without Web Crypto, as on a dev server reached by IP
+// over plain HTTP, the token goes without one.
+async function createNonce() {
+  const subtle = globalThis.crypto?.subtle
+  if (!subtle) return null
+  const raw = toHex(
+    globalThis.crypto.getRandomValues(new Uint8Array(NONCE_BYTES)),
+  )
+  const digest = await subtle.digest("SHA-256", new TextEncoder().encode(raw))
+  return { raw, hashed: toHex(new Uint8Array(digest)) }
+}
+
+function toHex(bytes) {
+  return Array.from(bytes, (byte) =>
+    byte.toString(HEX).padStart(BYTE_HEX_LENGTH, "0"),
+  ).join("")
 }
 
 function signedIn(entity, { user, isNew }, api) {
@@ -317,6 +548,7 @@ function reset(entity, email = "") {
   entity.error = null
   entity.isCodeResent = false
   entity.isEraseAsked = false
+  entity.isPasskeyAdded = false
 }
 
 function showCode(entity, purpose) {

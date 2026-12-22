@@ -114,7 +114,7 @@
     },
     {
       "name": "supabase",
-      "description": "@inglorious/supabase: supabaseAuth for createAuth (passwords, email codes, reset, account erasure), realtimeSource for withLiveReload (entities reload when their tables change), createCaptcha for Auth's Turnstile, isNetworkError, supabaseNativeUpdate for mandatory native updates, publishLiveUpdate for signed live updates, and Edge Function helpers in /edge (CORS, errors, caller, IP, Resend, eraseUser).",
+      "description": "@inglorious/supabase: supabaseAuth for createAuth (passwords, email codes, reset, Google and Apple ID tokens, OAuth redirects, passkeys, account erasure), realtimeSource for withLiveReload (entities reload when their tables change), createCaptcha for Auth's Turnstile, isNetworkError, supabaseNativeUpdate for mandatory native updates, publishLiveUpdate for signed live updates, and Edge Function helpers in /edge (CORS, errors, caller, IP, Resend, eraseUser).",
       "files": [
         "SKILL.md"
       ]

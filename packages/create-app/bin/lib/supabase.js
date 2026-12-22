@@ -1,6 +1,8 @@
 import fs from "fs"
 import path from "path"
 
+import { ID_TOKEN_PROVIDERS, SUPABASE_PROVIDERS } from "./auth.js"
+
 const AUTH_CONFIG = `
 [auth.email]
 enable_confirmations = true
@@ -18,22 +20,68 @@ subject = "Your password reset code"
 content_path = "./supabase/templates/recovery.html"
 `
 
+// Google's and Apple's ID tokens are checked against their client IDs, listed
+// with commas: Google's web and iOS clients, Apple's Services ID and the
+// app's bundle ID. supabase/.env holds the keys, kept out of git.
+function providerConfig(method) {
+  const name = SUPABASE_PROVIDERS[method]
+  const env = `SUPABASE_AUTH_EXTERNAL_${name.toUpperCase()}`
+  return `
+[auth.external.${name}]
+enabled = true
+client_id = "env(${env}_CLIENT_ID)"
+secret = "env(${env}_SECRET)"
+`
+}
+
+// Where a redirect may come back to: the dev server, and the native app.
+function redirectConfig(appId) {
+  const urls = ["http://localhost:5173/**", ...(appId ? [`${appId}://**`] : [])]
+  return `
+[auth]
+additional_redirect_urls = ${JSON.stringify(urls).replaceAll(",", ", ")}
+`
+}
+
+// The dev server's address: passkeys need a secure context, which localhost is.
+const passkeyConfig = (appName) => `
+[auth.passkey]
+enabled = true
+
+[auth.webauthn]
+rp_display_name = ${JSON.stringify(appName)}
+rp_id = "localhost"
+rp_origins = ["http://localhost:5173"]
+`
+
 /**
  * Writes what `supabase init` would, so `supabase start` works right away:
  * a config.toml holding only what differs from the CLI's defaults, and the
  * .gitignore for the CLI's local state.
  *
  * @param {string} targetDir
- * @param {{ auth: boolean }} options
+ * @param {{ auth: boolean, authMethods?: string[], appName?: string, appId?: string | null }} options
  */
-export function addSupabaseConfig(targetDir, { auth }) {
+export function addSupabaseConfig(
+  targetDir,
+  { auth, authMethods = [], appName = "", appId = null },
+) {
+  const providers = Object.keys(SUPABASE_PROVIDERS).filter((provider) =>
+    authMethods.includes(provider),
+  )
+  const hasRedirects = providers.some(
+    (provider) => !ID_TOKEN_PROVIDERS.includes(provider),
+  )
   const dir = path.join(targetDir, "supabase")
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(
     path.join(dir, "config.toml"),
     `# Settings left out keep the Supabase CLI's defaults.
 project_id = "${path.basename(targetDir)}"
-${auth ? AUTH_CONFIG : ""}`,
+${hasRedirects ? redirectConfig(appId) : ""}${auth ? AUTH_CONFIG : ""}${providers.map(providerConfig).join("")}${authMethods.includes("passkey") ? passkeyConfig(appName) : ""}`,
   )
-  fs.writeFileSync(path.join(dir, ".gitignore"), ".branches\n.temp\n")
+  fs.writeFileSync(
+    path.join(dir, ".gitignore"),
+    `.branches\n.temp\n${providers.length ? ".env\n" : ""}`,
+  )
 }

@@ -14,11 +14,21 @@ export interface NativeConfig {
      */
     exclude?: string[]
   }
+  /**
+   * URL schemes that open the app, such as its own for a sign-in coming back
+   * from the system browser, or Google's iOS client's.
+   */
+  urlSchemes?: string[]
   ios?: {
     /** The Apple Developer Team ID that signs the app. */
     teamId?: string
     /** Extra Info.plist entries, such as usage descriptions. */
     infoPlist?: Record<string, unknown>
+    /**
+     * Extra entitlements, such as `"com.apple.developer.applesignin":
+     * ["Default"]` for Sign in with Apple.
+     */
+    entitlements?: Record<string, unknown>
     /**
      * Swiping from the left edge goes back, as in other iOS apps: turns on
      * WebKit's back gesture in a generated `MainViewController`.
@@ -32,7 +42,7 @@ export interface NativeConfig {
     privacyManifest?: PrivacyManifest
   }
   android?: {
-    /** SHA-256 fingerprints of the keys that sign the app, for App Links. */
+    /** SHA-256 fingerprints of the keys that sign the app, for App Links and passkeys. */
     sha256?: string[]
     /** Extra permissions, such as `android.permission.RECORD_AUDIO`. */
     permissions?: string[]
@@ -72,9 +82,13 @@ export interface ProjectSettings {
   /** The built web app, from the Capacitor config. */
   webDir: string
   appLinks: Required<NonNullable<NativeConfig["appLinks"]>> | null
+  /** The domains of `plugins.CapacitorPasskey` in the Capacitor config: its `origin`'s and its `domains`. */
+  passkeyDomains: string[]
+  urlSchemes: string[]
   ios: {
     teamId: string | null
     infoPlist: Record<string, unknown>
+    entitlements: Record<string, unknown>
     swipeBack?: boolean
     privacyManifest: PrivacyManifest | null
   }
@@ -97,8 +111,8 @@ export declare function readSettings(
 
 /**
  * Applies the `native` settings to the native projects that exist, and writes
- * `public/.well-known` for App Links. Idempotent: it runs after every
- * `cap sync`.
+ * `public/.well-known` for App Links and passkeys. Idempotent: it runs after
+ * every `cap sync`.
  * @returns The platforms it configured.
  */
 export declare function configure(options?: {

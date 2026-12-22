@@ -28,6 +28,23 @@ describe("appSiteAssociation", () => {
       },
     ])
   })
+
+  it("lets the app use the domain's passkeys, with or without links", () => {
+    const settings = { appId: "com.example.app", teamId: "ABCDE12345" }
+
+    expect(
+      appSiteAssociation({ ...settings, appLinks: null, hasPasskeys: true }),
+    ).toEqual({ webcredentials: { apps: ["ABCDE12345.com.example.app"] } })
+    expect(
+      Object.keys(
+        appSiteAssociation({
+          ...settings,
+          appLinks: { paths: ["/*"], exclude: [] },
+          hasPasskeys: true,
+        }),
+      ),
+    ).toEqual(["applinks", "webcredentials"])
+  })
 })
 
 describe("assetLinks", () => {
@@ -44,6 +61,20 @@ describe("assetLinks", () => {
         },
       ],
     )
+  })
+
+  it("lets the app use the domain's passkeys, with or without links", () => {
+    const relations = (options) =>
+      assetLinks({ appId: "com.example.app", sha256: ["AA:BB"], ...options })[0]
+        .relation
+
+    expect(relations({ hasAppLinks: false, hasPasskeys: true })).toEqual([
+      "delegate_permission/common.get_login_creds",
+    ])
+    expect(relations({ hasPasskeys: true })).toEqual([
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds",
+    ])
   })
 })
 

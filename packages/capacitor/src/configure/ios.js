@@ -9,6 +9,7 @@ const APS_ENVIRONMENT = "aps-environment"
 const APP_LINKS_PREFIX = "applinks:"
 const REMOTE_NOTIFICATION = "remote-notification"
 const BACKGROUND_MODES = "UIBackgroundModes"
+const URL_TYPES = "CFBundleURLTypes"
 const ANALYTICS_OFF = {
   FIREBASE_ANALYTICS_COLLECTION_ENABLED: false,
   GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED: false,
@@ -50,8 +51,9 @@ const PUSH_METHODS = `
 
 /**
  * Applies the settings to the iOS project: the signing team, Associated
- * Domains, push (entitlement, background mode, AppDelegate), Analytics off
- * until consent, extra Info.plist entries, and the Firebase file.
+ * Domains, push (entitlement, background mode, AppDelegate), extra
+ * entitlements, Analytics off until consent, URL schemes, extra Info.plist
+ * entries, and the Firebase file.
  *
  * @param {import("@trapezedev/project").MobileProject} project
  * @param {import("../../types/index.d.ts").ProjectSettings} settings
@@ -89,6 +91,11 @@ export async function configureIos(project, settings) {
       entries[BACKGROUND_MODES] = [...modes, REMOTE_NOTIFICATION]
     }
   }
+  const urlTypes = withUrlSchemes(
+    entries[URL_TYPES] ?? infoPlist[URL_TYPES] ?? [],
+    settings.urlSchemes,
+  )
+  if (urlTypes.length) entries[URL_TYPES] = urlTypes
   const changed = Object.fromEntries(
     Object.entries(entries).filter(
       ([key, value]) =>
@@ -162,6 +169,18 @@ function writePrivacyManifest(file, settings) {
   }
   if (JSON.stringify(next) === JSON.stringify(current)) return
   writeFileSync(file, plist.build(next))
+}
+
+function withUrlSchemes(types, schemes) {
+  const registered = new Set(types.flatMap((type) => type.CFBundleURLSchemes))
+  const missing = schemes.filter((scheme) => !registered.has(scheme))
+  return [
+    ...types,
+    ...missing.map((scheme) => ({
+      CFBundleURLName: scheme,
+      CFBundleURLSchemes: [scheme],
+    })),
+  ]
 }
 
 function mergeApiTypes(types) {
@@ -243,6 +262,7 @@ async function configureEntitlements(ios, settings) {
     else delete next[ASSOCIATED_DOMAINS]
 
     if (settings.hasPush) next[APS_ENVIRONMENT] ??= "development"
+    Object.assign(next, settings.ios.entitlements)
 
     if (JSON.stringify(next) === JSON.stringify(current)) continue
     await ios.setEntitlements(null, build, next)

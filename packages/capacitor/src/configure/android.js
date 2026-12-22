@@ -20,8 +20,9 @@ const GOOGLE_SERVICES = "google-services.json"
 const KEYSTORES = ["*.jks", "*.keystore"]
 
 /**
- * Applies the settings to the Android project: App Links, Analytics off until
- * consent and without the advertising ID, extra permissions, the Firebase file, and keystores kept out of git.
+ * Applies the settings to the Android project: App Links, URL schemes,
+ * Analytics off until consent and without the advertising ID, extra
+ * permissions, the Firebase file, and keystores kept out of git.
  *
  * @param {import("@trapezedev/project").MobileProject} project
  * @param {import("../../types/index.d.ts").ProjectSettings} settings
@@ -35,6 +36,17 @@ export function configureAndroid(project, settings) {
   }
   if (settings.appLinks) {
     manifest.injectFragment(ACTIVITY, appLinksFilter(settings.appLinks))
+  }
+
+  for (const scheme of settings.urlSchemes) {
+    if (
+      manifest.find(
+        `${ACTIVITY}/intent-filter/data[@android:scheme='${scheme}']`,
+      )?.length
+    ) {
+      continue
+    }
+    manifest.injectFragment(ACTIVITY, urlSchemeFilter(scheme))
   }
 
   if (settings.hasAnalytics) {
@@ -90,6 +102,10 @@ function removeAdIdPermissions(manifest) {
       `<uses-permission android:name="${permission}" tools:node="remove" />`,
     )
   }
+}
+
+function urlSchemeFilter(scheme) {
+  return `<intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="${scheme}" /></intent-filter>`
 }
 
 function appLinksFilter(appLinks) {

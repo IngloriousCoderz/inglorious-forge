@@ -1,21 +1,27 @@
 ---
 title: Sign-in
-description: A sign-in screen on Supabase Auth, with account deletion
+description: A sign-in screen on Supabase Auth, with Google, Apple, Microsoft, Facebook, LinkedIn, GitHub, Discord, passkeys and account deletion
 ---
 
 # Sign-in
 
-| Question               | Flag                                         |
-| ---------------------- | -------------------------------------------- |
-| Add sign-in?           | `--auth` / `--no-auth`                       |
-| How do people sign in? | `--auth-methods=password,code` (one or both) |
+| Question               | Flag                                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| Add sign-in?           | `--auth` / `--no-auth`                                                                         |
+| How do people sign in? | `--auth-methods=password,code,google,apple,microsoft,facebook,linkedin,github,discord,passkey` |
 
 `--auth` shows a sign-in screen instead of the app until someone signs in. It is built on [`createAuth`](https://inglorious.dev/web/featured/sign-in) from `@inglorious/web/auth` and `supabaseAuth` from [`@inglorious/supabase`](https://www.npmjs.com/package/@inglorious/supabase):
 
 - `password`: sign in with a password, create an account confirmed with a code, and reset a forgotten password with a code.
 - `code`: sign in with a code sent by email, no password; the first code creates the account.
+- `google`: **Continue with Google**, in the browser and the native app; the first sign-in creates the account.
+- `apple`: **Continue with Apple**, on iOS and in the browser; the Android app doesn't show it.
+- `microsoft`, `facebook`, `linkedin`, `github`, `discord`: **Continue with Microsoft**, **Facebook**, **LinkedIn**, **GitHub** or **Discord**, through the provider's own page, in the browser and the native app; the first sign-in creates the account.
+- `passkey`: **Sign in with a passkey**, once the person has added one with **Add a passkey**, beside **Sign out**.
 
-The screen asks for the email first, then for what comes next. Codes rather than links work in the native app too, since nobody has to open anything.
+The screen asks for the email first, then for what comes next, with a button for each other way in below. Codes rather than links work in the native app too, since nobody has to open anything.
+
+Some methods need others: a passkey is added to an account already signed in, so `passkey` needs one of the rest. With `--mobile`, `google`, `microsoft`, `facebook`, `linkedin`, `github` and `discord` need `apple` (the App Store asks an app that signs in with another company's account to offer Sign in with Apple, rule 4.8), and an app needs a method besides `apple` and `passkey`, since the Android app offers no Apple.
 
 With routing, a **Profile** page (a link, or a tab on mobile) shows who is signed in, with **Sign out** and **Delete account**; without routing, the app bar has both.
 
@@ -56,6 +62,38 @@ const Auth = [
 
 If sign-up asks for more than an email, such as a name or accepted terms, pass `codeCreatesAccount: false` to `supabaseAuth`, so a sign-in code only signs in existing accounts.
 
-## Not generated yet
+## Google and Apple
 
-Google and Apple sign-in and passkeys are not part of the screen yet. Supabase supports OAuth providers, and the screen's adapter can grow to call them.
+Both go through [`@capgo/capacitor-social-login`](https://github.com/Cap-go/capacitor-social-login), a Capacitor plugin that also works in the browser, with a popup. It hands the provider's ID token to Supabase, so `signedIn` arrives as for any other sign-in. `src/api/auth` gives the plugin the client IDs from `.env.local`:
+
+| Variable                    | Where it comes from                                                         |
+| --------------------------- | --------------------------------------------------------------------------- |
+| `VITE_GOOGLE_WEB_CLIENT_ID` | Google Cloud, a **Web application** OAuth client                            |
+| `VITE_GOOGLE_IOS_CLIENT_ID` | Google Cloud, an **iOS** OAuth client with the app's bundle ID (`--mobile`) |
+| `VITE_APPLE_SERVICES_ID`    | Apple Developer, a Services ID with Sign in with Apple                      |
+
+In the browser, the popup comes back to the app's own address, which Google's web client (as a JavaScript origin and a redirect URI) and Apple's Services ID (as a return URL) must list. Apple accepts no `localhost`, so Apple's web sign-in works on the deployed site only.
+
+In the native app, Google's Android client needs the SHA-1 fingerprint of each key that signs the app, and its iOS client's URL scheme, `com.googleusercontent.apps.…`, goes in `native.urlSchemes`. Sign in with Apple's entitlement is already in `native.ios.entitlements`. `capacitor.config.ts` bundles only the providers the app offers, so Facebook's SDK, and the advertising ID permission it adds, stay out.
+
+Supabase checks the ID tokens against the client IDs: turn on each provider under **Authentication → Sign In / Providers** with them, separated by commas (Google's web and iOS clients; Apple's Services ID and the bundle ID). Locally, `supabase/config.toml` reads them from `supabase/.env`, kept out of git.
+
+Apple's guidelines ask for its own look on the button, and for its tokens to be revoked when an account is deleted, which `erase-account` leaves to you.
+
+## Other providers
+
+These sign in through Supabase with a redirect, so the app needs no keys of its own: each provider's developer console gives Supabase a client ID and a secret, and lists Supabase's callback, `https://<project ref>.supabase.co/auth/v1/callback` (and `http://127.0.0.1:54321/auth/v1/callback` for the local stack). In Supabase, Microsoft is the **Azure** provider and LinkedIn is **LinkedIn (OIDC)**. Locally, `supabase/config.toml` reads the keys from `supabase/.env`, as for Google and Apple.
+
+In the browser, the page leaves for the provider and comes back to where it was, signed in. In the native app, the system browser opens and comes back to the app's own URL scheme, its id, which `native.urlSchemes` registers, so the change needs a store build. Supabase only redirects to the addresses listed under **Authentication → URL Configuration**: add the site's, such as `https://app.example.com/**`, and with `--mobile` the app's, `<app id>://**`. `supabase/config.toml` lists `http://localhost:5173/**` and the app's for the local stack.
+
+A Facebook app signs in only its developers and testers until it is live, a LinkedIn app needs a company page and the **Sign In with LinkedIn using OpenID Connect** product, and a GitHub OAuth app takes a single callback, so the local stack needs an app of its own.
+
+## Passkeys
+
+People add a passkey once signed in, then sign in with it from the first screen, with Face ID, a fingerprint or the device's PIN. Supabase runs WebAuthn: `supabase/config.toml` turns passkeys on locally, with `localhost` as the relying party, so open the app at `http://localhost:5173`. For the hosted project, turn them on in the Auth settings, with the site's domain as relying party ID and its address as origin.
+
+The native app shares the site's passkeys through [`@capgo/capacitor-passkey`](https://github.com/Cap-go/capacitor-passkey), which gives it the browser's WebAuthn:
+
+1. Set `plugins.CapacitorPasskey.origin` in `capacitor.config.ts` to the site's address.
+2. Set `native.ios.teamId` and `native.android.sha256`: `pnpm mobile:sync` writes `public/.well-known/apple-app-site-association` and `assetlinks.json`, as for [App Links](../mobile/app-links.md). Deploy the site so its domain serves them.
+3. Android signs with the app's own origin: add `android:apk-key-hash:<hash>` to Supabase's origins for each signing key, `<hash>` being its SHA-256 fingerprint in base64url.

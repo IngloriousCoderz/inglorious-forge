@@ -1,5 +1,5 @@
 import { prompt as prompts } from "./ask.js"
-import { AUTH_METHODS } from "./auth.js"
+import { AUTH_METHODS, authMethodsError } from "./auth.js"
 import { ICON_PACKS, LANGUAGES, THEMES } from "./features.js"
 import { defaultAppIdOf, validateAppId } from "./identity.js"
 
@@ -271,6 +271,10 @@ function validate(features) {
   if (features.auth && !features.authMethods.length) {
     throw new Error("--auth needs at least one of --auth-methods.")
   }
+  const methodsError =
+    features.auth &&
+    authMethodsError(features.authMethods, { mobile: features.mobile })
+  if (methodsError) throw new Error(methodsError)
   if (!features.routing || !features.ui) features.transitions = false
   if (!features.ui) features.icons = []
   if (features.appId) {

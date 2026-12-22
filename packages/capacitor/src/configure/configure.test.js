@@ -156,6 +156,66 @@ describe("configure", () => {
     expect(readFileSync(file, "utf8")).toBe(compact)
   })
 
+  it("serves the passkeys' files, and adds the entitlements asked for", async () => {
+    writePackage(root, {
+      native: {
+        ios: {
+          teamId: "ABCDE12345",
+          entitlements: { "com.apple.developer.applesignin": ["Default"] },
+        },
+        android: { sha256: ["AA:BB"] },
+      },
+    })
+    const env = {
+      CAPACITOR_CONFIG: JSON.stringify({
+        ...JSON.parse(CAPACITOR_CONFIG),
+        plugins: { CapacitorPasskey: { origin: "https://app.example.com" } },
+      }),
+    }
+
+    await configure({ root, env })
+
+    const { association, assetLinks, entitlements } = snapshot(root)
+    expect(JSON.parse(association)).toEqual({
+      webcredentials: { apps: ["ABCDE12345.com.example.app"] },
+    })
+    expect(JSON.parse(assetLinks)[0].relation).toEqual([
+      "delegate_permission/common.get_login_creds",
+    ])
+    expect(entitlements).toContain("<key>com.apple.developer.applesignin</key>")
+  })
+
+  it("registers URL schemes once, next to the ones already there", async () => {
+    writePackage(root, {
+      native: {
+        urlSchemes: ["com.example.app"],
+        ios: {
+          infoPlist: {
+            CFBundleURLTypes: [
+              { CFBundleURLSchemes: ["com.googleusercontent.apps.x"] },
+            ],
+          },
+        },
+      },
+    })
+
+    await configure({ root, env: { CAPACITOR_CONFIG } })
+    const first = snapshot(root)
+    await configure({ root, env: { CAPACITOR_CONFIG } })
+
+    expect(plist.parse(first.plist).CFBundleURLTypes).toEqual([
+      { CFBundleURLSchemes: ["com.googleusercontent.apps.x"] },
+      {
+        CFBundleURLName: "com.example.app",
+        CFBundleURLSchemes: ["com.example.app"],
+      },
+    ])
+    expect(
+      first.manifest.match(/android:scheme="com\.example\.app"/g),
+    ).toHaveLength(1)
+    expect(snapshot(root)).toEqual(first)
+  })
+
   it("turns on iOS swipe back with a view controller of its own", async () => {
     writePackage(root, { native: { ios: { swipeBack: true } } })
 

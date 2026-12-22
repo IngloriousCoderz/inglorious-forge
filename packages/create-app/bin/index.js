@@ -247,7 +247,7 @@ async function main() {
         pkg,
         { appId: features.appId, appName },
         templatesRoot,
-        { routing: features.routing },
+        { routing: features.routing, authMethods: features.authMethods },
       )
       if (features.ci) addCiSupport(targetDir)
     }
@@ -259,12 +259,20 @@ async function main() {
 
     if (features.auth) {
       spinner.text = "Adding sign-in..."
-      addAuthSupport(targetDir, templatesRoot, { mobile: features.mobile })
+      addAuthSupport(targetDir, templatesRoot, {
+        mobile: features.mobile,
+        authMethods: features.authMethods,
+      })
       keepSupabaseOutOfTypeScript(targetDir)
     }
 
     if (features.auth || features.push) {
-      addSupabaseConfig(targetDir, { auth: features.auth })
+      addSupabaseConfig(targetDir, {
+        auth: features.auth,
+        authMethods: features.authMethods,
+        appName,
+        appId: features.appId,
+      })
       addEdgeSupport(targetDir, pkg)
     }
 
@@ -275,6 +283,7 @@ async function main() {
         pkg,
         { appId: features.appId, appName },
         templatesRoot,
+        { authMethods: features.authMethods },
       )
     }
 

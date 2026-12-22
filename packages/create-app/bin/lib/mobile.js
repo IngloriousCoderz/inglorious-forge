@@ -2,6 +2,7 @@ import fs from "fs"
 import { EOL } from "os"
 import path from "path"
 
+import { REDIRECT_PROVIDERS } from "./auth.js"
 import {
   CAPACITOR_HAPTICS_VERSION,
   CAPACITOR_VERSION,
@@ -18,8 +19,9 @@ export function addMobileSupport(
   pkg,
   identity,
   templatesRoot,
-  { routing = false } = {},
+  { routing = false, authMethods = [] } = {},
 ) {
+  const hasPasskey = authMethods.includes("passkey")
   pkg.dependencies ??= {}
   pkg.devDependencies ??= {}
   pkg.scripts ??= {}
@@ -55,10 +57,10 @@ export function addMobileSupport(
 
   fs.writeFileSync(
     path.join(targetDir, "capacitor.config.ts"),
-    createCapacitorConfigSource(identity),
+    createCapacitorConfigSource(identity, { authMethods }),
   )
-  pkg.native = nativeSettings({ routing })
-  if (routing) serveWellKnownAsJson(targetDir)
+  pkg.native = nativeSettings(identity, { routing, authMethods })
+  if (routing || hasPasskey) serveWellKnownAsJson(targetDir)
   includeInNodeProject(targetDir, "capacitor.config.ts")
   includeInNodeProject(targetDir, "listing.config.js")
   ignoreListingAssets(targetDir)
@@ -187,26 +189,49 @@ Test on a device by tapping a link in Notes or Messages; typing it in Safari doe
 /**
  * @param {{ appId: string, appName: string }} identity - The store id and the
  *   name under the icon.
- * @param {{ liveUpdate?: boolean }} [options]
+ * @param {{ liveUpdate?: boolean, authMethods?: string[] }} [options]
  */
 export function createCapacitorConfigSource(
   { appId, appName },
-  { liveUpdate = false } = {},
+  { liveUpdate = false, authMethods = [] } = {},
 ) {
-  if (!liveUpdate) {
-    return `import type { CapacitorConfig } from "@capacitor/cli"
-
-const config: CapacitorConfig = {
-  appId: "${appId}",
-  appName: "${appName}",
-  webDir: "dist",
-}
-
-export default config
-`
+  const plugins = []
+  if (liveUpdate) {
+    plugins.push(`    LiveUpdate: {
+      publicKey,
+      readyTimeout: READY_TIMEOUT_MS,
+      autoBlockRolledBackBundles: true,
+      autoDeleteBundles: true,
+    },`)
   }
+  const hasGoogle = authMethods.includes("google")
+  const hasApple = authMethods.includes("apple")
+  if (hasGoogle || hasApple || hasRedirects(authMethods)) {
+    plugins.push(`    // Only the providers the app offers: no other SDK ships in it, nor the
+    // advertising ID permission that Facebook's adds.
+    SocialLogin: {
+      providers: {
+        google: ${hasGoogle},
+        apple: ${hasApple},
+        facebook: false,
+        twitter: false,
+      },
+    },`)
+  }
+  if (authMethods.includes("passkey")) {
+    plugins.push(`    // The site whose passkeys the app shares, such as
+    // "https://app.example.com": it serves public/.well-known.
+    CapacitorPasskey: { origin: "" },`)
+  }
+  const pluginsBlock = plugins.length
+    ? `
+  plugins: {
+${plugins.join("\n")}
+  },`
+    : ""
 
-  return `import { existsSync, readFileSync } from "node:fs"
+  const head = liveUpdate
+    ? `import { existsSync, readFileSync } from "node:fs"
 
 import type { CapacitorConfig } from "@capacitor/cli"
 
@@ -218,19 +243,15 @@ const READY_TIMEOUT_MS = 10_000
 const publicKey = existsSync(LIVE_UPDATE_PUBLIC_KEY)
   ? readFileSync(LIVE_UPDATE_PUBLIC_KEY, "utf8").replaceAll("\\n", "")
   : undefined
+`
+    : `import type { CapacitorConfig } from "@capacitor/cli"
+`
 
+  return `${head}
 const config: CapacitorConfig = {
   appId: "${appId}",
   appName: "${appName}",
-  webDir: "dist",
-  plugins: {
-    LiveUpdate: {
-      publicKey,
-      readyTimeout: READY_TIMEOUT_MS,
-      autoBlockRolledBackBundles: true,
-      autoDeleteBundles: true,
-    },
-  },
+  webDir: "dist",${pluginsBlock}
 }
 
 export default config
@@ -239,19 +260,27 @@ export default config
 
 // Links carrying a session token, from sign-up and password-reset emails,
 // stay in the browser, where the sign-in flow expects them.
-function nativeSettings({ routing }) {
+function nativeSettings({ appId }, { routing, authMethods }) {
   return {
     ...(routing
       ? { appLinks: { domain: "", exclude: ["#*access_token*"] } }
       : {}),
+    ...(hasRedirects(authMethods) ? { urlSchemes: [appId] } : {}),
     ios: {
       teamId: "",
       infoPlist: { ITSAppUsesNonExemptEncryption: false },
+      ...(authMethods.includes("apple")
+        ? { entitlements: { "com.apple.developer.applesignin": ["Default"] } }
+        : {}),
       ...(routing ? { swipeBack: true } : {}),
     },
     android: { sha256: [], permissions: [] },
     assets: { background: "#ffffff", backgroundDark: "#121212" },
   }
+}
+
+function hasRedirects(authMethods) {
+  return REDIRECT_PROVIDERS.some((method) => authMethods.includes(method))
 }
 
 function serveWellKnownAsJson(targetDir) {

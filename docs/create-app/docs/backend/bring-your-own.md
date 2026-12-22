@@ -32,9 +32,15 @@ const adapter = {
   async signOut() {},
   async eraseAccount() {},
   errorCode(error) {}, // "invalidEmail", "invalidCode", "weakPassword", "invalidCredentials",
-  // "emailNotConfirmed", "accountExists", "rateLimited", "captcha", "network" or "unknown"
+  // "emailNotConfirmed", "accountExists", "passkeyExists", "rateLimited", "captcha",
+  // "network", "cancelled" (a closed prompt, never shown) or "unknown"
   async accountExists(email) {}, // optional: skips straight to the password or the new account
   prepare(action) {}, // optional: "signIn" | "signUp", e.g. to start a CAPTCHA early
+  async signInWithIdToken(provider, { token, nonce, accessToken, name }) {}, // for Google and Apple: { user, isNew }
+  async startRedirect(provider, redirectTo) {}, // for other providers: the address to go to
+  async finishRedirect(callbackUrl) {}, // { user, isNew }, or null when refused
+  async signInWithPasskey() {}, // for passkeys: the user
+  async addPasskey() {}, // for passkeys, to the signed-in account
 }
 ```
 

@@ -44,8 +44,15 @@ Every release build is stamped with the time it was built, and an app only takes
  * @param {object} pkg - The package.json being built.
  * @param {{ appId: string, appName: string }} identity
  * @param {string} templatesRoot
+ * @param {{ authMethods?: string[] }} [options]
  */
-export function addLiveUpdateSupport(targetDir, pkg, identity, templatesRoot) {
+export function addLiveUpdateSupport(
+  targetDir,
+  pkg,
+  identity,
+  templatesRoot,
+  { authMethods = [] } = {},
+) {
   pkg.scripts ??= {}
   pkg.scripts["build:release"] = "inglorious-live-update build"
   pkg.scripts["live:keys"] = "inglorious-live-update keys"
@@ -54,7 +61,7 @@ export function addLiveUpdateSupport(targetDir, pkg, identity, templatesRoot) {
 
   fs.writeFileSync(
     path.join(targetDir, "capacitor.config.ts"),
-    createCapacitorConfigSource(identity, { liveUpdate: true }),
+    createCapacitorConfigSource(identity, { liveUpdate: true, authMethods }),
   )
   copyDir(path.join(templatesRoot, "features/live-update"), targetDir)
   stampMigration(targetDir, "live_updates.sql")
