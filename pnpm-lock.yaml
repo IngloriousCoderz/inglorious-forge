@@ -2209,8 +2209,8 @@ importers:
         specifier: ^1.66.0
         version: 1.66.0
       plist:
-        specifier: ^5.2.2
-        version: 5.2.2
+        specifier: ^6.0.0
+        version: 6.0.1
       sharp:
         specifier: ^0.35.5
         version: 0.35.6(@types/node@26.6.12)
@@ -8308,8 +8308,8 @@ packages:
     resolution: {integrity: sha512-ZIfcLJC+7E7FBFnDxm9MPmt7D+DidyQ26lewieO75AdhA2ayMtsJSES0iWzqJQbcVRSrTufQoy0DR94xHue0oA==}
     engines: {node: '>=10.4.0'}
 
-  plist@5.2.2:
-    resolution: {integrity: sha512-RbXXDtOw7DlOUi2yDP0b9TBF67AV1LHDp6uR6hCLxJ08WI4TKCt7PqcFNKtOWNG9t3la1CEZ6cn0GMcnYXFBaA==}
+  plist@6.0.1:
+    resolution: {integrity: sha512-01p7Z5oPD1DIsq2AXakAyvSMdY/7ey74trTKnSZ2TgCQNsPANTDgrM+ly/gf3Iof/IBwsfUnb1xXol3IxqXTJg==}
     engines: {node: '>=18'}
 
   possible-typed-array-names@1.1.0:
@@ -15116,7 +15116,7 @@ snapshots:
       base64-js: 1.5.1
       xmlbuilder: 15.1.1
 
-  plist@5.2.2:
+  plist@6.0.1:
     dependencies:
       '@xmldom/xmldom': 0.9.12
       xmlbuilder: 15.1.1
