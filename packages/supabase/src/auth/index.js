@@ -81,6 +81,27 @@ export function supabaseAuth(
 ) {
   const auth = client.auth
   const captchaToken = (action) => captcha?.token(action)
+  let settingsRequest
+
+  // Auth's public settings, with the anon key: one request for the callers
+  // asking at once.
+  function authSettings() {
+    settingsRequest ??= readSettings().finally(() => {
+      settingsRequest = null
+    })
+    return settingsRequest
+  }
+
+  async function readSettings() {
+    const send = auth.fetch ?? fetch
+    const response = await send(`${auth.url}/settings`, {
+      headers: auth.headers,
+    })
+    if (!response.ok) {
+      throw new Error(`Supabase Auth settings: ${response.status}`)
+    }
+    return response.json()
+  }
 
   async function sendCode(email) {
     await check(
@@ -314,16 +335,8 @@ export function supabaseAuth(
       return user ? { user, isNew: isNewAccount(user) } : null
     },
 
-    // Auth's public settings, with the anon key: which providers are on.
     async enabledProviders() {
-      const send = auth.fetch ?? fetch
-      const response = await send(`${auth.url}/settings`, {
-        headers: auth.headers,
-      })
-      if (!response.ok) {
-        throw new Error(`Supabase Auth settings: ${response.status}`)
-      }
-      const { external = {} } = await response.json()
+      const { external = {} } = await authSettings()
       return Object.keys(external)
         .filter(
           (name) =>
@@ -333,6 +346,11 @@ export function supabaseAuth(
             !PROVIDER_NAMES[name],
         )
         .map((name) => OUR_NAMES[name] ?? name)
+    },
+
+    async passkeysEnabled() {
+      const { passkeys_enabled } = await authSettings()
+      return Boolean(passkeys_enabled)
     },
 
     async listIdentities() {

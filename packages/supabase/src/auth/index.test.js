@@ -687,6 +687,22 @@ describe("supabaseAuth", () => {
       )
     })
 
+    it("reads whether passkeys are on from the same request", async () => {
+      const client = settings({
+        ok: true,
+        json: async () => ({ external: {}, passkeys_enabled: false }),
+      })
+      const adapter = supabaseAuth(client)
+
+      const [, isOn] = await Promise.all([
+        adapter.enabledProviders(),
+        adapter.passkeysEnabled(),
+      ])
+
+      expect(isOn).toBe(false)
+      expect(client.auth.fetch).toHaveBeenCalledTimes(1)
+    })
+
     it("fails when Auth doesn't answer", async () => {
       const client = settings({ ok: false, status: 503 })
 

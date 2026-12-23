@@ -215,6 +215,8 @@ export declare function supabaseAuth(
   unlinkIdentity(id: string): Promise<void>
   /** The providers turned on in Supabase Auth, read from its public settings. */
   enabledProviders(): Promise<string[]>
+  /** Whether passkeys are on in Supabase Auth, read from its public settings. */
+  passkeysEnabled(): Promise<boolean>
   signInWithPasskey(): Promise<AuthUser>
   /** Adds a passkey to the signed-in user's account. */
   addPasskey(): Promise<void>

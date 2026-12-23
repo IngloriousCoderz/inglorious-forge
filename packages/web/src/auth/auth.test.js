@@ -517,6 +517,32 @@ describe("the providers the backend has on", () => {
     expect(auth(store).methods).toEqual(["code"])
   })
 
+  it("offers passkeys once the backend says they are on", async () => {
+    vi.stubGlobal("PublicKeyCredential", function PublicKeyCredential() {})
+    vi.stubGlobal("navigator", { credentials: { get() {} } })
+    adapter.passkeysEnabled = vi.fn(async () => true)
+    const store = storeWith({ methods: ["password", "passkey"] })
+
+    expect(auth(store).methods).toEqual(["password"])
+    await settle()
+    expect(auth(store).methods).toEqual(["password", "passkey"])
+  })
+
+  it("leaves passkeys out when the backend has them off", async () => {
+    adapter.enabledProviders = vi.fn(async () => ["google"])
+    vi.stubGlobal("PublicKeyCredential", function PublicKeyCredential() {})
+    vi.stubGlobal("navigator", { credentials: { get() {} } })
+    adapter.passkeysEnabled = vi.fn(async () => false)
+    const store = storeWith({
+      methods: ["password", "google", "passkey"],
+      socialLogin: socialLogin(),
+    })
+
+    await settle()
+
+    expect(auth(store).methods).toEqual(["password", "google"])
+  })
+
   it("leaves out Google and Apple without a client ID", () => {
     const store = storeWith({
       methods: ["password", "google", "apple"],

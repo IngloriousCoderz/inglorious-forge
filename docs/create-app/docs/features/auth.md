@@ -66,7 +66,7 @@ If sign-up asks for more than an email, such as a name or accepted terms, pass `
 
 ## Turning providers on
 
-A provider's button shows only once the provider is on in Supabase, and for Google and Apple once their client ID is in `.env.local`: `createAuth` asks the adapter's `enabledProviders`, which reads Supabase Auth's public settings when the app starts. So an app can be generated with every provider, and each shows up when it is set up, or goes away when it is turned off, with no new deploy and, in the native app, no store release.
+A provider's button shows only once the provider is on in Supabase, and for Google and Apple once their client ID is in `.env.local`: `createAuth` asks the adapter's `enabledProviders`, which reads Supabase Auth's public settings when the app starts. Passkeys likewise show only while they are on in Supabase. So an app can be generated with every provider, and each shows up when it is set up, or goes away when it is turned off, with no new deploy and, in the native app, no store release.
 
 The generated `supabase/config.toml` lists them all turned off. Once a provider's keys are in `supabase/.env`, set `enabled = true` under its `[auth.external.*]` and restart Supabase. For the hosted project, turn it on under **Authentication → Sign In / Providers**. In the iOS app, the other providers show only along with Apple, as the App Store asks.
 

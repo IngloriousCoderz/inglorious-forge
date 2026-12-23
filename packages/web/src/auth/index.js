@@ -8,6 +8,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const CODE = /^\d{6,10}$/
 const PROVIDERS = ["google", "apple"]
 const OWN_METHODS = ["password", "code", "passkey"]
+const ALWAYS_ON = ["password", "code"]
 const SOCIAL_LOGIN_PLUGIN = "SocialLogin"
 const PASSKEY_PLUGIN = "CapacitorPasskey"
 const CLIENT_ID_KEYS = ["webClientId", "iOSClientId", "clientId"]
@@ -40,9 +41,9 @@ const USER_CANCELLED = "USER_CANCELLED"
  * browser and `passkey.plugin` in a native app, and a redirect in a native
  * app needs `socialLogin.callbackScheme`. In a native app, a plugin counts
  * only when the app was built with it: a build from before, running newer
- * code from a live update, leaves its methods out. With the adapter's `enabledProviders`, the
- * providers show once the backend says they are on, so turning one off there
- * hides its button. In an iOS app that offers Apple, the other providers show
+ * code from a live update, leaves its methods out. With the adapter's
+ * `enabledProviders` and `passkeysEnabled`, providers and passkeys show once
+ * the backend says they are on, so turning one off there hides its button. In an iOS app that offers Apple, the other providers show
  * only along with it, as the App Store asks.
  *
  * `socialLogin` is `{ plugin, google, apple, callbackScheme }`: `SocialLogin`
@@ -99,8 +100,9 @@ const USER_CANCELLED = "USER_CANCELLED"
  * and Apple, `startRedirect(provider, redirectTo, { link })` and
  * `finishRedirect` for the other providers, `signInWithPasskey`,
  * `addPasskey`, `listPasskeys` and `removePasskey` for passkeys,
- * `listIdentities`, `linkIdToken` and `unlinkIdentity` for linking, and `enabledProviders`, resolving to the names
- * of the providers the backend has on.
+ * `listIdentities`, `linkIdToken` and `unlinkIdentity` for linking,
+ * `enabledProviders`, resolving to the names of the providers the backend has
+ * on, and `passkeysEnabled`, resolving to whether it has passkeys on.
  * `supabaseAuth` from `@inglorious/supabase` is one.
  *
  * @param {Object} config
@@ -143,10 +145,10 @@ export function createAuth({
       entity.isReady ??= false
       entity.identities ??= []
       entity.passkeys ??= []
-      entity.methods = offered(adapter.enabledProviders ? [] : null)
+      entity.methods = offered(knownBeforeAsking())
       reset(entity)
       startPlugins()
-      findProviders(entity, api)
+      findEnabled(entity, api)
       const purpose = backFromRedirect()
       if (purpose === LINK) api.notify(`#${entity.id}:linkFinish`)
       else if (purpose) api.notify(`#${entity.id}:redirectFinish`)
@@ -508,11 +510,12 @@ export function createAuth({
     })
   }
 
-  // What this device can use, with only the providers in `enabled`, unless
-  // it is null. An iOS app that offers Apple shows the others along with it.
+  // What this device can use, with only the providers and passkeys in
+  // `enabled`, unless it is null. An iOS app that offers Apple shows the
+  // others along with it.
   function offered(enabled) {
     const isOn = (method) =>
-      OWN_METHODS.includes(method) || !enabled || enabled.includes(method)
+      ALWAYS_ON.includes(method) || !enabled || enabled.includes(method)
     const available = methods.filter(isAvailable).filter(isOn)
     const isAppleMissing =
       platform() === "ios" &&
@@ -522,12 +525,28 @@ export function createAuth({
     return available.filter((method) => OWN_METHODS.includes(method))
   }
 
-  function findProviders(entity, api) {
-    if (!adapter.enabledProviders) return
-    if (methods.every((method) => OWN_METHODS.includes(method))) return
+  // What is on before the backend answers: nothing it is asked about.
+  function knownBeforeAsking() {
+    if (!adapter.enabledProviders && !adapter.passkeysEnabled) return null
+    if (adapter.enabledProviders) {
+      return adapter.passkeysEnabled ? [] : ["passkey"]
+    }
+    return methods.filter((method) => method !== "passkey")
+  }
+
+  function findEnabled(entity, api) {
+    if (!adapter.enabledProviders && !adapter.passkeysEnabled) return
+    if (methods.every((method) => ALWAYS_ON.includes(method))) return
     const { id } = entity
-    adapter.enabledProviders().then(
-      (enabled) => api.notify(`#${id}:providersFound`, enabled),
+    Promise.all([
+      adapter.enabledProviders?.() ?? methods,
+      adapter.passkeysEnabled?.() ?? true,
+    ]).then(
+      ([providers, hasPasskeys]) =>
+        api.notify(`#${id}:providersFound`, [
+          ...providers.filter((method) => method !== "passkey"),
+          ...(hasPasskeys ? ["passkey"] : []),
+        ]),
       () => {},
     )
   }

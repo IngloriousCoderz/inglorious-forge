@@ -1,5 +1,11 @@
 # @inglorious/supabase
 
+## 0.21.0
+
+### Minor Changes
+
+- Passkeys follow the backend's settings like the providers do. `createAuth` asks the adapter's optional `passkeysEnabled()` and offers passkeys only once it answers `true`, so turning them off on the backend hides them with no deploy. `supabaseAuth` reads it from `passkeys_enabled` in Supabase Auth's public settings, sharing the request with `enabledProviders()`.
+
 ## 0.20.0
 
 ### Minor Changes

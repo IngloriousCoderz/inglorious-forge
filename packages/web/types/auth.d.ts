@@ -114,6 +114,11 @@ export interface AuthAdapter {
    * none, and a provider turned off there hides its button.
    */
   enabledProviders?(): Promise<AuthMethod[]>
+  /**
+   * Whether the backend has passkeys on: until it answers, the screen offers
+   * none.
+   */
+  passkeysEnabled?(): Promise<boolean>
 }
 
 /** A way into the account: `"email"` for its email, or a provider. */
