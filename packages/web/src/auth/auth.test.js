@@ -375,6 +375,20 @@ describe("Google and Apple", () => {
     })
   })
 
+  it("starts only Google in the Android app", () => {
+    vi.stubGlobal("Capacitor", {
+      isNativePlatform: () => true,
+      getPlatform: () => "android",
+      isPluginAvailable: () => true,
+    })
+
+    storeWith({ methods: ["google", "apple"], socialLogin: socialLogin() })
+
+    expect(plugin.initialize).toHaveBeenCalledWith({
+      google: { webClientId: "web" },
+    })
+  })
+
   it("hands the provider's ID token over with a nonce the token signs", async () => {
     const store = storeWith({
       methods: ["google", "apple"],

@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.43.1
+
+### Patch Changes
+
+- `createAuth` no longer starts Apple in the Android app: the social login plugin refused to start without its redirect, so Google failed too.
+
 ## 6.43.0
 
 ### Minor Changes

@@ -132,7 +132,8 @@ export function createAuth({
     (provider) =>
       methods.includes(provider) &&
       hasSocialLogin &&
-      CLIENT_ID_KEYS.some((key) => socialLogin[provider]?.[key]),
+      CLIENT_ID_KEYS.some((key) => socialLogin[provider]?.[key]) &&
+      !(provider === "apple" && platform() === "android"),
   )
   const nativePasskey =
     isNative() && hasNativePlugin(PASSKEY_PLUGIN) ? passkey?.plugin : null
@@ -556,12 +557,7 @@ export function createAuth({
   }
 
   function isAvailable(method) {
-    if (PROVIDERS.includes(method)) {
-      return (
-        providers.includes(method) &&
-        !(method === "apple" && platform() === "android")
-      )
-    }
+    if (PROVIDERS.includes(method)) return providers.includes(method)
     if (method === "passkey") {
       return isNative() ? Boolean(nativePasskey) : hasWebAuthn()
     }
