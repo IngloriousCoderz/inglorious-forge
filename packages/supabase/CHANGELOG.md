@@ -1,5 +1,11 @@
 # @inglorious/supabase
 
+## 0.23.0
+
+### Minor Changes
+
+- New `sessionUser(client)`: the signed-in user from the device's session, or `null`, without the request to Auth that `auth.getUser()` makes under the session lock, which made concurrent loaders wait for each other.
+
 ## 0.22.0
 
 ### Minor Changes

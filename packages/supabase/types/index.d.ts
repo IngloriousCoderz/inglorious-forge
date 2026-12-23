@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
+import type { SupabaseClient, User } from "@supabase/supabase-js"
 
 /**
  * The backend's address as this page can reach it: a local backend
@@ -36,6 +36,16 @@ export declare function realtimeSource(
  * Auth and Storage.
  */
 export declare function isNetworkError(error: unknown): boolean
+
+/**
+ * The signed-in user as this device's session holds it, or `null`. It asks
+ * the Auth server nothing, unlike `auth.getUser()`, so concurrent requests
+ * don't queue behind each other's round trip. Throws when the session can't
+ * be refreshed.
+ */
+export declare function sessionUser(
+  client: SupabaseClient,
+): Promise<User | null>
 
 /** The Turnstile widget failed, or its script could not load. */
 export declare class CaptchaError extends Error {

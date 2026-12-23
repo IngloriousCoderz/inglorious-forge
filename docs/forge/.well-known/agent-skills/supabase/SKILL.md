@@ -1,6 +1,6 @@
 ---
 name: supabase
-description: "@inglorious/supabase: supabaseAuth for createAuth (passwords, email codes, reset, Google and Apple ID tokens, OAuth redirects, passkeys, account erasure), realtimeSource for withLiveReload (entities reload when their tables change), createCaptcha for Auth's Turnstile, isNetworkError, supabaseNativeUpdate for mandatory native updates, publishLiveUpdate for signed live updates, and Edge Function helpers in /edge (CORS, errors, caller, IP, Resend, eraseUser, revoking Apple tokens)."
+description: "@inglorious/supabase: supabaseAuth for createAuth (passwords, email codes, reset, Google and Apple ID tokens, OAuth redirects, passkeys, account erasure), realtimeSource for withLiveReload (entities reload when their tables change), createCaptcha for Auth's Turnstile, isNetworkError, sessionUser (the signed-in user without a request), supabaseNativeUpdate for mandatory native updates, publishLiveUpdate for signed live updates, and Edge Function helpers in /edge (CORS, errors, caller, IP, Resend, eraseUser, revoking Apple tokens)."
 ---
 
 # @inglorious/supabase
@@ -44,6 +44,7 @@ const types = {
 - Don't overwrite a dirty form on reload: check `entity.isPristine`.
 - `alter publication supabase_realtime add table public.<table>;`
 - `isNetworkError(error)`: the call never reached the server (any client). Show "offline", not "Failed to fetch".
+- `sessionUser(client)` → the session's user or `null`, with no request to Auth. Use it on the client, never `auth.getUser()`: that is a round trip under the session lock, so concurrent loaders queue one after the other. RLS still checks the token.
 
 ## Native updates
 

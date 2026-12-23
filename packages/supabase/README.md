@@ -83,6 +83,22 @@ if (error) throw isNetworkError(error) ? new Error("errors.offline") : error
 
 Pair it with the `NetworkStatus` sensor of `@inglorious/web` to tell people they are offline, and with `withLiveReload`, which reloads what is on screen when the connection comes back.
 
+## The signed-in user
+
+`sessionUser(client)` resolves to the signed-in user as the device's session holds it, or `null`. Use it on the client instead of `auth.getUser()`: that one asks the Auth server every time, under the client's session lock, so a screen whose loaders each start with it waits for their round trips one after the other. Row Level Security checks the token on every query anyway. A session that can't be refreshed, such as offline, throws its error.
+
+```js
+import { sessionUser } from "@inglorious/supabase"
+
+const user = await sessionUser(supabase)
+if (!user) throw new Error("errors.notLoggedIn")
+const { data, error } = await supabase
+  .from("profiles")
+  .select()
+  .eq("id", user.id)
+  .single()
+```
+
 ## Sign-in
 
 `supabaseAuth` is the adapter of `createAuth` from `@inglorious/web/auth`, over Supabase Auth: passwords, codes sent by email, password resets, Google and Apple, other providers through a redirect, passkeys, and erasing the account through an Edge Function.
