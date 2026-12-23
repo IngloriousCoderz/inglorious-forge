@@ -3,8 +3,11 @@ import type { TemplateResult } from "@inglorious/web"
 export interface AvatarProps {
   id?: string
   src?: string
+  /** The person's name: gives the initials and, without `alt`, names the avatar. */
+  name?: string | null
   /** Names the picture, or the initials when there is none; `""` hides it from assistive tech. */
   alt?: string
+  /** Defaults to the first letters of the first and last words of `name`. */
   initials?: string
   size?: "sm" | "md" | "lg" | "xl" | "2xl"
   shape?: "circle" | "square"

@@ -1,0 +1,38 @@
+.iw-sign-in-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iw-sign-in-form-gap, var(--iw-space-4));
+  text-align: var(--iw-sign-in-form-align, center);
+}
+
+.iw-sign-in-form-title {
+  margin: 0;
+  font-size: var(--iw-sign-in-form-title-size, var(--iw-font-size-2xl));
+  font-weight: var(
+    --iw-sign-in-form-title-weight,
+    var(--iw-font-weight-semibold)
+  );
+}
+
+.iw-sign-in-form-message {
+  margin: 0;
+  font-size: var(--iw-font-size-sm);
+  color: var(--iw-sign-in-form-muted, var(--iw-color-text-muted));
+}
+
+.iw-sign-in-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iw-sign-in-form-gap, var(--iw-space-4));
+  text-align: start;
+}
+
+.iw-sign-in-form-fields:empty {
+  display: none;
+}
+
+.iw-sign-in-form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iw-space-2);
+}

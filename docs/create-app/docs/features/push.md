@@ -18,7 +18,7 @@ values ('<user id>', 'Hello', 'You have a new message', '/');
 
 It generates a Supabase migration, the `push-notify` Edge Function, a service worker for web pushes and a permission prompt. Push turns on [PWA](./pwa.md) support, since web pushes need its service worker, and with `--mobile` it also brings [live and mandatory native updates](../mobile/updates.md).
 
-The permission prompt appears once someone is signed in, since a token belongs to a user: use it with [`--auth`](./auth.md). Declining is remembered on the `pushPrompt` entity. To sign out, call `signOut` from `src/api/push`, which deletes the device's token first.
+The permission prompt appears once someone is signed in, since a token belongs to a user: use it with [`--auth`](./auth.md). With `--ui`, it is Inglorious UI's `PromptBar`. Declining is remembered on the `pushPrompt` entity. To sign out, call `signOut` from `src/api/push`, which deletes the device's token first.
 
 ## Setup
 

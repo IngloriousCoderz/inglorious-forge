@@ -1,0 +1,24 @@
+.iw-update-required {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--iw-update-required-gap, var(--iw-space-3));
+  max-width: var(--iw-update-required-width, 22rem);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.iw-update-required-title {
+  margin: var(--iw-space-4) 0 0;
+  font-size: var(--iw-update-required-title-size, var(--iw-font-size-2xl));
+  font-weight: var(
+    --iw-update-required-title-weight,
+    var(--iw-font-weight-semibold)
+  );
+}
+
+.iw-update-required-message {
+  margin: 0 0 var(--iw-space-3);
+  font-size: var(--iw-font-size-sm);
+  color: var(--iw-update-required-muted, var(--iw-color-text-muted));
+}

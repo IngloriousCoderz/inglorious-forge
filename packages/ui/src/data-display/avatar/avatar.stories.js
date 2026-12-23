@@ -1,3 +1,5 @@
+import { expect } from "storybook/test"
+
 import { createRender } from "../../stories/notify-story.js"
 import { Avatar } from "."
 
@@ -102,5 +104,15 @@ export const CustomColor = {
     initials: "IC",
     backgroundColor: "#1d4ed8",
     textColor: "#ffffff",
+  },
+}
+
+/** Without `initials`, the first letters of the first and last words of `name`. */
+export const FromName = {
+  args: { initials: undefined, name: "Ada King Lovelace", color: "auto" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("img", { name: "Ada King Lovelace" }),
+    ).toHaveTextContent("AL")
   },
 }

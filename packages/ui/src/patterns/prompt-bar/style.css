@@ -1,0 +1,8 @@
+@import "../../feedback/snackbar/style.css";
+
+.iw-prompt-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--iw-prompt-bar-gap, var(--iw-space-2));
+}

@@ -1,5 +1,29 @@
 # @inglorious/ui
 
+## 10.1.0
+
+### Minor Changes
+
+- New components, which take props and know nothing of the backend:
+
+  - `DescriptionList` and `Stat`, in Data Display: labels with their values in a `<dl>`, and a figure with its label, a button with `onClick`.
+  - `PasswordInput`, in Controls: an Input for a password with a button that shows it as text while `isVisible`, through `onVisibilityToggle(isVisible)`, keeping the caret in the field.
+  - `SignInForm`, in Patterns: one step of signing in, signing up or resetting a password, with its title, a message with a way back, the fields, the error, the submit button and the other actions. `onSubmit` receives the form's data.
+  - `NotificationList`, in Patterns: an inbox, each notification with its icon, text, time and a dot while unread, through `onOpen(id)` and `onMarkAllRead()`.
+  - `NotificationPreferences`, in Patterns: which notifications arrive on which channel, a table of kinds by channels with a row that mutes a whole channel, through `onChange({ channel, kind, isOn })`.
+  - `PromptBar`, in Patterns: a question in a Snackbar, such as whether to turn on push notifications, answered through `onAsk()` and `onDecline()`.
+  - `UpdateRequired`, in Patterns: the page that stands in for an app too old to run, with a button that updates it through `onUpdate()`.
+  - `SignInOptions`, in Patterns: a button for each provider, with its logo, and one for a passkey, under an "or" divider, through `onProvider(id)` and `onPasskey()`.
+
+  `ConnectedAccounts` spaces its accounts further apart by default: `--iw-connected-accounts-gap` is `--iw-space-4`.
+
+  `Avatar` takes a `name`: without `initials`, they are the first letters of its first and last words, and without `alt` it names the avatar.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/web@6.43.0
+
 ## 10.0.0
 
 ### Major Changes

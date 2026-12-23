@@ -15,13 +15,22 @@ import {
   ConsentBanner,
   CropDialog,
   type DataGridProps,
+  DescriptionList,
   Flex,
   IconButton,
   Input,
   Lightbox,
   LoadStatus,
+  NotificationList,
+  NotificationPreferences,
   PasskeyList,
+  PasswordInput,
+  PromptBar,
+  SignInForm,
+  SignInOptions,
+  Stat,
   Switch,
+  UpdateRequired,
 } from "../types"
 import {
   Combobox,
@@ -247,6 +256,80 @@ export const passkeys = PasskeyList.render({
 })
 // @ts-expect-error: a passkey has a creation date
 PasskeyList.render({ passkeys: [{ id: "a" }] })
+
+export const password = PasswordInput.render({
+  id: "password",
+  label: "Password",
+  isVisible: true,
+  onVisibilityToggle: (isVisible: boolean) => isVisible,
+})
+// @ts-expect-error: the toggle says whether to show it
+PasswordInput.render({ onVisibilityToggle: (isVisible: string) => isVisible })
+
+export const signInForm = SignInForm.render({
+  title: "Welcome back",
+  titleElement: "h2",
+  onBack: () => {},
+  actions: [{ label: "Forgot password?", onClick: () => {} }],
+  onSubmit: (data: FormData) => data.get("password"),
+})
+// @ts-expect-error: an action does something
+SignInForm.render({ actions: [{ label: "Resend" }] })
+
+export const signInOptions = SignInOptions.render({
+  providers: [{ id: "apple", label: "Apple", color: "contrast" }],
+  onProvider: (id: string) => id,
+  onPasskey: () => {},
+})
+// @ts-expect-error: a provider has an id
+SignInOptions.render({ providers: [{ label: "Apple" }] })
+
+export const prompt = PromptBar.render({
+  message: "Turn on notifications?",
+  position: "top-center",
+  onAsk: () => {},
+  onDecline: () => {},
+})
+// @ts-expect-error: it sits at a Snackbar's positions
+PromptBar.render({ position: "middle" })
+
+export const updateRequired = UpdateRequired.render({
+  titleElement: "h2",
+  onUpdate: () => {},
+})
+// @ts-expect-error: only an h1 or an h2
+UpdateRequired.render({ titleElement: "h3" })
+
+export const preferences = NotificationPreferences.render({
+  channels: [{ id: "email", label: "Email" }],
+  groups: [{ id: "a", kinds: [{ id: "message", label: "Message" }] }],
+  muted: { email: ["all"] },
+  onChange: ({ channel, kind, isOn }) => [channel, kind, isOn],
+})
+// @ts-expect-error: a group lists its kinds
+NotificationPreferences.render({ groups: [{ id: "a" }] })
+
+export const inbox = NotificationList.render({
+  items: [{ id: "n1", title: "Hi", time: new Date(), isRead: false }],
+  formatTime: (date: Date) => date.toISOString(),
+  onOpen: (id: string) => id,
+})
+// @ts-expect-error: an item says whether it was read
+NotificationList.render({ items: [{ id: "n1", title: "Hi" }] })
+
+export const details = DescriptionList.render({
+  items: [
+    { label: "Site", value: "a.b", href: "https://a.b", isExternal: true },
+  ],
+})
+// @ts-expect-error: a link's address is a string
+DescriptionList.render({ items: [{ label: "Site", href: 1 }] })
+
+export const stat = Stat.render({
+  value: 3,
+  label: "Orders",
+  onClick: () => {},
+})
 
 export const row = Switch.render({ labelPlacement: "start", isFullWidth: true })
 // @ts-expect-error: the label sits at the start or the end

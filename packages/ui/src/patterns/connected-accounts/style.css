@@ -1,7 +1,7 @@
 .iw-connected-accounts {
   display: flex;
   flex-direction: column;
-  gap: var(--iw-connected-accounts-gap, var(--iw-space-2));
+  gap: var(--iw-connected-accounts-gap, var(--iw-space-4));
 }
 
 .iw-connected-accounts-title {

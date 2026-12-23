@@ -12,14 +12,17 @@ export const Avatar = {
   /**
    * Renders an avatar with image, initials, or fallback content.
    * Supports size, shape, and automatic background color generation.
+   * Without `initials`, they come from `name`: the first letters of its
+   * first and last words.
    * @param {AvatarProps} props
    * @returns {TemplateResult}
    */
   render(props) {
     const {
       src,
-      alt = "avatar",
-      initials,
+      name,
+      alt = name ?? "avatar",
+      initials = initialsOf(name),
       size = "md",
       shape = "circle",
       color = "default",
@@ -56,7 +59,7 @@ export const Avatar = {
 
     const isImage = Boolean(src)
     const isHidden = !isImage && props.alt === ""
-    const label = !isImage && props.alt ? props.alt : null
+    const label = !isImage && (props.alt ?? name) ? (props.alt ?? name) : null
 
     return html`<span
       class=${classMap(classes)}
@@ -73,6 +76,25 @@ export const Avatar = {
       )}
     </span>`
   },
+}
+
+function initialsOf(name) {
+  const words = String(name ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+  if (!words.length) return undefined
+  const [first, ...rest] = words
+  const last = rest.pop()
+  return [first, last]
+    .filter(Boolean)
+    .map((word) => firstLetter(word))
+    .join("")
+    .toUpperCase()
+}
+
+function firstLetter(word) {
+  const [letter] = Array.from(word)
+  return letter
 }
 
 function getAutoSeed(initials, children) {

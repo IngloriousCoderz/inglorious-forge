@@ -165,6 +165,11 @@ function getDefaultItems() {
         },
         { id: "input", primary: "Input", href: "/controls/input" },
         {
+          id: "password-input",
+          primary: "Password Input",
+          href: "/controls/password-input",
+        },
+        {
           id: "file-upload",
           primary: "File Upload",
           href: "/controls/file-upload",
@@ -200,10 +205,16 @@ function getDefaultItems() {
           primary: "Data Grid",
           href: "/data-display/data-grid",
         },
+        {
+          id: "description-list",
+          primary: "Description List",
+          href: "/data-display/description-list",
+        },
         { id: "divider", primary: "Divider", href: "/data-display/divider" },
         { id: "icon", primary: "Icon", href: "/data-display/icon" },
         { id: "lightbox", primary: "Lightbox", href: "/data-display/lightbox" },
         { id: "list", primary: "List", href: "/data-display/list" },
+        { id: "stat", primary: "Stat", href: "/data-display/stat" },
         { id: "table", primary: "Table", href: "/data-display/table" },
         { id: "tooltip", primary: "Tooltip", href: "/data-display/tooltip" },
         {
@@ -306,9 +317,39 @@ function getDefaultItems() {
           href: "/patterns/crop-dialog",
         },
         {
+          id: "notification-list",
+          primary: "Notification List",
+          href: "/patterns/notification-list",
+        },
+        {
+          id: "notification-preferences",
+          primary: "Notification Preferences",
+          href: "/patterns/notification-preferences",
+        },
+        {
           id: "passkey-list",
           primary: "Passkey List",
           href: "/patterns/passkey-list",
+        },
+        {
+          id: "prompt-bar",
+          primary: "Prompt Bar",
+          href: "/patterns/prompt-bar",
+        },
+        {
+          id: "sign-in-form",
+          primary: "Sign-in Form",
+          href: "/patterns/sign-in-form",
+        },
+        {
+          id: "sign-in-options",
+          primary: "Sign-in Options",
+          href: "/patterns/sign-in-options",
+        },
+        {
+          id: "update-required",
+          primary: "Update Required",
+          href: "/patterns/update-required",
         },
       ],
     },

@@ -27,6 +27,7 @@ import { FileUpload } from "../../controls/file-upload/index.js"
 import { IconButton } from "../../controls/icon-button/index.js"
 import { ImageCropper } from "../../controls/image-cropper/index.js"
 import { Input } from "../../controls/input/index.js"
+import { PasswordInput } from "../../controls/password-input/index.js"
 import { RadioGroup } from "../../controls/radio-group/index.js"
 import { Rating } from "../../controls/rating/index.js"
 import { Select } from "../../controls/select/index.js"
@@ -39,10 +40,12 @@ import { BeforeAfter } from "../../data-display/before-after/index.js"
 import { Carousel } from "../../data-display/carousel/index.js"
 import { Chip } from "../../data-display/chip/index.js"
 import { DataGrid } from "../../data-display/data-grid/index.js"
+import { DescriptionList } from "../../data-display/description-list/index.js"
 import { Divider } from "../../data-display/divider/index.js"
 import { Icon } from "../../data-display/icon/index.js"
 import { Lightbox } from "../../data-display/lightbox/index.js"
 import { List } from "../../data-display/list/index.js"
+import { Stat } from "../../data-display/stat/index.js"
 import { Table } from "../../data-display/table/index.js"
 import { Tooltip } from "../../data-display/tooltip/index.js"
 import { Typography } from "../../data-display/typography/index.js"
@@ -74,7 +77,13 @@ import { Chat } from "../../patterns/chat/index.js"
 import { ConnectedAccounts } from "../../patterns/connected-accounts/index.js"
 import { ConsentBanner } from "../../patterns/consent-banner/index.js"
 import { CropDialog } from "../../patterns/crop-dialog/index.js"
+import { NotificationList } from "../../patterns/notification-list/index.js"
+import { NotificationPreferences } from "../../patterns/notification-preferences/index.js"
 import { PasskeyList } from "../../patterns/passkey-list/index.js"
+import { PromptBar } from "../../patterns/prompt-bar/index.js"
+import { SignInForm } from "../../patterns/sign-in-form/index.js"
+import { SignInOptions } from "../../patterns/sign-in-options/index.js"
+import { UpdateRequired } from "../../patterns/update-required/index.js"
 import { Accordion } from "../../surfaces/accordion/index.js"
 import { AppBar } from "../../surfaces/app-bar/index.js"
 import { Card } from "../../surfaces/card/index.js"
@@ -598,6 +607,29 @@ Input.render({
         ]),
     },
   },
+  "/controls/password-input": {
+    summary: "Password field with a button that shows it as text.",
+    description:
+      "Password Input is an Input whose button shows the password while isVisible, keeping the caret in the field.",
+    useCases: ["Sign-in", "Sign-up", "Password changes"],
+    example: {
+      code: `import { PasswordInput } from "@inglorious/ui/password-input"
+
+PasswordInput.render({
+  label: "Password",
+  autocomplete: "current-password",
+  isVisible: entity.isPasswordVisible,
+  onVisibilityToggle: (isVisible) =>
+    api.notify("#form:passwordShow", isVisible)
+})`,
+      preview: () =>
+        PasswordInput.render({
+          label: "Password",
+          value: "correct horse",
+          onVisibilityToggle: () => {},
+        }),
+    },
+  },
   "/controls/file-upload": {
     summary:
       "File selection area for uploads, attachments, and drag-and-drop flows.",
@@ -878,6 +910,30 @@ DataGrid.render({
         ),
     },
   },
+  "/data-display/description-list": {
+    summary: "Labels and their values, such as a profile's details.",
+    description:
+      "Description List pairs each label with its value in a dl, links a value with href and shows emptyValue for an empty one.",
+    useCases: ["Profile details", "Order summaries", "Settings overviews"],
+    example: {
+      code: `import { DescriptionList } from "@inglorious/ui/description-list"
+
+DescriptionList.render({
+  items: [
+    { label: "Email", value: user.email },
+    { label: "Website", value: user.site, href: user.siteUrl, isExternal: true }
+  ]
+})`,
+      preview: () =>
+        DescriptionList.render({
+          items: [
+            { label: "Email", value: "ada@example.com" },
+            { label: "City", value: "Turin" },
+            { label: "Phone", value: "" },
+          ],
+        }),
+    },
+  },
   "/data-display/divider": {
     summary: "Lightweight separator between content groups.",
     description:
@@ -946,6 +1002,30 @@ List.render({
               secondary: "Paused",
               icon: Icon.render({ icon: pauseOutline, size: "sm" }),
             },
+          ],
+        }),
+    },
+  },
+  "/data-display/stat": {
+    summary: "A figure with its label, optionally a button.",
+    description:
+      "Stat shows a count or a value with what it counts under it; with onClick it opens what it counts.",
+    useCases: ["Profile counters", "Dashboard figures", "Filters by status"],
+    example: {
+      code: `import { Stat } from "@inglorious/ui/stat"
+
+Stat.render({
+  value: stats.orders,
+  label: "Orders",
+  onClick: () => api.notify("#router:navigate", "/orders")
+})`,
+      preview: () =>
+        Flex.render({
+          direction: "row",
+          gap: "sm",
+          children: [
+            Stat.render({ value: 4, label: "Open", onClick: () => {} }),
+            Stat.render({ value: 27, label: "Reviews", onClick: () => {} }),
           ],
         }),
     },
@@ -1927,6 +2007,72 @@ ConnectedAccounts.render({
         }),
     },
   },
+  "/patterns/notification-list": {
+    summary: "An inbox of notifications, unread ones marked.",
+    description:
+      "Notification List shows each notification's icon, text and time with a dot while unread, opens one with onOpen and marks all read with onMarkAllRead.",
+    useCases: ["Inboxes", "Activity feeds", "Notification panels"],
+    example: {
+      code: `import { NotificationList } from "@inglorious/ui/notification-list"
+
+NotificationList.render({
+  items: entity.items,
+  onOpen: (id) => api.notify("#inbox:open", id),
+  onMarkAllRead: () => api.notify("#inbox:readAll")
+})`,
+      preview: () =>
+        NotificationList.render({
+          items: [
+            {
+              id: "n1",
+              title: "Ada replied to you",
+              time: "2026-12-22T10:00:00Z",
+              isRead: false,
+            },
+            {
+              id: "n2",
+              title: "Your order shipped",
+              time: "2026-12-21T16:30:00Z",
+              isRead: true,
+            },
+          ],
+          onOpen: () => {},
+          onMarkAllRead: () => {},
+        }),
+    },
+  },
+  "/patterns/notification-preferences": {
+    summary: "Which notifications arrive on which channel.",
+    description:
+      "Notification Preferences is a table of kinds by channels with a row that mutes a whole channel; the app keeps the muted kinds and changes them in onChange.",
+    useCases: ["Email and push settings", "Per-topic opt-outs"],
+    example: {
+      code: `import { NotificationPreferences } from "@inglorious/ui/notification-preferences"
+
+NotificationPreferences.render({
+  channels: [{ id: "email", label: "Email" }, { id: "push", label: "Push" }],
+  groups: [{ id: "messages", label: "Messages", kinds: [{ id: "message", label: "New message" }] }],
+  muted: entity.muted,
+  onChange: (change) => api.notify("#preferences:notificationToggle", change)
+})`,
+      preview: () =>
+        NotificationPreferences.render({
+          channels: [
+            { id: "email", label: "Email" },
+            { id: "push", label: "Push" },
+          ],
+          groups: [
+            {
+              id: "messages",
+              label: "Messages",
+              kinds: [{ id: "message", label: "New message" }],
+            },
+          ],
+          muted: { email: [], push: ["message"] },
+          onChange: () => {},
+        }),
+    },
+  },
   "/patterns/passkey-list": {
     summary: "An account's passkeys, removable, and a button to add one.",
     description:
@@ -1951,6 +2097,105 @@ PasskeyList.render({
           onAdd: () => {},
           onRemove: () => {},
         }),
+    },
+  },
+  "/patterns/prompt-bar": {
+    summary: "A question in a Snackbar, answered yes or not now.",
+    description:
+      "Prompt Bar asks without blocking the page, such as whether to turn on push notifications, and leaves each answer to onAsk and onDecline.",
+    useCases: ["Push notifications", "Location access", "Feature opt-ins"],
+    example: {
+      code: `import { PromptBar } from "@inglorious/ui/prompt-bar"
+
+PromptBar.render({
+  isOpen: entity.isOpen,
+  message: "Turn on notifications?",
+  askLabel: "Notify me",
+  onAsk: () => api.notify("#pushPrompt:pushAsk"),
+  onDecline: () => api.notify("#pushPrompt:pushDecline")
+})`,
+      preview: () =>
+        PromptBar.render({
+          message: "Turn on notifications?",
+          askLabel: "Notify me",
+          position: "top-center",
+          onAsk: () => {},
+          onDecline: () => {},
+        }),
+    },
+  },
+  "/patterns/sign-in-form": {
+    summary: "One step of signing in, signing up or resetting a password.",
+    description:
+      "Sign-in Form lays out a step's title, message, fields, error, submit button and other actions, and hands the form's data to onSubmit.",
+    useCases: ["Email step", "Password or code step", "Password reset"],
+    example: {
+      code: `import { SignInForm } from "@inglorious/ui/sign-in-form"
+
+SignInForm.render({
+  title: "Welcome back",
+  message: auth.email,
+  onBack: () => api.notify("#auth:back"),
+  children: PasswordInput.render({ name: "password", label: "Password" }),
+  submitLabel: "Sign in",
+  isBusy: auth.status === "loading",
+  actions: [{ label: "Forgot password?", onClick: () => api.notify("#auth:resetRequest") }],
+  onSubmit: (data) => api.notify("#auth:signInSubmit", data.get("password"))
+})`,
+      preview: () =>
+        SignInForm.render({
+          title: "Welcome back",
+          message: "giada@example.com",
+          onBack: () => {},
+          children: PasswordInput.render({
+            name: "password",
+            label: "Password",
+            onVisibilityToggle: () => {},
+          }),
+          submitLabel: "Sign in",
+          actions: [{ label: "Forgot password?", onClick: () => {} }],
+        }),
+    },
+  },
+  "/patterns/sign-in-options": {
+    summary: "Provider and passkey buttons beside a sign-in form.",
+    description:
+      "Sign-in Options shows a button for each provider and one for a passkey under an or divider, and leaves signing in to onProvider and onPasskey.",
+    useCases: ["Social sign-in", "Passkey sign-in", "Sign-up terms"],
+    example: {
+      code: `import { SignInOptions } from "@inglorious/ui/sign-in-options"
+
+SignInOptions.render({
+  providers: [{ id: "google", label: "Continue with Google", icon: googleLogo }],
+  onProvider: (id) => api.notify("#auth:providerSignIn", id),
+  onPasskey: () => api.notify("#auth:passkeySignIn")
+})`,
+      preview: () =>
+        SignInOptions.render({
+          providers: [
+            { id: "google", label: "Continue with Google" },
+            { id: "github", label: "Continue with GitHub" },
+          ],
+          onProvider: () => {},
+          onPasskey: () => {},
+        }),
+    },
+  },
+  "/patterns/update-required": {
+    summary: "The page that stands in for an app too old to run.",
+    description:
+      "Update Required says the version is no longer supported and updates it with onUpdate, such as by opening the store page.",
+    useCases: ["Mandatory native updates", "Retired API versions"],
+    example: {
+      code: `import { UpdateRequired } from "@inglorious/ui/update-required"
+
+UpdateRequired.render({
+  logo: Logo.render(),
+  onUpdate: entity.storeUrl
+    ? () => api.notify("#nativeUpdate:nativeUpdateApply")
+    : undefined
+})`,
+      preview: () => UpdateRequired.render({ onUpdate: () => {} }),
     },
   },
   "/surfaces/paper": {

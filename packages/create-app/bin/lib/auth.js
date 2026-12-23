@@ -448,6 +448,164 @@ ${changeEmail}`,
     )
   }
 
+  // With --ui, each step is a SignInForm.
+  const uiInput = ({ component = "Input", ...props }, indent) => {
+    const lines = Object.entries(props).map(([name, propValue]) => {
+      const text =
+        typeof propValue === "function" ? propValue(indent) : propValue
+      return `${indent}  ${name}: ${text},`
+    })
+    return `${component}.render({\n${lines.join("\n")}\n${indent}})`
+  }
+  const uiPasswordInput = (autocomplete) => ({
+    component: "PasswordInput",
+    name: '"password"',
+    label: value(autocomplete === "new-password" ? "newPassword" : "password"),
+    ...(autocomplete === "new-password" ? { hint: value("passwordHint") } : {}),
+    autocomplete: `"${autocomplete}"`,
+    isRequired: "true",
+    isFullWidth: "true",
+    isVisible: "entity.isPasswordVisible",
+    ...(app.i18n ? { toggleLabel: value("showPassword") } : {}),
+    onVisibilityToggle: (indent) => `(isVisible) =>
+${indent}    api.notify(\`#\${entity.id}:passwordVisibilityChange\`, isVisible)`,
+  })
+  const uiCodeInput = {
+    name: '"code"',
+    inputType: '"text"',
+    label: value("code"),
+    inputMode: '"numeric"',
+    autocomplete: '"one-time-code"',
+    isRequired: "true",
+    isFullWidth: "true",
+  }
+  const uiAction = (key, name) => `      {
+        label: ${value(key)},
+        onClick: () => ${notify(name)},
+      },`
+  const uiResend = `      {
+        label: entity.isCodeResent ? ${value("resent")} : ${value("resend")},
+        isDisabled: entity.isCodeResent,
+        onClick: () => ${notify("codeResend")},
+      },`
+  const sentToValue = app.i18n
+    ? 't("auth.codeSent", { email: entity.email })'
+    : `\`${english.codeSent.replace("{{email}}", "${entity.email}")}\``
+  const signInForm = ({
+    title,
+    message,
+    fields,
+    submitKey,
+    submitted,
+    actions = [],
+    hasBack = true,
+  }) => {
+    const [first, ...rest] = fields
+    const children = !rest.length
+      ? `    children: ${uiInput(first, "    ")},`
+      : `    children: [
+${fields.map((field) => `      ${uiInput(field, "      ")},`).join("\n")}
+    ],`
+    return [
+      `    title: ${value(title)},`,
+      ...(message ? [`    message: ${message},`] : []),
+      ...(hasBack
+        ? [
+            `    backLabel: ${value("change")},`,
+            `    onBack: () => ${notify("back")},`,
+          ]
+        : []),
+      children,
+      `    submitLabel: ${value(submitKey)},`,
+      `    isBusy: ${isBusy},`,
+      ...(actions.length
+        ? [`    actions: [\n${actions.join("\n")}\n    ],`]
+        : []),
+      `    onSubmit: (data) =>\n      ${submitted},`,
+    ].join("\n")
+  }
+  const uiStep = (name, form) => `function ${name}Step(${params}) {
+  return SignInForm.render({
+${signInForm(form)}
+  })
+}`
+  const uiSteps = [
+    hasEmail
+      ? `function emailStep(${params}) {
+  return html\`\${SignInForm.render({
+${signInForm({
+  title: "title",
+  fields: [
+    {
+      name: '"email"',
+      inputType: '"email"',
+      label: value("email"),
+      value: "entity.email",
+      autocomplete: '"email"',
+      isRequired: "true",
+      isFullWidth: "true",
+    },
+  ],
+  submitKey: "continue",
+  submitted: send("emailSubmit", 'field(data, "email")'),
+  hasBack: false,
+})}
+  })}${hasOtherWays ? "\n  ${otherWays(entity, api)}" : ""}\`
+}`
+      : `function emailStep(${params}) {
+  return html\`<div class="app-auth-ways">
+    <h1>${text("title")}</h1>${otherWaysCall}
+  </div>\`
+}`,
+  ]
+  if (hasPassword) {
+    uiSteps.push(
+      uiStep("password", {
+        title: "title",
+        message: "entity.email",
+        fields: [uiPasswordInput("current-password")],
+        submitKey: "signIn",
+        submitted: send("signInSubmit", 'field(data, "password")'),
+        actions: [
+          uiAction("forgot", "resetRequest"),
+          uiAction("signUpOffer", "signUpShow"),
+          ...(hasCode ? [uiAction("codeOffer", "codeRequest")] : []),
+        ],
+      }),
+      uiStep("signUp", {
+        title: "signUpTitle",
+        message: "entity.email",
+        fields: [uiPasswordInput("new-password")],
+        submitKey: "signUp",
+        submitted: send("signUpSubmit", ['password: field(data, "password")']),
+        actions: [uiAction("signInOffer", "signInShow")],
+      }),
+      uiStep("reset", {
+        title: "resetTitle",
+        message: sentToValue,
+        fields: [uiCodeInput, uiPasswordInput("new-password")],
+        submitKey: "reset",
+        submitted: send("resetSubmit", [
+          'code: field(data, "code")',
+          'password: field(data, "password")',
+        ]),
+        actions: [uiResend],
+      }),
+    )
+  }
+  if (hasEmail) {
+    uiSteps.push(
+      uiStep("code", {
+        title: "codeTitle",
+        message: sentToValue,
+        fields: [uiCodeInput],
+        submitKey: "continue",
+        submitted: send("codeSubmit", 'field(data, "code")'),
+        actions: [uiResend],
+      }),
+    )
+  }
+
   const imports = []
   if (app.ui) {
     imports.push(
@@ -455,8 +613,22 @@ ${changeEmail}`,
       'import { Button } from "@inglorious/ui/button"',
       'import { ConfirmDialog } from "@inglorious/ui/confirm-dialog"',
     )
-    if (hasEmail) imports.push('import { Input } from "@inglorious/ui/input"')
-    if (hasLogos) imports.push('import { Icon } from "@inglorious/ui/icon"')
+    if (hasEmail) {
+      imports.push(
+        'import { Input } from "@inglorious/ui/input"',
+        'import { SignInForm } from "@inglorious/ui/sign-in-form"',
+      )
+    }
+    if (hasPassword) {
+      imports.push(
+        'import { PasswordInput } from "@inglorious/ui/password-input"',
+      )
+    }
+    if (hasOtherWays) {
+      imports.push(
+        'import { SignInOptions } from "@inglorious/ui/sign-in-options"',
+      )
+    }
     if (hasLinking) {
       imports.push(
         'import { ConnectedAccounts } from "@inglorious/ui/connected-accounts"',
@@ -486,7 +658,7 @@ ${changeEmail}`,
       'import type { TemplateResult } from "@inglorious/web"',
     )
     const webAuthTypes = [
-      ...(hasOtherWays ? ["AuthMethod"] : []),
+      ...((app.ui ? hasLinking : hasOtherWays) ? ["AuthMethod"] : []),
       ...(app.hasPasskey && !app.ui ? ["AuthPasskey"] : []),
     ]
     if (webAuthTypes.length) {
@@ -496,6 +668,11 @@ ${changeEmail}`,
     }
     if (hasLogos) {
       imports.push('import type { IconData } from "@inglorious/ui/icon"')
+    }
+    if (hasLogos) {
+      imports.push(
+        'import type { SignInProvider } from "@inglorious/ui/sign-in-options"',
+      )
     }
   }
 
@@ -614,7 +791,12 @@ ${element("    ", "button", [`@click=\${() => ${notify("accountEraseAsk")}}`], t
   const formTarget = ts ? "event.target as HTMLFormElement" : "event.target"
   const handleType = ts ? ": (data: FormData) => void" : ""
   const entityOnly = ts ? "entity: AppAuthEntity" : "entity"
-  const emailHelpers = `function resendAction(${params}) {
+  const fieldHelper = `function field(data${ts ? ": FormData" : ""}, name${ts ? ": string" : ""}) {
+  return String(data.get(name) ?? "")
+}`
+  const emailHelpers = app.ui
+    ? fieldHelper
+    : `function resendAction(${params}) {
   if (entity.isCodeResent) return html\`<p>${text("resent")}</p>\`
 ${resendAction}
 }
@@ -627,9 +809,7 @@ function onSubmit(handle${handleType}) {
   }
 }
 
-function field(data${ts ? ": FormData" : ""}, name${ts ? ": string" : ""}) {
-  return String(data.get(name) ?? "")
-}`
+${fieldHelper}`
 
   return `${importBlock(imports)}
 ${errors}
@@ -659,7 +839,7 @@ function screen(${params}) {
   </section>\`
 }
 
-${steps.join("\n\n")}
+${(app.ui ? uiSteps : steps).join("\n\n")}
 
 ${account}
 
@@ -721,6 +901,71 @@ function logoImports(app) {
 
 // The buttons beside the email: each a way in, if this device can use it.
 function otherWaysSource(app) {
+  return app.ui ? signInOptionsSource(app) : otherWaysHtmlSource(app)
+}
+
+function signInOptionsSource(app) {
+  const ts = app.isTypeScript
+  const params = ts ? "entity: AppAuthEntity, api: AppApi" : "entity, api"
+  const label = (key) =>
+    app.i18n ? `t("auth.${key}")` : JSON.stringify(AUTH_TEXTS.en[key])
+  const hasEmail = ["password", "code"].some((method) =>
+    app.authMethods.includes(method),
+  )
+  // Apple asks for its button black on a light page and white on a dark one.
+  const providers = linkable(app).map((provider) => {
+    const look =
+      provider === "apple"
+        ? `
+      variant: "default",
+      color: "contrast",`
+        : ""
+    return `    ${provider}: {
+      id: "${provider}",
+      label: ${label(provider)},
+      icon: PROVIDER_LOGOS.${provider},${look}
+    },`
+  })
+  const options = [
+    ...(providers.length
+      ? [
+          "    providers: entity.methods.flatMap((method) => providers[method] ?? []),",
+        ]
+      : []),
+    ...(app.i18n && hasEmail ? ['    dividerLabel: t("auth.or"),'] : []),
+    ...(hasEmail ? [] : ["    hasDivider: false,"]),
+    ...(app.hasPasskey && app.i18n
+      ? ['    passkeyLabel: t("auth.passkey"),']
+      : []),
+    '    isDisabled: entity.status === "loading",',
+    "    onProvider: (id) => api.notify(`#${entity.id}:providerSignIn`, id),",
+    ...(app.hasPasskey
+      ? [
+          '    onPasskey: entity.methods.includes("passkey")',
+          "      ? () => api.notify(`#${entity.id}:passkeySignIn`)",
+          "      : undefined,",
+        ]
+      : []),
+  ]
+  const providersType = ts
+    ? ": Partial<Record<AuthMethod, SignInProvider>>"
+    : ""
+  const providersSource = providers.length
+    ? `  const providers${providersType} = {
+${providers.join("\n")}
+  }
+`
+    : ""
+  return `// No Apple in the Android app, no passkeys without WebAuthn: entity.methods
+// holds only the ways this device can use.
+function otherWays(${params}) {
+${providersSource}  return SignInOptions.render({
+${options.join("\n")}
+  })
+}`
+}
+
+function otherWaysHtmlSource(app) {
   const ts = app.isTypeScript
   const params = ts ? "entity: AppAuthEntity, api: AppApi" : "entity, api"
   const label = (key) =>
@@ -745,26 +990,7 @@ function otherWaysSource(app) {
   const type = ts
     ? ": { method: AuthMethod; label: string; onClick: () => void }[]"
     : ""
-  const hasApple = app.providers.includes("apple")
-  // Apple asks for its button black on a light page and white on a dark one.
-  const look = hasApple
-    ? `        variant: way.method === "apple" ? "default" : "outline",
-        color: way.method === "apple" ? "contrast" : "default",`
-    : `        variant: "outline",`
-  const children = linkable(app).length
-    ? "withLogo(way.method, way.label)"
-    : "way.label"
-  const render = app.ui
-    ? `    .map((way) =>
-      Button.render({
-${look}
-        isFullWidth: true,
-        isDisabled: entity.status === "loading",
-        onClick: way.onClick,
-        children: ${children},
-      }),
-    )`
-    : `    .map(
+  const render = `    .map(
       (way) =>
         html\`<button
           type="button"
@@ -954,11 +1180,6 @@ function connectedAccountsSource(app, params, heading) {
   const title = app.i18n ? 't("auth.waysIn")' : JSON.stringify(heading)
   return `const PROVIDER_LOGOS${ts ? ": Record<string, IconData>" : ""} = {
 ${logos}
-}
-
-function withLogo(method${ts ? ": string" : ""}, label${ts ? ": string" : ""}) {
-  const logo = PROVIDER_LOGOS[method]
-  return logo ? html\`\${Icon.render({ icon: logo })} \${label}\` : label
 }
 
 function waysIn(${params}) {

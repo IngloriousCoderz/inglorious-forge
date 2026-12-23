@@ -27,6 +27,11 @@ export { cropImage, decodeImage, ImageCropper } from "./controls/image-cropper"
 export type { InputProps, InputType } from "./controls/input"
 export { Input } from "./controls/input"
 export type {
+  PasswordInputProps,
+  PasswordInputType,
+} from "./controls/password-input"
+export { PasswordInput } from "./controls/password-input"
+export type {
   RadioGroupProps,
   RadioGroupType,
   RadioOption,
@@ -58,6 +63,12 @@ export type {
   Row,
 } from "./data-display/data-grid"
 export { DataGrid } from "./data-display/data-grid"
+export type {
+  DescriptionListItem,
+  DescriptionListProps,
+  DescriptionListType,
+} from "./data-display/description-list"
+export { DescriptionList } from "./data-display/description-list"
 export type { DividerProps, DividerType } from "./data-display/divider"
 export { Divider } from "./data-display/divider"
 export type { IconData, IconProps, IconType } from "./data-display/icon"
@@ -70,6 +81,8 @@ export type {
 export { Lightbox } from "./data-display/lightbox"
 export type { ListItem, ListProps, ListType } from "./data-display/list"
 export { List } from "./data-display/list"
+export type { StatProps, StatType } from "./data-display/stat"
+export { Stat } from "./data-display/stat"
 export type {
   TableColumn,
   TableProps,
@@ -186,11 +199,45 @@ export { ConsentBanner } from "./patterns/consent-banner"
 export type { CropDialogProps, CropDialogType } from "./patterns/crop-dialog"
 export { CropDialog } from "./patterns/crop-dialog"
 export type {
+  NotificationListItem,
+  NotificationListProps,
+  NotificationListType,
+} from "./patterns/notification-list"
+export { NotificationList } from "./patterns/notification-list"
+export type {
+  NotificationChannel,
+  NotificationGroup,
+  NotificationKind,
+  NotificationPreferenceChange,
+  NotificationPreferencesProps,
+  NotificationPreferencesType,
+} from "./patterns/notification-preferences"
+export { NotificationPreferences } from "./patterns/notification-preferences"
+export type {
   PasskeyListItem,
   PasskeyListProps,
   PasskeyListType,
 } from "./patterns/passkey-list"
 export { PasskeyList } from "./patterns/passkey-list"
+export type { PromptBarProps, PromptBarType } from "./patterns/prompt-bar"
+export { PromptBar } from "./patterns/prompt-bar"
+export type {
+  SignInFormAction,
+  SignInFormProps,
+  SignInFormType,
+} from "./patterns/sign-in-form"
+export { SignInForm } from "./patterns/sign-in-form"
+export type {
+  SignInOptionsProps,
+  SignInOptionsType,
+  SignInProvider,
+} from "./patterns/sign-in-options"
+export { SignInOptions } from "./patterns/sign-in-options"
+export type {
+  UpdateRequiredProps,
+  UpdateRequiredType,
+} from "./patterns/update-required"
+export { UpdateRequired } from "./patterns/update-required"
 export type { Renderable } from "./shared/renderable"
 export type {
   AccordionItem,

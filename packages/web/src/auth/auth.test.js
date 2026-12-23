@@ -155,6 +155,18 @@ describe("createAuth", () => {
     expect(auth(store).user).toEqual(USER)
   })
 
+  it("shows the password as text until the step starts over", async () => {
+    const store = storeWith()
+    await send(store, "emailSubmit", EMAIL)
+    expect(auth(store).isPasswordVisible).toBe(false)
+
+    await send(store, "passwordVisibilityChange", true)
+    expect(auth(store).isPasswordVisible).toBe(true)
+
+    await send(store, "back")
+    expect(auth(store).isPasswordVisible).toBe(false)
+  })
+
   it("signs in at once when the backend needs no confirmation", async () => {
     adapter.signUp = vi.fn(async () => USER)
     const store = storeWith()

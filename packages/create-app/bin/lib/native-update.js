@@ -53,11 +53,17 @@ function nativeUpdateSource(app) {
     'import { App } from "@capacitor/app"',
     'import { supabaseNativeUpdate } from "@inglorious/supabase"',
     'import { html } from "@inglorious/web"',
-    'import { when } from "@inglorious/web/directives/when"',
+    ...(app.ui
+      ? []
+      : ['import { when } from "@inglorious/web/directives/when"']),
     'import { createNativeUpdate } from "@inglorious/web/app/update"',
     `import { supabase } from "${importPath(at, "src/api/supabase")}"`,
   ]
-  if (app.ui) imports.push('import { Button } from "@inglorious/ui/button"')
+  if (app.ui) {
+    imports.push(
+      'import { UpdateRequired } from "@inglorious/ui/update-required"',
+    )
+  }
   if (app.i18n)
     imports.push(`import { t } from "${importPath(at, "src/i18n")}"`)
   if (app.isTypeScript) {
@@ -70,15 +76,7 @@ function nativeUpdateSource(app) {
   const params = app.isTypeScript
     ? "entity: AppNativeUpdateEntity, api: AppApi"
     : "entity, api"
-  const button = app.ui
-    ? `\${when(entity.storeUrl, () =>
-        Button.render({
-          children: ${label("update", "Update")},
-          color: "primary",
-          onClick: () => api.notify(\`#\${entity.id}:nativeUpdateApply\`),
-        }),
-      )}`
-    : `\${when(
+  const button = `\${when(
         entity.storeUrl,
         () =>
           html\`<button
@@ -87,6 +85,25 @@ function nativeUpdateSource(app) {
             ${text("update", "Update")}
           </button>\`,
       )}`
+
+  const htmlPage = `    return html\`<main class="app-update">
+      <h1>${text("title", "Time to update")}</h1>
+      <p>\${body}</p>
+      ${button}
+    </main>\``
+  const uiTexts = app.i18n
+    ? `
+        title: t("nativeUpdate.title"),
+        updateLabel: t("nativeUpdate.update"),`
+    : ""
+  const uiPage = `    return html\`<main class="app-update">
+      \${UpdateRequired.render({${uiTexts}
+        message: body,
+        onUpdate: entity.storeUrl
+          ? () => api.notify(\`#\${entity.id}:nativeUpdateApply\`)
+          : undefined,
+      })}
+    </main>\``
 
   return `${importBlock(imports)}
 
@@ -101,11 +118,7 @@ export const NativeUpdate = {
       ? ${label("body", "This version of the app is no longer supported. Update it to keep going.")}
       : ${label("bodyNoLink", "This version of the app is no longer supported. Update it from your app store to keep going.")}
 
-    return html\`<main class="app-update">
-      <h1>${text("title", "Time to update")}</h1>
-      <p>\${body}</p>
-      ${button}
-    </main>\`
+${app.ui ? uiPage : htmlPage}
   },
 }
 `

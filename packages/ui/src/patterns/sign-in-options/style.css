@@ -1,0 +1,29 @@
+.iw-sign-in-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iw-sign-in-options-gap, var(--iw-space-2));
+}
+
+.iw-sign-in-options-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--iw-space-3);
+  margin: 0 0 var(--iw-space-2);
+  font-size: var(--iw-font-size-sm);
+  color: var(--iw-sign-in-options-muted, var(--iw-color-text-muted));
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid currentColor;
+    opacity: 0.3;
+  }
+}
+
+.iw-sign-in-options-footer {
+  margin-top: var(--iw-space-2);
+  font-size: var(--iw-font-size-sm);
+  color: var(--iw-sign-in-options-muted, var(--iw-color-text-muted));
+  text-align: center;
+}

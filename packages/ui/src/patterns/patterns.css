@@ -2,4 +2,10 @@
 @import "./connected-accounts/style.css";
 @import "./consent-banner/style.css";
 @import "./crop-dialog/style.css";
+@import "./notification-list/style.css";
+@import "./notification-preferences/style.css";
 @import "./passkey-list/style.css";
+@import "./prompt-bar/style.css";
+@import "./sign-in-form/style.css";
+@import "./sign-in-options/style.css";
+@import "./update-required/style.css";

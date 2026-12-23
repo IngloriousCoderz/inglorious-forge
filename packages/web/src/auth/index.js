@@ -226,6 +226,10 @@ export function createAuth({
       reset(entity, entity.email)
     },
 
+    passwordVisibilityChange(entity, isVisible) {
+      entity.isPasswordVisible = Boolean(isVisible)
+    },
+
     signInSubmit(entity, password, api) {
       api.notify(`#${entity.id}:signIn`, { email: entity.email, password })
     },
@@ -756,6 +760,7 @@ function reset(entity, email = "") {
   entity.status = "idle"
   entity.error = null
   entity.isCodeResent = false
+  entity.isPasswordVisible = false
   entity.isEraseAsked = false
   entity.isPasskeyAdded = false
 }

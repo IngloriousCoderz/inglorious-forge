@@ -21,7 +21,7 @@ description: A sign-in screen on Supabase Auth, with Google, Apple, Microsoft, F
 
 Asked, create-app offers email and password and every provider, and leaves the passkey to you.
 
-The screen asks for the email first, then for what comes next, with a button for each other way in below. Codes rather than links work in the native app too, since nobody has to open anything.
+The screen asks for the email first, then for what comes next, with a button for each other way in below. With `--ui`, each step is Inglorious UI's `SignInForm`, with a `PasswordInput` that shows the password on request, and the other ways in its `SignInOptions`, under an "or". Codes rather than links work in the native app too, since nobody has to open anything.
 
 Some methods need others: a passkey is added to an account already signed in, so `passkey` needs one of the rest. With `--mobile`, `google`, `microsoft`, `facebook`, `linkedin`, `github` and `discord` need `apple` (the App Store asks an app that signs in with another company's account to offer Sign in with Apple, rule 4.8), and an app needs a method besides `apple` and `passkey`, since the Android app offers no Apple.
 

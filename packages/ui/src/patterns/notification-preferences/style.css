@@ -1,0 +1,78 @@
+@import "../../controls/checkbox/style.css";
+
+.iw-notification-preferences {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iw-space-2);
+}
+
+.iw-notification-preferences-title {
+  margin: 0;
+  font-size: var(
+    --iw-notification-preferences-title-size,
+    var(--iw-font-size-lg)
+  );
+  font-weight: var(
+    --iw-notification-preferences-title-weight,
+    var(--iw-font-weight-semibold)
+  );
+}
+
+.iw-notification-preferences-hint {
+  margin: 0;
+  font-size: var(--iw-font-size-sm);
+  color: var(--iw-notification-preferences-muted, var(--iw-color-text-muted));
+}
+
+.iw-notification-preferences-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--iw-font-size-sm);
+
+  & th,
+  & td {
+    padding: var(--iw-space-2) 0;
+    border-bottom: 1px solid
+      var(--iw-notification-preferences-line, var(--iw-color-border));
+  }
+
+  & thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    font-weight: var(--iw-font-weight-medium);
+    color: var(--iw-notification-preferences-muted, var(--iw-color-text-muted));
+    background: var(--iw-notification-preferences-bg, var(--iw-color-bg));
+  }
+}
+
+.iw-notification-preferences-kind {
+  font-weight: inherit;
+  text-align: start;
+}
+
+.iw-notification-preferences-channel,
+.iw-notification-preferences-check {
+  width: var(--iw-notification-preferences-column, 3.5rem);
+  text-align: center;
+}
+
+.iw-notification-preferences-check .iw-checkbox {
+  justify-content: center;
+}
+
+.iw-notification-preferences-group th {
+  padding-top: var(--iw-space-4);
+  font-weight: var(--iw-font-weight-medium);
+  text-align: start;
+  color: var(--iw-notification-preferences-muted, var(--iw-color-text-muted));
+}
+
+.iw-notification-preferences-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

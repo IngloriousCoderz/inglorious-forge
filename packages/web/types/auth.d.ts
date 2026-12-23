@@ -221,6 +221,8 @@ export interface AuthEntity {
   status: "idle" | "loading" | "success" | "error"
   error: AuthError | null
   isCodeResent: boolean
+  /** The step's passwords show as text. */
+  isPasswordVisible: boolean
   /** The user asked to erase their account and hasn't confirmed yet. */
   isEraseAsked: boolean
   /** A passkey was just added to the account. */
@@ -257,6 +259,7 @@ export type AuthType = {
   resetRequest: Handler
   resetSubmit: Handler<{ code: string; password: string }>
   back: Handler
+  passwordVisibilityChange: Handler<boolean>
   signOut: Handler
   accountEraseAsk: Handler
   accountEraseCancel: Handler

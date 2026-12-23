@@ -1,5 +1,13 @@
 # @inglorious/create-game
 
+## 1.45.0
+
+### Minor Changes
+
+- With `--ui`, each sign-in step is Inglorious UI's `SignInForm` and the provider and passkey buttons are its `SignInOptions`, under an "or" divider when there is an email form. Password fields are its `PasswordInput`, shown as text through `createAuth`'s `isPasswordVisible`.
+
+  With `--ui`, the push prompt is Inglorious UI's `PromptBar` and the page of a native build too old to run its `UpdateRequired`, in place of the generated `Prompt` and markup.
+
 ## 1.44.0
 
 ### Minor Changes

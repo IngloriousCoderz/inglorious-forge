@@ -37,7 +37,7 @@ The type behind it is [`createLiveUpdate`](https://inglorious.dev/web/featured/l
 
 ## Mandatory native updates
 
-Each platform's row in the `app_versions` table holds the oldest build allowed to run: an older one shows nothing but an update page, at launch and whenever it comes back to the foreground.
+Each platform's row in the `app_versions` table holds the oldest build allowed to run: an older one shows nothing but an update page, at launch and whenever it comes back to the foreground. With `--ui`, the page is Inglorious UI's `UpdateRequired`.
 
 Once a new build is live in a store, raise that platform's minimum to its build number:
 

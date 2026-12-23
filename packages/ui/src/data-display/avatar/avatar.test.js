@@ -80,4 +80,19 @@ describe("avatar", () => {
     const root = container.querySelector(".iw-avatar")
     expect(root.getAttribute("style")).toContain("background:oklch(")
   })
+
+  it("takes the initials and its name from the person's name", () => {
+    const container = document.createElement("div")
+
+    render(Avatar.render({ name: "  ada   king lovelace " }), container)
+    const root = container.querySelector(".iw-avatar")
+    expect(root.textContent.trim()).toBe("AL")
+    expect(root.getAttribute("aria-label")).toBe("  ada   king lovelace ")
+
+    render(Avatar.render({ name: "Émile", alt: "" }), container)
+    expect(container.querySelector(".iw-avatar").textContent.trim()).toBe("É")
+    expect(
+      container.querySelector(".iw-avatar").getAttribute("aria-hidden"),
+    ).toBe("true")
+  })
 })

@@ -367,12 +367,19 @@ function uiComponents(app) {
   if (app.icons.length) names.push("icon")
   if (app.i18n) names.push("select")
   if (app.analytics) names.push("consent-banner", "button")
-  if (app.push) names.push("snackbar", "button", "flex")
+  if (app.push) names.push("prompt-bar", "button")
+  if (app.nativeUpdate) names.push("update-required")
   if (app.auth) {
     names.push("input", "button", "alert", "dialog", "confirm-dialog")
-    if (app.providers.length || app.redirectProviders.length) {
-      names.push("icon", "switch", "connected-accounts")
+    if (["password", "code"].some((way) => app.authMethods.includes(way))) {
+      names.push("sign-in-form")
     }
+    if (app.authMethods.includes("password")) {
+      names.push("icon-button", "password-input")
+    }
+    const hasProviders = app.providers.length || app.redirectProviders.length
+    if (hasProviders || app.hasPasskey) names.push("sign-in-options")
+    if (hasProviders) names.push("icon", "switch", "connected-accounts")
     if (app.hasPasskey) names.push("passkey-list")
   }
   names.push("toast")

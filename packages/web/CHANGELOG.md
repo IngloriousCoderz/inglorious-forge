@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.43.0
+
+### Minor Changes
+
+- `createAuth` keeps whether the step's passwords show as text: `isPasswordVisible`, set by `passwordVisibilityChange(isVisible)` and back to `false` whenever the screen starts over from the email. It fits Inglorious UI's `PasswordInput`.
+
 ## 6.42.0
 
 ### Minor Changes

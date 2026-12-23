@@ -86,50 +86,10 @@ function promptSource(app) {
     onDecline,
   }${annotation}) {`
 
-  // With Inglorious UI, analytics asks with a ConsentBanner: the Prompt is
-  // only for push.
-  if (app.ui && !app.push) {
-    return `${importBlock(promptImports(app, []))}
-${renderPromptsSource(app)}`
-  }
-
+  // With Inglorious UI, analytics asks with a ConsentBanner and push with a
+  // PromptBar.
   if (app.ui) {
-    return `${importBlock(
-      promptImports(app, [
-        'import { Button } from "@inglorious/ui/button"',
-        'import { Flex } from "@inglorious/ui/flex"',
-        'import { Snackbar } from "@inglorious/ui/snackbar"',
-      ]),
-    )}
-
-${props}export const Prompt = {
-${signature}
-    return Snackbar.render({
-      isOpen: true,
-      position: "bottom-center",
-      message,
-      action: Flex.render({
-        direction: "row",
-        align: "center",
-        gap: "sm",
-        children: [
-          Button.render({
-            children: askLabel,
-            color: "primary",
-            size: "sm",
-            onClick: onAsk,
-          }),
-          Button.render({
-            children: declineLabel,
-            variant: "ghost",
-            size: "sm",
-            onClick: onDecline,
-          }),
-        ],
-      }),
-    })
-  },
-}
+    return `${importBlock(promptImports(app, []))}
 ${renderPromptsSource(app)}`
   }
 
@@ -296,7 +256,9 @@ function pushPromptSource(app) {
     'import { when } from "@inglorious/web/directives/when"',
     'import { createPushPrompt } from "@inglorious/web/push"',
     `import { push } from "${importPath(app.layout.pushPrompt, "src/api/push")}"`,
-    `import { Prompt } from "${importPath(app.layout.pushPrompt, "src/common/prompt")}"`,
+    app.ui
+      ? 'import { PromptBar } from "@inglorious/ui/prompt-bar"'
+      : `import { Prompt } from "${importPath(app.layout.pushPrompt, "src/common/prompt")}"`,
   ]
   if (app.i18n)
     imports.push(
@@ -321,7 +283,7 @@ function pushPromptSource(app) {
 
   render(${params}) {
 ${open}    return when(${isShown}, () =>
-      Prompt.render({
+      ${app.ui ? "PromptBar" : "Prompt"}.render({
         message: ${label("push.prompt", "Turn on push notifications?")},
         askLabel: ${label("push.ask", "Notify me")},
         declineLabel: ${label("push.decline", "Not now")},

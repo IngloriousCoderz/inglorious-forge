@@ -1,6 +1,6 @@
 {
   "name": "@inglorious/ui",
-  "version": "10.0.0",
+  "version": "10.1.0",
   "description": "A design system for Inglorious Web with render-function components and customizable themes",
   "author": "Matteo Antony Mistretta <antony.mistretta@gmail.com> (https://ingloriouscoderz.it)",
   "license": "MIT",
@@ -104,6 +104,11 @@
       "import": "./src/controls/input/index.js"
     },
     "./input.css": "./src/controls/input/style.css",
+    "./password-input": {
+      "types": "./types/controls/password-input.d.ts",
+      "import": "./src/controls/password-input/index.js"
+    },
+    "./password-input.css": "./src/controls/password-input/style.css",
     "./radio-group": {
       "types": "./types/controls/radio-group.d.ts",
       "import": "./src/controls/radio-group/index.js"
@@ -169,6 +174,11 @@
       "import": "./src/data-display/chip/index.js"
     },
     "./chip.css": "./src/data-display/chip/style.css",
+    "./description-list": {
+      "types": "./types/data-display/description-list.d.ts",
+      "import": "./src/data-display/description-list/index.js"
+    },
+    "./description-list.css": "./src/data-display/description-list/style.css",
     "./divider": {
       "types": "./types/data-display/divider.d.ts",
       "import": "./src/data-display/divider/index.js"
@@ -184,6 +194,11 @@
       "import": "./src/data-display/list/index.js"
     },
     "./list.css": "./src/data-display/list/style.css",
+    "./stat": {
+      "types": "./types/data-display/stat.d.ts",
+      "import": "./src/data-display/stat/index.js"
+    },
+    "./stat.css": "./src/data-display/stat/style.css",
     "./table": {
       "types": "./types/data-display/table.d.ts",
       "import": "./src/data-display/table/index.js"
@@ -358,11 +373,41 @@
       "import": "./src/patterns/crop-dialog/index.js"
     },
     "./crop-dialog.css": "./src/patterns/crop-dialog/style.css",
+    "./notification-list": {
+      "types": "./types/patterns/notification-list.d.ts",
+      "import": "./src/patterns/notification-list/index.js"
+    },
+    "./notification-list.css": "./src/patterns/notification-list/style.css",
+    "./notification-preferences": {
+      "types": "./types/patterns/notification-preferences.d.ts",
+      "import": "./src/patterns/notification-preferences/index.js"
+    },
+    "./notification-preferences.css": "./src/patterns/notification-preferences/style.css",
     "./passkey-list": {
       "types": "./types/patterns/passkey-list.d.ts",
       "import": "./src/patterns/passkey-list/index.js"
     },
-    "./passkey-list.css": "./src/patterns/passkey-list/style.css"
+    "./passkey-list.css": "./src/patterns/passkey-list/style.css",
+    "./prompt-bar": {
+      "types": "./types/patterns/prompt-bar.d.ts",
+      "import": "./src/patterns/prompt-bar/index.js"
+    },
+    "./prompt-bar.css": "./src/patterns/prompt-bar/style.css",
+    "./sign-in-form": {
+      "types": "./types/patterns/sign-in-form.d.ts",
+      "import": "./src/patterns/sign-in-form/index.js"
+    },
+    "./sign-in-form.css": "./src/patterns/sign-in-form/style.css",
+    "./sign-in-options": {
+      "types": "./types/patterns/sign-in-options.d.ts",
+      "import": "./src/patterns/sign-in-options/index.js"
+    },
+    "./sign-in-options.css": "./src/patterns/sign-in-options/style.css",
+    "./update-required": {
+      "types": "./types/patterns/update-required.d.ts",
+      "import": "./src/patterns/update-required/index.js"
+    },
+    "./update-required.css": "./src/patterns/update-required/style.css"
   },
   "files": [
     "src",
