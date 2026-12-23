@@ -19,6 +19,8 @@ description: A sign-in screen on Supabase Auth, with Google, Apple, Microsoft, F
 - `microsoft`, `facebook`, `linkedin`, `github`, `discord`: **Continue with Microsoft**, **Facebook**, **LinkedIn**, **GitHub** or **Discord**, through the provider's own page, in the browser and the native app; the first sign-in creates the account.
 - `passkey`: **Sign in with a passkey**, once the person has added one with **Add a passkey**, beside **Sign out**.
 
+Asked, create-app offers email and password and every provider, and leaves the passkey to you.
+
 The screen asks for the email first, then for what comes next, with a button for each other way in below. Codes rather than links work in the native app too, since nobody has to open anything.
 
 Some methods need others: a passkey is added to an account already signed in, so `passkey` needs one of the rest. With `--mobile`, `google`, `microsoft`, `facebook`, `linkedin`, `github` and `discord` need `apple` (the App Store asks an app that signs in with another company's account to offer Sign in with Apple, rule 4.8), and an app needs a method besides `apple` and `passkey`, since the Android app offers no Apple.
@@ -62,6 +64,12 @@ const Auth = [
 
 If sign-up asks for more than an email, such as a name or accepted terms, pass `codeCreatesAccount: false` to `supabaseAuth`, so a sign-in code only signs in existing accounts.
 
+## Turning providers on
+
+A provider's button shows only once the provider is on in Supabase, and for Google and Apple once their client ID is in `.env.local`: `createAuth` asks the adapter's `enabledProviders`, which reads Supabase Auth's public settings when the app starts. So an app can be generated with every provider, and each shows up when it is set up, or goes away when it is turned off, with no new deploy and, in the native app, no store release.
+
+The generated `supabase/config.toml` lists them all turned off. Once a provider's keys are in `supabase/.env`, set `enabled = true` under its `[auth.external.*]` and restart Supabase. For the hosted project, turn it on under **Authentication → Sign In / Providers**. In the iOS app, the other providers show only along with Apple, as the App Store asks.
+
 ## Google and Apple
 
 Both go through [`@capgo/capacitor-social-login`](https://github.com/Cap-go/capacitor-social-login), a Capacitor plugin that also works in the browser, with a popup. It hands the provider's ID token to Supabase, so `signedIn` arrives as for any other sign-in. `src/api/auth` gives the plugin the client IDs from `.env.local`:
@@ -78,7 +86,7 @@ In the native app, Google's Android client needs the SHA-1 fingerprint of each k
 
 Supabase checks the ID tokens against the client IDs: turn on each provider under **Authentication → Sign In / Providers** with them, separated by commas (Google's web and iOS clients; Apple's Services ID and the bundle ID). Locally, `supabase/config.toml` reads them from `supabase/.env`, kept out of git.
 
-Apple's guidelines ask for its own look on the button, and for its tokens to be revoked when an account is deleted, which `erase-account` leaves to you.
+With `--ui`, each button carries its provider's logo, in its colors, and Apple's is black on a light theme and white on a dark one, as Apple's guidelines ask. Without it, the buttons are plain, and Apple's look is up to you. Apple also asks for its tokens to be revoked when an account is deleted, which `erase-account` leaves to you.
 
 ## Other providers
 
@@ -90,7 +98,7 @@ A Facebook app signs in only its developers and testers until it is live, a Link
 
 ## Ways to sign in
 
-With any provider, people signed in connect the others to their account, beside **Sign out**, and then sign in with any of them. They disconnect one as long as another way in is left, and a provider account that already signs in to another account can't be connected. Supabase links accounts only with manual linking on: `supabase/config.toml` turns it on locally; for the hosted project, turn on **Allow manual linking** under **Authentication → Sign In / Providers**.
+With any provider, people signed in connect the others to their account, beside **Sign out**, with a switch for each with `--ui`, and then sign in with any of them. They disconnect one as long as another way in is left, and a provider account that already signs in to another account can't be connected. Supabase links accounts only with manual linking on: `supabase/config.toml` turns it on locally; for the hosted project, turn on **Allow manual linking** under **Authentication → Sign In / Providers**.
 
 ## Passkeys
 

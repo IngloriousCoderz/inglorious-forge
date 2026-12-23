@@ -44,6 +44,7 @@ const adapter = {
   async listIdentities() {}, // the providers of the signed-in account: [{ id, provider, email }]
   async linkIdToken(provider, { token, nonce, accessToken }) {}, // connects Google or Apple
   async unlinkIdentity(id) {}, // disconnects a provider
+  async enabledProviders() {}, // optional: the providers that are on, such as ["google"]
 }
 ```
 

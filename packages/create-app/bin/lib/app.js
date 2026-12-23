@@ -18,6 +18,7 @@ import {
   CAPAWESOME_LIVE_UPDATE_VERSION,
   FIREBASE_VERSION,
   INDENTATION,
+  LOGOS_VERSION,
   NATIVE_BIOMETRIC_VERSION,
   PASSKEY_VERSION,
   SOCIAL_LOGIN_VERSION,
@@ -192,6 +193,9 @@ function addDependencies(pkg, app) {
   if (app.socialLogin) {
     pkg.dependencies["@capacitor/core"] = CAPACITOR_VERSION
     pkg.dependencies["@capgo/capacitor-social-login"] = SOCIAL_LOGIN_VERSION
+  }
+  if (app.ui && app.providers.length + app.redirectProviders.length) {
+    pkg.dependencies["@iconify-icons/logos"] = LOGOS_VERSION
   }
   if (app.hasPasskey && app.mobile) {
     pkg.dependencies["@capgo/capacitor-passkey"] = PASSKEY_VERSION

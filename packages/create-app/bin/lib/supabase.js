@@ -20,15 +20,16 @@ subject = "Your password reset code"
 content_path = "./supabase/templates/recovery.html"
 `
 
-// Google's and Apple's ID tokens are checked against their client IDs, listed
-// with commas: Google's web and iOS clients, Apple's Services ID and the
-// app's bundle ID. supabase/.env holds the keys, kept out of git.
+// Off until its keys are in supabase/.env, kept out of git: turned on, the
+// app shows its button. Google's and Apple's ID tokens are checked against
+// their client IDs, listed with commas: Google's web and iOS clients, Apple's
+// Services ID and the app's bundle ID.
 function providerConfig(method) {
   const name = SUPABASE_PROVIDERS[method]
   const env = `SUPABASE_AUTH_EXTERNAL_${name.toUpperCase()}`
   return `
 [auth.external.${name}]
-enabled = true
+enabled = false
 client_id = "env(${env}_CLIENT_ID)"
 secret = "env(${env}_SECRET)"
 `

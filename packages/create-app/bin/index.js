@@ -261,6 +261,7 @@ async function main() {
       spinner.text = "Adding sign-in..."
       addAuthSupport(targetDir, templatesRoot, {
         mobile: features.mobile,
+        ui: features.ui,
         authMethods: features.authMethods,
       })
       keepSupabaseOutOfTypeScript(targetDir)

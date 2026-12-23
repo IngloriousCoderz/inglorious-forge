@@ -108,4 +108,22 @@ describe("switch without an id", () => {
       "Easier at night",
     )
   })
+
+  it("puts the label first across the row, for a settings list", () => {
+    const container = document.createElement("div")
+
+    render(
+      Switch.render({
+        id: "sw",
+        label: "Google",
+        labelPlacement: "start",
+        isFullWidth: true,
+      }),
+      container,
+    )
+
+    const { classList } = container.querySelector(".iw-switch")
+    expect(classList.contains("iw-switch-label-start")).toBe(true)
+    expect(classList.contains("iw-switch-full-width")).toBe(true)
+  })
 })

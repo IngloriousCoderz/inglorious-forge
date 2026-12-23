@@ -40,5 +40,5 @@ minimumReleaseAgeExclude:
   - "@inglorious/capacitor@0.7.0 || 0.8.0"
   - "@inglorious/firebase@1.0.0"
   - "@inglorious/utils@5.15.0"
-  - "@inglorious/web@6.36.0 || 6.37.0"
-  - "@inglorious/supabase@0.15.0"
+  - "@inglorious/web@6.36.0 || 6.37.0 || 6.38.1"
+  - "@inglorious/supabase@0.15.0 || 0.16.0"

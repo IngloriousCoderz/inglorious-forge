@@ -56,3 +56,10 @@ WithDescription.args = {
   ...Default.args,
   description: "Alerts when a payment is due or a budget runs out.",
 }
+
+export const LabelAtStart = {}
+LabelAtStart.args = {
+  ...Default.args,
+  labelPlacement: "start",
+  isFullWidth: true,
+}

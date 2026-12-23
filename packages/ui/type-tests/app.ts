@@ -19,6 +19,7 @@ import {
   Input,
   Lightbox,
   LoadStatus,
+  Switch,
 } from "../types"
 import {
   Combobox,
@@ -222,3 +223,9 @@ export const consent = ConsentBanner.render({
 })
 // @ts-expect-error: it only sits at the bottom
 ConsentBanner.render({ position: "top-right" })
+
+export const row = Switch.render({ labelPlacement: "start", isFullWidth: true })
+// @ts-expect-error: the label sits at the start or the end
+Switch.render({ labelPlacement: "top" })
+
+export const apple = Button.render({ color: "contrast", children: "Apple" })

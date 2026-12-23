@@ -19,6 +19,8 @@ const OUR_NAMES = Object.fromEntries(
 // Microsoft leaves out the email unless asked for it.
 const PROVIDER_SCOPES = { microsoft: "email" }
 const DENIED = "access_denied"
+// Ways in that Auth's settings list beside the providers.
+const NOT_PROVIDERS = new Set(["email", "phone"])
 // What Supabase Auth answers for a session whose account or session no
 // longer exists, as opposed to a network failure.
 const GONE_CODES = new Set(["user_not_found", "session_not_found"])
@@ -285,6 +287,21 @@ export function supabaseAuth(
       const { data } = await check(auth.getSession())
       const user = data.session?.user
       return user ? { user, isNew: isNewAccount(user) } : null
+    },
+
+    // Auth's public settings, with the anon key: which providers are on.
+    async enabledProviders() {
+      const send = auth.fetch ?? fetch
+      const response = await send(`${auth.url}/settings`, {
+        headers: auth.headers,
+      })
+      if (!response.ok) {
+        throw new Error(`Supabase Auth settings: ${response.status}`)
+      }
+      const { external = {} } = await response.json()
+      return Object.keys(external)
+        .filter((name) => external[name] && !NOT_PROVIDERS.has(name))
+        .map((name) => OUR_NAMES[name] ?? name)
     },
 
     async listIdentities() {

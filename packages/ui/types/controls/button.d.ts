@@ -15,6 +15,7 @@ export interface ButtonProps {
     | "warning"
     | "error"
     | "info"
+    | "contrast"
   size?: "xs" | "sm" | "md" | "lg"
   shape?: "rectangle" | "pill" | "round" | "square"
   isDisabled?: boolean

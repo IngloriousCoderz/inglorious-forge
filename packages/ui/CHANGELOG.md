@@ -1,5 +1,17 @@
 # @inglorious/ui
 
+## 9.23.0
+
+### Minor Changes
+
+- - `@inglorious/ui`: `Button` (and `IconButton`, `Fab`, `ButtonGroup`) takes `color: "contrast"`, black on a light theme and white on a dark one in every theme, as Sign in with Apple asks. `Switch` takes `labelPlacement: "start"` and `isFullWidth`, for a settings row with the label first and the switch at the end, and its `label` and `description` take markup, such as an icon beside the words.
+  - `@inglorious/create-app`: with `--ui`, the sign-in buttons show the providers' logos in their colors, from `@iconify-icons/logos`, Apple's button is black or white with `color: "contrast"`, and the ways to sign in are switches, on for each provider the account signs in with.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/web@6.39.0
+
 ## 9.22.2
 
 ### Patch Changes

@@ -112,7 +112,7 @@ export function authFiles(app) {
 export function addAuthSupport(
   targetDir,
   templatesRoot,
-  { mobile, authMethods = [] },
+  { mobile, ui, authMethods = [] },
 ) {
   copyDir(path.join(templatesRoot, "features/auth"), targetDir)
   const readmePath = path.join(targetDir, "README.md")
@@ -120,7 +120,7 @@ export function addAuthSupport(
   const readme = fs.readFileSync(readmePath, "utf-8")
   fs.writeFileSync(
     readmePath,
-    `${readme.trimEnd()}${EOL}${EOL}${authSection(mobile, authMethods)}${EOL}`,
+    `${readme.trimEnd()}${EOL}${EOL}${authSection({ mobile, ui, authMethods })}${EOL}`,
   )
 }
 
@@ -210,9 +210,9 @@ function screenSource(app) {
   const hasPassword = app.authMethods.includes("password")
   const hasCode = app.authMethods.includes("code")
   const hasEmail = hasPassword || hasCode
-  const hasOtherWays =
-    Boolean(app.providers.length + app.redirectProviders.length) ||
-    app.hasPasskey
+  const hasLinking = Boolean(linkable(app).length)
+  const hasOtherWays = hasLinking || app.hasPasskey
+  const hasLogos = app.ui && hasLinking
   const english = AUTH_TEXTS.en
 
   const value = (key) =>
@@ -413,6 +413,10 @@ ${changeEmail}`,
       'import { ConfirmDialog } from "@inglorious/ui/confirm-dialog"',
     )
     if (hasEmail) imports.push('import { Input } from "@inglorious/ui/input"')
+    if (hasLogos) imports.push('import { Icon } from "@inglorious/ui/icon"')
+    if (hasLinking)
+      imports.push('import { Switch } from "@inglorious/ui/switch"')
+    imports.push(...logoImports(app))
   }
   const apiNames = ["authAdapter"]
   if (app.hasPasskey && app.mobile) apiNames.push("passkey")
@@ -434,6 +438,9 @@ ${changeEmail}`,
     )
     if (hasOtherWays) {
       imports.push('import type { AuthMethod } from "@inglorious/web/auth"')
+    }
+    if (hasLogos) {
+      imports.push('import type { IconData } from "@inglorious/ui/icon"')
     }
   }
 
@@ -500,7 +507,6 @@ ${Object.entries(english.errors)
   const passkeyCall = app.hasPasskey
     ? "\n    ${passkeyAction(entity, api)}"
     : ""
-  const hasLinking = Boolean(linkable(app).length)
   // Prettier keeps two expressions in a row on one line.
   const waysInCall = hasLinking
     ? `${app.hasPasskey ? " " : "\n    "}\${waysIn(entity, api)}`
@@ -640,6 +646,24 @@ ${options.map((option) => `    ${option},`).join("\n")}
 
 const PASSKEY_WAY = { event: "passkeySignIn" }
 
+const PROVIDER_LOGOS = {
+  google: "google-icon",
+  apple: "apple",
+  microsoft: "microsoft-icon",
+  facebook: "facebook",
+  linkedin: "linkedin-icon",
+  github: "github-icon",
+  discord: "discord-icon",
+}
+
+// The providers' logos in their colors, from Iconify's SVG Logos.
+function logoImports(app) {
+  return linkable(app).map(
+    (provider) =>
+      `import ${provider}Logo from "@iconify-icons/logos/${PROVIDER_LOGOS[provider]}"`,
+  )
+}
+
 // The buttons beside the email: each a way in, if this device can use it.
 function otherWaysSource(app) {
   const ts = app.isTypeScript
@@ -666,14 +690,23 @@ function otherWaysSource(app) {
   const type = ts
     ? ": { method: AuthMethod; label: string; onClick: () => void }[]"
     : ""
+  const hasApple = app.providers.includes("apple")
+  // Apple asks for its button black on a light page and white on a dark one.
+  const look = hasApple
+    ? `        variant: way.method === "apple" ? "default" : "outline",
+        color: way.method === "apple" ? "contrast" : "default",`
+    : `        variant: "outline",`
+  const children = linkable(app).length
+    ? "withLogo(way.method, way.label)"
+    : "way.label"
   const render = app.ui
     ? `    .map((way) =>
       Button.render({
-        variant: "outline",
+${look}
         isFullWidth: true,
         isDisabled: entity.status === "loading",
         onClick: way.onClick,
-        children: way.label,
+        children: ${children},
       }),
     )`
     : `    .map(
@@ -753,27 +786,16 @@ function waysInSource(app) {
       ? `t("auth.${key}", { provider: name })`
       : `\`${AUTH_TEXTS.en[key].replace("{{provider}}", "${name}")}\``
   const heading = app.i18n ? '${t("auth.waysIn")}' : AUTH_TEXTS.en.waysIn
-  const look = app.routing
-    ? ['variant: "outline",']
-    : ['variant: "ghost",', 'size: "sm",']
   // Laid out for a `return` indented by `indent`.
   const button = (indent, key, event, payload, isDisabled) => {
     const inner = `${indent}  `
-    const lines = app.ui
-      ? [
-          ...look,
-          `isDisabled: ${isDisabled},`,
-          `onClick: () => api.notify(\`#\${entity.id}:${event}\`, ${payload}),`,
-          `children: ${label(key)},`,
-        ]
-      : [
-          `?disabled=\${${isDisabled}}`,
-          `@click=\${() => api.notify(\`#\${entity.id}:${event}\`, ${payload})}`,
-        ]
-    const body = lines.map((line) => `${inner}${line}`).join("\n")
-    return app.ui
-      ? `Button.render({\n${body}\n${indent}})`
-      : `html\`<button\n${body}\n${indent}>\n${inner}\${${label(key)}}\n${indent}</button>\``
+    const body = [
+      `?disabled=\${${isDisabled}}`,
+      `@click=\${() => api.notify(\`#\${entity.id}:${event}\`, ${payload})}`,
+    ]
+      .map((line) => `${inner}${line}`)
+      .join("\n")
+    return `html\`<button\n${body}\n${indent}>\n${inner}\${${label(key)}}\n${indent}</button>\``
   }
   return `const PROVIDER_NAMES${ts ? ": Record<string, string>" : ""} = {
 ${names}
@@ -794,7 +816,10 @@ function waysIn(${params}) {
   </div>\`
 }
 
-function wayIn(${params}, provider${ts ? ": string" : ""}) {
+${
+  app.ui
+    ? switchWayIn(app, params)
+    : `function wayIn(${params}, provider${ts ? ": string" : ""}) {
   const name = PROVIDER_NAMES[provider]
   const identity = entity.identities.find((way) => way.provider === provider)
   const isBusy = entity.status === "loading"
@@ -804,10 +829,53 @@ function wayIn(${params}, provider${ts ? ": string" : ""}) {
   const isLastWayIn = entity.identities.every((way) => way === identity)
   return ${button("  ", "unlink", "identityUnlink", "identity.id", "isBusy || isLastWayIn")}
 }`
+}`
 }
 
-function providersReadme(mobile, authMethods) {
+// On while the account signs in with the provider; the last way in stays on.
+function switchWayIn(app, params) {
+  const ts = app.isTypeScript
+  const logos = linkable(app)
+    .map((provider) => `  ${provider}: ${provider}Logo,`)
+    .join("\n")
+  return `const PROVIDER_LOGOS${ts ? ": Record<string, IconData>" : ""} = {
+${logos}
+}
+
+function withLogo(method${ts ? ": string" : ""}, label${ts ? ": string" : ""}) {
+  const logo = PROVIDER_LOGOS[method]
+  return logo ? html\`\${Icon.render({ icon: logo })} \${label}\` : label
+}
+
+function wayIn(${params}, provider${ts ? ": string" : ""}) {
+  const identity = entity.identities.find((way) => way.provider === provider)
+  const isLastWayIn =
+    Boolean(identity) && entity.identities.every((way) => way === identity)
+  return Switch.render({
+    label: withLogo(provider, PROVIDER_NAMES[provider]),
+    description: identity?.email,
+    labelPlacement: "start",
+    isFullWidth: true,
+    isChecked: Boolean(identity),
+    isDisabled: entity.status === "loading" || isLastWayIn,
+    onChange: () =>
+      identity
+        ? api.notify(\`#\${entity.id}:identityUnlink\`, identity.id)
+        : api.notify(\`#\${entity.id}:identityLink\`, provider),
+  })
+}`
+}
+
+function providersReadme({ mobile, ui, authMethods }) {
   const sections = []
+  const providers = [...ID_TOKEN_PROVIDERS, ...REDIRECT_PROVIDERS].filter(
+    (method) => authMethods.includes(method),
+  )
+  if (providers.length) {
+    sections.push(`### Providers
+
+A provider's button shows once the provider is on in Supabase, and for Google and Apple once their client ID is in \`.env.local\`: the app reads Supabase Auth's settings when it starts. Turning a provider off hides its button, with no new deploy. Locally, each one starts off: fill in its keys in \`supabase/.env\`, set \`enabled = true\` under its \`[auth.external.*]\` in \`supabase/config.toml\` and restart Supabase. For the hosted project, turn it on under Authentication → Sign In / Providers.${mobile ? " The native app is built with every provider chosen here, so each can be turned on later without a store release." : ""}`)
+  }
   if (authMethods.includes("google")) {
     sections.push(`### Google
 
@@ -835,7 +903,7 @@ ${
     : ""
 }- Create a Services ID for the web, with Sign in with Apple configured for the site's domain and its address as the return URL. Apple accepts no \`localhost\`: try it on the deployed site. The Services ID is \`VITE_APPLE_SERVICES_ID\`.
 
-In Supabase, turn on Apple under Authentication → Sign In / Providers, with ${mobile ? "the Services ID and the app's bundle ID, separated by a comma, as client IDs" : "the Services ID as client ID"}. Locally, \`supabase/config.toml\` reads them from \`SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID\` in \`supabase/.env\`; \`SUPABASE_AUTH_EXTERNAL_APPLE_SECRET\` can stay empty, since an ID token needs no secret. Apple's guidelines ask for its own look on the button (its logo, black or white), and for its tokens to be revoked when an account is deleted, which \`erase-account\` leaves to you.${
+In Supabase, turn on Apple under Authentication → Sign In / Providers, with ${mobile ? "the Services ID and the app's bundle ID, separated by a comma, as client IDs" : "the Services ID as client ID"}. Locally, \`supabase/config.toml\` reads them from \`SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID\` in \`supabase/.env\`; \`SUPABASE_AUTH_EXTERNAL_APPLE_SECRET\` can stay empty, since an ID token needs no secret. ${ui ? "The button is black on a light theme and white on a dark one, with Apple's logo, as Apple's guidelines ask; they also ask" : "Apple's guidelines ask for its own look on the button (its logo, black or white), and"} for its tokens to be revoked when an account is deleted, which \`erase-account\` leaves to you.${
       mobile &&
       ["google", ...REDIRECT_PROVIDERS].some((method) =>
         authMethods.includes(method),
@@ -855,7 +923,7 @@ In Supabase, turn on Apple under Authentication → Sign In / Providers, with ${
   ) {
     sections.push(`### Ways to sign in
 
-Once signed in, people connect the other providers to their account, beside **Sign out**, and then sign in with any of them; they disconnect one as long as another way in is left. Supabase links accounts only with manual linking on: \`supabase/config.toml\` turns it on locally, and for the hosted project it is **Allow manual linking** under Authentication → Sign In / Providers. A provider account that already signs in to another account here can't be connected.`)
+Once signed in, people connect the other providers to their account, beside **Sign out**${ui ? ", with a switch for each" : ""}, and then sign in with any of them; they disconnect one as long as another way in is left. Supabase links accounts only with manual linking on: \`supabase/config.toml\` turns it on locally, and for the hosted project it is **Allow manual linking** under Authentication → Sign In / Providers. A provider account that already signs in to another account here can't be connected.`)
   }
   if (authMethods.includes("passkey")) {
     sections.push(`### Passkeys
@@ -973,7 +1041,7 @@ function prop(name, value, indent) {
   return `${indent}${name}:\n${indent}  ${value},`
 }
 
-function authSection(mobile, authMethods) {
+function authSection({ mobile, ui, authMethods }) {
   const hasEmail = authMethods.some((method) => EMAIL_METHODS.includes(method))
   const intro = hasEmail
     ? "asks for the email, then a password, a new account or a code sent by email"
@@ -995,7 +1063,7 @@ To stop bots from creating accounts, turn on CAPTCHA protection with Cloudflare 
 
 ### Deleting an account
 
-Apple and Google require apps that create accounts to delete them from inside the app. **Delete account**, on the profile page (or in the app bar without routing), calls the \`erase-account\` Edge Function, which deletes the user with \`eraseUser\` from \`@inglorious/supabase/edge\`. Tables whose rows belong to a user should reference \`auth.users\` with \`on delete cascade\`, and files under a folder named after the user's id go too, in the buckets listed in \`USER_BUCKETS\`.${providersReadme(mobile, authMethods)}${
+Apple and Google require apps that create accounts to delete them from inside the app. **Delete account**, on the profile page (or in the app bar without routing), calls the \`erase-account\` Edge Function, which deletes the user with \`eraseUser\` from \`@inglorious/supabase/edge\`. Tables whose rows belong to a user should reference \`auth.users\` with \`on delete cascade\`, and files under a folder named after the user's id go too, in the buckets listed in \`USER_BUCKETS\`.${providersReadme({ mobile, ui, authMethods })}${
     mobile
       ? `
 

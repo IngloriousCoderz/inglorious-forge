@@ -11,6 +11,7 @@ export interface FabProps {
     | "warning"
     | "error"
     | "info"
+    | "contrast"
   size?: "sm" | "md" | "lg"
   isDisabled?: boolean
   type?: "button" | "submit" | "reset" | "menu"

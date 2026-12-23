@@ -435,6 +435,74 @@ describe("Google and Apple", () => {
   })
 })
 
+describe("the providers the backend has on", () => {
+  const plugin = { initialize: vi.fn(async () => {}), login: vi.fn() }
+  const socialLogin = (options = {}) => ({
+    plugin,
+    google: { webClientId: "web" },
+    apple: { clientId: "service" },
+    ...options,
+  })
+
+  beforeEach(() => {
+    adapter.startRedirect = vi.fn(async () => "https://provider.example")
+    adapter.finishRedirect = vi.fn(async () => null)
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("shows the providers once the backend says they are on", async () => {
+    adapter.enabledProviders = vi.fn(async () => ["google", "github"])
+    const store = storeWith({
+      methods: ["password", "google", "apple", "github", "discord"],
+      socialLogin: socialLogin(),
+    })
+
+    expect(auth(store).methods).toEqual(["password"])
+    await settle()
+    expect(auth(store).methods).toEqual(["password", "google", "github"])
+  })
+
+  it("keeps the providers hidden when the backend can't be asked", async () => {
+    adapter.enabledProviders = rejecting("network")
+    const store = storeWith({
+      methods: ["code", "microsoft"],
+      socialLogin: socialLogin(),
+    })
+
+    await settle()
+
+    expect(auth(store).methods).toEqual(["code"])
+  })
+
+  it("leaves out Google and Apple without a client ID", () => {
+    const store = storeWith({
+      methods: ["password", "google", "apple"],
+      socialLogin: socialLogin({ google: { webClientId: undefined } }),
+    })
+
+    expect(auth(store).methods).toEqual(["password", "apple"])
+  })
+
+  it("shows the others in an iOS app only along with Apple", async () => {
+    vi.stubGlobal("Capacitor", {
+      getPlatform: () => "ios",
+      isNativePlatform: () => true,
+    })
+    adapter.enabledProviders = vi.fn(async () => ["google", "microsoft"])
+    const store = storeWith({
+      methods: ["password", "google", "apple", "microsoft"],
+      socialLogin: { ...socialLogin(), callbackScheme: "com.example.app" },
+    })
+
+    await settle()
+
+    expect(auth(store).methods).toEqual(["password"])
+  })
+})
+
 describe("passkeys", () => {
   beforeEach(() => {
     adapter.signInWithPasskey = vi.fn(async () => USER)

@@ -1,5 +1,15 @@
 # @inglorious/supabase
 
+## 0.17.0
+
+### Minor Changes
+
+- Providers show once they are turned on.
+
+  - `@inglorious/web`: with the adapter's optional `enabledProviders()`, `createAuth` shows a provider's button only once the backend says it is on, so turning it off there hides it with no new deploy. Google and Apple also need a client ID in their `socialLogin` options. In an iOS app that offers Apple, the other providers show only along with it, as the App Store asks.
+  - `@inglorious/supabase`: `supabaseAuth` reads the providers turned on from Supabase Auth's public settings.
+  - `@inglorious/create-app`: asked how people sign in, it preselects every provider, and `supabase/config.toml` lists them turned off until their keys are in `supabase/.env`. The generated README explains how to turn each one on.
+
 ## 0.16.0
 
 ### Minor Changes

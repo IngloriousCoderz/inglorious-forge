@@ -8,6 +8,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const CODE = /^\d{6,10}$/
 const PROVIDERS = ["google", "apple"]
 const OWN_METHODS = ["password", "code", "passkey"]
+const CLIENT_ID_KEYS = ["webClientId", "iOSClientId", "clientId"]
 const REDIRECT_KEY = "inglorious-auth-redirect"
 const CALLBACK_HOST = "auth"
 const SIGN_IN = "signIn"
@@ -32,8 +33,13 @@ const USER_CANCELLED = "USER_CANCELLED"
  * signed in), and any other provider the backend signs in with a redirect,
  * such as `"microsoft"`, `"facebook"`, `"linkedin"`, `"github"` or
  * `"discord"`. The entity's `methods` keeps those this device can use:
- * Apple's sign-in isn't offered in an Android app, passkeys need WebAuthn, or `passkey.plugin` in a native app,
- * and a redirect in a native app needs `socialLogin.callbackScheme`.
+ * Apple's sign-in isn't offered in an Android app, Google and Apple need a
+ * client ID in their `socialLogin` options, passkeys need WebAuthn, or
+ * `passkey.plugin` in a native app, and a redirect in a native app needs
+ * `socialLogin.callbackScheme`. With the adapter's `enabledProviders`, the
+ * providers show once the backend says they are on, so turning one off there
+ * hides its button. In an iOS app that offers Apple, the other providers show
+ * only along with it, as the App Store asks.
  *
  * `socialLogin` is `{ plugin, google, apple, callbackScheme }`: `SocialLogin`
  * from `@capgo/capacitor-social-login`, in a native app and in the browser,
@@ -83,8 +89,9 @@ const USER_CANCELLED = "USER_CANCELLED"
  * to solve a CAPTCHA before the person submits, `signInWithIdToken` for Google
  * and Apple, `startRedirect(provider, redirectTo, { link })` and
  * `finishRedirect` for the other providers, `signInWithPasskey` and
- * `addPasskey` for passkeys, and `listIdentities`, `linkIdToken` and
- * `unlinkIdentity` for linking.
+ * `addPasskey` for passkeys, `listIdentities`, `linkIdToken` and
+ * `unlinkIdentity` for linking, and `enabledProviders`, resolving to the names
+ * of the providers the backend has on.
  * `supabaseAuth` from `@inglorious/supabase` is one.
  *
  * @param {Object} config
@@ -111,7 +118,7 @@ export function createAuth({
     (provider) =>
       methods.includes(provider) &&
       socialLogin?.plugin &&
-      socialLogin[provider],
+      CLIENT_ID_KEYS.some((key) => socialLogin[provider]?.[key]),
   )
   const nativePasskey = isNative() ? passkey?.plugin : null
   let socialLoginReady
@@ -122,9 +129,10 @@ export function createAuth({
       entity.user ??= null
       entity.isReady ??= false
       entity.identities ??= []
-      entity.methods = methods.filter(isAvailable)
+      entity.methods = offered(adapter.enabledProviders ? [] : null)
       reset(entity)
       startPlugins()
+      findProviders(entity, api)
       const purpose = backFromRedirect()
       if (purpose === LINK) api.notify(`#${entity.id}:linkFinish`)
       else if (purpose) api.notify(`#${entity.id}:redirectFinish`)
@@ -138,6 +146,10 @@ export function createAuth({
           api.notify(`#${id}:sessionChange`, user),
         ),
       )
+    },
+
+    providersFound(entity, enabled) {
+      entity.methods = offered(enabled)
     },
 
     destroy(entity) {
@@ -463,6 +475,30 @@ export function createAuth({
     return handleRequest(name, handlers, {
       toError: (error) => adapter.errorCode?.(error) ?? "unknown",
     })
+  }
+
+  // What this device can use, with only the providers in `enabled`, unless
+  // it is null. An iOS app that offers Apple shows the others along with it.
+  function offered(enabled) {
+    const isOn = (method) =>
+      OWN_METHODS.includes(method) || !enabled || enabled.includes(method)
+    const available = methods.filter(isAvailable).filter(isOn)
+    const isAppleMissing =
+      platform() === "ios" &&
+      methods.includes("apple") &&
+      !available.includes("apple")
+    if (!isAppleMissing) return available
+    return available.filter((method) => OWN_METHODS.includes(method))
+  }
+
+  function findProviders(entity, api) {
+    if (!adapter.enabledProviders) return
+    if (methods.every((method) => OWN_METHODS.includes(method))) return
+    const { id } = entity
+    adapter.enabledProviders().then(
+      (enabled) => api.notify(`#${id}:providersFound`, enabled),
+      () => {},
+    )
   }
 
   function isAvailable(method) {

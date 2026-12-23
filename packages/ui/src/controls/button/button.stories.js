@@ -27,8 +27,10 @@ export default {
         "warning",
         "error",
         "info",
+        "contrast",
       ],
-      description: "Semantic color intent.",
+      description:
+        "Semantic color intent. `contrast` is black on a light theme and white on a dark one, as Sign in with Apple asks.",
     },
     size: {
       control: "select",
@@ -144,6 +146,12 @@ export const Success = {}
 Success.args = {
   ...Default.args,
   color: "success",
+}
+
+export const Contrast = {}
+Contrast.args = {
+  ...Default.args,
+  color: "contrast",
 }
 
 export const Disabled = {}

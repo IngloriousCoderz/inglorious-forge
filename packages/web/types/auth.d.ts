@@ -105,6 +105,11 @@ export interface AuthAdapter {
   linkIdToken?(provider: AuthProvider, credentials: AuthIdToken): Promise<void>
   /** Removes a way in from the signed-in account. */
   unlinkIdentity?(id: string): Promise<void>
+  /**
+   * The providers the backend has on: until it answers, the screen shows
+   * none, and a provider turned off there hides its button.
+   */
+  enabledProviders?(): Promise<AuthMethod[]>
 }
 
 /** A way into the account: `"email"` for its email, or a provider. */
@@ -213,6 +218,7 @@ export type AuthType = {
   create(entity: AuthEntity, payload?: unknown, api?: Api): void
   destroy(entity: AuthEntity): void
   sessionChange: Handler<AuthUser | null>
+  providersFound: Handler<AuthMethod[]>
   emailSubmit: Handler<string>
   signInSubmit: Handler<string>
   signUpShow: Handler

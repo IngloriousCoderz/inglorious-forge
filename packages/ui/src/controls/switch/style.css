@@ -51,6 +51,16 @@
     transform: translateX(calc(1rem * var(--iw-dir-sign, 1)));
   }
 
+  &.iw-switch-label-start {
+    flex-direction: row-reverse;
+  }
+
+  &.iw-switch-full-width {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .iw-switch-text {
     display: flex;
     flex-direction: column;
@@ -62,7 +72,11 @@
     color: var(--iw-color-text-secondary);
   }
 
+  /* Flex, so an icon beside the words lines up with them. */
   .iw-switch-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--iw-space-2);
     color: var(--iw-color-text);
     font-size: var(--iw-font-size-base);
   }

@@ -81,6 +81,37 @@
     }
   }
 
+  /* Black on a light page, white on a dark one, whatever the theme: the text
+     color pushed to the end it is nearer. */
+  &.iw-button-contrast {
+    --iw-button-contrast: var(--iw-color-text);
+    --iw-button-contrast-text: var(--iw-color-bg);
+    --iw-button-color: var(--iw-button-contrast);
+    --iw-button-bg: var(--iw-button-contrast);
+    --iw-button-bg-hover: color-mix(
+      in srgb,
+      var(--iw-button-contrast) 85%,
+      var(--iw-button-contrast-text)
+    );
+    --iw-button-bg-active: color-mix(
+      in srgb,
+      var(--iw-button-contrast) 75%,
+      var(--iw-button-contrast-text)
+    );
+    --iw-button-border: var(--iw-button-contrast);
+    --iw-button-text: var(--iw-button-contrast-text);
+    --iw-button-emphasis: var(--iw-button-contrast);
+
+    @supports (color: oklch(from red l c h)) {
+      --iw-button-contrast: oklch(
+        from var(--iw-color-text) clamp(0, (l - 0.5) * 1000, 1) 0 0 / 1
+      );
+      --iw-button-contrast-text: oklch(
+        from var(--iw-color-text) clamp(0, (0.5 - l) * 1000, 1) 0 0 / 1
+      );
+    }
+  }
+
   &.iw-button-primary {
     --iw-button-color: var(--iw-color-primary);
     --iw-button-bg: var(--iw-color-primary);

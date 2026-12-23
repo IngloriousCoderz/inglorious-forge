@@ -193,6 +193,8 @@ export declare function supabaseAuth(
     credentials: { token: string; nonce?: string; accessToken?: string },
   ): Promise<void>
   unlinkIdentity(id: string): Promise<void>
+  /** The providers turned on in Supabase Auth, read from its public settings. */
+  enabledProviders(): Promise<string[]>
   signInWithPasskey(): Promise<AuthUser>
   /** Adds a passkey to the signed-in user's account. */
   addPasskey(): Promise<void>

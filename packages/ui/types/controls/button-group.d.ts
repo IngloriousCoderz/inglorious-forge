@@ -18,6 +18,7 @@ export interface ButtonGroupItem {
     | "warning"
     | "error"
     | "info"
+    | "contrast"
   size?: "sm" | "md" | "lg"
   icon?: TemplateResult | string
   iconAfter?: TemplateResult | string
@@ -41,6 +42,7 @@ export interface ButtonGroupProps {
     | "warning"
     | "error"
     | "info"
+    | "contrast"
   isDisabled?: boolean
   onChange?: (value?: string | string[]) => void
   [key: string]: unknown

@@ -15,6 +15,8 @@ export const Switch = {
    * Renders a toggle switch backed by a checkbox input, which `role="switch"`
    * has assistive tech announce as on/off rather than checked.
    * Use it for boolean settings with optional labels and disabled state.
+   * `labelPlacement: "start"` puts the label before the track, as in a
+   * settings row, and `isFullWidth` spreads them to the row's ends.
    * @param {SwitchProps} props
    * @returns {TemplateResult}
    */
@@ -29,6 +31,8 @@ export const Switch = {
       isDisabled = false,
       color = "primary",
       size = "md",
+      labelPlacement = "end",
+      isFullWidth = false,
       onChange,
       ...rest
     } = props
@@ -40,6 +44,8 @@ export const Switch = {
       [`iw-switch-${color}`]: color !== "primary",
       [`iw-switch-${size}`]: size !== "md",
       "iw-switch-disabled": isDisabled,
+      "iw-switch-label-start": labelPlacement === "start",
+      "iw-switch-full-width": isFullWidth,
     }
 
     return html`

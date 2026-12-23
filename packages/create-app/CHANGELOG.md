@@ -1,5 +1,17 @@
 # @inglorious/create-game
 
+## 1.39.0
+
+### Minor Changes
+
+- - `@inglorious/ui`: `Button` (and `IconButton`, `Fab`, `ButtonGroup`) takes `color: "contrast"`, black on a light theme and white on a dark one in every theme, as Sign in with Apple asks. `Switch` takes `labelPlacement: "start"` and `isFullWidth`, for a settings row with the label first and the switch at the end, and its `label` and `description` take markup, such as an icon beside the words.
+  - `@inglorious/create-app`: with `--ui`, the sign-in buttons show the providers' logos in their colors, from `@iconify-icons/logos`, Apple's button is black or white with `color: "contrast"`, and the ways to sign in are switches, on for each provider the account signs in with.
+- Providers show once they are turned on.
+
+  - `@inglorious/web`: with the adapter's optional `enabledProviders()`, `createAuth` shows a provider's button only once the backend says it is on, so turning it off there hides it with no new deploy. Google and Apple also need a client ID in their `socialLogin` options. In an iOS app that offers Apple, the other providers show only along with it, as the App Store asks.
+  - `@inglorious/supabase`: `supabaseAuth` reads the providers turned on from Supabase Auth's public settings.
+  - `@inglorious/create-app`: asked how people sign in, it preselects every provider, and `supabase/config.toml` lists them turned off until their keys are in `supabase/.env`. The generated README explains how to turn each one on.
+
 ## 1.38.1
 
 ### Patch Changes

@@ -33,7 +33,7 @@ const SubmitButton = {
 
 ## Components
 
-- **Button**: `children`, `variant` `default|outline|ghost`, `color` `default|primary|secondary|success|warning|error|info`, `size` `xs|sm|md|lg`, `shape` `rectangle|pill|round|square`, `isDisabled`, `isPressed`, `isFullWidth`, `buttonType`, `href` (renders `<a>`), `onClick`, `onFileSelect(files)` + `accept`, `isMultiple` (file picker; never overlay an `<input type="file">`). `IconButton`, `ButtonGroup`, `Fab` share `color`. Default color comes from the theme; set `color` only to depart from it.
+- **Button**: `children`, `variant` `default|outline|ghost`, `color` `default|primary|secondary|success|warning|error|info|contrast` (`contrast`: black on a light theme, white on a dark one, e.g. Sign in with Apple), `size` `xs|sm|md|lg`, `shape` `rectangle|pill|round|square`, `isDisabled`, `isPressed`, `isFullWidth`, `buttonType`, `href` (renders `<a>`), `onClick`, `onFileSelect(files)` + `accept`, `isMultiple` (file picker; never overlay an `<input type="file">`). `IconButton`, `ButtonGroup`, `Fab` share `color`. Default color comes from the theme; set `color` only to depart from it.
 - **Input**: `id`, `name`, `label`, `inputType` (`type` is the entity's), `value`, `placeholder`, `hint`, `error`, `size`, `isDisabled`, `isReadOnly`, `isRequired`, `isFullWidth`, `icon`, `iconAfter`, `ariaLabel`, `onChange(value)`.
 - **Card**: `title`, `subtitle`, `header`, `children`/`body`, `footer`, `headerPadding`/`bodyPadding`/`footerPadding`, `element` (`article`), `variant` `default|sunk|clear`, `isHoverable`, `isClickable`, `isFullWidth`, `onClick`; override `renderHeader`/`renderBody`/`renderFooter`.
 - **Table**: columns `{ id, label, align }`, rows keyed by column id, scrolls unless `isWrapping`. Override `renderCell(props, { column, row })`.
@@ -52,7 +52,7 @@ const SubmitButton = {
 - **Snackbar**: `position` (`bottom-left` default, `top-*`, `bottom-*`); close button only with `onClose`; lift above bottom bars with `--iw-snackbar-offset-bottom`.
 - **Toast**: entity type `{ type: "Toast", max? }` (default 3); `api.notify("#toasts:show", { message, title?, color?, icon?, duration?, ...extra })` (newest on top, id assigned), `close(id)`, `clear()`. Extend with an `open(entity, id, api)` handler to make toasts clickable (extra fields like a path stay on the toast). Props mode: `Toast.renderToaster({ toasts, position, duration, onClose, onClick })`; `onClose(id)` fires after the exit animation (button or timeout; hover pauses).
 - **Slider**: `[low, high]` for ranges, `hasMarks`. **Progress**: `linear|circular`, indeterminate without `value`. **Tabs**: `value` (`null` for none).
-- **Avatar**: `src` or `initials`, `size` `sm|md|lg|xl|2xl`; `alt` names the picture or initials, `""` hides it beside a visible name. **Chip**: `icon`, `isSelected` toggles. **RadioGroup**/**Checkbox**: `variant: "card"`, `media`, `description` (also Switch). **Alert**: `neutral` severity. **Divider**: `isDecorative`. **Textarea**: `onKeyDown`, `ariaLabel`.
+- **Avatar**: `src` or `initials`, `size` `sm|md|lg|xl|2xl`; `alt` names the picture or initials, `""` hides it beside a visible name. **Chip**: `icon`, `isSelected` toggles. **RadioGroup**/**Checkbox**: `variant: "card"`, `media`, `description` (also Switch). **Switch**: `labelPlacement: "start"` + `isFullWidth` for a settings row. **Alert**: `neutral` severity. **Divider**: `isDecorative`. **Textarea**: `onKeyDown`, `ariaLabel`.
 - All visible/announced text is a prop with an English default; counts are `format…(…)` functions (1-based).
 
 ## Form controls

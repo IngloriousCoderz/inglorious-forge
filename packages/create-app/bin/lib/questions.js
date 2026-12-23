@@ -1,5 +1,10 @@
 import { prompt as prompts } from "./ask.js"
-import { AUTH_METHODS, authMethodsError } from "./auth.js"
+import {
+  AUTH_METHODS,
+  authMethodsError,
+  ID_TOKEN_PROVIDERS,
+  REDIRECT_PROVIDERS,
+} from "./auth.js"
 import { ICON_PACKS, LANGUAGES, THEMES } from "./features.js"
 import { defaultAppIdOf, validateAppId } from "./identity.js"
 
@@ -173,14 +178,16 @@ export async function askAppFeatures(flags, projectName) {
       (await ask({
         type: "multiselect",
         message: "How do people sign in?",
-        hint: "Space to select, Enter to confirm.",
+        hint: "Space to select, Enter to confirm. A provider's button shows once it is on in Supabase.",
         instructions: false,
         min: 1,
         choices: Object.entries(AUTH_METHODS).map(([value, method]) => ({
           value,
           title: method.title,
           description: method.description,
-          selected: value === "password",
+          selected:
+            value === "password" ||
+            [...ID_TOKEN_PROVIDERS, ...REDIRECT_PROVIDERS].includes(value),
         })),
       }))
     if (canceled) return null

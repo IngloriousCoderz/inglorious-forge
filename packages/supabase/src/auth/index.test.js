@@ -621,4 +621,46 @@ describe("supabaseAuth", () => {
 
     expect(captcha.prepare).toHaveBeenCalledWith("signUp")
   })
+
+  describe("the providers turned on", () => {
+    function settings(answer) {
+      const client = fakeClient()
+      client.auth.url = "https://ref.supabase.co/auth/v1"
+      client.auth.headers = { apikey: "anon" }
+      client.auth.fetch = vi.fn(async () => answer)
+      return client
+    }
+
+    it("reads Auth's settings, in our names, without email and phone", async () => {
+      const client = settings({
+        ok: true,
+        json: async () => ({
+          external: {
+            email: true,
+            phone: false,
+            google: true,
+            apple: false,
+            azure: true,
+            linkedin_oidc: true,
+          },
+        }),
+      })
+
+      const enabled = await supabaseAuth(client).enabledProviders()
+
+      expect(enabled).toEqual(["google", "microsoft", "linkedin"])
+      expect(client.auth.fetch).toHaveBeenCalledWith(
+        "https://ref.supabase.co/auth/v1/settings",
+        { headers: { apikey: "anon" } },
+      )
+    })
+
+    it("fails when Auth doesn't answer", async () => {
+      const client = settings({ ok: false, status: 503 })
+
+      await expect(supabaseAuth(client).enabledProviders()).rejects.toThrow(
+        "503",
+      )
+    })
+  })
 })
