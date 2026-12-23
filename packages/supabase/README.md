@@ -6,6 +6,7 @@ Supabase integration for Inglorious Web.
 - **CAPTCHA**: `createCaptcha` gives Supabase Auth the [Turnstile](https://developers.cloudflare.com/turnstile/) tokens its CAPTCHA protection asks for. See [CAPTCHA](#captcha).
 - **Edge Functions**: `@inglorious/supabase/edge` has the helpers every function needs, from CORS to the caller's identity and sending email. See [Edge Functions](#edge-functions).
 - **Secrets**: `inglorious-supabase` sets the linked project's function secrets from `supabase/functions/.env`, and its Vault secrets. See [Secrets](#secrets).
+- **Edge Function imports**: `inglorious-supabase edge-imports` points the functions' imports of `@inglorious/supabase/edge` at the installed version. See [Edge Function imports](#edge-function-imports).
 
 ## Install
 
@@ -327,6 +328,18 @@ The `inglorious-supabase` command sets a linked project's secrets (after `supaba
 - `inglorious-supabase vault` stores `project_url` and the legacy `service_role_key` in Vault, for SQL that calls Edge Functions with `pg_net`, such as a trigger that sends a push. The key comes from the Supabase CLI's login, so it is never written down.
 
 Both write the values to a private temporary file for the Supabase CLI, never to its arguments, and delete it afterwards. Running either is the confirmation the CLI asks for before it changes a hosted project: they pass it `--yes`.
+
+### Edge Function imports
+
+Deno reads the version of `@inglorious/supabase/edge` from each import, not from `package.json`, and a caret range on a 0.x version, such as `^0.18.0`, never reaches the next minor. `inglorious-supabase edge-imports` points every import of it under `supabase/functions/`, shared files included, at the installed version, and lists the files it changed. Run it after updating the package, as part of checking the functions, then deploy the ones it changed:
+
+```json
+{
+  "scripts": {
+    "edge:check": "inglorious-supabase edge-imports && cd supabase/functions && deno check */index.ts && deno lint"
+  }
+}
+```
 
 ## Edge Functions
 

@@ -1,5 +1,14 @@
 # @inglorious/supabase
 
+## 0.20.0
+
+### Minor Changes
+
+- Keep the Edge Functions on the installed `@inglorious/supabase`.
+
+  - `@inglorious/supabase`: `inglorious-supabase edge-imports` points every import of `@inglorious/supabase/edge` under `supabase/functions/` at the installed version. Deno reads the imports, not `package.json`, and a caret range on a 0.x version never reaches the next minor.
+  - `@inglorious/create-app`: `pnpm edge:check` runs it before checking the functions. In an app made earlier, put `inglorious-supabase edge-imports && ` at the start of the `edge:check` script.
+
 ## 0.19.0
 
 ### Minor Changes

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import process from "node:process"
 
+import { pinEdgeImports } from "../src/edge-imports/index.js"
 import { pushFunctionSecrets, pushVaultSecrets } from "../src/secrets/index.js"
 
 const USAGE = `Usage: inglorious-supabase <command>
@@ -8,7 +9,9 @@ const USAGE = `Usage: inglorious-supabase <command>
   vault              Store the project's URL and service role key in Vault,
                      so the database can call its Edge Functions
   secrets [NAME...]  Set Edge Function secrets from supabase/functions/.env,
-                     all or the ones named, and check that they arrived`
+                     all or the ones named, and check that they arrived
+  edge-imports       Point the Edge Functions' imports of
+                     @inglorious/supabase/edge at the installed version`
 
 const FIRST_ARGUMENT = 2
 const SUCCESS = 0
@@ -29,6 +32,10 @@ try {
       `Secrets pushed to ${ref}. Deploy functions for code changes to run.`,
     )
     if (results.some(({ isSame }) => !isSame)) process.exitCode = FAILURE
+  } else if (command === "edge-imports") {
+    const { range, files } = pinEdgeImports()
+    for (const file of files) console.log(`pinned ${file}`)
+    console.log(`Edge Functions import @inglorious/supabase@${range}.`)
   } else {
     console.log(USAGE)
     process.exitCode = command ? FAILURE : SUCCESS
