@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.41.1
+
+### Patch Changes
+
+- Sign in with Apple works in iOS apps: `createAuth` starts the social login plugin's Apple provider without `redirectUrl` in a native app, where the plugin would post Apple's answer to that address instead of returning it.
+
 ## 6.41.0
 
 ### Minor Changes

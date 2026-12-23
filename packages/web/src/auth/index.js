@@ -634,12 +634,19 @@ export function createAuth({
     }
   }
 
+  // In the apps, a redirectUrl makes the plugin post Apple's answer to it.
+  function pluginSettings(provider) {
+    const settings = socialLogin[provider]
+    if (provider !== "apple" || !isNative()) return settings
+    return { ...settings, redirectUrl: undefined }
+  }
+
   // A start that failed, such as offline, is tried again by the next sign-in.
   function startSocialLogin() {
     socialLoginReady ??= socialLogin.plugin
       .initialize(
         Object.fromEntries(
-          providers.map((provider) => [provider, socialLogin[provider]]),
+          providers.map((provider) => [provider, pluginSettings(provider)]),
         ),
       )
       .catch((error) => {

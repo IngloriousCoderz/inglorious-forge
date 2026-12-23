@@ -325,6 +325,10 @@ describe("Google and Apple", () => {
     adapter.signInWithIdToken = vi.fn(async () => ({ user: USER, isNew: true }))
   })
 
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   const socialLogin = () => ({
     plugin,
     google: { webClientId: "web" },
@@ -336,6 +340,26 @@ describe("Google and Apple", () => {
 
     expect(plugin.initialize).toHaveBeenCalledWith({
       google: { webClientId: "web" },
+    })
+  })
+
+  it("starts Apple in the apps without the web's redirect", () => {
+    vi.stubGlobal("Capacitor", {
+      isNativePlatform: () => true,
+      getPlatform: () => "ios",
+      isPluginAvailable: () => true,
+    })
+
+    storeWith({
+      methods: ["apple"],
+      socialLogin: {
+        plugin,
+        apple: { clientId: "service", redirectUrl: "https://example.com" },
+      },
+    })
+
+    expect(plugin.initialize).toHaveBeenCalledWith({
+      apple: { clientId: "service", redirectUrl: undefined },
     })
   })
 
