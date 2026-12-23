@@ -26,7 +26,7 @@ const conversation = [
 ]
 
 export default {
-  title: "Data Display/Chat",
+  title: "Patterns/Chat",
   tags: ["autodocs"],
   render: createEntityRender({ Chat }),
   decorators: [withHeight],

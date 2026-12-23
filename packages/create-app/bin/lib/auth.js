@@ -457,8 +457,14 @@ ${changeEmail}`,
     )
     if (hasEmail) imports.push('import { Input } from "@inglorious/ui/input"')
     if (hasLogos) imports.push('import { Icon } from "@inglorious/ui/icon"')
-    if (hasLinking)
-      imports.push('import { Switch } from "@inglorious/ui/switch"')
+    if (hasLinking) {
+      imports.push(
+        'import { ConnectedAccounts } from "@inglorious/ui/connected-accounts"',
+      )
+    }
+    if (app.hasPasskey) {
+      imports.push('import { PasskeyList } from "@inglorious/ui/passkey-list"')
+    }
     imports.push(...logoImports(app))
   }
   const apiNames = ["authAdapter"]
@@ -481,7 +487,7 @@ ${changeEmail}`,
     )
     const webAuthTypes = [
       ...(hasOtherWays ? ["AuthMethod"] : []),
-      ...(app.hasPasskey ? ["AuthPasskey"] : []),
+      ...(app.hasPasskey && !app.ui ? ["AuthPasskey"] : []),
     ]
     if (webAuthTypes.length) {
       imports.push(
@@ -783,11 +789,45 @@ ${render}
 // The account's passkeys, each removable, and a button to add one from this
 // device: a device holds one passkey per account.
 function passkeySources(app) {
+  return app.ui ? passkeyListSource(app) : passkeyHtmlSource(app)
+}
+
+function passkeyListSource(app) {
+  const ts = app.isTypeScript
+  const params = ts ? "entity: AppAuthEntity, api: AppApi" : "entity, api"
+  const label = (key) =>
+    app.i18n ? `t("auth.${key}")` : JSON.stringify(AUTH_TEXTS.en[key])
+  const texts = app.i18n
+    ? [
+        ...(app.routing ? ['    title: t("auth.passkeys"),'] : []),
+        '    emptyText: t("auth.passkeysNone"),',
+        '    defaultName: t("auth.passkeyName"),',
+        '    formatCreated: (date) => t("auth.passkeyCreated", { date }),',
+        '    removeLabel: t("auth.passkeyRemove"),',
+        '    addLabel: t("auth.passkeyAdd"),',
+        '    addedText: t("auth.passkeyAdded"),',
+      ]
+    : [
+        ...(app.routing ? [`    title: ${label("passkeys")},`] : []),
+        `    addedText: ${label("passkeyAdded")},`,
+      ]
+  return `function passkeyAction(${params}) {
+  if (!entity.methods.includes("passkey")) return nothing
+  return PasskeyList.render({
+${texts.join("\n")}
+    passkeys: entity.passkeys,
+    isAdded: entity.isPasskeyAdded,
+    isDisabled: entity.status === "loading",
+    onAdd: () => api.notify(\`#\${entity.id}:passkeyAdd\`),
+    onRemove: (id) => api.notify(\`#\${entity.id}:passkeyRemove\`, id),
+  })
+}`
+}
+
+function passkeyHtmlSource(app) {
   const ts = app.isTypeScript
   const params = ts ? "entity: AppAuthEntity, api: AppApi" : "entity, api"
   const text = (key) => (app.i18n ? `\${t("auth.${key}")}` : AUTH_TEXTS.en[key])
-  const label = (key) =>
-    app.i18n ? `t("auth.${key}")` : JSON.stringify(AUTH_TEXTS.en[key])
   const values = app.i18n
     ? `  const name = passkey.name ?? t("auth.passkeyName")
   const created = t("auth.passkeyCreated", {
@@ -798,38 +838,6 @@ function passkeySources(app) {
   const createdText = app.i18n
     ? "${created}"
     : AUTH_TEXTS.en.passkeyCreated.replace("{{date, datetime}}", "${created}")
-  const look = app.routing
-    ? `    variant: "outline",`
-    : `    variant: "ghost",
-    size: "sm",`
-  const add = app.ui
-    ? `  return Button.render({
-${look}
-    isDisabled: entity.status === "loading",
-    onClick: () => api.notify(\`#\${entity.id}:passkeyAdd\`),
-    children: ${label("passkeyAdd")},
-  })`
-    : `  return html\`<button
-    ?disabled=\${entity.status === "loading"}
-    @click=\${() => api.notify(\`#\${entity.id}:passkeyAdd\`)}
-  >
-    ${text("passkeyAdd")}
-  </button>\``
-  const remove = app.ui
-    ? `\${Button.render({
-      variant: "ghost",
-      color: "error",
-      size: "sm",
-      isDisabled: entity.status === "loading",
-      onClick: () => api.notify(\`#\${entity.id}:passkeyRemove\`, passkey.id),
-      children: ${label("passkeyRemove")},
-    })}`
-    : `<button
-      ?disabled=\${entity.status === "loading"}
-      @click=\${() => api.notify(\`#\${entity.id}:passkeyRemove\`, passkey.id)}
-    >
-      ${text("passkeyRemove")}
-    </button>`
   const passkeyType = ts ? ": AuthPasskey" : ""
   return `function passkeyAction(${params}) {
   if (!entity.methods.includes("passkey")) return nothing
@@ -843,13 +851,23 @@ function passkeyRow(${params}, passkey${passkeyType}) {
 ${values}
   return html\`<div class="app-auth-passkey">
     <span>\${name} · ${createdText}</span>
-    ${remove}
+    <button
+      ?disabled=\${entity.status === "loading"}
+      @click=\${() => api.notify(\`#\${entity.id}:passkeyRemove\`, passkey.id)}
+    >
+      ${text("passkeyRemove")}
+    </button>
   </div>\`
 }
 
 function passkeyAdd(${params}) {
 ${ifReturn("entity.isPasskeyAdded", `html\`<p>${text("passkeyAdded")}</p>\``)}
-${add}
+  return html\`<button
+    ?disabled=\${entity.status === "loading"}
+    @click=\${() => api.notify(\`#\${entity.id}:passkeyAdd\`)}
+  >
+    ${text("passkeyAdd")}
+  </button>\`
 }`
 }
 
@@ -893,7 +911,12 @@ function waysInSource(app) {
 ${names}
 }
 
-function waysIn(${params}) {
+${app.ui ? connectedAccountsSource(app, params, heading) : htmlWaysInSource(app, params, heading, button)}`
+}
+
+function htmlWaysInSource(app, params, heading, button) {
+  const ts = app.isTypeScript
+  return `function waysIn(${params}) {
   const providers = Object.keys(PROVIDER_NAMES).filter((provider) =>
     entity.methods.includes(provider),
   )
@@ -908,10 +931,7 @@ function waysIn(${params}) {
   </div>\`
 }
 
-${
-  app.ui
-    ? switchWayIn(app, params)
-    : `function wayIn(${params}, provider${ts ? ": string" : ""}) {
+function wayIn(${params}, provider${ts ? ": string" : ""}) {
   const name = PROVIDER_NAMES[provider]
   const identity = entity.identities.find((way) => way.provider === provider)
   const isBusy = entity.status === "loading"
@@ -921,15 +941,17 @@ ${
   const isLastWayIn = entity.identities.every((way) => way === identity)
   return ${button("  ", "unlink", "identityUnlink", "identity.id", "isBusy || isLastWayIn")}
 }`
-}`
 }
 
 // On while the account signs in with the provider; the last way in stays on.
-function switchWayIn(app, params) {
+function connectedAccountsSource(app, params, heading) {
   const ts = app.isTypeScript
+  const entityOnly = ts ? "entity: AppAuthEntity" : "entity"
+  const providerParam = ts ? "provider: string" : "provider"
   const logos = linkable(app)
     .map((provider) => `  ${provider}: ${provider}Logo,`)
     .join("\n")
+  const title = app.i18n ? 't("auth.waysIn")' : JSON.stringify(heading)
   return `const PROVIDER_LOGOS${ts ? ": Record<string, IconData>" : ""} = {
 ${logos}
 }
@@ -939,22 +961,37 @@ function withLogo(method${ts ? ": string" : ""}, label${ts ? ": string" : ""}) {
   return logo ? html\`\${Icon.render({ icon: logo })} \${label}\` : label
 }
 
-function wayIn(${params}, provider${ts ? ": string" : ""}) {
-  const identity = entity.identities.find((way) => way.provider === provider)
-  const isLastWayIn =
-    Boolean(identity) && entity.identities.every((way) => way === identity)
-  return Switch.render({
-    label: withLogo(provider, PROVIDER_NAMES[provider]),
-    description: identity?.email,
-    labelPlacement: "start",
-    isFullWidth: true,
-    isChecked: Boolean(identity),
-    isDisabled: entity.status === "loading" || isLastWayIn,
-    onChange: () =>
-      identity
-        ? api.notify(\`#\${entity.id}:identityUnlink\`, identity.id)
-        : api.notify(\`#\${entity.id}:identityLink\`, provider),
+function waysIn(${params}) {
+  const providers = Object.keys(PROVIDER_NAMES).filter((provider) =>
+    entity.methods.includes(provider),
+  )
+  if (!providers.length) return nothing
+  return ConnectedAccounts.render({${app.routing ? `\n    title: ${title},` : ""}
+    accounts: providers.map((provider) => wayIn(entity, provider)),
+    isDisabled: entity.status === "loading",
+    onConnect: (provider) => api.notify(\`#\${entity.id}:identityLink\`, provider),
+    onDisconnect: (provider) => {
+      const identity = identityOf(entity, provider)
+      if (identity) api.notify(\`#\${entity.id}:identityUnlink\`, identity.id)
+    },
   })
+}
+
+function wayIn(${entityOnly}, ${providerParam}) {
+  const identity = identityOf(entity, provider)
+  return {
+    id: provider,
+    label: PROVIDER_NAMES[provider],
+    icon: PROVIDER_LOGOS[provider],
+    detail: identity?.email,
+    isConnected: Boolean(identity),
+    isDisabled:
+      Boolean(identity) && entity.identities.every((way) => way === identity),
+  }
+}
+
+function identityOf(${entityOnly}, ${providerParam}) {
+  return entity.identities.find((way) => way.provider === provider)
 }`
 }
 

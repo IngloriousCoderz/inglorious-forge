@@ -1,6 +1,6 @@
 {
   "name": "@inglorious/ui",
-  "version": "9.23.1",
+  "version": "10.0.0",
   "description": "A design system for Inglorious Web with render-function components and customizable themes",
   "author": "Matteo Antony Mistretta <antony.mistretta@gmail.com> (https://ingloriouscoderz.it)",
   "license": "MIT",
@@ -34,6 +34,7 @@
     "./feedback.css": "./src/feedback/feedback.css",
     "./layout.css": "./src/layout/layout.css",
     "./navigation.css": "./src/navigation/navigation.css",
+    "./patterns.css": "./src/patterns/patterns.css",
     "./surfaces.css": "./src/surfaces/surfaces.css",
     "./tokens.css": "./src/styles/tokens.css",
     "./safe-area.css": "./src/styles/safe-area.css",
@@ -63,11 +64,6 @@
       "import": "./src/controls/button-group/index.js"
     },
     "./button-group.css": "./src/controls/button-group/style.css",
-    "./chat": {
-      "types": "./types/data-display/chat.d.ts",
-      "import": "./src/data-display/chat/index.js"
-    },
-    "./chat.css": "./src/data-display/chat/style.css",
     "./carousel": {
       "types": "./types/data-display/carousel.d.ts",
       "import": "./src/data-display/carousel/index.js"
@@ -227,16 +223,6 @@
       "import": "./src/feedback/confirm-dialog/index.js"
     },
     "./confirm-dialog.css": "./src/feedback/confirm-dialog/style.css",
-    "./consent-banner": {
-      "types": "./types/feedback/consent-banner.d.ts",
-      "import": "./src/feedback/consent-banner/index.js"
-    },
-    "./consent-banner.css": "./src/feedback/consent-banner/style.css",
-    "./crop-dialog": {
-      "types": "./types/feedback/crop-dialog.d.ts",
-      "import": "./src/feedback/crop-dialog/index.js"
-    },
-    "./crop-dialog.css": "./src/feedback/crop-dialog/style.css",
     "./lightbox": {
       "types": "./types/data-display/lightbox.d.ts",
       "import": "./src/data-display/lightbox/index.js"
@@ -351,7 +337,32 @@
       "types": "./types/navigation/view-transitions.d.ts",
       "import": "./src/navigation/view-transitions/index.js"
     },
-    "./view-transitions.css": "./src/navigation/view-transitions/style.css"
+    "./view-transitions.css": "./src/navigation/view-transitions/style.css",
+    "./chat": {
+      "types": "./types/patterns/chat.d.ts",
+      "import": "./src/patterns/chat/index.js"
+    },
+    "./chat.css": "./src/patterns/chat/style.css",
+    "./connected-accounts": {
+      "types": "./types/patterns/connected-accounts.d.ts",
+      "import": "./src/patterns/connected-accounts/index.js"
+    },
+    "./connected-accounts.css": "./src/patterns/connected-accounts/style.css",
+    "./consent-banner": {
+      "types": "./types/patterns/consent-banner.d.ts",
+      "import": "./src/patterns/consent-banner/index.js"
+    },
+    "./consent-banner.css": "./src/patterns/consent-banner/style.css",
+    "./crop-dialog": {
+      "types": "./types/patterns/crop-dialog.d.ts",
+      "import": "./src/patterns/crop-dialog/index.js"
+    },
+    "./crop-dialog.css": "./src/patterns/crop-dialog/style.css",
+    "./passkey-list": {
+      "types": "./types/patterns/passkey-list.d.ts",
+      "import": "./src/patterns/passkey-list/index.js"
+    },
+    "./passkey-list.css": "./src/patterns/passkey-list/style.css"
   },
   "files": [
     "src",

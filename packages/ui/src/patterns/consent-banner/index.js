@@ -1,5 +1,5 @@
 /**
- * @typedef {import('../../../types/feedback/consent-banner').ConsentBannerProps} ConsentBannerProps
+ * @typedef {import('../../../types/patterns/consent-banner').ConsentBannerProps} ConsentBannerProps
  * @typedef {import('@inglorious/web').TemplateResult} TemplateResult
  */
 

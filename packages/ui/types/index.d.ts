@@ -48,7 +48,6 @@ export type { BadgeProps, BadgeType } from "./data-display/badge"
 export { Badge } from "./data-display/badge"
 export { BeforeAfter } from "./data-display/before-after"
 export { Carousel } from "./data-display/carousel"
-export { Chat } from "./data-display/chat"
 export type { ChipProps, ChipType } from "./data-display/chip"
 export { Chip } from "./data-display/chip"
 export type {
@@ -107,13 +106,6 @@ export type {
   ConfirmDialogType,
 } from "./feedback/confirm-dialog"
 export { ConfirmDialog } from "./feedback/confirm-dialog"
-export type {
-  ConsentBannerProps,
-  ConsentBannerType,
-} from "./feedback/consent-banner"
-export { ConsentBanner } from "./feedback/consent-banner"
-export type { CropDialogProps, CropDialogType } from "./feedback/crop-dialog"
-export { CropDialog } from "./feedback/crop-dialog"
 export type { DialogProps, DialogType } from "./feedback/dialog"
 export { Dialog } from "./feedback/dialog"
 export type { LoadStatusProps, LoadStatusType } from "./feedback/load-status"
@@ -179,6 +171,26 @@ export type {
   WithTransitions,
 } from "./navigation/view-transitions"
 export { withTransitions } from "./navigation/view-transitions"
+export { Chat } from "./patterns/chat"
+export type {
+  ConnectedAccount,
+  ConnectedAccountsProps,
+  ConnectedAccountsType,
+} from "./patterns/connected-accounts"
+export { ConnectedAccounts } from "./patterns/connected-accounts"
+export type {
+  ConsentBannerProps,
+  ConsentBannerType,
+} from "./patterns/consent-banner"
+export { ConsentBanner } from "./patterns/consent-banner"
+export type { CropDialogProps, CropDialogType } from "./patterns/crop-dialog"
+export { CropDialog } from "./patterns/crop-dialog"
+export type {
+  PasskeyListItem,
+  PasskeyListProps,
+  PasskeyListType,
+} from "./patterns/passkey-list"
+export { PasskeyList } from "./patterns/passkey-list"
 export type { Renderable } from "./shared/renderable"
 export type {
   AccordionItem,

@@ -11,6 +11,7 @@ import {
   Chip,
   ChipPicker,
   ConfirmDialog,
+  ConnectedAccounts,
   ConsentBanner,
   CropDialog,
   type DataGridProps,
@@ -19,6 +20,7 @@ import {
   Input,
   Lightbox,
   LoadStatus,
+  PasskeyList,
   Switch,
 } from "../types"
 import {
@@ -223,6 +225,28 @@ export const consent = ConsentBanner.render({
 })
 // @ts-expect-error: it only sits at the bottom
 ConsentBanner.render({ position: "top-right" })
+
+export const accounts = ConnectedAccounts.render({
+  title: "Connected accounts",
+  accounts: [
+    { id: "google", label: "Google", detail: "a@b.c", isConnected: true },
+    { id: "github", label: "GitHub", isConnected: false, isDisabled: true },
+  ],
+  onConnect: (id: string) => id,
+  onDisconnect: (id: string) => id,
+})
+// @ts-expect-error: every account says whether it is connected
+ConnectedAccounts.render({ accounts: [{ id: "google", label: "Google" }] })
+
+export const passkeys = PasskeyList.render({
+  passkeys: [{ id: "a", name: null, createdAt: new Date() }],
+  formatCreated: (date: Date) => date.toDateString(),
+  isAdded: false,
+  onAdd: () => {},
+  onRemove: (id: string) => id,
+})
+// @ts-expect-error: a passkey has a creation date
+PasskeyList.render({ passkeys: [{ id: "a" }] })
 
 export const row = Switch.render({ labelPlacement: "start", isFullWidth: true })
 // @ts-expect-error: the label sits at the start or the end

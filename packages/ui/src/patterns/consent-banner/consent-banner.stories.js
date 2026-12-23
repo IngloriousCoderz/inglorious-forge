@@ -7,7 +7,7 @@ const MESSAGE =
   "This site works without tracking. With your permission, we'd like to count visits to see which pages are useful. Nothing is loaded until you say yes, and you can change your mind at any time."
 
 export default {
-  title: "Feedback/ConsentBanner",
+  title: "Patterns/ConsentBanner",
   tags: ["autodocs"],
   render: createRender(ConsentBanner),
   argTypes: {

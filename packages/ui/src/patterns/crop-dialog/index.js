@@ -1,5 +1,5 @@
 /**
- * @typedef {import('../../../types/feedback/crop-dialog').CropDialogProps} CropDialogProps
+ * @typedef {import('../../../types/patterns/crop-dialog').CropDialogProps} CropDialogProps
  * @typedef {import('@inglorious/web').TemplateResult} TemplateResult
  * @typedef {import('@inglorious/web').Api} Api
  */
@@ -8,8 +8,8 @@ import { html } from "@inglorious/web"
 import { when } from "@inglorious/web/directives/when"
 
 import { Button } from "../../controls/button/index.js"
-import { Alert } from "../alert/index.js"
-import { Dialog } from "../dialog/index.js"
+import { Alert } from "../../feedback/alert/index.js"
+import { Dialog } from "../../feedback/dialog/index.js"
 
 export const CropDialog = {
   /**

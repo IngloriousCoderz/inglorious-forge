@@ -1,5 +1,12 @@
 # @inglorious/openui
 
+## 0.5.11
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/ui@10.0.0
+
 ## 0.5.10
 
 ### Patch Changes

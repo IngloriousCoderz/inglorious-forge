@@ -17,7 +17,7 @@ description: A sign-in screen on Supabase Auth, with Google, Apple, Microsoft, F
 - `google`: **Continue with Google**, in the browser and the native app; the first sign-in creates the account.
 - `apple`: **Continue with Apple**, on iOS and in the browser; the Android app doesn't show it.
 - `microsoft`, `facebook`, `linkedin`, `github`, `discord`: **Continue with Microsoft**, **Facebook**, **LinkedIn**, **GitHub** or **Discord**, through the provider's own page, in the browser and the native app; the first sign-in creates the account.
-- `passkey`: **Sign in with a passkey**, once the person has added one with **Add a passkey**, beside **Sign out**, where the account's passkeys are listed, each with **Remove**.
+- `passkey`: **Sign in with a passkey**, once the person has added one with **Add a passkey**, beside **Sign out**, where the account's passkeys are listed, each with **Remove**: with `--ui`, in Inglorious UI's `PasskeyList`.
 
 Asked, create-app offers email and password and every provider, and leaves the passkey to you.
 
@@ -113,7 +113,7 @@ A Facebook app signs in only its developers and testers until it is live, a Link
 
 ## Ways to sign in
 
-With any provider, people signed in connect the others to their account, beside **Sign out**, with a switch for each with `--ui`, and then sign in with any of them. They disconnect one as long as another way in is left, and a provider account that already signs in to another account can't be connected. Supabase links accounts only with manual linking on: `supabase/config.toml` turns it on locally; for the hosted project, turn on **Allow manual linking** under **Authentication → Sign In / Providers**.
+With any provider, people signed in connect the others to their account, beside **Sign out**, with a switch for each in Inglorious UI's `ConnectedAccounts` with `--ui`, and then sign in with any of them. They disconnect one as long as another way in is left, and a provider account that already signs in to another account can't be connected. Supabase links accounts only with manual linking on: `supabase/config.toml` turns it on locally; for the hosted project, turn on **Allow manual linking** under **Authentication → Sign In / Providers**.
 
 ## Passkeys
 

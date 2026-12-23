@@ -1,0 +1,14 @@
+.iw-connected-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iw-connected-accounts-gap, var(--iw-space-2));
+}
+
+.iw-connected-accounts-title {
+  margin: 0;
+  font-size: var(--iw-connected-accounts-title-size, var(--iw-font-size-lg));
+  font-weight: var(
+    --iw-connected-accounts-title-weight,
+    var(--iw-font-weight-semibold)
+  );
+}

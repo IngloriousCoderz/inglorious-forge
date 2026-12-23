@@ -370,6 +370,10 @@ function uiComponents(app) {
   if (app.push) names.push("snackbar", "button", "flex")
   if (app.auth) {
     names.push("input", "button", "alert", "dialog", "confirm-dialog")
+    if (app.providers.length || app.redirectProviders.length) {
+      names.push("icon", "switch", "connected-accounts")
+    }
+    if (app.hasPasskey) names.push("passkey-list")
   }
   names.push("toast")
   return [...new Set(names)]
@@ -496,12 +500,6 @@ const AUTH_SCREEN = `
   align-items: center;
   gap: 0.5rem;
 }
-
-.app-auth-passkey {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
 `
 
 const PLAIN_AUTH = `
@@ -513,6 +511,12 @@ const PLAIN_AUTH = `
 
 .app-auth-error {
   color: #b00020;
+}
+
+.app-auth-passkey {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 `
 

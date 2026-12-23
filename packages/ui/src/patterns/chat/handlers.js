@@ -1,6 +1,6 @@
 /**
- * @typedef {import('../../../types/data-display/chat').ChatEntity} ChatEntity
- * @typedef {import('../../../types/data-display/chat').ChatMessage} ChatMessage
+ * @typedef {import('../../../types/patterns/chat').ChatEntity} ChatEntity
+ * @typedef {import('../../../types/patterns/chat').ChatMessage} ChatMessage
  */
 
 /**

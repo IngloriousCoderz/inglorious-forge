@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.44.0
+
+### Minor Changes
+
+- With `--ui`, the ways to sign in beside Sign out are Inglorious UI's `ConnectedAccounts` and the passkeys its `PasskeyList`, with a heading on the profile page and a message when the account has no passkey yet.
+
 ## 1.43.0
 
 ### Minor Changes

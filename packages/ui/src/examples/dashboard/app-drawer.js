@@ -5,6 +5,7 @@ import gridViewOutline from "@iconify-icons/material-symbols/grid-view-outline"
 import layersOutline from "@iconify-icons/material-symbols/layers-outline"
 import notificationsOutline from "@iconify-icons/material-symbols/notifications-outline"
 import speedOutline from "@iconify-icons/material-symbols/speed-outline"
+import widgetsOutline from "@iconify-icons/material-symbols/widgets-outline"
 import { html } from "@inglorious/web"
 
 import { Avatar } from "../../data-display/avatar/index.js"
@@ -193,7 +194,6 @@ function getDefaultItems() {
           href: "/data-display/before-after",
         },
         { id: "carousel", primary: "Carousel", href: "/data-display/carousel" },
-        { id: "chat", primary: "Chat", href: "/data-display/chat" },
         { id: "chip", primary: "Chip", href: "/data-display/chip" },
         {
           id: "data-grid",
@@ -234,16 +234,6 @@ function getDefaultItems() {
           id: "confirm-dialog",
           primary: "Confirm Dialog",
           href: "/feedback/confirm-dialog",
-        },
-        {
-          id: "consent-banner",
-          primary: "Consent Banner",
-          href: "/feedback/consent-banner",
-        },
-        {
-          id: "crop-dialog",
-          primary: "Crop Dialog",
-          href: "/feedback/crop-dialog",
         },
         { id: "dialog", primary: "Dialog", href: "/feedback/dialog" },
         {
@@ -292,6 +282,34 @@ function getDefaultItems() {
         },
         { id: "stepper", primary: "Stepper", href: "/navigation/stepper" },
         { id: "tabs", primary: "Tabs", href: "/navigation/tabs" },
+      ],
+    },
+    {
+      id: "patterns",
+      primary: "Patterns",
+      icon: widgetsOutline,
+      children: [
+        { id: "chat", primary: "Chat", href: "/patterns/chat" },
+        {
+          id: "connected-accounts",
+          primary: "Connected Accounts",
+          href: "/patterns/connected-accounts",
+        },
+        {
+          id: "consent-banner",
+          primary: "Consent Banner",
+          href: "/patterns/consent-banner",
+        },
+        {
+          id: "crop-dialog",
+          primary: "Crop Dialog",
+          href: "/patterns/crop-dialog",
+        },
+        {
+          id: "passkey-list",
+          primary: "Passkey List",
+          href: "/patterns/passkey-list",
+        },
       ],
     },
     {

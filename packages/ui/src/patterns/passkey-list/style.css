@@ -1,0 +1,43 @@
+.iw-passkey-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--iw-passkey-list-gap, var(--iw-space-2));
+}
+
+.iw-passkey-list-title {
+  margin: 0;
+  font-size: var(--iw-passkey-list-title-size, var(--iw-font-size-lg));
+  font-weight: var(
+    --iw-passkey-list-title-weight,
+    var(--iw-font-weight-semibold)
+  );
+}
+
+.iw-passkey-list-hint,
+.iw-passkey-list-empty,
+.iw-passkey-list-added,
+.iw-passkey-list-date {
+  margin: 0;
+  font-size: var(--iw-font-size-sm);
+  color: var(--iw-passkey-list-muted, var(--iw-color-text-muted));
+}
+
+.iw-passkey-list-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.iw-passkey-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--iw-space-2);
+  padding: var(--iw-space-2) 0;
+}
+
+.iw-passkey-list-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}

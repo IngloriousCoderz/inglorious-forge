@@ -1,6 +1,6 @@
 /**
- * @typedef {import('../../../types/data-display/chat').ChatProps} ChatProps
- * @typedef {import('../../../types/data-display/chat').ChatMessage} ChatMessage
+ * @typedef {import('../../../types/patterns/chat').ChatProps} ChatProps
+ * @typedef {import('../../../types/patterns/chat').ChatMessage} ChatMessage
  * @typedef {import('@inglorious/web').TemplateResult} TemplateResult
  */
 

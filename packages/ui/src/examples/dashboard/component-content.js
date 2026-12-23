@@ -37,7 +37,6 @@ import { Avatar } from "../../data-display/avatar/index.js"
 import { Badge } from "../../data-display/badge/index.js"
 import { BeforeAfter } from "../../data-display/before-after/index.js"
 import { Carousel } from "../../data-display/carousel/index.js"
-import { Chat } from "../../data-display/chat/index.js"
 import { Chip } from "../../data-display/chip/index.js"
 import { DataGrid } from "../../data-display/data-grid/index.js"
 import { Divider } from "../../data-display/divider/index.js"
@@ -52,8 +51,6 @@ import { ActionSheet } from "../../feedback/action-sheet/index.js"
 import { Alert } from "../../feedback/alert/index.js"
 import { Backdrop } from "../../feedback/backdrop/index.js"
 import { ConfirmDialog } from "../../feedback/confirm-dialog/index.js"
-import { ConsentBanner } from "../../feedback/consent-banner/index.js"
-import { CropDialog } from "../../feedback/crop-dialog/index.js"
 import { Dialog } from "../../feedback/dialog/index.js"
 import { LoadStatus } from "../../feedback/load-status/index.js"
 import { Progress } from "../../feedback/progress/index.js"
@@ -73,6 +70,11 @@ import { Pagination } from "../../navigation/pagination/index.js"
 import { SpeedDial } from "../../navigation/speed-dial/index.js"
 import { Stepper } from "../../navigation/stepper/index.js"
 import { Tabs } from "../../navigation/tabs/index.js"
+import { Chat } from "../../patterns/chat/index.js"
+import { ConnectedAccounts } from "../../patterns/connected-accounts/index.js"
+import { ConsentBanner } from "../../patterns/consent-banner/index.js"
+import { CropDialog } from "../../patterns/crop-dialog/index.js"
+import { PasskeyList } from "../../patterns/passkey-list/index.js"
 import { Accordion } from "../../surfaces/accordion/index.js"
 import { AppBar } from "../../surfaces/app-bar/index.js"
 import { Card } from "../../surfaces/card/index.js"
@@ -1033,7 +1035,7 @@ Typography.render({
         ]),
     },
   },
-  "/data-display/chat": {
+  "/patterns/chat": {
     summary: "Conversation log with a composer for the next message.",
     description:
       "Chat keeps the messages and the draft; the app answers by handling messageSend and adds replies with messageAdd, replyStart and replyEnd. Enter sends, Shift+Enter starts a new line.",
@@ -1359,7 +1361,7 @@ ConfirmDialog.render({
         ),
     },
   },
-  "/feedback/consent-banner": {
+  "/patterns/consent-banner": {
     name: "Consent Banner",
     summary: "Non-blocking banner asking for consent, without nudging.",
     description:
@@ -1388,7 +1390,7 @@ ConsentBanner.render({
         ),
     },
   },
-  "/feedback/crop-dialog": {
+  "/patterns/crop-dialog": {
     name: "Crop Dialog",
     summary: "Image Cropper in a dialog, with cancel and apply.",
     description:
@@ -1890,6 +1892,64 @@ Card.render({
             variant: "body2",
             children: "View metrics and KPIs",
           }),
+        }),
+    },
+  },
+  "/patterns/connected-accounts": {
+    summary: "Outside accounts to sign in with, each a switch.",
+    description:
+      "Connected Accounts lists the accounts a person signs in with, such as Google or GitHub, each on while connected. The app decides what connecting means, so it fits any sign-in backend.",
+    useCases: ["Account settings", "Ways to sign in", "Linked services"],
+    example: {
+      code: `import { ConnectedAccounts } from "@inglorious/ui/connected-accounts"
+
+ConnectedAccounts.render({
+  title: "Connected accounts",
+  accounts: [
+    { id: "google", label: "Google", detail: "giada@example.com", isConnected: true },
+    { id: "github", label: "GitHub", isConnected: false }
+  ],
+  onConnect: (id) => api.notify("#auth:identityLink", id),
+  onDisconnect: (id) => api.notify("#auth:identityUnlink", id)
+})`,
+      preview: () =>
+        ConnectedAccounts.render({
+          title: "Connected accounts",
+          accounts: [
+            {
+              id: "google",
+              label: "Google",
+              detail: "giada@example.com",
+              isConnected: true,
+            },
+            { id: "github", label: "GitHub", isConnected: false },
+          ],
+        }),
+    },
+  },
+  "/patterns/passkey-list": {
+    summary: "An account's passkeys, removable, and a button to add one.",
+    description:
+      "Passkey List shows when each passkey was added, removes one with onRemove and adds one from this device with onAdd, with whatever backend keeps them.",
+    useCases: ["Account security", "Passwordless sign-in", "Device keys"],
+    example: {
+      code: `import { PasskeyList } from "@inglorious/ui/passkey-list"
+
+PasskeyList.render({
+  title: "Passkeys",
+  passkeys: auth.passkeys,
+  isAdded: auth.isPasskeyAdded,
+  onAdd: () => api.notify("#auth:passkeyAdd"),
+  onRemove: (id) => api.notify("#auth:passkeyRemove", id)
+})`,
+      preview: () =>
+        PasskeyList.render({
+          title: "Passkeys",
+          passkeys: [
+            { id: "a1", name: "Laptop", createdAt: "2026-11-03T10:00:00Z" },
+          ],
+          onAdd: () => {},
+          onRemove: () => {},
         }),
     },
   },

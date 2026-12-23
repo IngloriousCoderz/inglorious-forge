@@ -1,5 +1,20 @@
 # @inglorious/ui
 
+## 10.0.0
+
+### Major Changes
+
+- A new Patterns category gathers the components that make whole pieces of an app out of the others, with their styles in `@inglorious/ui/patterns.css`:
+
+  - `ConnectedAccounts` (new): the outside accounts a person signs in with, each a switch with its logo and which account it is, through `onConnect(id)` and `onDisconnect(id)`.
+  - `PasskeyList` (new): the account's passkeys, each with when it was added and a Remove button, and a button that adds one from this device, through `onAdd()` and `onRemove(id)`.
+  - `Chat`, from Data Display.
+  - `ConsentBanner` and `CropDialog`, from Feedback.
+
+  Like every component, they take props and know nothing of the backend.
+
+  To migrate: the styles of `Chat`, `ConsentBanner` and `CropDialog` are no longer in `data-display.css` and `feedback.css`. An app that imports those category files and uses these components also imports `@inglorious/ui/patterns.css`. The per-component imports, such as `@inglorious/ui/chat` and `@inglorious/ui/chat.css`, and `all.css` are unchanged.
+
 ## 9.23.1
 
 ### Patch Changes
