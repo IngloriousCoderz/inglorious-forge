@@ -1,5 +1,6 @@
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { isDeepStrictEqual } from "node:util"
 
 import { intentFilterData } from "./well-known.js"
 
@@ -31,11 +32,13 @@ export function configureAndroid(project, settings) {
   const manifest = project.android.getAndroidManifest()
   const androidRoot = path.join(settings.root, "android")
 
-  if (manifest.find(APP_LINKS_FILTER)?.length) {
-    manifest.deleteNodes(APP_LINKS_FILTER)
-  }
-  if (settings.appLinks) {
-    manifest.injectFragment(ACTIVITY, appLinksFilter(settings.appLinks))
+  if (!hasAppLinksFilter(manifest, settings.appLinks)) {
+    if (manifest.find(APP_LINKS_FILTER)?.length) {
+      manifest.deleteNodes(APP_LINKS_FILTER)
+    }
+    if (settings.appLinks) {
+      manifest.injectFragment(ACTIVITY, appLinksFilter(settings.appLinks))
+    }
   }
 
   for (const scheme of settings.urlSchemes) {
@@ -102,6 +105,18 @@ function removeAdIdPermissions(manifest) {
       `<uses-permission android:name="${permission}" tools:node="remove" />`,
     )
   }
+}
+
+function hasAppLinksFilter(manifest, appLinks) {
+  const [filter, ...others] = manifest.find(APP_LINKS_FILTER) ?? []
+  if (!appLinks || !filter || others.length) return false
+
+  const data = [...filter.getElementsByTagName("data")].map((node) =>
+    Object.fromEntries(
+      [...node.attributes].map(({ name, value }) => [name, value]),
+    ),
+  )
+  return isDeepStrictEqual(data, intentFilterData(appLinks))
 }
 
 function urlSchemeFilter(scheme) {

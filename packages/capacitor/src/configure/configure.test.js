@@ -61,6 +61,7 @@ describe("configure", () => {
           paths: ["/", "/jobs*"],
           exclude: ["#*access_token*"],
         },
+        urlSchemes: ["com.example.app"],
         ios: {
           teamId: "ABCDE12345",
           infoPlist: { NSMicrophoneUsageDescription: "Records your voice" },

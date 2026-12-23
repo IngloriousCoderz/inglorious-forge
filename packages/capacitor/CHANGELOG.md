@@ -1,5 +1,11 @@
 # @inglorious/capacitor
 
+## 0.9.1
+
+### Patch Changes
+
+- `configure` leaves the App Links intent filter in `AndroidManifest.xml` alone when it already matches the settings, so running it again no longer moves the filter below the URL schemes' ones.
+
 ## 0.9.0
 
 ### Minor Changes
