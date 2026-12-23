@@ -120,6 +120,15 @@ export declare function configure(options?: {
   env?: NodeJS.ProcessEnv
 }): Promise<string[]>
 
+/**
+ * The origins a WebAuthn server must accept for the app's passkeys: the
+ * website's, and an `android:apk-key-hash:` one for each signing key.
+ */
+export declare function passkeyOrigins(options?: {
+  root?: string
+  env?: NodeJS.ProcessEnv
+}): Promise<string[]>
+
 /** A device whose store screenshots `listingAssets` captures. */
 export type ListingDevice =
   "iphone-6.9" | "iphone-6.3" | "ipad-13" | "android" | "tablet-7" | "tablet-10"

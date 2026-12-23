@@ -7,6 +7,8 @@ const USAGE = `Usage: inglorious-capacitor <command>
                        native projects (runs after every cap sync)
   version              Copy the version in package.json into the native
                        projects and raise their shared build number
+  passkey-origins      Print the origins Supabase Auth (or another WebAuthn
+                       server) must accept for the app's passkeys
   dev <ios|android> [--port=5173] [cap run options]
                        Run the app on a device or emulator with live reload
                        from the Vite dev server
@@ -33,6 +35,14 @@ try {
     const { nativeVersion } = await import("../src/version/index.js")
     const { name, version, build } = nativeVersion()
     console.log(`${name} ${version}, build ${build}`)
+  } else if (command === "passkey-origins") {
+    const { passkeyOrigins } = await import("../src/passkey-origins/index.js")
+    const origins = await passkeyOrigins()
+    console.log(
+      origins.length
+        ? origins.join("\n")
+        : "No passkey origin or signing key in the settings",
+    )
   } else if (command === "dev") {
     const { dev } = await import("../src/dev/index.js")
     const [platform, ...rest] = flags

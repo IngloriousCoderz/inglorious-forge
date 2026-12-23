@@ -68,6 +68,6 @@ Some settings follow from what the app installs, with nothing to write:
 | `plugins.CapacitorPasskey.origin` in `capacitor.config.ts` | `webcredentials` in `apple-app-site-association`       | `get_login_creds` in `assetlinks.json`          |
 | `google-services.json` in the root                         |                                                        | Copied to `android/app/`                        |
 
-The passkeys' files go to `public/.well-known`, as App Links' do, for the site to serve: `@capgo/capacitor-passkey` adds the domain to the native projects itself. See [passkeys](../features/auth.md#passkeys).
+The passkeys' files go to `public/.well-known`, as App Links' do, for the site to serve: `@capgo/capacitor-passkey` adds the domain to the native projects itself. `npx inglorious-capacitor passkey-origins` prints the origins to allow in Supabase. See [passkeys](../features/auth.md#passkeys).
 
 Keystores are kept out of git in every project. The full list is in the [`@inglorious/capacitor` README](https://www.npmjs.com/package/@inglorious/capacitor).

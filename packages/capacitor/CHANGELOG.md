@@ -1,5 +1,11 @@
 # @inglorious/capacitor
 
+## 0.9.0
+
+### Minor Changes
+
+- `inglorious-capacitor passkey-origins` prints the origins a WebAuthn server such as Supabase Auth must accept for the app's passkeys: the site's, and an `android:apk-key-hash:` one for each fingerprint in `native.android.sha256`. Apps made with `create-app --auth` point to it in their README.
+
 ## 0.8.0
 
 ### Minor Changes

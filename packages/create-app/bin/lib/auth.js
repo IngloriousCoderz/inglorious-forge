@@ -1029,7 +1029,7 @@ The native app shares the site's passkeys through \`@capgo/capacitor-passkey\`:
 1. Set \`plugins.CapacitorPasskey.origin\` in \`capacitor.config.ts\` to the site's address, such as \`https://app.example.com\`.
 2. Set \`native.ios.teamId\` and \`native.android.sha256\` in \`package.json\`. \`pnpm mobile:sync\` writes \`public/.well-known/apple-app-site-association\` and \`assetlinks.json\`, which let the app use the domain's passkeys, and the plugin adds the domain to the native projects.
 3. Deploy the site, so the domain serves both files.
-4. Android signs passkeys with the app's own origin: add \`android:apk-key-hash:<hash>\` to the origins in Supabase for each signing key, where \`<hash>\` is its SHA-256 fingerprint in base64url: \`echo AA:BB:… | tr -d : | xxd -r -p | base64 | tr '+/' '-_' | tr -d =\`.`
+4. Android signs passkeys with the app's own origin, one for each signing key. \`npx inglorious-capacitor passkey-origins\` prints the site's origin and an \`android:apk-key-hash:\` one for each key in \`native.android.sha256\`: add them all to the origins in Supabase.`
         : ""
     }`)
   }

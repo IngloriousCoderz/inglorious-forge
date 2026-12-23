@@ -116,6 +116,15 @@ It runs for the platform Capacitor is syncing, and changes nothing when the sett
 
 It centres the logo (`public/logo.svg` or `public/logo.png` by default) on `background` for the icons and the splash screen, and on `backgroundDark` for the dark splash screen, then hands the result to [`@capacitor/assets`](https://github.com/ionic-team/capacitor-assets) for every size and density. `iconScale` and `splashScale` are the logo's width as a share of the icon and of the splash screen. Pass `--ios` or `--android` for one platform.
 
+## Passkey origins
+
+`inglorious-capacitor passkey-origins` prints the origins a WebAuthn server, such as Supabase Auth, must accept for the app's passkeys: the site's, from `plugins.CapacitorPasskey.origin`, and on Android `android:apk-key-hash:<hash>` for each fingerprint in `native.android.sha256`, the hash being the fingerprint in base64url.
+
+```
+https://app.example.com
+android:apk-key-hash:wQvlegD_ECAwQFBgcICQoLDA0ODwAQIDBAUGBwgJCgc
+```
+
 ## Versions for the stores
 
 `inglorious-capacitor version` reads `version` from `package.json`, which must be `MAJOR.MINOR.PATCH` as the App Store requires, and writes it into `ios/` (`MARKETING_VERSION`) and `android/` (`versionName`). It then raises the build number (`CURRENT_PROJECT_VERSION`, `versionCode`) to one past the highest of the two, so both stores get the same, new build number. Commit what it changed.

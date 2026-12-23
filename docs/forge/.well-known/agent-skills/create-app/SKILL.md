@@ -36,7 +36,7 @@ Never hand-edit `android/` or `ios/` for something `native` in `package.json` co
 
 `configure` also writes `PrivacyInfo.xcprivacy`: the required-reason APIs of known plugins that don't declare them (live update's `UserDefaults`), plus `ios.privacyManifest` (Apple's keys). Image file inputs offer the camera on iOS: add `NSCameraUsageDescription` to `infoPlist`, or the app closes.
 
-- Passkeys: `plugins.CapacitorPasskey.origin` in the Capacitor config adds `webcredentials` to `apple-app-site-association` (with `teamId`) and `get_login_creds` to `assetlinks.json` (with `sha256`); the plugin's own hook adds the domain to the native projects. Android passkeys sign with `android:apk-key-hash:<base64url SHA-256>`: add it to Supabase's WebAuthn origins.
+- Passkeys: `plugins.CapacitorPasskey.origin` in the Capacitor config adds `webcredentials` to `apple-app-site-association` (with `teamId`) and `get_login_creds` to `assetlinks.json` (with `sha256`); the plugin's own hook adds the domain to the native projects. Android passkeys sign with `android:apk-key-hash:<base64url SHA-256>`: `inglorious-capacitor passkey-origins` prints every origin to add to Supabase's WebAuthn origins.
 - `ios.entitlements`: merged into the app's entitlements.
 - `urlSchemes`: URL schemes that open the app (its id, for redirect sign-ins; Google's iOS `com.googleusercontent.apps.…`): `CFBundleURLTypes` entries next to the existing ones, and an Android `VIEW`/`BROWSABLE` intent filter each.
 - `appLinks`: Associated Domains + Android intent filter (`/x*` = prefix); with `teamId`/`sha256`, writes `public/.well-known/apple-app-site-association`/`assetlinks.json`. `exclude` (paths or `#` fragments) is iOS only.
