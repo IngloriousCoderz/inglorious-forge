@@ -111,6 +111,11 @@ export interface SupabaseAuthOptions {
   codeCreatesAccount?: boolean
   /** The Edge Function that erases the caller's account. Defaults to `"erase-account"`. */
   eraseFunction?: string
+  /**
+   * The Edge Function that keeps Apple's refresh token after an Apple sign-in
+   * or link, so erasure can revoke it. Unset, the token isn't kept.
+   */
+  appleTokenFunction?: string
 }
 
 type AuthUser = { id: string; email?: string; [key: string]: unknown }
@@ -170,6 +175,8 @@ export declare function supabaseAuth(
       nonce?: string
       accessToken?: string
       name?: string
+      code?: string
+      redirectUri?: string
     },
   ): Promise<{ user: AuthUser; isNew: boolean }>
   /**
@@ -190,7 +197,13 @@ export declare function supabaseAuth(
   /** Adds Google or Apple to the signed-in account with its ID token. */
   linkIdToken(
     provider: "google" | "apple",
-    credentials: { token: string; nonce?: string; accessToken?: string },
+    credentials: {
+      token: string
+      nonce?: string
+      accessToken?: string
+      code?: string
+      redirectUri?: string
+    },
   ): Promise<void>
   unlinkIdentity(id: string): Promise<void>
   /** The providers turned on in Supabase Auth, read from its public settings. */

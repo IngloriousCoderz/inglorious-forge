@@ -116,6 +116,7 @@ export const authAdapter = supabaseAuth(supabase, { captcha })
 - `accountExistsFunction`: an Edge Function answering `{ exists }` for `{ email }`, so the screen skips straight to the password or to the new account. Rate-limit it: it tells anyone whether an email has an account.
 - `codeCreatesAccount`: whether a sign-in code sent to an unknown email creates the account. Defaults to `true`; `false` leaves new accounts to sign-up, such as when it asks for a name or for the terms to be accepted.
 - `eraseFunction`: the Edge Function that erases the caller's account. Defaults to `"erase-account"`.
+- `appleTokenFunction`: an Edge Function that keeps Apple's refresh token, called after each sign-in or link with Apple that brings an authorization code, with `{ code, idToken, redirectUri }`. A failure leaves the sign-in standing. Unset, no token is kept.
 
 ### Erasing accounts
 
@@ -141,6 +142,40 @@ serve(async (req) => {
 ```
 
 It empties the folder named after the user's id in each bucket, subfolders included, then deletes the user. Their rows go with them through `on delete cascade` foreign keys to `auth.users`.
+
+### Revoking Apple's tokens
+
+Apple asks an app that deletes accounts to revoke their Sign in with Apple tokens. Apple's ID token can't be revoked, so the refresh token its authorization code trades for is kept, in a table only the Edge Functions read:
+
+```sql
+create table public.apple_tokens (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  client_id text not null,
+  refresh_token text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, client_id)
+);
+
+alter table public.apple_tokens enable row level security;
+
+revoke all on public.apple_tokens from anon, authenticated;
+```
+
+`saveAppleToken(db, user, { code, idToken, redirectUri }, key)` trades the code with Apple, checks that the Apple account it belongs to is one of the user's identities, and keeps the token for the client the ID token was issued to (the Services ID on the web, the bundle ID in the iOS app). The function `appleTokenFunction` names answers with it:
+
+```typescript
+serve(async (req) => {
+  const key = appleKeyFromEnv()
+  if (!key) return json({ error: "No Sign in with Apple key" }, 503)
+  const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"))
+  const user = await currentUser(db, req)
+  if (!user) return json({ error: "Not signed in" }, 401)
+  await saveAppleToken(db, user, await req.json(), key)
+  return json({ saved: true })
+})
+```
+
+`eraseUser(db, user.id, { apple: appleKeyFromEnv() })` then revokes the user's tokens with `revokeAppleTokens` before deleting them; a token Apple no longer knows counts as revoked, and any other refusal stops the erasure. `appleKeyFromEnv()` reads a Sign in with Apple key, created under Keys in the Apple Developer account, from `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (its `.p8` file's contents, with real or `\n` line breaks), and is `null` without them. `appleClientSecret(key, clientId)` is the five-minute client secret both calls to Apple sign with.
 
 ## Native app updates
 

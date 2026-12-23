@@ -389,6 +389,19 @@ describe("Google and Apple", () => {
     )
   })
 
+  it("hands over Apple's code and the page it was issued for", async () => {
+    vi.stubGlobal("location", { href: "https://app.example.com/login" })
+    const store = storeWith({ methods: ["apple"], socialLogin: socialLogin() })
+
+    await signInWith(store, "apple")
+
+    expect(adapter.signInWithIdToken.mock.calls[0][1]).toMatchObject({
+      code: "access",
+      redirectUri: "https://app.example.com/login",
+    })
+    vi.unstubAllGlobals()
+  })
+
   it("hands over the name Apple tells the app on the first sign-in", async () => {
     plugin.login = vi.fn(async () => ({
       result: {

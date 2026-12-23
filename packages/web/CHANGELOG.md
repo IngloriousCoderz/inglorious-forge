@@ -1,5 +1,15 @@
 # @inglorious/react-store
 
+## 6.40.0
+
+### Minor Changes
+
+- Revoke Sign in with Apple tokens when an account is erased, as Apple asks.
+
+  - `@inglorious/web`: `createAuth` hands Apple's authorization `code`, and in a browser the `redirectUri` it was issued for, to the adapter's `signInWithIdToken` and `linkIdToken`.
+  - `@inglorious/supabase`: `supabaseAuth` takes `appleTokenFunction`, an Edge Function it calls with `{ code, idToken, redirectUri }` after each Apple sign-in or link. `@inglorious/supabase/edge` adds `appleKeyFromEnv`, `appleClientSecret`, `saveAppleToken` and `revokeAppleTokens`, and `eraseUser` takes `apple`, a Sign in with Apple key, to revoke the user's kept tokens before deleting them.
+  - `@inglorious/create-app`: with `--auth-methods` including `apple`, the app gets an `apple-token` Edge Function, an `apple_tokens` migration, `appleTokenFunction: "apple-token"` in `src/api/auth`, and an `erase-account` that revokes Apple's tokens once `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` are set.
+
 ## 6.39.0
 
 ### Minor Changes

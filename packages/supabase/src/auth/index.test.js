@@ -665,4 +665,73 @@ describe("supabaseAuth", () => {
       )
     })
   })
+
+  describe("Apple's token", () => {
+    function signedIn() {
+      const client = fakeClient()
+      client.auth.signInWithIdToken = vi.fn(async () => ({
+        data: { user: { ...USER, user_metadata: { full_name: "Ada" } } },
+        error: null,
+      }))
+      client.auth.linkIdentity = vi.fn(async () => ({ data: {}, error: null }))
+      return client
+    }
+    const APPLE = {
+      token: "id-token",
+      code: "code",
+      redirectUri: "https://app.example.com",
+    }
+
+    it("goes to the function after signing in or linking with Apple", async () => {
+      const client = signedIn()
+      const adapter = supabaseAuth(client, {
+        appleTokenFunction: "apple-token",
+      })
+
+      await adapter.signInWithIdToken("apple", APPLE)
+      await adapter.linkIdToken("apple", APPLE)
+
+      expect(client.functions.invoke.mock.calls).toEqual([
+        [
+          "apple-token",
+          {
+            body: {
+              code: "code",
+              idToken: "id-token",
+              redirectUri: "https://app.example.com",
+            },
+          },
+        ],
+        [
+          "apple-token",
+          {
+            body: {
+              code: "code",
+              idToken: "id-token",
+              redirectUri: "https://app.example.com",
+            },
+          },
+        ],
+      ])
+    })
+
+    it("signs in even when the function fails, and only with it and Apple", async () => {
+      const client = signedIn()
+      client.functions.invoke = vi.fn(async () => ({
+        data: null,
+        error: new Error("down"),
+      }))
+
+      const signIn = await supabaseAuth(client, {
+        appleTokenFunction: "apple-token",
+      }).signInWithIdToken("apple", APPLE)
+      await supabaseAuth(client).signInWithIdToken("apple", APPLE)
+      await supabaseAuth(client, {
+        appleTokenFunction: "apple-token",
+      }).signInWithIdToken("google", { token: "id-token" })
+
+      expect(signIn.user.id).toBe(USER.id)
+      expect(client.functions.invoke).toHaveBeenCalledTimes(1)
+    })
+  })
 })

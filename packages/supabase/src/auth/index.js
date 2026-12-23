@@ -62,6 +62,10 @@ const ERROR_CODES = {
  *   code sent to an unknown email creates the account. `false` leaves that to
  *   sign-up.
  * @param {string} [options.eraseFunction] Defaults to `"erase-account"`.
+ * @param {string} [options.appleTokenFunction] An Edge Function that keeps
+ *   Apple's token with `saveAppleToken` from `@inglorious/supabase/edge`,
+ *   called with `{ code, idToken, redirectUri }` after each sign-in or link
+ *   with Apple, so erasing the account can revoke it, as Apple asks.
  */
 export function supabaseAuth(
   client,
@@ -70,6 +74,7 @@ export function supabaseAuth(
     accountExistsFunction,
     codeCreatesAccount = true,
     eraseFunction = DEFAULT_ERASE_FUNCTION,
+    appleTokenFunction,
   } = {},
 ) {
   const auth = client.auth
@@ -85,6 +90,19 @@ export function supabaseAuth(
         },
       }),
     )
+  }
+
+  async function keepAppleToken(provider, { token, code, redirectUri }) {
+    if (provider !== "apple" || !code || !appleTokenFunction) return
+    try {
+      await check(
+        client.functions.invoke(appleTokenFunction, {
+          body: { code, idToken: token, redirectUri },
+        }),
+      )
+    } catch {
+      // A token not kept can't be revoked later, but the sign-in stands.
+    }
   }
 
   async function sendResetCode(email) {
@@ -234,7 +252,8 @@ export function supabaseAuth(
 
     // Apple tells only the app the person's name, once: it goes into the
     // account's metadata, as sign-up's own `full_name` would.
-    async signInWithIdToken(provider, { token, nonce, accessToken, name }) {
+    async signInWithIdToken(provider, credentials) {
+      const { token, nonce, accessToken, name } = credentials
       const { data } = await check(
         auth.signInWithIdToken({
           provider,
@@ -251,6 +270,7 @@ export function supabaseAuth(
         )
         user = updated.data.user
       }
+      await keepAppleToken(provider, credentials)
       return { user, isNew: isNewAccount(user) }
     },
 
@@ -319,7 +339,8 @@ export function supabaseAuth(
       }))
     },
 
-    async linkIdToken(provider, { token, nonce, accessToken }) {
+    async linkIdToken(provider, credentials) {
+      const { token, nonce, accessToken } = credentials
       await check(
         auth.linkIdentity({
           provider,
@@ -328,6 +349,7 @@ export function supabaseAuth(
           access_token: accessToken,
         }),
       )
+      await keepAppleToken(provider, credentials)
     },
 
     async unlinkIdentity(id) {

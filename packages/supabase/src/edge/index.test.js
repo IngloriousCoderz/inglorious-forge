@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
+  appleClientSecret,
+  appleKeyFromEnv,
   bearerToken,
   callerRole,
   clientIp,
@@ -11,6 +13,8 @@ import {
   handle,
   isLocalStack,
   json,
+  revokeAppleTokens,
+  saveAppleToken,
   sendEmails,
   upstreamError,
 } from "./index.js"
@@ -237,5 +241,202 @@ describe("eraseUser", () => {
       }),
     ).rejects.toThrow("denied")
     expect(deleteUser).not.toHaveBeenCalled()
+  })
+})
+
+describe("Apple's tokens", () => {
+  const TEAM = "TEAM123456"
+  const KEY_ID = "KEY1234567"
+  const SERVICES_ID = "com.example.web"
+
+  async function appleKey() {
+    const pair = await crypto.subtle.generateKey(
+      { name: "ECDSA", namedCurve: "P-256" },
+      true,
+      ["sign", "verify"],
+    )
+    const pkcs8 = new Uint8Array(
+      await crypto.subtle.exportKey("pkcs8", pair.privateKey),
+    )
+    const body = btoa(String.fromCharCode(...pkcs8))
+    return {
+      publicKey: pair.publicKey,
+      key: {
+        teamId: TEAM,
+        keyId: KEY_ID,
+        privateKey: `-----BEGIN PRIVATE KEY-----\\n${body}\\n-----END PRIVATE KEY-----`,
+      },
+    }
+  }
+
+  const decode = (part) =>
+    JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")))
+
+  function fakeTable(rows = []) {
+    const saved = []
+    return {
+      saved,
+      client: {
+        from: () => ({
+          upsert: async (row) => {
+            saved.push(row)
+            return { error: null }
+          },
+          select: () => ({ eq: async () => ({ data: rows, error: null }) }),
+        }),
+      },
+    }
+  }
+
+  function appleAnswers(...answers) {
+    const fetch = vi.fn()
+    for (const answer of answers) fetch.mockResolvedValueOnce(answer)
+    vi.stubGlobal("fetch", fetch)
+    return fetch
+  }
+
+  it("reads the key from the environment, or nothing without it", () => {
+    const values = {
+      APPLE_TEAM_ID: TEAM,
+      APPLE_KEY_ID: KEY_ID,
+      APPLE_PRIVATE_KEY: "pem",
+    }
+    vi.stubGlobal("Deno", { env: { get: (name) => values[name] } })
+    expect(appleKeyFromEnv()).toEqual({
+      teamId: TEAM,
+      keyId: KEY_ID,
+      privateKey: "pem",
+    })
+
+    vi.stubGlobal("Deno", { env: { get: () => undefined } })
+    expect(appleKeyFromEnv()).toBeNull()
+  })
+
+  it("signs a client secret Apple can check with the key", async () => {
+    const { key, publicKey } = await appleKey()
+    const NOW = 1_800_000_000_000
+
+    const secret = await appleClientSecret(key, SERVICES_ID, NOW)
+
+    const [header, claims, signature] = secret.split(".")
+    expect(decode(header)).toEqual({ alg: "ES256", kid: KEY_ID })
+    expect(decode(claims)).toEqual({
+      iss: TEAM,
+      iat: 1_800_000_000,
+      exp: 1_800_000_300,
+      aud: "https://appleid.apple.com",
+      sub: SERVICES_ID,
+    })
+    const bytes = Uint8Array.from(
+      atob(signature.replace(/-/g, "+").replace(/_/g, "/")),
+      (char) => char.charCodeAt(0),
+    )
+    expect(
+      await crypto.subtle.verify(
+        { name: "ECDSA", hash: "SHA-256" },
+        publicKey,
+        bytes,
+        new TextEncoder().encode(`${header}.${claims}`),
+      ),
+    ).toBe(true)
+  })
+
+  it("keeps the refresh token of the caller's own Apple account", async () => {
+    const { key } = await appleKey()
+    const fetch = appleAnswers({
+      ok: true,
+      json: async () => ({
+        refresh_token: "refresh",
+        id_token: jwt({ sub: "apple-1" }),
+      }),
+    })
+    const { client, saved } = fakeTable()
+    const user = {
+      id: "u1",
+      identities: [{ provider: "apple", identity_data: { sub: "apple-1" } }],
+    }
+
+    await saveAppleToken(
+      client,
+      user,
+      {
+        code: "code",
+        idToken: jwt({ aud: SERVICES_ID }),
+        redirectUri: "https://app.example.com",
+      },
+      key,
+    )
+
+    const [url, { body }] = fetch.mock.calls[0]
+    expect(url).toBe("https://appleid.apple.com/auth/token")
+    expect(Object.fromEntries(body)).toMatchObject({
+      client_id: SERVICES_ID,
+      code: "code",
+      grant_type: "authorization_code",
+      redirect_uri: "https://app.example.com",
+    })
+    expect(saved).toEqual([
+      { user_id: "u1", client_id: SERVICES_ID, refresh_token: "refresh" },
+    ])
+  })
+
+  it("refuses an Apple account that isn't the caller's", async () => {
+    const { key } = await appleKey()
+    appleAnswers({
+      ok: true,
+      json: async () => ({
+        refresh_token: "refresh",
+        id_token: jwt({ sub: "someone-else" }),
+      }),
+    })
+    const { client, saved } = fakeTable()
+
+    await expect(
+      saveAppleToken(
+        client,
+        { id: "u1", identities: [] },
+        { code: "code", idToken: jwt({ aud: SERVICES_ID }) },
+        key,
+      ),
+    ).rejects.toThrow("isn't one of the user's ways in")
+    expect(saved).toEqual([])
+  })
+
+  it("revokes each token kept, counting one Apple forgot as revoked", async () => {
+    const { key } = await appleKey()
+    const fetch = appleAnswers(
+      { ok: true },
+      { ok: false, status: 400, text: async () => '{"error":"invalid_grant"}' },
+    )
+    const { client } = fakeTable([
+      { client_id: SERVICES_ID, refresh_token: "web" },
+      { client_id: "com.example.app", refresh_token: "ios" },
+    ])
+
+    await revokeAppleTokens(client, "u1", key)
+
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      "https://appleid.apple.com/auth/revoke",
+      "https://appleid.apple.com/auth/revoke",
+    ])
+    expect(Object.fromEntries(fetch.mock.calls[1][1].body)).toMatchObject({
+      client_id: "com.example.app",
+      token: "ios",
+      token_type_hint: "refresh_token",
+    })
+  })
+
+  it("stops the erasure when Apple refuses to revoke", async () => {
+    const { key } = await appleKey()
+    appleAnswers({ ok: false, status: 401, text: async () => "invalid_client" })
+    const { client } = fakeTable([
+      { client_id: SERVICES_ID, refresh_token: "t" },
+    ])
+    client.auth = { admin: { deleteUser: vi.fn() } }
+
+    await expect(eraseUser(client, "u1", { apple: key })).rejects.toThrow(
+      "Apple 401",
+    )
+    expect(client.auth.admin.deleteUser).not.toHaveBeenCalled()
   })
 })

@@ -3,7 +3,7 @@ import { EOL } from "os"
 import path from "path"
 
 import { AUTH_TEXTS } from "./auth-texts.js"
-import { copyDir } from "./file.js"
+import { copyDir, stampMigration } from "./file.js"
 import { importBlock } from "./imports.js"
 import { importPath, LINE_WIDTH } from "./source.js"
 
@@ -108,6 +108,8 @@ export function authFiles(app) {
 /**
  * Adds what sign-in needs outside src/: the Edge Function that erases an
  * account, the email templates with the codes, and the setup in the README.
+ * With Apple, the Edge Function and the table that keep Apple's tokens, which
+ * erasing the account revokes.
  */
 export function addAuthSupport(
   targetDir,
@@ -115,6 +117,7 @@ export function addAuthSupport(
   { mobile, ui, authMethods = [] },
 ) {
   copyDir(path.join(templatesRoot, "features/auth"), targetDir)
+  if (authMethods.includes("apple")) addAppleTokens(targetDir, templatesRoot)
   const readmePath = path.join(targetDir, "README.md")
   if (!fs.existsSync(readmePath)) return
   const readme = fs.readFileSync(readmePath, "utf-8")
@@ -126,6 +129,39 @@ export function addAuthSupport(
 
 export function authCatalogue(language) {
   return AUTH_TEXTS[language]
+}
+
+// Apple's tokens are kept, for erasing the account to revoke them.
+function adapterOptions(app, { isInline = false } = {}) {
+  if (!app.providers.includes("apple")) return "{ captcha }"
+  return isInline
+    ? '{ captcha, appleTokenFunction: "apple-token" }'
+    : `{
+  captcha,
+  appleTokenFunction: "apple-token",
+}`
+}
+
+function addAppleTokens(targetDir, templatesRoot) {
+  copyDir(path.join(templatesRoot, "features/auth-apple"), targetDir)
+  stampMigration(targetDir, "apple_tokens.sql")
+  const erasePath = path.join(
+    targetDir,
+    "supabase/functions/erase-account/index.ts",
+  )
+  const erase = fs.readFileSync(erasePath, "utf-8")
+  fs.writeFileSync(
+    erasePath,
+    erase
+      .replace(
+        "import {\n  currentUser,",
+        "import {\n  appleKeyFromEnv,\n  currentUser,",
+      )
+      .replace(
+        "{ buckets: USER_BUCKETS }",
+        "{\n      buckets: USER_BUCKETS,\n      apple: appleKeyFromEnv(),\n    }",
+      ),
+  )
 }
 
 function adapterSource(app) {
@@ -144,8 +180,11 @@ function adapterSource(app) {
 
   const adapter = app.push
     ? `// Signing out unregisters this device's push token first.
-export const authAdapter = { ...supabaseAuth(supabase, { captcha }), signOut }`
-    : "export const authAdapter = supabaseAuth(supabase, { captcha })"
+export const authAdapter = {
+  ...supabaseAuth(supabase, ${adapterOptions(app, { isInline: true })}),
+  signOut,
+}`
+    : `export const authAdapter = supabaseAuth(supabase, ${adapterOptions(app)})`
 
   return `${importBlock(imports)}
 
@@ -903,14 +942,16 @@ ${
     : ""
 }- Create a Services ID for the web, with Sign in with Apple configured for the site's domain and its address as the return URL. Apple accepts no \`localhost\`: try it on the deployed site. The Services ID is \`VITE_APPLE_SERVICES_ID\`.
 
-In Supabase, turn on Apple under Authentication → Sign In / Providers, with ${mobile ? "the Services ID and the app's bundle ID, separated by a comma, as client IDs" : "the Services ID as client ID"}. Locally, \`supabase/config.toml\` reads them from \`SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID\` in \`supabase/.env\`; \`SUPABASE_AUTH_EXTERNAL_APPLE_SECRET\` can stay empty, since an ID token needs no secret. ${ui ? "The button is black on a light theme and white on a dark one, with Apple's logo, as Apple's guidelines ask; they also ask" : "Apple's guidelines ask for its own look on the button (its logo, black or white), and"} for its tokens to be revoked when an account is deleted, which \`erase-account\` leaves to you.${
+In Supabase, turn on Apple under Authentication → Sign In / Providers, with ${mobile ? "the Services ID and the app's bundle ID, separated by a comma, as client IDs" : "the Services ID as client ID"}. Locally, \`supabase/config.toml\` reads them from \`SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID\` in \`supabase/.env\`; \`SUPABASE_AUTH_EXTERNAL_APPLE_SECRET\` can stay empty, since an ID token needs no secret. ${ui ? "The button is black on a light theme and white on a dark one, with Apple's logo, as Apple's guidelines ask; they also ask" : "Apple's guidelines ask for its own look on the button (its logo, black or white), and"} for its tokens to be revoked when an account is deleted.${
       mobile &&
       ["google", ...REDIRECT_PROVIDERS].some((method) =>
         authMethods.includes(method),
       )
         ? " The App Store asks an app that signs in with another company's account to offer Sign in with Apple too (rule 4.8)."
         : ""
-    }`)
+    }
+
+After each Apple sign-in, the \`apple-token\` Edge Function trades Apple's authorization code for a refresh token and keeps it in \`apple_tokens\`, which only the Edge Functions read, and \`erase-account\` revokes those tokens before it deletes the account. Both sign their calls to Apple with a Sign in with Apple key: create one under Keys in the Apple Developer account, with Sign in with Apple configured for the app's App ID, and download its \`.p8\` file, which Apple gives only once. Put the team's ID as \`APPLE_TEAM_ID\`, the key's ID as \`APPLE_KEY_ID\` and the file's contents, on one line with \`\\n\` between its lines, as \`APPLE_PRIVATE_KEY\` in \`supabase/functions/.env\`, and set them on the hosted project with \`supabase secrets set --env-file supabase/functions/.env\`. Without the key, signing in still works, but no token is kept and erasing an account revokes nothing.`)
   }
   const redirects = REDIRECT_PROVIDERS.filter((method) =>
     authMethods.includes(method),

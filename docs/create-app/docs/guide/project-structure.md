@@ -37,7 +37,7 @@ my-app/
 │   └── store/               # types, entities, routes, middlewares
 ├── supabase/
 │   ├── config.toml          # the local stack, with sign-in or push
-│   ├── functions/           # erase-account, push-notify
+│   ├── functions/           # erase-account, apple-token, push-notify
 │   ├── migrations/
 │   └── templates/           # sign-in emails with codes
 ├── types/                   # type definitions only, imported as #types

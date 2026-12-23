@@ -89,10 +89,52 @@ export function sendEmails(
 /**
  * Deletes a user and their files: everything under the folder named after
  * their id in each bucket. Rows go with `on delete cascade` foreign keys to
- * `auth.users`. Needs a client with the service role key.
+ * `auth.users`. With `apple`, it first revokes the user's Apple tokens, as
+ * Apple asks. Needs a client with the service role key.
  */
 export declare function eraseUser(
   client: unknown,
   userId: string,
-  options?: { buckets?: string[] },
+  options?: { buckets?: string[]; apple?: AppleKey | null },
+): Promise<void>
+
+/** A Sign in with Apple key: the team's id, the key's id and its `.p8` file. */
+export interface AppleKey {
+  teamId: string
+  keyId: string
+  privateKey: string
+}
+
+/** `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY`, or `null`. */
+export declare function appleKeyFromEnv(): AppleKey | null
+
+/** The client secret of Apple's token endpoints, a JWT lasting five minutes. */
+export declare function appleClientSecret(
+  key: AppleKey,
+  clientId: string,
+  now?: number,
+): Promise<string>
+
+/**
+ * Trades a Sign in with Apple's authorization code for a refresh token and
+ * keeps it in `apple_tokens`, for `eraseUser` to revoke. The Apple account
+ * must be one of the user's ways in.
+ */
+export declare function saveAppleToken(
+  client: unknown,
+  user: {
+    id: string
+    identities?: Array<{ provider: string; identity_data?: { sub?: string } }>
+  },
+  authorization: { code: string; idToken: string; redirectUri?: string },
+  key: AppleKey,
+  options?: { table?: string },
+): Promise<void>
+
+/** Revokes the Apple tokens kept for a user. */
+export declare function revokeAppleTokens(
+  client: unknown,
+  userId: string,
+  key: AppleKey,
+  options?: { table?: string },
 ): Promise<void>

@@ -46,7 +46,9 @@ const USER_CANCELLED = "USER_CANCELLED"
  * and the options of its `initialize` for each provider. It hands over the
  * provider's ID token, with a nonce, to the adapter's `signInWithIdToken`,
  * and the person's name, which Apple tells the app on the first sign-in only,
- * and never puts in its token.
+ * and never puts in its token. Apple's also come with its authorization
+ * `code` and, on the web, the `redirectUri` it was given, for the backend to
+ * keep a token it can revoke when the account is erased.
  * The other providers go through the adapter's `startRedirect` and
  * `finishRedirect`: in a browser, the page leaves for the provider and comes
  * back, and the entity created on its return finishes signing in; in a native
@@ -534,13 +536,31 @@ export function createAuth({
       if (error?.code === USER_CANCELLED) return null
       throw error
     }
-    const { idToken: token, accessToken, profile } = response.result
+    const {
+      idToken: token,
+      accessToken,
+      authorizationCode,
+      profile,
+    } = response.result
     if (!token) throw new Error(`${provider} gave no ID token`)
+    if (provider !== "apple") {
+      return {
+        token,
+        nonce: nonce?.raw,
+        accessToken: accessToken?.token,
+        name: fullName(profile),
+      }
+    }
+    // Apple's code, which the plugin puts in place of the access token unless
+    // told otherwise, trades for a refresh token to revoke on erasure.
     return {
       token,
       nonce: nonce?.raw,
-      accessToken: provider === "google" ? accessToken?.token : undefined,
       name: fullName(profile),
+      code: authorizationCode ?? accessToken?.token,
+      redirectUri: isNative()
+        ? undefined
+        : (socialLogin.apple.redirectUrl ?? globalThis.location?.href),
     }
   }
 

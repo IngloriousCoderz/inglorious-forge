@@ -131,6 +131,10 @@ export interface AuthIdToken {
    * sign-in only, and never in its token.
    */
   name?: string
+  /** Apple's authorization code, to trade for a token to revoke later. */
+  code?: string
+  /** The address Apple's code was issued for, on the web. */
+  redirectUri?: string
 }
 
 /** `SocialLogin` from `@capgo/capacitor-social-login`, as far as sign-in goes. */

@@ -86,7 +86,21 @@ In the native app, Google's Android client needs the SHA-1 fingerprint of each k
 
 Supabase checks the ID tokens against the client IDs: turn on each provider under **Authentication → Sign In / Providers** with them, separated by commas (Google's web and iOS clients; Apple's Services ID and the bundle ID). Locally, `supabase/config.toml` reads them from `supabase/.env`, kept out of git.
 
-With `--ui`, each button carries its provider's logo, in its colors, and Apple's is black on a light theme and white on a dark one, as Apple's guidelines ask. Without it, the buttons are plain, and Apple's look is up to you. Apple also asks for its tokens to be revoked when an account is deleted, which `erase-account` leaves to you.
+With `--ui`, each button carries its provider's logo, in its colors, and Apple's is black on a light theme and white on a dark one, as Apple's guidelines ask. Without it, the buttons are plain, and Apple's look is up to you.
+
+### Revoking Apple's tokens
+
+Apple asks for an account's Sign in with Apple tokens to be revoked when the account is deleted. With `apple`, `src/api/auth` sets `appleTokenFunction: "apple-token"`: after each Apple sign-in, the generated `apple-token` Edge Function trades Apple's authorization code for a refresh token and keeps it in the `apple_tokens` table, which only the Edge Functions read, and `erase-account` revokes those tokens before deleting the account.
+
+Both functions sign their calls to Apple with a Sign in with Apple key: create one under **Keys** in the Apple Developer account, with Sign in with Apple configured for the app's App ID, and download its `.p8` file, which Apple gives only once. In `supabase/functions/.env`, and on the hosted project with `supabase secrets set --env-file supabase/functions/.env`:
+
+| Variable            | Value                                                   |
+| ------------------- | ------------------------------------------------------- |
+| `APPLE_TEAM_ID`     | The Apple Developer team's ID                           |
+| `APPLE_KEY_ID`      | The key's ID                                            |
+| `APPLE_PRIVATE_KEY` | The `.p8` file's contents, on one line with `\n` breaks |
+
+Without the key, signing in with Apple still works, but no token is kept and erasing an account revokes nothing.
 
 ## Other providers
 
