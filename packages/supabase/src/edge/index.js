@@ -331,8 +331,9 @@ export async function saveAppleToken(
 }
 
 /**
- * Revokes the Apple tokens kept for a user. A token Apple no longer knows,
- * such as one the person revoked from their Apple account, counts as done.
+ * Revokes the Apple tokens kept for a user and forgets them, as when Apple is
+ * disconnected from the account. A token Apple no longer knows, such as one
+ * the person revoked from their Apple account, counts as done.
  * @param {Object} client A client with the service role key.
  * @param {string} userId
  * @param {AppleKey} key
@@ -361,6 +362,11 @@ export async function revokeAppleTokens(
       { isGoneOk: true },
     )
   }
+  const { error: deleteError } = await client
+    .from(table)
+    .delete()
+    .eq("user_id", userId)
+  if (deleteError) throw deleteError
 }
 
 async function appleRequest(path, form, { isGoneOk = false } = {}) {

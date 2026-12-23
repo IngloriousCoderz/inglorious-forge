@@ -496,6 +496,12 @@ const AUTH_SCREEN = `
   align-items: center;
   gap: 0.5rem;
 }
+
+.app-auth-passkey {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 `
 
 const PLAIN_AUTH = `

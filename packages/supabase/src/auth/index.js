@@ -65,7 +65,9 @@ const ERROR_CODES = {
  * @param {string} [options.appleTokenFunction] An Edge Function that keeps
  *   Apple's token with `saveAppleToken` from `@inglorious/supabase/edge`,
  *   called with `{ code, idToken, redirectUri }` after each sign-in or link
- *   with Apple, so erasing the account can revoke it, as Apple asks.
+ *   with Apple, so erasing the account can revoke it, as Apple asks, and
+ *   revokes it with `revokeAppleTokens` when called with `{ revoke: true }`,
+ *   once Apple is disconnected.
  */
 export function supabaseAuth(
   client,
@@ -93,15 +95,18 @@ export function supabaseAuth(
   }
 
   async function keepAppleToken(provider, { token, code, redirectUri }) {
-    if (provider !== "apple" || !code || !appleTokenFunction) return
+    if (provider !== "apple" || !code) return
+    await callAppleTokenFunction({ code, idToken: token, redirectUri })
+  }
+
+  // Apple's tokens are kept or revoked on the side: the account's sign-in,
+  // link or unlink stands either way.
+  async function callAppleTokenFunction(body) {
+    if (!appleTokenFunction) return
     try {
-      await check(
-        client.functions.invoke(appleTokenFunction, {
-          body: { code, idToken: token, redirectUri },
-        }),
-      )
+      await check(client.functions.invoke(appleTokenFunction, { body }))
     } catch {
-      // A token not kept can't be revoked later, but the sign-in stands.
+      // Erasing the account revokes whatever is still kept.
     }
   }
 
@@ -359,6 +364,9 @@ export function supabaseAuth(
       )
       if (!identity) return
       await check(auth.unlinkIdentity(identity))
+      if (identity.provider === "apple") {
+        await callAppleTokenFunction({ revoke: true })
+      }
     },
 
     async signInWithPasskey() {
@@ -372,6 +380,20 @@ export function supabaseAuth(
 
     async addPasskey() {
       await check(auth.registerPasskey())
+    },
+
+    async listPasskeys() {
+      const { data } = await check(auth.passkey.list())
+      return data.map((passkey) => ({
+        id: passkey.id,
+        name: passkey.friendly_name,
+        createdAt: passkey.created_at,
+        lastUsedAt: passkey.last_used_at,
+      }))
+    },
+
+    async removePasskey(id) {
+      await check(auth.passkey.delete({ passkeyId: id }))
     },
 
     async updatePassword(password) {

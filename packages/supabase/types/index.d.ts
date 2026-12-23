@@ -113,7 +113,8 @@ export interface SupabaseAuthOptions {
   eraseFunction?: string
   /**
    * The Edge Function that keeps Apple's refresh token after an Apple sign-in
-   * or link, so erasure can revoke it. Unset, the token isn't kept.
+   * or link, so erasure can revoke it, and revokes it, called with
+   * `{ revoke: true }`, once Apple is disconnected. Unset, the token isn't kept.
    */
   appleTokenFunction?: string
 }
@@ -195,6 +196,12 @@ export declare function supabaseAuth(
   /** The signed-in account's ways in, with our names for the providers. */
   listIdentities(): Promise<{ id: string; provider: string; email?: string }[]>
   /** Adds Google or Apple to the signed-in account with its ID token. */
+  /** The signed-in account's passkeys, from `auth.passkey.list`. */
+  listPasskeys(): Promise<
+    Array<{ id: string; name?: string; createdAt: string; lastUsedAt?: string }>
+  >
+  /** Removes a passkey with `auth.passkey.delete`. */
+  removePasskey(id: string): Promise<void>
   linkIdToken(
     provider: "google" | "apple",
     credentials: {

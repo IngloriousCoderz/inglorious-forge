@@ -1,5 +1,20 @@
 # @inglorious/create-game
 
+## 1.41.0
+
+### Minor Changes
+
+- Revoke Apple's tokens when Apple is disconnected from an account.
+
+  - `@inglorious/supabase`: `unlinkIdentity` of an Apple identity calls `appleTokenFunction` with `{ revoke: true }`, and `revokeAppleTokens` now also deletes the tokens it revokes. An `appleTokenFunction` written for the previous version answers `{ revoke: true }` with an error, which leaves the unlink standing: have it call `revokeAppleTokens(db, user.id, key)` for that body.
+  - `@inglorious/create-app`: the generated `apple-token` function revokes the caller's tokens for `{ revoke: true }`.
+
+- List and remove the account's passkeys.
+
+  - `@inglorious/web`: the `createAuth` entity's `passkeys` lists the account's passkeys, as `{ id, name, createdAt, lastUsedAt }`, read with the ways in through the adapter's optional `listPasskeys` and again after `passkeyAdd`. `passkeyRemove(id)` removes one through the adapter's `removePasskey`. The success payload of `identitiesLoad` is now `{ identities, passkeys }`.
+  - `@inglorious/supabase`: `supabaseAuth` adds `listPasskeys` and `removePasskey`, over `auth.passkey.list` and `auth.passkey.delete`.
+  - `@inglorious/create-app`: with `passkey`, the account's passkeys are listed beside Sign out, each with a Remove button, above Add a passkey. A TypeScript app's tab bar navigates from each tab's own click, which type-checks.
+
 ## 1.40.0
 
 ### Minor Changes

@@ -17,7 +17,7 @@ description: A sign-in screen on Supabase Auth, with Google, Apple, Microsoft, F
 - `google`: **Continue with Google**, in the browser and the native app; the first sign-in creates the account.
 - `apple`: **Continue with Apple**, on iOS and in the browser; the Android app doesn't show it.
 - `microsoft`, `facebook`, `linkedin`, `github`, `discord`: **Continue with Microsoft**, **Facebook**, **LinkedIn**, **GitHub** or **Discord**, through the provider's own page, in the browser and the native app; the first sign-in creates the account.
-- `passkey`: **Sign in with a passkey**, once the person has added one with **Add a passkey**, beside **Sign out**.
+- `passkey`: **Sign in with a passkey**, once the person has added one with **Add a passkey**, beside **Sign out**, where the account's passkeys are listed, each with **Remove**.
 
 Asked, create-app offers email and password and every provider, and leaves the passkey to you.
 
@@ -90,7 +90,7 @@ With `--ui`, each button carries its provider's logo, in its colors, and Apple's
 
 ### Revoking Apple's tokens
 
-Apple asks for an account's Sign in with Apple tokens to be revoked when the account is deleted. With `apple`, `src/api/auth` sets `appleTokenFunction: "apple-token"`: after each Apple sign-in, the generated `apple-token` Edge Function trades Apple's authorization code for a refresh token and keeps it in the `apple_tokens` table, which only the Edge Functions read, and `erase-account` revokes those tokens before deleting the account.
+Apple asks for an account's Sign in with Apple tokens to be revoked when the account is deleted. With `apple`, `src/api/auth` sets `appleTokenFunction: "apple-token"`: after each Apple sign-in, the generated `apple-token` Edge Function trades Apple's authorization code for a refresh token and keeps it in the `apple_tokens` table, which only the Edge Functions read, and `erase-account` revokes those tokens before deleting the account. Disconnecting Apple from the account revokes them too, through `apple-token`.
 
 Both functions sign their calls to Apple with a Sign in with Apple key: create one under **Keys** in the Apple Developer account, with Sign in with Apple configured for the app's App ID, and download its `.p8` file, which Apple gives only once. In `supabase/functions/.env`, and on the hosted project with `supabase secrets set --env-file supabase/functions/.env`:
 

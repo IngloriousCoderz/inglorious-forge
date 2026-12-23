@@ -274,8 +274,10 @@ describe("Apple's tokens", () => {
 
   function fakeTable(rows = []) {
     const saved = []
+    const deleted = []
     return {
       saved,
+      deleted,
       client: {
         from: () => ({
           upsert: async (row) => {
@@ -283,6 +285,12 @@ describe("Apple's tokens", () => {
             return { error: null }
           },
           select: () => ({ eq: async () => ({ data: rows, error: null }) }),
+          delete: () => ({
+            eq: async (column, value) => {
+              deleted.push({ [column]: value })
+              return { error: null }
+            },
+          }),
         }),
       },
     }
@@ -402,13 +410,13 @@ describe("Apple's tokens", () => {
     expect(saved).toEqual([])
   })
 
-  it("revokes each token kept, counting one Apple forgot as revoked", async () => {
+  it("revokes and forgets each token kept, counting one Apple forgot as revoked", async () => {
     const { key } = await appleKey()
     const fetch = appleAnswers(
       { ok: true },
       { ok: false, status: 400, text: async () => '{"error":"invalid_grant"}' },
     )
-    const { client } = fakeTable([
+    const { client, deleted } = fakeTable([
       { client_id: SERVICES_ID, refresh_token: "web" },
       { client_id: "com.example.app", refresh_token: "ios" },
     ])
@@ -424,6 +432,7 @@ describe("Apple's tokens", () => {
       token: "ios",
       token_type_hint: "refresh_token",
     })
+    expect(deleted).toEqual([{ user_id: "u1" }])
   })
 
   it("stops the erasure when Apple refuses to revoke", async () => {

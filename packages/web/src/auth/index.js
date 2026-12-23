@@ -8,6 +8,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const CODE = /^\d{6,10}$/
 const PROVIDERS = ["google", "apple"]
 const OWN_METHODS = ["password", "code", "passkey"]
+const SOCIAL_LOGIN_PLUGIN = "SocialLogin"
+const PASSKEY_PLUGIN = "CapacitorPasskey"
 const CLIENT_ID_KEYS = ["webClientId", "iOSClientId", "clientId"]
 const REDIRECT_KEY = "inglorious-auth-redirect"
 const CALLBACK_HOST = "auth"
@@ -34,9 +36,11 @@ const USER_CANCELLED = "USER_CANCELLED"
  * such as `"microsoft"`, `"facebook"`, `"linkedin"`, `"github"` or
  * `"discord"`. The entity's `methods` keeps those this device can use:
  * Apple's sign-in isn't offered in an Android app, Google and Apple need a
- * client ID in their `socialLogin` options, passkeys need WebAuthn, or
- * `passkey.plugin` in a native app, and a redirect in a native app needs
- * `socialLogin.callbackScheme`. With the adapter's `enabledProviders`, the
+ * client ID in their `socialLogin` options, passkeys need WebAuthn in a
+ * browser and `passkey.plugin` in a native app, and a redirect in a native
+ * app needs `socialLogin.callbackScheme`. In a native app, a plugin counts
+ * only when the app was built with it: a build from before, running newer
+ * code from a live update, leaves its methods out. With the adapter's `enabledProviders`, the
  * providers show once the backend says they are on, so turning one off there
  * hides its button. In an iOS app that offers Apple, the other providers show
  * only along with it, as the App Store asks.
@@ -72,9 +76,12 @@ const USER_CANCELLED = "USER_CANCELLED"
  * as to an onboarding for new accounts.
  *
  * Once someone is signed in, the entity's `identities` lists the account's
- * ways in, as `{ id, provider, email }`. `identityLink(provider)` adds a
- * provider to the account, as its sign-in would, the page leaving for it and
- * coming back in a browser, and `identityUnlink(id)` removes one.
+ * ways in, as `{ id, provider, email }`, and its `passkeys` the account's
+ * passkeys, as `{ id, name, createdAt, lastUsedAt }`. `identityLink(provider)`
+ * adds a provider to the account, as its sign-in would, the page leaving for
+ * it and coming back in a browser, and `identityUnlink(id)` removes one.
+ * `passkeyAdd` adds a passkey from this device and `passkeyRemove(id)`
+ * removes one.
  *
  * `linkSubmit({ tokenHash, purpose })` signs in with the link of an email
  * instead of its code, for a page the link opens.
@@ -90,9 +97,9 @@ const USER_CANCELLED = "USER_CANCELLED"
  * `prepare(action)`, called as soon as the next step is known, such as
  * to solve a CAPTCHA before the person submits, `signInWithIdToken` for Google
  * and Apple, `startRedirect(provider, redirectTo, { link })` and
- * `finishRedirect` for the other providers, `signInWithPasskey` and
- * `addPasskey` for passkeys, `listIdentities`, `linkIdToken` and
- * `unlinkIdentity` for linking, and `enabledProviders`, resolving to the names
+ * `finishRedirect` for the other providers, `signInWithPasskey`,
+ * `addPasskey`, `listPasskeys` and `removePasskey` for passkeys,
+ * `listIdentities`, `linkIdToken` and `unlinkIdentity` for linking, and `enabledProviders`, resolving to the names
  * of the providers the backend has on.
  * `supabaseAuth` from `@inglorious/supabase` is one.
  *
@@ -116,13 +123,17 @@ export function createAuth({
   const hasPassword = methods.includes("password")
   const hasCode = methods.includes("code")
   const sessions = new Map()
+  const hasSocialLogin =
+    Boolean(socialLogin?.plugin) &&
+    (!isNative() || hasNativePlugin(SOCIAL_LOGIN_PLUGIN))
   const providers = PROVIDERS.filter(
     (provider) =>
       methods.includes(provider) &&
-      socialLogin?.plugin &&
+      hasSocialLogin &&
       CLIENT_ID_KEYS.some((key) => socialLogin[provider]?.[key]),
   )
-  const nativePasskey = isNative() ? passkey?.plugin : null
+  const nativePasskey =
+    isNative() && hasNativePlugin(PASSKEY_PLUGIN) ? passkey?.plugin : null
   let socialLoginReady
   let passkeyReady
 
@@ -131,6 +142,7 @@ export function createAuth({
       entity.user ??= null
       entity.isReady ??= false
       entity.identities ??= []
+      entity.passkeys ??= []
       entity.methods = offered(adapter.enabledProviders ? [] : null)
       reset(entity)
       startPlugins()
@@ -163,7 +175,7 @@ export function createAuth({
       const isSomeoneElse = user?.id !== entity.user?.id
       entity.user = user ?? null
       entity.isReady = true
-      if (!user) entity.identities = []
+      if (!user) forgetWaysIn(entity)
       if (user) reset(entity)
       if (user && isSomeoneElse) loadIdentities(entity, api)
     },
@@ -381,9 +393,18 @@ export function createAuth({
     }),
 
     ...request("identitiesLoad", {
-      run: async () => (await adapter.listIdentities?.()) ?? [],
-      success(entity, identities) {
+      async run() {
+        const [identities, passkeys] = await Promise.all([
+          adapter.listIdentities?.(),
+          methods.includes("passkey")
+            ? adapter.listPasskeys?.().catch(() => [])
+            : null,
+        ])
+        return { identities: identities ?? [], passkeys: passkeys ?? [] }
+      },
+      success(entity, { identities, passkeys }) {
         entity.identities = identities
+        entity.passkeys = passkeys
         entity.status = "idle"
       },
       // A list that can't be read is an empty one, not an error on the screen.
@@ -440,17 +461,25 @@ export function createAuth({
         await passkeyReady
         await adapter.addPasskey()
       },
-      success(entity) {
+      success(entity, _, api) {
+        loadIdentities(entity, api)
         entity.isPasskeyAdded = true
       },
       error: unlessCancelled,
+    }),
+
+    ...request("passkeyRemove", {
+      run: (id) => adapter.removePasskey(id),
+      success(entity, _, api) {
+        loadIdentities(entity, api)
+      },
     }),
 
     ...request("signOut", {
       run: () => adapter.signOut(),
       success(entity) {
         entity.user = null
-        entity.identities = []
+        forgetWaysIn(entity)
         reset(entity)
       },
     }),
@@ -467,7 +496,7 @@ export function createAuth({
       run: () => adapter.eraseAccount(),
       success(entity) {
         entity.user = null
-        entity.identities = []
+        forgetWaysIn(entity)
         reset(entity)
       },
     }),
@@ -510,12 +539,12 @@ export function createAuth({
         !(method === "apple" && platform() === "android")
       )
     }
-    if (method === "passkey") return Boolean(nativePasskey) || hasWebAuthn()
+    if (method === "passkey") {
+      return isNative() ? Boolean(nativePasskey) : hasWebAuthn()
+    }
     if (OWN_METHODS.includes(method)) return true
     if (!adapter.startRedirect) return false
-    return (
-      !isNative() || Boolean(socialLogin?.plugin && socialLogin.callbackScheme)
-    )
+    return !isNative() || Boolean(hasSocialLogin && socialLogin.callbackScheme)
   }
 
   // The provider's ID token, with a nonce the token signs, or null when the
@@ -640,6 +669,11 @@ function loadIdentities(entity, api) {
   api.notify(`#${entity.id}:identitiesLoad`)
 }
 
+function forgetWaysIn(entity) {
+  entity.identities = []
+  entity.passkeys = []
+}
+
 function fullName(profile) {
   if (profile?.name) return profile.name
   const parts = [profile?.givenName, profile?.familyName].filter(Boolean)
@@ -648,6 +682,12 @@ function fullName(profile) {
 
 function platform() {
   return globalThis.Capacitor?.getPlatform?.() ?? "web"
+}
+
+// An app built before the plugin was added runs newer web code through live
+// updates without it.
+function hasNativePlugin(name) {
+  return globalThis.Capacitor?.isPluginAvailable?.(name) ?? false
 }
 
 function hasWebAuthn() {

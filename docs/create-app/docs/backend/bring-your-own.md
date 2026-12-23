@@ -41,6 +41,8 @@ const adapter = {
   async finishRedirect(callbackUrl) {}, // { user, isNew }, or null when refused
   async signInWithPasskey() {}, // for passkeys: the user
   async addPasskey() {}, // for passkeys, to the signed-in account
+  async listPasskeys() {}, // the signed-in account's passkeys: [{ id, name, createdAt, lastUsedAt }]
+  async removePasskey(id) {}, // removes one
   async listIdentities() {}, // the providers of the signed-in account: [{ id, provider, email }]
   async linkIdToken(provider, { token, nonce, accessToken }) {}, // connects Google or Apple
   async unlinkIdentity(id) {}, // disconnects a provider

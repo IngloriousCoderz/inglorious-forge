@@ -248,8 +248,8 @@ ${header}
           actions: tabs.map((tab) => ({
             value: tab.path,
             label: tab.label,${icon("            ")}
+            onClick: () => navigate(tab.path),
           })),
-          onChange: navigate,
         })}
       </footer>`
 }

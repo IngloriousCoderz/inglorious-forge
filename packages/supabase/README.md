@@ -107,7 +107,7 @@ export const authAdapter = supabaseAuth(supabase, { captcha })
 - **Other providers**: `startRedirect(provider, redirectTo)` asks `auth.signInWithOAuth` for the provider's address without going there; `"microsoft"` and `"linkedin"` stand for Supabase's `azure` (asking for the email) and `linkedin_oidc`, and any other name goes as it is. `finishRedirect(callbackUrl)` reads the tokens or the code from the address a native app came back to; in a browser, without one, it waits for the client to read the page's own. A provider the person said no to finishes with `null`. Turn the providers on in Supabase, and add the addresses they come back to under Authentication → URL Configuration.
 - **Ways to sign in**: `listIdentities` lists the providers of the signed-in account, `linkIdToken` connects Google or Apple with `auth.linkIdentity`, `startRedirect(provider, redirectTo, { link: true })` connects any other one, and `unlinkIdentity(id)` disconnects one. Turn on manual linking in Supabase (**Allow manual linking**, `[auth] enable_manual_linking = true` locally).
 - **Providers that are on**: `enabledProviders` reads Supabase Auth's public settings (`/auth/v1/settings`) and lists the providers turned on, so `createAuth` shows only their buttons.
-- **Passkeys**: `signInWithPasskey` and `addPasskey` run Supabase's WebAuthn (`auth.signInWithPasskey`, `auth.registerPasskey`). Turn passkeys on in Supabase, with the site's domain as relying party.
+- **Passkeys**: `signInWithPasskey` and `addPasskey` run Supabase's WebAuthn (`auth.signInWithPasskey`, `auth.registerPasskey`), `listPasskeys` lists the account's passkeys (`auth.passkey.list`) and `removePasskey(id)` removes one (`auth.passkey.delete`). Turn passkeys on in Supabase, with the site's domain as relying party.
 - **Errors**: `errorCode` turns Supabase's error codes into the keys `createAuth` expects, network failures, CAPTCHA refusals, a passkey already on the device (`passkeyExists`), a provider account that signs in to another account (`identityExists`), the only way in left (`lastIdentity`) and a closed passkey prompt (`cancelled`) included.
 
 ### Options
@@ -116,7 +116,7 @@ export const authAdapter = supabaseAuth(supabase, { captcha })
 - `accountExistsFunction`: an Edge Function answering `{ exists }` for `{ email }`, so the screen skips straight to the password or to the new account. Rate-limit it: it tells anyone whether an email has an account.
 - `codeCreatesAccount`: whether a sign-in code sent to an unknown email creates the account. Defaults to `true`; `false` leaves new accounts to sign-up, such as when it asks for a name or for the terms to be accepted.
 - `eraseFunction`: the Edge Function that erases the caller's account. Defaults to `"erase-account"`.
-- `appleTokenFunction`: an Edge Function that keeps Apple's refresh token, called after each sign-in or link with Apple that brings an authorization code, with `{ code, idToken, redirectUri }`. A failure leaves the sign-in standing. Unset, no token is kept.
+- `appleTokenFunction`: an Edge Function that keeps Apple's refresh token, called after each sign-in or link with Apple that brings an authorization code, with `{ code, idToken, redirectUri }`, and with `{ revoke: true }` once Apple is disconnected from the account. A failure leaves the sign-in, link or unlink standing. Unset, no token is kept.
 
 ### Erasing accounts
 
@@ -170,12 +170,17 @@ serve(async (req) => {
   const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"))
   const user = await currentUser(db, req)
   if (!user) return json({ error: "Not signed in" }, 401)
-  await saveAppleToken(db, user, await req.json(), key)
+  const { code, idToken, redirectUri, revoke } = await req.json()
+  if (revoke === true) {
+    await revokeAppleTokens(db, user.id, key)
+    return json({ revoked: true })
+  }
+  await saveAppleToken(db, user, { code, idToken, redirectUri }, key)
   return json({ saved: true })
 })
 ```
 
-`eraseUser(db, user.id, { apple: appleKeyFromEnv() })` then revokes the user's tokens with `revokeAppleTokens` before deleting them; a token Apple no longer knows counts as revoked, and any other refusal stops the erasure. `appleKeyFromEnv()` reads a Sign in with Apple key, created under Keys in the Apple Developer account, from `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (its `.p8` file's contents, with real or `\n` line breaks), and is `null` without them. `appleClientSecret(key, clientId)` is the five-minute client secret both calls to Apple sign with.
+`revokeAppleTokens(db, user.id, key)` revokes the user's tokens and forgets them, and `eraseUser(db, user.id, { apple: appleKeyFromEnv() })` calls it before deleting the user; a token Apple no longer knows counts as revoked, and any other refusal stops the erasure. `appleKeyFromEnv()` reads a Sign in with Apple key, created under Keys in the Apple Developer account, from `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (its `.p8` file's contents, with real or `\n` line breaks), and is `null` without them. `appleClientSecret(key, clientId)` is the five-minute client secret both calls to Apple sign with.
 
 ## Native app updates
 

@@ -435,7 +435,10 @@ describe("Google and Apple", () => {
       auth(storeWith({ methods: ["password", "google"] })).methods,
     ).toEqual(["password"])
 
-    vi.stubGlobal("Capacitor", { getPlatform: () => "android" })
+    vi.stubGlobal("Capacitor", {
+      getPlatform: () => "android",
+      isPluginAvailable: () => true,
+    })
     try {
       const store = storeWith({
         methods: ["google", "apple"],
@@ -503,6 +506,7 @@ describe("the providers the backend has on", () => {
     vi.stubGlobal("Capacitor", {
       getPlatform: () => "ios",
       isNativePlatform: () => true,
+      isPluginAvailable: () => true,
     })
     adapter.enabledProviders = vi.fn(async () => ["google", "microsoft"])
     const store = storeWith({
@@ -542,6 +546,41 @@ describe("passkeys", () => {
     expect(auth(store).isPasskeyAdded).toBe(true)
   })
 
+  it("lists the account's passkeys after adding one, and removes one", async () => {
+    const PASSKEY = { id: "p1", createdAt: "2026-12-22T10:00:00Z" }
+    let passkeys = []
+    adapter.addPasskey = vi.fn(async () => {
+      passkeys = [PASSKEY]
+    })
+    adapter.listPasskeys = vi.fn(async () => passkeys)
+    adapter.removePasskey = vi.fn(async (id) => {
+      passkeys = passkeys.filter((passkey) => passkey.id !== id)
+    })
+    const store = storeWith({ methods: ["password", "passkey"] })
+
+    await send(store, "passkeyAdd")
+    expect(auth(store).passkeys).toEqual([PASSKEY])
+
+    await send(store, "passkeyRemove", "p1")
+    expect(adapter.removePasskey).toHaveBeenCalledWith("p1")
+    expect(auth(store).passkeys).toEqual([])
+  })
+
+  it("keeps the ways in when the passkeys can't be read", async () => {
+    adapter.listIdentities = vi.fn(async () => [
+      { id: "i1", provider: "email" },
+    ])
+    adapter.listPasskeys = rejecting("network")
+    const store = storeWith({ methods: ["password", "passkey"] })
+
+    await send(store, "passkeyAdd")
+
+    expect(auth(store)).toMatchObject({
+      identities: [{ id: "i1", provider: "email" }],
+      passkeys: [],
+    })
+  })
+
   it("stays put when the person closes the prompt, and says why else", async () => {
     adapter.signInWithPasskey = rejecting("cancelled")
     adapter.addPasskey = rejecting("passkeyExists")
@@ -571,7 +610,10 @@ describe("passkeys", () => {
     }
 
     const plugin = { autoShimWebAuthn: vi.fn(async () => {}) }
-    vi.stubGlobal("Capacitor", { isNativePlatform: () => true })
+    vi.stubGlobal("Capacitor", {
+      isNativePlatform: () => true,
+      isPluginAvailable: () => true,
+    })
     try {
       const store = storeWith({ methods, passkey: { plugin } })
       expect(auth(store).methods).toEqual(methods)
@@ -634,7 +676,10 @@ describe("providers that sign in with a redirect", () => {
   })
 
   it("opens the system browser in a native app, which comes back to the app", async () => {
-    vi.stubGlobal("Capacitor", { isNativePlatform: () => true })
+    vi.stubGlobal("Capacitor", {
+      isNativePlatform: () => true,
+      isPluginAvailable: () => true,
+    })
     const plugin = {
       initialize: vi.fn(async () => {}),
       openAuthSession: vi.fn(async () => ({
@@ -664,7 +709,10 @@ describe("providers that sign in with a redirect", () => {
   })
 
   it("stays put when the person closes the system browser", async () => {
-    vi.stubGlobal("Capacitor", { isNativePlatform: () => true })
+    vi.stubGlobal("Capacitor", {
+      isNativePlatform: () => true,
+      isPluginAvailable: () => true,
+    })
     const plugin = { openAuthSession: rejecting("USER_CANCELLED") }
     const store = storeWith({
       methods: ["linkedin"],
@@ -681,12 +729,42 @@ describe("providers that sign in with a redirect", () => {
     const methods = ["code", "microsoft"]
     expect(auth(storeWith({ methods })).methods).toEqual(methods)
 
-    vi.stubGlobal("Capacitor", { isNativePlatform: () => true })
+    vi.stubGlobal("Capacitor", {
+      isNativePlatform: () => true,
+      isPluginAvailable: () => true,
+    })
     expect(auth(storeWith({ methods })).methods).toEqual(["code"])
 
     delete adapter.startRedirect
     vi.unstubAllGlobals()
     expect(auth(storeWith({ methods })).methods).toEqual(["code"])
+  })
+
+  it("leaves out what an app built without its plugin can't do", () => {
+    vi.stubGlobal("Capacitor", {
+      getPlatform: () => "ios",
+      isNativePlatform: () => true,
+      isPluginAvailable: () => false,
+    })
+    vi.stubGlobal("PublicKeyCredential", function PublicKeyCredential() {})
+    try {
+      const plugin = { autoShimWebAuthn: vi.fn(async () => {}) }
+      const store = storeWith({
+        methods: ["code", "google", "apple", "microsoft", "passkey"],
+        socialLogin: {
+          plugin: { initialize: vi.fn(async () => {}) },
+          google: { webClientId: "web" },
+          apple: { clientId: "service" },
+          callbackScheme: "app.example",
+        },
+        passkey: { plugin },
+      })
+
+      expect(auth(store).methods).toEqual(["code"])
+      expect(plugin.autoShimWebAuthn).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 

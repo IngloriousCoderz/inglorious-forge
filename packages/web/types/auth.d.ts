@@ -85,6 +85,10 @@ export interface AuthAdapter {
   signInWithPasskey?(): Promise<AuthUser>
   /** Adds a passkey to the signed-in user's account. */
   addPasskey?(): Promise<void>
+  /** The signed-in account's passkeys. */
+  listPasskeys?(): Promise<AuthPasskey[]>
+  /** Removes a passkey from the signed-in account. */
+  removePasskey?(id: string): Promise<void>
   /**
    * The provider's address to go to, which comes back to `redirectTo`, to sign
    * in or, with `link`, to add the provider to the signed-in account.
@@ -117,6 +121,14 @@ export interface AuthIdentity {
   id: string
   provider: string
   email?: string
+}
+
+/** A passkey of the account. Times are ISO strings. */
+export interface AuthPasskey {
+  id: string
+  name?: string
+  createdAt: string
+  lastUsedAt?: string
 }
 
 /** What a provider's sign-in hands over to the backend. */
@@ -210,6 +222,8 @@ export interface AuthEntity {
   isPasskeyAdded: boolean
   /** The signed-in account's ways in, empty until read. */
   identities: AuthIdentity[]
+  /** The signed-in account's passkeys, empty until read. */
+  passkeys: AuthPasskey[]
 }
 
 type Handler<TPayload = void> = (
@@ -288,7 +302,12 @@ export type AuthType = {
     AuthSignIn | null
   > &
   AsyncEvents<"redirectFinish", AuthEntity, void, AuthSignIn | null> &
-  AsyncEvents<"identitiesLoad", AuthEntity, void, AuthIdentity[]> &
+  AsyncEvents<
+    "identitiesLoad",
+    AuthEntity,
+    void,
+    { identities: AuthIdentity[]; passkeys: AuthPasskey[] }
+  > &
   AsyncEvents<
     "identityLink",
     AuthEntity,
@@ -299,6 +318,7 @@ export type AuthType = {
   AsyncEvents<"identityUnlink", AuthEntity, string, void> &
   AsyncEvents<"passkeySignIn", AuthEntity, void, AuthUser> &
   AsyncEvents<"passkeyAdd", AuthEntity, void, void> &
+  AsyncEvents<"passkeyRemove", AuthEntity, string, void> &
   AsyncEvents<"signOut", AuthEntity, void, void> &
   AsyncEvents<"accountErase", AuthEntity, void, void>
 

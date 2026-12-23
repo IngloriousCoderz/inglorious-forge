@@ -590,6 +590,36 @@ describe("supabaseAuth", () => {
     expect(client.auth.registerPasskey).toHaveBeenCalled()
   })
 
+  it("lists the account's passkeys and removes one", async () => {
+    const client = fakeClient()
+    client.auth.passkey = {
+      list: vi.fn(async () => ({
+        data: [
+          {
+            id: "p1",
+            friendly_name: "iPhone",
+            created_at: "2026-12-22T10:00:00Z",
+            last_used_at: "2026-12-23T09:00:00Z",
+          },
+        ],
+        error: null,
+      })),
+      delete: vi.fn(async () => ({ data: null, error: null })),
+    }
+    const auth = supabaseAuth(client)
+
+    expect(await auth.listPasskeys()).toEqual([
+      {
+        id: "p1",
+        name: "iPhone",
+        createdAt: "2026-12-22T10:00:00Z",
+        lastUsedAt: "2026-12-23T09:00:00Z",
+      },
+    ])
+    await auth.removePasskey("p1")
+    expect(client.auth.passkey.delete).toHaveBeenCalledWith({ passkeyId: "p1" })
+  })
+
   it("throws when the passkey can't be added", async () => {
     const client = fakeClient()
     const refused = { code: "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED" }
@@ -712,6 +742,37 @@ describe("supabaseAuth", () => {
             },
           },
         ],
+      ])
+    })
+
+    it("asks the function to revoke it once Apple is disconnected", async () => {
+      const client = signedIn()
+      const identities = [
+        { identity_id: "i1", provider: "google" },
+        { identity_id: "i2", provider: "apple" },
+      ]
+      client.auth.getUserIdentities = vi.fn(async () => ({
+        data: { identities },
+        error: null,
+      }))
+      client.auth.unlinkIdentity = vi.fn(async () => ({
+        data: {},
+        error: null,
+      }))
+      client.functions.invoke = vi.fn(async () => ({
+        data: null,
+        error: new Error("down"),
+      }))
+      const adapter = supabaseAuth(client, {
+        appleTokenFunction: "apple-token",
+      })
+
+      await adapter.unlinkIdentity("i1")
+      await adapter.unlinkIdentity("i2")
+
+      expect(client.auth.unlinkIdentity).toHaveBeenCalledTimes(2)
+      expect(client.functions.invoke.mock.calls).toEqual([
+        ["apple-token", { body: { revoke: true } }],
       ])
     })
 

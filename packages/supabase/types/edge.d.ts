@@ -131,7 +131,7 @@ export declare function saveAppleToken(
   options?: { table?: string },
 ): Promise<void>
 
-/** Revokes the Apple tokens kept for a user. */
+/** Revokes the Apple tokens kept for a user and forgets them. */
 export declare function revokeAppleTokens(
   client: unknown,
   userId: string,

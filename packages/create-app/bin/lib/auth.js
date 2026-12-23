@@ -475,8 +475,14 @@ ${changeEmail}`,
       'import type { AppApi, AppAuthEntity } from "#types"',
       'import type { TemplateResult } from "@inglorious/web"',
     )
-    if (hasOtherWays) {
-      imports.push('import type { AuthMethod } from "@inglorious/web/auth"')
+    const webAuthTypes = [
+      ...(hasOtherWays ? ["AuthMethod"] : []),
+      ...(app.hasPasskey ? ["AuthPasskey"] : []),
+    ]
+    if (webAuthTypes.length) {
+      imports.push(
+        `import type { ${webAuthTypes.join(", ")} } from "@inglorious/web/auth"`,
+      )
     }
     if (hasLogos) {
       imports.push('import type { IconData } from "@inglorious/ui/icon"')
@@ -770,17 +776,29 @@ ${render}
 }`
 }
 
+// The account's passkeys, each removable, and a button to add one from this
+// device: a device holds one passkey per account.
 function passkeySources(app) {
   const ts = app.isTypeScript
   const params = ts ? "entity: AppAuthEntity, api: AppApi" : "entity, api"
   const text = (key) => (app.i18n ? `\${t("auth.${key}")}` : AUTH_TEXTS.en[key])
   const label = (key) =>
     app.i18n ? `t("auth.${key}")` : JSON.stringify(AUTH_TEXTS.en[key])
+  const values = app.i18n
+    ? `  const name = passkey.name ?? t("auth.passkeyName")
+  const created = t("auth.passkeyCreated", {
+    date: new Date(passkey.createdAt),
+  })`
+    : `  const name = passkey.name ?? ${JSON.stringify(AUTH_TEXTS.en.passkeyName)}
+  const created = new Date(passkey.createdAt).toLocaleDateString()`
+  const createdText = app.i18n
+    ? "${created}"
+    : AUTH_TEXTS.en.passkeyCreated.replace("{{date, datetime}}", "${created}")
   const look = app.routing
     ? `    variant: "outline",`
     : `    variant: "ghost",
     size: "sm",`
-  const action = app.ui
+  const add = app.ui
     ? `  return Button.render({
 ${look}
     isDisabled: entity.status === "loading",
@@ -793,10 +811,41 @@ ${look}
   >
     ${text("passkeyAdd")}
   </button>\``
+  const remove = app.ui
+    ? `\${Button.render({
+      variant: "ghost",
+      color: "error",
+      size: "sm",
+      isDisabled: entity.status === "loading",
+      onClick: () => api.notify(\`#\${entity.id}:passkeyRemove\`, passkey.id),
+      children: ${label("passkeyRemove")},
+    })}`
+    : `<button
+      ?disabled=\${entity.status === "loading"}
+      @click=\${() => api.notify(\`#\${entity.id}:passkeyRemove\`, passkey.id)}
+    >
+      ${text("passkeyRemove")}
+    </button>`
+  const passkeyType = ts ? ": AuthPasskey" : ""
   return `function passkeyAction(${params}) {
   if (!entity.methods.includes("passkey")) return nothing
+  return html\`\${entity.passkeys.map((passkey) =>
+    passkeyRow(entity, api, passkey),
+  )}
+  \${passkeyAdd(entity, api)}\`
+}
+
+function passkeyRow(${params}, passkey${passkeyType}) {
+${values}
+  return html\`<div class="app-auth-passkey">
+    <span>\${name} · ${createdText}</span>
+    ${remove}
+  </div>\`
+}
+
+function passkeyAdd(${params}) {
 ${ifReturn("entity.isPasskeyAdded", `html\`<p>${text("passkeyAdded")}</p>\``)}
-${action}
+${add}
 }`
 }
 
@@ -951,7 +1000,7 @@ In Supabase, turn on Apple under Authentication → Sign In / Providers, with ${
         : ""
     }
 
-After each Apple sign-in, the \`apple-token\` Edge Function trades Apple's authorization code for a refresh token and keeps it in \`apple_tokens\`, which only the Edge Functions read, and \`erase-account\` revokes those tokens before it deletes the account. Both sign their calls to Apple with a Sign in with Apple key: create one under Keys in the Apple Developer account, with Sign in with Apple configured for the app's App ID, and download its \`.p8\` file, which Apple gives only once. Put the team's ID as \`APPLE_TEAM_ID\`, the key's ID as \`APPLE_KEY_ID\` and the file's contents, on one line with \`\\n\` between its lines, as \`APPLE_PRIVATE_KEY\` in \`supabase/functions/.env\`, and set them on the hosted project with \`supabase secrets set --env-file supabase/functions/.env\`. Without the key, signing in still works, but no token is kept and erasing an account revokes nothing.`)
+After each Apple sign-in, the \`apple-token\` Edge Function trades Apple's authorization code for a refresh token and keeps it in \`apple_tokens\`, which only the Edge Functions read, and \`erase-account\` revokes those tokens before it deletes the account. Disconnecting Apple from the account revokes them too. Both sign their calls to Apple with a Sign in with Apple key: create one under Keys in the Apple Developer account, with Sign in with Apple configured for the app's App ID, and download its \`.p8\` file, which Apple gives only once. Put the team's ID as \`APPLE_TEAM_ID\`, the key's ID as \`APPLE_KEY_ID\` and the file's contents, on one line with \`\\n\` between its lines, as \`APPLE_PRIVATE_KEY\` in \`supabase/functions/.env\`, and set them on the hosted project with \`supabase secrets set --env-file supabase/functions/.env\`. Without the key, signing in still works, but no token is kept and erasing an account revokes nothing.`)
   }
   const redirects = REDIRECT_PROVIDERS.filter((method) =>
     authMethods.includes(method),
@@ -969,7 +1018,7 @@ Once signed in, people connect the other providers to their account, beside **Si
   if (authMethods.includes("passkey")) {
     sections.push(`### Passkeys
 
-Once signed in, people add a passkey with **Add a passkey**, beside **Sign out**; from then on, **Sign in with a passkey** on the first screen signs them in with Face ID, a fingerprint or the device's PIN. Passkeys need a secure page: locally, open the app at \`http://localhost:5173\`, which \`supabase/config.toml\` names as the relying party, not at the computer's network address.
+Once signed in, people add a passkey with **Add a passkey**, beside **Sign out**, which also lists the account's passkeys, each with **Remove**; from then on, **Sign in with a passkey** on the first screen signs them in with Face ID, a fingerprint or the device's PIN. Passkeys need a secure page: locally, open the app at \`http://localhost:5173\`, which \`supabase/config.toml\` names as the relying party, not at the computer's network address.
 
 For the hosted project, turn on passkeys in Supabase's Auth settings, with the site's domain as relying party ID and its address as origin.${
       mobile
