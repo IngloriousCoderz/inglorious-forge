@@ -20,7 +20,7 @@ const OUR_NAMES = Object.fromEntries(
 const PROVIDER_SCOPES = { microsoft: "email" }
 const DENIED = "access_denied"
 // Ways in that Auth's settings list beside the providers.
-const NOT_PROVIDERS = new Set(["email", "phone"])
+const NOT_PROVIDERS = new Set(["email", "phone", "anonymous_users"])
 // What Supabase Auth answers for a session whose account or session no
 // longer exists, as opposed to a network failure.
 const GONE_CODES = new Set(["user_not_found", "session_not_found"])
@@ -300,7 +300,13 @@ export function supabaseAuth(
       }
       const { external = {} } = await response.json()
       return Object.keys(external)
-        .filter((name) => external[name] && !NOT_PROVIDERS.has(name))
+        .filter(
+          (name) =>
+            external[name] &&
+            !NOT_PROVIDERS.has(name) &&
+            // Our name for another of Supabase's, such as its old LinkedIn.
+            !PROVIDER_NAMES[name],
+        )
         .map((name) => OUR_NAMES[name] ?? name)
     },
 

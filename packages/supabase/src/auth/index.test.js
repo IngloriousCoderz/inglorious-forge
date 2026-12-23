@@ -631,13 +631,15 @@ describe("supabaseAuth", () => {
       return client
     }
 
-    it("reads Auth's settings, in our names, without email and phone", async () => {
+    it("reads Auth's settings, in our names, without the other ways in", async () => {
       const client = settings({
         ok: true,
         json: async () => ({
           external: {
             email: true,
             phone: false,
+            anonymous_users: true,
+            linkedin: true,
             google: true,
             apple: false,
             azure: true,

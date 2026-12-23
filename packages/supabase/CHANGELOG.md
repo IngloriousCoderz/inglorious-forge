@@ -1,5 +1,11 @@
 # @inglorious/supabase
 
+## 0.17.1
+
+### Patch Changes
+
+- `enabledProviders` leaves out the entries of Supabase Auth's settings that aren't providers, such as anonymous sign-ins, and Supabase's old LinkedIn provider, which `"linkedin"` doesn't sign in with.
+
 ## 0.17.0
 
 ### Minor Changes
