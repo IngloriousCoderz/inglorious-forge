@@ -45,6 +45,10 @@ export function createNativeStorage({ plugin } = {}) {
  * To Supabase, `null` means signed out, and a failed read must not sign
  * anyone out.
  *
+ * Each key is read from the plugin once, then served from memory: Supabase
+ * reads the session before every request, and on Android a StrongBox-backed
+ * Keystore takes a while to decrypt it.
+ *
  * @param {{ plugin?: { getData(options: { key: string }): Promise<{ value: string }>, setData(options: { key: string, value: string }): Promise<void>, deleteData(options: { key: string }): Promise<void>, isDataSaved(options: { key: string }): Promise<{ isSaved: boolean }> } }} [config]
  *
  * @example
@@ -55,21 +59,45 @@ export function createNativeStorage({ plugin } = {}) {
 export function createSecureStorage({ plugin } = {}) {
   if (!plugin || !isNative()) return createNativeStorage()
 
+  const values = new Map()
+
+  function remember(key, value, write) {
+    const promise = Promise.resolve(value)
+    values.set(key, promise)
+    return write().catch((error) => {
+      forget(key, promise)
+      throw error
+    })
+  }
+
+  function forget(key, promise) {
+    if (values.get(key) === promise) values.delete(key)
+  }
+
   return {
-    async getItem(key) {
-      try {
-        return (await plugin.getData({ key })).value
-      } catch (error) {
-        // Unsure whether it's saved: a failure, not an absence.
-        const { isSaved } = await plugin
-          .isDataSaved({ key })
-          .catch(() => ({ isSaved: true }))
-        if (isSaved) throw error
-        return null
-      }
+    getItem(key) {
+      if (values.has(key)) return values.get(key)
+      const promise = readSecret(plugin, key)
+      values.set(key, promise)
+      promise.catch(() => forget(key, promise))
+      return promise
     },
-    setItem: (key, value) => plugin.setData({ key, value }),
-    removeItem: (key) => plugin.deleteData({ key }),
+    setItem: (key, value) =>
+      remember(key, value, () => plugin.setData({ key, value })),
+    removeItem: (key) => remember(key, null, () => plugin.deleteData({ key })),
+  }
+}
+
+async function readSecret(plugin, key) {
+  try {
+    return (await plugin.getData({ key })).value
+  } catch (error) {
+    // Unsure whether it's saved: a failure, not an absence.
+    const { isSaved } = await plugin
+      .isDataSaved({ key })
+      .catch(() => ({ isSaved: true }))
+    if (isSaved) throw error
+    return null
   }
 }
 

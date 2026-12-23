@@ -67,3 +67,5 @@ createClient(url, key, { auth: { storage: secrets } })
 ```
 
 Only a key that isn't saved reads as `null`. When the Keychain or Keystore holds a secret but fails to read it, as can happen while the app is starting or locked, `getItem` rejects instead: Supabase takes `null` as signed out, but a rejection leaves the session where it is for the next read.
+
+Each key is read from the plugin once and then served from memory, and writes update that memory. Supabase reads the session before every request, and on Android a Keystore key kept in StrongBox takes a noticeable time to decrypt each time.

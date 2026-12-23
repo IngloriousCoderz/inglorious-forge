@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.43.2
+
+### Patch Changes
+
+- `createSecureStorage` reads each key from the Keychain or Keystore once and then serves it from memory. Supabase reads the session before every request, and on Android a StrongBox-backed key made each read slow, so a signed-in app was slow to start.
+
 ## 6.43.1
 
 ### Patch Changes

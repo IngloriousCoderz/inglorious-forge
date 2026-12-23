@@ -101,6 +101,32 @@ describe("createSecureStorage", () => {
     await expect(storage.getItem("token")).resolves.toBe("secret")
   })
 
+  it("reads each secret from the plugin once", async () => {
+    globalThis.Capacitor = { isNativePlatform: () => true }
+    const plugin = keychain(new Map([["token", "secret"]]))
+    const storage = createSecureStorage({ plugin })
+
+    await Promise.all([storage.getItem("token"), storage.getItem("token")])
+    await expect(storage.getItem("token")).resolves.toBe("secret")
+    await storage.setItem("token", "renewed")
+    await expect(storage.getItem("token")).resolves.toBe("renewed")
+    await storage.removeItem("token")
+    await expect(storage.getItem("token")).resolves.toBe(null)
+
+    expect(plugin.getData).toHaveBeenCalledTimes(1)
+  })
+
+  it("reads from the plugin again after a failed write", async () => {
+    globalThis.Capacitor = { isNativePlatform: () => true }
+    const plugin = keychain(new Map([["token", "secret"]]))
+    const failure = new Error("Failed to save data")
+    plugin.setData.mockRejectedValueOnce(failure)
+    const storage = createSecureStorage({ plugin })
+
+    await expect(storage.setItem("token", "renewed")).rejects.toBe(failure)
+    await expect(storage.getItem("token")).resolves.toBe("secret")
+  })
+
   it("rejects when it can't tell whether a secret is saved", async () => {
     globalThis.Capacitor = { isNativePlatform: () => true }
     const plugin = keychain()
