@@ -1,5 +1,11 @@
 # @inglorious/supabase
 
+## 0.22.0
+
+### Minor Changes
+
+- `inglorious-supabase email-templates` sends the email templates and subjects in `supabase/config.toml` to the linked project, and none of the file's other settings: it runs `supabase config push` on a config that declares only them, so the CLI shows the changes and asks first. Apps made with `create-app --auth` run it as `pnpm emails:push`, instead of pasting the templates in the dashboard.
+
 ## 0.21.0
 
 ### Minor Changes

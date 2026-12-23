@@ -107,15 +107,19 @@ export function authFiles(app) {
 
 /**
  * Adds what sign-in needs outside src/: the Edge Function that erases an
- * account, the email templates with the codes, and the setup in the README.
+ * account, the email templates with the codes and the script that sends them
+ * to the hosted project, and the setup in the README.
  * With Apple, the Edge Function and the table that keep Apple's tokens, which
  * erasing the account revokes.
  */
 export function addAuthSupport(
   targetDir,
+  pkg,
   templatesRoot,
   { mobile, ui, authMethods = [] },
 ) {
+  pkg.scripts ??= {}
+  pkg.scripts["emails:push"] = "inglorious-supabase email-templates"
   copyDir(path.join(templatesRoot, "features/auth"), targetDir)
   if (authMethods.includes("apple")) addAppleTokens(targetDir, templatesRoot)
   const readmePath = path.join(targetDir, "README.md")
@@ -1142,10 +1146,11 @@ People sign in with Supabase Auth: \`src/app/auth\` ${intro}. Until someone is s
 
 \`supabase/config.toml\` turns on email confirmation and sends the emails in \`supabase/templates\`, which carry the codes. With the [Supabase CLI](https://supabase.com/docs/guides/cli) and Docker installed, \`supabase start\` runs it locally: the emails arrive in Mailpit, which \`supabase status\` lists. Copy \`.env.example\` to \`.env.local\` and fill in \`VITE_SUPABASE_URL\` and \`VITE_SUPABASE_ANON_KEY\` from \`supabase status\`.
 
-For the hosted project, paste the three templates under Authentication → Emails, then:
+For the hosted project, link it, send it the three templates and their subjects with \`pnpm emails:push\`, which leaves its other settings alone, and deploy the function that erases accounts:
 
 \`\`\`sh
 supabase link --project-ref <your project ref>
+pnpm emails:push
 supabase functions deploy erase-account
 \`\`\`
 

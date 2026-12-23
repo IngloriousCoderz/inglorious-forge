@@ -34,10 +34,11 @@ The generated `supabase/config.toml` turns on email confirmation and sends the e
 1. `supabase start` runs it locally: the emails arrive in Mailpit, which `supabase status` lists.
 2. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from `supabase status`.
 
-For the hosted project, paste the three templates under **Authentication → Emails**, then deploy the function that erases accounts:
+For the hosted project, link it, send it the three templates and their subjects with `pnpm emails:push`, which leaves its other settings alone, and deploy the function that erases accounts:
 
 ```bash
 supabase link --project-ref <your project ref>
+pnpm emails:push
 supabase functions deploy erase-account
 ```
 

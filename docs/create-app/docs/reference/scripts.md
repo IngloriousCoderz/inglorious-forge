@@ -34,6 +34,12 @@ description: The package.json scripts a generated app has
 | `pnpm build:release`         | Builds with `.env`, ignoring `.env.local`                                                                                                           |
 | `pnpm cap`                   | The Capacitor CLI                                                                                                                                   |
 
+## With `--auth`
+
+| Script             | What it does                                                                                             |
+| ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `pnpm emails:push` | Sends the email templates and subjects in `supabase/config.toml` to the hosted project, and nothing else |
+
 ## With `--push`
 
 | Script              | What it does                                                                                  |

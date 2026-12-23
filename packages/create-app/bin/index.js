@@ -259,7 +259,7 @@ async function main() {
 
     if (features.auth) {
       spinner.text = "Adding sign-in..."
-      addAuthSupport(targetDir, templatesRoot, {
+      addAuthSupport(targetDir, pkg, templatesRoot, {
         mobile: features.mobile,
         ui: features.ui,
         authMethods: features.authMethods,

@@ -329,6 +329,18 @@ The `inglorious-supabase` command sets a linked project's secrets (after `supaba
 
 Both write the values to a private temporary file for the Supabase CLI, never to its arguments, and delete it afterwards. Running either is the confirmation the CLI asks for before it changes a hosted project: they pass it `--yes`.
 
+### Email templates
+
+The local stack reads the email templates through `supabase/config.toml`, and `supabase config push` would send the hosted project every other setting of that file too, such as the local Site URL. `inglorious-supabase email-templates` sends only the `[auth.email.template.*]` and `[auth.email.notification.*]` sections, with the files their `content_path` names: it runs `supabase config push` on a config that declares nothing else, so the CLI shows the changes and asks before applying them.
+
+```json
+{
+  "scripts": {
+    "emails:push": "inglorious-supabase email-templates"
+  }
+}
+```
+
 ### Edge Function imports
 
 Deno reads the version of `@inglorious/supabase/edge` from each import, not from `package.json`, and a caret range on a 0.x version, such as `^0.18.0`, never reaches the next minor. `inglorious-supabase edge-imports` points every import of it under `supabase/functions/`, shared files included, at the installed version, and lists the files it changed. Run it after updating the package, as part of checking the functions, then deploy the ones it changed:
