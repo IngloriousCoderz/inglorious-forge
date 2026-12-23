@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.42.2
+
+### Patch Changes
+
+- `pnpm release:version` raises the app's version. The app's `package.json` is private, and Changesets 3 skips private packages unless `.changeset/config.json` has `"privatePackages": { "version": true, "tag": false }`, which new apps now get. Apps made before need that line added to their `.changeset/config.json`.
+
 ## 1.42.1
 
 ### Patch Changes

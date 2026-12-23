@@ -14,6 +14,7 @@ const CHANGESET_CONFIG = {
   baseBranch: "main",
   updateInternalDependencies: "patch",
   ignore: [],
+  privatePackages: { version: true, tag: false },
 }
 
 const CHANGESET_README = `# Changesets
