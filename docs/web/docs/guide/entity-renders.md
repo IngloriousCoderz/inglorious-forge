@@ -75,7 +75,7 @@ const Tag = {
 Tag.render({ label: "New", id: "badge", "aria-live": "polite", hidden: false })
 ```
 
-Lowercase names with a string, number or boolean value become attributes, so a page rendered on the server has them too: `true` writes an empty attribute, `false` leaves it off. Every prop is also applied in the browser, which sets properties such as `tabIndex` and `value`, style objects and anything else that isn't an attribute. `null` and `undefined` remove a prop, `class` and `className` are skipped, and a name the tag already writes is set only in the browser, so the spread one wins. It works in `html`, `svg` and `staticHtml` templates from `@inglorious/web`, not in ones made with lit-html's own tags.
+Lowercase names with a string, number or boolean value become attributes, so a page rendered on the server has them too: `true` writes an empty attribute, `false` leaves it off. Every prop is also applied in the browser, which sets properties such as `tabIndex` and `value`, style objects and anything else that isn't an attribute. A function is set only as a property, such as `onclick`, never as an attribute, which a Content Security Policy would block as an inline handler. `null` and `undefined` remove a prop, `class` and `className` are skipped, and a name the tag already writes is set only in the browser, so the spread one wins. It works in `html`, `svg` and `staticHtml` templates from `@inglorious/web`, not in ones made with lit-html's own tags.
 
 ## Async state
 

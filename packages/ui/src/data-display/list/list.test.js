@@ -266,4 +266,20 @@ describe("list", () => {
         .getAttribute("aria-label"),
     ).toBe("Espandi")
   })
+
+  it("keeps its handlers and labels off the element", () => {
+    const container = document.createElement("div")
+
+    render(
+      List.render({
+        items: [{ label: "A" }],
+        toggleLabel: "Toggle",
+        onItemClick() {},
+        onItemToggle() {},
+      }),
+      container,
+    )
+
+    expect(container.querySelector("ul").getAttributeNames()).toEqual(["class"])
+  })
 })

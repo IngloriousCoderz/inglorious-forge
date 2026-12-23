@@ -33,6 +33,7 @@ export const BottomNavigation = {
       value,
       hasLabels = true,
       className = "",
+      onChange, // eslint-disable-line no-unused-vars
       ...rest
     } = props
 

@@ -75,5 +75,8 @@ function setProp(element, key, value) {
     }
   }
 
+  // A function as an attribute would be an inline event handler.
+  if (typeof value === "function") return
+
   element.setAttribute(key, String(value))
 }

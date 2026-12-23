@@ -41,5 +41,13 @@ describe("spread", () => {
       expect(element.getAttribute("aria-label")).toBe("Two")
       expect(element.hasAttribute("hidden")).toBe(false)
     })
+
+    it("never turns a function into an attribute", () => {
+      const container = document.createElement("div")
+      const onChange = () => {}
+      render(html`<nav ${spread({ onChange })}></nav>`, container)
+
+      expect(container.firstElementChild.getAttributeNames()).toEqual([])
+    })
   })
 })

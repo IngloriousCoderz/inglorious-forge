@@ -47,7 +47,7 @@ import { when } from "@inglorious/web/directives/when";
 import { spread } from "@inglorious/web/directives/spread"; // html`<a ${spread(rest)}>`
 ```
 
-A component with props it doesn't know in advance spreads them with `` html`<a class="link" ${spread(rest)}>` ``: lowercase string, number and boolean props become attributes, server-rendered too (`true` empty, `false` left off); every prop is also applied in the browser, properties and style objects included. It works in `html`, `svg` and `staticHtml` from `@inglorious/web`, not with lit-html's own tags.
+A component with props it doesn't know in advance spreads them with `` html`<a class="link" ${spread(rest)}>` ``: lowercase string, number and boolean props become attributes, server-rendered too (`true` empty, `false` left off); every prop is also applied in the browser, properties and style objects included; a function only as a property, never an attribute (CSP). It works in `html`, `svg` and `staticHtml` from `@inglorious/web`, not with lit-html's own tags.
 
 ## Router
 

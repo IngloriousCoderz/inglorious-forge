@@ -60,6 +60,9 @@ export const template = {
       padding = "none",
       path = [],
       className = "",
+      toggleLabel, // eslint-disable-line no-unused-vars
+      onItemClick, // eslint-disable-line no-unused-vars
+      onItemToggle, // eslint-disable-line no-unused-vars
       ...rest
     } = props
 

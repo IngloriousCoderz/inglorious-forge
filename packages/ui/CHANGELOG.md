@@ -1,5 +1,17 @@
 # @inglorious/ui
 
+## 9.23.1
+
+### Patch Changes
+
+- Keep functions out of attributes, where a Content Security Policy blocks them as inline event handlers.
+
+  - `@inglorious/web`: `spread()` sets a function only as a property of the element, never as an attribute.
+  - `@inglorious/ui`: `BottomNavigation` no longer spreads `onChange` onto its `<nav>`, and `List` no longer spreads `onItemClick`, `onItemToggle` and `toggleLabel` onto its list.
+
+- Updated dependencies
+  - @inglorious/web@6.40.1
+
 ## 9.23.0
 
 ### Minor Changes

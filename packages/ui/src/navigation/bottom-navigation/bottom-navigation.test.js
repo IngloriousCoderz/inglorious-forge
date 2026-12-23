@@ -32,4 +32,17 @@ describe("bottomNavigation", () => {
       container.querySelector(".iw-bottom-navigation-action-selected"),
     ).not.toBeNull()
   })
+
+  it("keeps its handler off the element", () => {
+    const container = document.createElement("div")
+
+    render(
+      BottomNavigation.render({ actions: [{ label: "A" }], onChange() {} }),
+      container,
+    )
+
+    expect(
+      container.querySelector(".iw-bottom-navigation").hasAttribute("onchange"),
+    ).toBe(false)
+  })
 })
