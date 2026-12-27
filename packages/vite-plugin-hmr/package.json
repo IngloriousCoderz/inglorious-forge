@@ -35,12 +35,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@babel/parser": "^8.1.8",
-    "magic-string": "^1.5.1"
+    "@babel/parser": "^8.1.9",
+    "magic-string": "^1.5.3"
   },
   "devDependencies": {
     "@inglorious/eslint-config": "workspace:*",
-    "rollup": "^5.0.0",
+    "rollup": "^5.2.1",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {

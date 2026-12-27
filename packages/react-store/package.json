@@ -44,7 +44,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "react-redux": "^9.3.1"
+    "react-redux": "^9.3.2"
   },
   "peerDependencies": {
     "@inglorious/store": "workspace:^",
@@ -53,7 +53,7 @@
   "devDependencies": {
     "@inglorious/eslint-config": "workspace:*",
     "prettier": "^3.10.3",
-    "vite": "^8.4.5"
+    "vite": "^8.4.6"
   },
   "packageManager": "pnpm@12.15.0",
   "engines": {
