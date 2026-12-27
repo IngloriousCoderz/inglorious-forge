@@ -52,7 +52,7 @@
     "test:types": "tsc -p type-tests"
   },
   "dependencies": {
-    "ws": "^8.23.3"
+    "ws": "^8.23.4"
   },
   "peerDependencies": {
     "@inglorious/store": "workspace:^",
@@ -63,7 +63,7 @@
     "@inglorious/store": "workspace:*",
     "@inglorious/utils": "workspace:*",
     "prettier": "^3.10.3",
-    "typescript": "~7.0.2",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.15.0",
