@@ -1,6 +1,7 @@
 import { Canvas, Meta, Source } from '@storybook/addon-docs/blocks'
 import image from './image.js?raw'
 import lazyLoading from './lazy-loading.js?raw'
+import secondaryMotion from './secondary-motion.js?raw'
 import sprite from './sprite.js?raw'
 import tilemap from './tilemap.js?raw'
 import * as Image from './image.stories'
@@ -48,6 +49,24 @@ The `spriteAnimationSystem` is a good example of a **System** in Inglorious Engi
 The `sprite` component contains information about the image source, its dimensions, and the animation frames. In the example above, the `start` event handler sets the sprite's state to "sleepy", which the `spriteAnimationSystem` uses to play the corresponding animation.
 
 <Source dark code={sprite} />
+
+## Secondary motion
+
+Watch the antenna as the robot turns around. The body accelerates towards the
+centre while the tip of the antenna keeps going outwards.
+
+<Canvas of={Image.SecondaryMotion} />
+
+Put `secondaryMotion()` after the behavior that sets `entity.acceleration`: the
+dynamic controls do, the kinematic ones don't. The spring responds to horizontal
+acceleration. Higher `stiffness` pulls the antenna upright more strongly, higher
+`damping` reduces the wobble, and `maxAngle` limits the tilt in radians on
+either side.
+
+The robot's position is where the antenna meets the body. Draw the body first,
+then rotate around that point by `entity.secondary.angle` to draw the antenna.
+
+<Source dark code={secondaryMotion} />
 
 ## Lazy Loading
 

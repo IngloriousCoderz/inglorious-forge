@@ -134,6 +134,10 @@ Useful whenever the two shapes disagree about where they are measured from — a
 sprite from a corner against a circle collision from its centre. `entity.offset` shifts
 both at once, which is the difference between moving the thing and moving its outline.
 
+### Secondary motion
+
+For a part that trails behind, put `secondaryMotion()` from `@inglorious/engine/behaviors/secondary-motion.js` after the behavior that sets `entity.acceleration`: the dynamic controls do, the kinematic ones don't. A spring tips the part against horizontal acceleration and brings it back to rest. The renderer can call `ctx.rotate(entity.secondary.angle)` at the base of an antenna before drawing it. The angle is in radians.
+
 ### Pausing
 
 `api.notify("pause")` stops the store handing out `update` events, and `notify("resume")` starts it again. `pauseToggle` sends whichever of the two is due, for a single key or button (`Space: "pauseToggle"`). Whatever else should happen on pausing answers `pause` itself, such as a sound from the Audio entity:
