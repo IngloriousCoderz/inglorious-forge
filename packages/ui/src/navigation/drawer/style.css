@@ -121,11 +121,11 @@
   backdrop-filter: none;
 }
 
+/* Closed, it waits past the edge, where its shadow would still show. */
 .iw-drawer {
-  box-shadow: var(--iw-shadow-lg);
-
   &.iw-drawer-open {
     transform: translateX(0);
+    box-shadow: var(--iw-shadow-lg);
   }
 
   .iw-drawer-footer {
@@ -134,8 +134,11 @@
 }
 
 .iw-drawer-permanent {
-  transform: none;
-  box-shadow: none;
+  &,
+  &.iw-drawer-open {
+    transform: none;
+    box-shadow: none;
+  }
 
   &.iw-drawer-left.iw-drawer-hidden {
     transform: translateX(calc(-100% * var(--iw-dir-sign, 1)));
@@ -156,8 +159,11 @@
 
 @media (min-width: 64rem) {
   .iw-drawer-responsive {
-    transform: none;
-    box-shadow: none;
+    &,
+    &.iw-drawer-open {
+      transform: none;
+      box-shadow: none;
+    }
 
     &.iw-drawer-left.iw-drawer-hidden {
       transform: translateX(calc(-100% * var(--iw-dir-sign, 1)));

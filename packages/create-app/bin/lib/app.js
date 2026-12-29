@@ -29,11 +29,13 @@ import {
   LANGUAGES,
   NATIVE_UPDATE_TEXTS,
   PROMPT_TEXTS,
+  SHELL_TEXTS,
   THEMES,
 } from "./features.js"
 import { importBlock } from "./imports.js"
 import { nativeUpdateFiles } from "./native-update.js"
 import { envExample, promptFiles, supabaseSource } from "./prompts.js"
+import { shellSource } from "./shell.js"
 import {
   appModel,
   call,
@@ -79,6 +81,10 @@ const COMPONENTS = {
 export function addAppFeatures(targetDir, pkg, options) {
   const app = { ...options, ext: options.isTypeScript ? "ts" : "js" }
   app.i18n = Boolean(app.languages.length)
+  // The language is one of the person's settings: with a profile page, its
+  // picker is there rather than in the bar.
+  app.isLanguageInProfile = app.i18n && app.auth && app.routing
+  app.isLanguageInBar = app.i18n && !app.isLanguageInProfile
   app.tabs = app.ui && app.routing && app.mobile
   app.links = app.routing && !app.tabs
   app.isVue = app.renderer === "vue"
@@ -129,6 +135,7 @@ export function addAppFeatures(targetDir, pkg, options) {
         JSON.stringify(catalogue(app, language), null, INDENTATION) + EOL
     }
   }
+  if (app.tabs) files[`${at.shell}/index.${app.ext}`] = shellSource(app)
   if (app.hasPrompts) Object.assign(files, promptFiles(app))
   if (app.auth) Object.assign(files, authFiles(app))
   if (app.hasSupabase) {
@@ -216,6 +223,7 @@ function catalogue(app, language) {
   const analytics = app.ui ? { title, ...prompt, close } : prompt
   return {
     ...LANGUAGES[language].texts,
+    ...(app.tabs && { shell: SHELL_TEXTS[language] }),
     ...(app.analytics && { analytics }),
     ...(app.push && { push }),
     ...(app.nativeUpdate && { nativeUpdate: NATIVE_UPDATE_TEXTS[language] }),
@@ -363,7 +371,10 @@ ${call("mount", args, "  ", ",")}
 function uiComponents(app) {
   const names = ["app-bar", "container"]
   if (app.links) names.push("link")
-  if (app.tabs) names.push("bottom-navigation", "drawer", "list", "flex")
+  if (app.tabs) {
+    names.push("bottom-navigation", "drawer", "list", "flex")
+    names.push("button", "icon", "icon-button")
+  }
   if (app.icons.length) names.push("icon")
   if (app.i18n) names.push("select")
   if (app.analytics) names.push("consent-banner", "button")
@@ -448,24 +459,64 @@ main {
 `
 
 const TABS_OR_DRAWER = `
-/* Tabs on phones; on wider screens, a drawer beside the page instead. */
-.iw-drawer.app-drawer {
-  display: none;
+/* Tabs on phones; on wider screens a drawer, which the menu button opens over
+   the page and, from 64rem, hides from beside it. */
+@media (max-width: 47.99rem) {
+  .iw-drawer.app-drawer,
+  .iw-button.app-menu-button {
+    display: none;
+  }
 }
 
 @media (min-width: 48rem) {
+  footer {
+    display: none;
+  }
+}
+
+.app-brand-alt {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  #root {
+    transition: padding-inline-start var(--iw-transition-fast);
+  }
+
   #root:has(> .app-drawer) {
     padding-inline-start: 16rem;
   }
 
-  .iw-drawer.app-drawer {
-    display: flex;
+  #root:has(> .iw-drawer-collapsed) {
+    padding-inline-start: 4rem;
   }
 
-  header .iw-app-bar-title,
-  footer {
-    display: none;
+  #root:has(> .iw-drawer-hidden) {
+    padding-inline-start: 0;
   }
+
+  #root:has(> .app-drawer:not(.iw-drawer-hidden)) {
+    .app-brand {
+      display: none;
+    }
+
+    .app-brand-alt {
+      display: inline;
+    }
+  }
+}
+
+.iw-drawer-collapsed .iw-drawer-title {
+  display: none;
+}
+
+.iw-app-bar {
+  gap: 0.5rem;
+}
+
+.iw-app-bar h1 {
+  margin: 0;
+  font: inherit;
 }
 `
 
@@ -510,7 +561,8 @@ const AUTH_SCREEN = `
 `
 
 const PLAIN_AUTH = `
-.app-auth label {
+.app-auth label,
+.app-profile label {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -659,10 +711,16 @@ function storeSource(app) {
       `import { Auth } from "${importPath("src/store", app.layout.auth)}"`,
     )
   }
+  if (app.tabs) {
+    imports.push(
+      `import { Shell } from "${importPath("src/store", app.layout.shell)}"`,
+    )
+  }
   if (app.ui) imports.push('import { Toast } from "@inglorious/ui/toast"')
 
   const types = ["Message", "Home"]
   if (app.routing) types.push("About", "Router")
+  if (app.tabs) types.push("Shell")
   if (app.i18n) types.push("I18n")
   if (app.analytics) types.push("Analytics")
   if (app.push) types.push("PushPrompt")
@@ -716,6 +774,7 @@ ${typesValue}
 function singletons(app) {
   const ids = ["home"]
   if (app.routing) ids.push("about", "router")
+  if (app.tabs) ids.push("shell")
   if (app.i18n) ids.push("i18n")
   if (app.analytics) ids.push("analytics")
   if (app.push) ids.push("pushPrompt")
@@ -844,6 +903,19 @@ function typesSource(app) {
     )
     state.unshift("  router: AppRouterEntity")
     state.push("  about: AboutEntity")
+  }
+  if (app.tabs) {
+    eventTypes.push("ShellType")
+    entities.push("ShellEntity")
+    declarations.push(
+      `export interface ShellEntity extends BaseEntity {
+  type: "Shell"
+  isDrawerOpen: boolean
+  isDrawerHidden: boolean
+  isDrawerCollapsed: boolean
+}`,
+    )
+    state.push("  shell: ShellEntity")
   }
   if (app.i18n) {
     imports.push('import type { I18nEntity, I18nType } from "@inglorious/i18n"')
@@ -987,14 +1059,25 @@ export type MessageType = {
   render: (entity: MessageEntity, api: AppApi) => TemplateResult
 }
 ${
-  app.renderer === "lit-html"
+  app.tabs
     ? `
+export type ShellType = {
+  create: (entity: ShellEntity) => void
+  drawerToggle: (entity: ShellEntity, payload: { isDocked: boolean }) => void
+  drawerClose: (entity: ShellEntity) => void
+  drawerCollapseToggle: (entity: ShellEntity) => void
+}
+`
+    : ""
+}${
+    app.renderer === "lit-html"
+      ? `
 export type HomeType = {
   render: (entity: HomeEntity, api: AppApi) => TemplateResult
 }
 `
-    : ""
-}
+      : ""
+  }
 // A shorthand for a type: \`{ ... } satisfies AppType<MessageEntity>\` infers
 // its handlers' parameters, but neither lists its events nor types payloads.
 export type AppType<TEntity extends AppEntity> = EntityType<TEntity, AppApi>

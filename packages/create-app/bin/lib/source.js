@@ -47,6 +47,7 @@ export function layout(app) {
   const screens = app.routing ? "src/views" : "src/app"
   return {
     app: "src/app",
+    shell: "src/app/shell",
     home: `${screens}/home`,
     about: "src/views/about",
     message: `${screens}/home/message`,

@@ -38,7 +38,7 @@ secret = "env(${env}_SECRET)"
 // Where a redirect may come back to, the dev server and the native app, and
 // the profile's linking of providers to the account.
 function providersAuthConfig({ hasRedirects, appId }) {
-  const urls = ["http://localhost:5173/**", ...(appId ? [`${appId}://**`] : [])]
+  const urls = ["http://localhost:*/**", ...(appId ? [`${appId}://**`] : [])]
   const redirects = hasRedirects
     ? `additional_redirect_urls = ${JSON.stringify(urls).replaceAll(",", ", ")}\n`
     : ""
@@ -48,7 +48,16 @@ ${redirects}enable_manual_linking = true
 `
 }
 
+const DEV_PORT = 5173
+const DEV_PORTS = 10
+
 // The dev server's address: passkeys need a secure context, which localhost is.
+// Supabase matches origins exactly, so each port Vite tries is listed.
+const devOrigins = Array.from(
+  { length: DEV_PORTS },
+  (_, i) => `  "http://localhost:${DEV_PORT + i}",`,
+).join("\n")
+
 const passkeyConfig = (appName) => `
 [auth.passkey]
 enabled = true
@@ -56,7 +65,10 @@ enabled = true
 [auth.webauthn]
 rp_display_name = ${JSON.stringify(appName)}
 rp_id = "localhost"
-rp_origins = ["http://localhost:5173"]
+# Matched exactly, with no wildcards: the ports Vite tries when 5173 is taken.
+rp_origins = [
+${devOrigins}
+]
 `
 
 /**

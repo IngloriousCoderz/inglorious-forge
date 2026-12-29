@@ -1,5 +1,6 @@
 import { renderLocals, selectChange, tabLocals } from "./app-lit.js"
 import { importBlock } from "./imports.js"
+import { shellLabel } from "./shell.js"
 import { importPath } from "./source.js"
 
 export const extension = (app) => (app.isTypeScript ? "tsx" : "jsx")
@@ -22,13 +23,16 @@ export function appSource(app, { pages, navIcons }) {
     )
     if (app.tabs) {
       imports.push(
+        `import { MenuButton, openPage, Title } from "${importPath(app.layout.app, app.layout.shell)}"`,
         'import { BottomNavigation } from "@inglorious/ui/bottom-navigation"',
         'import { Drawer } from "@inglorious/ui/drawer"',
         'import { List } from "@inglorious/ui/list"',
       )
     }
     if (app.links) imports.push('import { Link } from "@inglorious/ui/link"')
-    if (app.i18n) imports.push('import { Select } from "@inglorious/ui/select"')
+    if (app.isLanguageInBar) {
+      imports.push('import { Select } from "@inglorious/ui/select"')
+    }
   }
   if (app.isTypeScript) imports.push('import type { AppApi } from "#types"')
   if (app.i18n)
@@ -116,8 +120,12 @@ export function aboutSource(app) {
   render() {
     return (
       <>
-        <h1>${text("about.title", "About")}</h1>
-        <p>${text("about.body", "A page of its own, at its own address.")}</p>
+${
+  app.tabs
+    ? ""
+    : `        <h1>${text("about.title", "About")}</h1>
+`
+}        <p>${text("about.body", "A page of its own, at its own address.")}</p>
       </>
     )
   },
@@ -188,7 +196,7 @@ function uiShell(app, { pages, content }) {
       ),
     )
   }
-  if (app.i18n) {
+  if (app.isLanguageInBar) {
     nav.push(`${expectError(app, "                ")}                <Select
                   value={i18n.locale}
                   options={i18n.languages}
@@ -201,25 +209,39 @@ function uiShell(app, { pages, content }) {
   }
   if (app.auth && !app.routing) nav.push('                {api.render("auth")}')
 
+  const barProps = app.tabs
+    ? `            isElevated={false}
+            leading={MenuButton.render(api)}
+            title={Title.render({
+              appName: "${app.appName}",
+              page: tabs.find((tab) => tab.path === router.path)?.label,
+              isHome: router.path === "/",
+            })}`
+    : `            title="${app.appName}"`
+
   const appBar = nav.length
     ? `${expectError(app, "          ")}          <AppBar
-            title="${app.appName}"
+${barProps}
             trailing={
               <nav className="app-nav">
 ${nav.join("\n")}
               </nav>
             }
           />`
-    : `${expectError(app, "          ")}          <AppBar title="${app.appName}" />`
+    : app.tabs
+      ? `${expectError(app, "          ")}          <AppBar
+${barProps}
+          />`
+      : `${expectError(app, "          ")}          <AppBar title="${app.appName}" />`
 
-  const header = `        <header${app.mobile ? ' className="pt-safe"' : ""}>
+  const bar = `        <header${app.mobile ? ' className="pt-safe"' : ""}>
 ${appBar}
-        </header>
-        <main>
+        </header>`
+  const page = `        <main>
 ${expectError(app, "          ")}          <Container maxWidth="md">{${content}}</Container>
         </main>`
 
-  if (!app.tabs) return header
+  if (!app.tabs) return `${bar}\n${page}`
 
   const icon = (indent) =>
     pages.some((page) => page.icon)
@@ -227,10 +249,22 @@ ${expectError(app, "          ")}          <Container maxWidth="md">{${content}}
 ${expectError(app, indent, false)}${indent}icon: <Icon icon={tab.icon} size="lg" />,`
       : ""
 
+  const label = (key) => {
+    const value = shellLabel(app, key)
+    return app.i18n ? `{${value}}` : value
+  }
+
   return `${expectError(app, "        ")}        <Drawer
-          variant="permanent"
+          isOpen={shell.isDrawerOpen}
+          isHidden={shell.isDrawerHidden}
+          isCollapsed={shell.isDrawerCollapsed}
           title="${app.appName}"
           className="app-drawer pt-safe"
+          closeLabel=${label("close")}
+          collapseLabel=${label("collapse")}
+          expandLabel=${label("expand")}
+          onClose={() => api.notify("#shell:drawerClose")}
+          onCollapseToggle={() => api.notify("#shell:drawerCollapseToggle")}
         >
 ${expectError(app, "          ")}          <List
             isInset
@@ -239,11 +273,12 @@ ${expectError(app, "          ")}          <List
               id: tab.path,
               primary: tab.label,${icon("              ")}
               isSelected: tab.path === router.path,
-              onClick: () => navigate(tab.path),
+              onClick: () => openPage(tab.path, api),
             }))}
           />
         </Drawer>
-${header}
+${bar}
+${page}
         <footer className="pb-safe">
 ${expectError(app, "          ")}          <BottomNavigation
             value={router.path}
@@ -251,7 +286,7 @@ ${expectError(app, "          ")}          <BottomNavigation
               value: tab.path,
               label: tab.label,${icon("              ")}
             }))}
-            onChange={navigate}
+            onChange={(${typed(app, "path", "string")}) => openPage(path, api)}
           />
         </footer>`
 }
@@ -263,7 +298,7 @@ function plainShell(app, { pages, content }) {
           `            <a href="${page.path}">${labelText(app, page)}</a>`,
       )
     : []
-  if (app.i18n) {
+  if (app.isLanguageInBar) {
     nav.push(`            <select
               aria-label={t("language")}
               onChange={${selectChange(app, "              ")}

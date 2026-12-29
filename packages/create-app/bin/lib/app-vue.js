@@ -1,4 +1,5 @@
 import { importBlock } from "./imports.js"
+import { shellLabel } from "./shell.js"
 import { importPath, LINE_WIDTH } from "./source.js"
 
 export const extension = () => "vue"
@@ -18,13 +19,16 @@ export function appSource(app, { pages, navIcons }) {
     )
     if (app.tabs) {
       imports.push(
+        `import { MenuButton, openPage, Title } from "${importPath(app.layout.app, app.layout.shell)}"`,
         'import { BottomNavigation } from "@inglorious/ui/bottom-navigation"',
         'import { Drawer } from "@inglorious/ui/drawer"',
         'import { List } from "@inglorious/ui/list"',
       )
     }
     if (app.links) imports.push('import { Link } from "@inglorious/ui/link"')
-    if (app.i18n) imports.push('import { Select } from "@inglorious/ui/select"')
+    if (app.isLanguageInBar) {
+      imports.push('import { Select } from "@inglorious/ui/select"')
+    }
   }
   if (app.i18n)
     imports.push(
@@ -33,7 +37,8 @@ export function appSource(app, { pages, navIcons }) {
 
   const locals = []
   if (app.routing) locals.push('const router = api.getEntity("router")')
-  if (app.i18n) locals.push('const i18n = api.getEntity("i18n")')
+  if (app.tabs) locals.push('const shell = api.getEntity("shell")')
+  if (app.isLanguageInBar) locals.push('const i18n = api.getEntity("i18n")')
 
   const content = app.routing
     ? "api.render(router.route)"
@@ -96,8 +101,12 @@ export function aboutSource(app) {
     : []
   const text = (key, fallback) => (app.i18n ? `{{ t("${key}") }}` : fallback)
   return `${script(imports, [])}<template>
-  <h1>${text("about.title", "About")}</h1>
-  <p>${text("about.body", "A page of its own, at its own address.")}</p>
+${
+  app.tabs
+    ? ""
+    : `  <h1>${text("about.title", "About")}</h1>
+`
+}  <p>${text("about.body", "A page of its own, at its own address.")}</p>
 </template>
 `
 }
@@ -153,7 +162,7 @@ function uiShell(app, { label, quotedLabel, pages, content }) {
       ),
     )
   }
-  if (app.i18n) {
+  if (app.isLanguageInBar) {
     nav.push(`        <Select
           :value="i18n.locale"
           :options="i18n.languages"
@@ -170,18 +179,40 @@ ${nav.join("\n")}
       </nav>
     `
     : ""
+  // Each page's label by its path, for the bar's title.
+  const labels = pages
+    .map(
+      (page) =>
+        `            '${page.path}': ${quotedLabel(page.key, page.text)},`,
+    )
+    .join("\n")
+  const barProps = app.tabs
+    ? `
+      :isElevated="false"
+      :leading="MenuButton.render(api)"
+      :title="
+        Title.render({
+          appName: '${app.appName}',
+          page: {
+${labels}
+          }[router.path],
+          isHome: router.path === '/',
+        })
+      "
+    `
+    : ` title="${app.appName}"`
   const appBar = nav.length
-    ? `<AppBar title="${app.appName}">${navBlock}</AppBar>`
-    : `<AppBar title="${app.appName}" />`
+    ? `<AppBar${barProps}>${navBlock}</AppBar>`
+    : `<AppBar${barProps}${app.tabs ? "" : " "}/>`
 
-  const header = `  <header${app.mobile ? ' class="pt-safe"' : ""}>
+  const bar = `  <header${app.mobile ? ' class="pt-safe"' : ""}>
     ${appBar}
-  </header>
-  <main>
+  </header>`
+  const page = `  <main>
     <Container maxWidth="md">{{ ${content} }}</Container>
   </main>`
 
-  if (!app.tabs) return header
+  if (!app.tabs) return `${bar}\n${page}`
 
   // A script's top-level constants are entity state here, not render
   // locals, so each list spells out its pages.
@@ -203,8 +234,7 @@ ${fields.map((field) => `          ${field},`).join("\n")}
     `primary: ${quotedLabel(page.key, page.text)}`,
     ...icon(page),
     `isSelected: router.path === '${page.path}'`,
-    `onClick: () =>
-            api.notify('#router:navigate', { to: '${page.path}', replace: true })`,
+    `onClick: () => openPage('${page.path}', api)`,
   ])
   const actions = entries((page) => [
     `value: '${page.path}'`,
@@ -212,18 +242,23 @@ ${fields.map((field) => `          ${field},`).join("\n")}
     ...icon(page),
   ])
 
-  const drawerProps = [
-    'variant="permanent"',
-    `title="${app.appName}"`,
-    'className="app-drawer pt-safe"',
-  ]
-  const drawerLine = `  <Drawer ${drawerProps.join(" ")}>`
-  const drawer =
-    drawerLine.length <= LINE_WIDTH
-      ? drawerLine
-      : `  <Drawer\n${drawerProps.map((prop) => `    ${prop}`).join("\n")}\n  >`
+  const labelProp = (name, key) =>
+    app.i18n
+      ? `:${name}="${shellLabel(app, key, "'")}"`
+      : `${name}=${shellLabel(app, key)}`
 
-  return `${drawer}
+  return `  <Drawer
+    :isOpen="shell.isDrawerOpen"
+    :isHidden="shell.isDrawerHidden"
+    :isCollapsed="shell.isDrawerCollapsed"
+    title="${app.appName}"
+    className="app-drawer pt-safe"
+    ${labelProp("closeLabel", "close")}
+    ${labelProp("collapseLabel", "collapse")}
+    ${labelProp("expandLabel", "expand")}
+    :onClose="() => api.notify('#shell:drawerClose')"
+    :onCollapseToggle="() => api.notify('#shell:drawerCollapseToggle')"
+  >
     <List
       :isInset="true"
       padding="sm"
@@ -232,16 +267,15 @@ ${items.join("\n")}
       ]"
     />
   </Drawer>
-${header}
+${bar}
+${page}
   <footer class="pb-safe">
     <BottomNavigation
       :value="router.path"
       :actions="[
 ${actions.join("\n")}
       ]"
-      :onChange="
-        (path) => api.notify('#router:navigate', { to: path, replace: true })
-      "
+      :onChange="(path) => openPage(path, api)"
     />
   </footer>`
 }
@@ -253,7 +287,7 @@ function plainShell(app, { label, pages, content }) {
           `      <a href="${page.path}">${label(page.key, page.text)}</a>`,
       )
     : []
-  if (app.i18n) {
+  if (app.isLanguageInBar) {
     nav.push(`      <select
         :aria-label="t('language')"
         @change="

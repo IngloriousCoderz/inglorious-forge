@@ -24,6 +24,7 @@ my-app/
 │   ├── main.ts              # mounts the app and starts the watchers
 │   ├── app/                 # the shell and its pieces
 │   │   ├── index.ts         # app bar, navigation, the current page
+│   │   ├── shell/           # the drawer's state and the app bar's pieces, with tabs
 │   │   ├── auth/            # sign-in screen
 │   │   ├── analytics/       # consent prompt
 │   │   ├── push-prompt/

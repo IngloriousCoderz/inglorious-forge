@@ -1,5 +1,11 @@
 # @inglorious/ui
 
+## 10.1.1
+
+### Patch Changes
+
+- Stop a closed Drawer from casting its shadow on the edge of the page
+
 ## 10.1.0
 
 ### Minor Changes

@@ -1,4 +1,5 @@
 import { importBlock } from "./imports.js"
+import { shellLabel } from "./shell.js"
 import { importPath } from "./source.js"
 
 export const extension = (app) => (app.isTypeScript ? "ts" : "js")
@@ -18,13 +19,16 @@ export function appSource(app, { pages, navIcons }) {
     )
     if (app.tabs) {
       imports.push(
+        `import { MenuButton, openPage, Title } from "${importPath(app.layout.app, app.layout.shell)}"`,
         'import { BottomNavigation } from "@inglorious/ui/bottom-navigation"',
         'import { Drawer } from "@inglorious/ui/drawer"',
         'import { List } from "@inglorious/ui/list"',
       )
     }
     if (app.links) imports.push('import { Link } from "@inglorious/ui/link"')
-    if (app.i18n) imports.push('import { Select } from "@inglorious/ui/select"')
+    if (app.isLanguageInBar) {
+      imports.push('import { Select } from "@inglorious/ui/select"')
+    }
   }
   if (app.isTypeScript) imports.push('import type { AppApi } from "#types"')
   if (app.i18n)
@@ -63,7 +67,12 @@ export function renderLocals(app) {
   if (app.routing) {
     locals.push(`    const router = api.getEntity("router")${always}`)
   }
-  if (app.i18n) locals.push(`    const i18n = api.getEntity("i18n")${always}`)
+  if (app.isLanguageInBar) {
+    locals.push(`    const i18n = api.getEntity("i18n")${always}`)
+  }
+  if (app.tabs) {
+    locals.push(`    const shell = api.getEntity("shell")${always}`)
+  }
   return locals.length ? `${locals.join("\n")}\n\n` : ""
 }
 
@@ -137,15 +146,20 @@ export function aboutSource(app) {
       `import { t } from "${importPath(app.layout.about, "src/i18n")}"`,
     )
   const text = (key, fallback) => (app.i18n ? `\${t("${key}")}` : fallback)
+  const body = `<p>${text("about.body", "A page of its own, at its own address.")}</p>`
+  // With tabs, the app bar has the page's title.
+  const template = app.tabs
+    ? `html\`${body}\``
+    : `html\`
+      <h1>${text("about.title", "About")}</h1>
+      ${body}
+    \``
 
   return `${importBlock(imports)}
 
 export const About = {
   render() {
-    return html\`
-      <h1>${text("about.title", "About")}</h1>
-      <p>${text("about.body", "A page of its own, at its own address.")}</p>
-    \`
+    return ${template}
   },
 }
 `
@@ -190,7 +204,7 @@ function uiShell(app, { label, pages, content }) {
       ),
     )
   }
-  if (app.i18n) {
+  if (app.isLanguageInBar) {
     nav.push(`Select.render({
                 value: i18n.locale,
                 options: i18n.languages,
@@ -210,16 +224,23 @@ function uiShell(app, { label, pages, content }) {
           </nav>\`,`
     : ""
 
-  const header = `      <header${app.mobile ? ' class="pt-safe"' : ""}>
+  const tabsBar = `          isElevated: false,
+          leading: MenuButton.render(api),
+          title: Title.render({
+            appName: "${app.appName}",
+            page: tabs.find((tab) => tab.path === router.path)?.label,
+            isHome: router.path === "/",
+          }),`
+  const bar = `      <header${app.mobile ? ' class="pt-safe"' : ""}>
         \${AppBar.render({
-          title: "${app.appName}",${trailing}
+${app.tabs ? tabsBar : `          title: "${app.appName}",`}${trailing}
         })}
-      </header>
-      <main>
+      </header>`
+  const page = `      <main>
         \${Container.render({ maxWidth: "md", children: ${content} })}
       </main>`
 
-  if (!app.tabs) return header
+  if (!app.tabs) return `${bar}\n${page}`
 
   const icon = (indent) =>
     pages.some((page) => page.icon)
@@ -227,9 +248,16 @@ function uiShell(app, { label, pages, content }) {
       : ""
 
   return `      \${Drawer.render({
-        variant: "permanent",
+        isOpen: shell.isDrawerOpen,
+        isHidden: shell.isDrawerHidden,
+        isCollapsed: shell.isDrawerCollapsed,
         title: "${app.appName}",
         className: "app-drawer pt-safe",
+        closeLabel: ${shellLabel(app, "close")},
+        collapseLabel: ${shellLabel(app, "collapse")},
+        expandLabel: ${shellLabel(app, "expand")},
+        onClose: () => api.notify("#shell:drawerClose"),
+        onCollapseToggle: () => api.notify("#shell:drawerCollapseToggle"),
         children: List.render({
           isInset: true,
           padding: "sm",
@@ -237,18 +265,19 @@ function uiShell(app, { label, pages, content }) {
             id: tab.path,
             primary: tab.label,${icon("            ")}
             isSelected: tab.path === router.path,
-            onClick: () => navigate(tab.path),
+            onClick: () => openPage(tab.path, api),
           })),
         }),
       })}
-${header}
+${bar}
+${page}
       <footer class="pb-safe">
         \${BottomNavigation.render({
           value: router.path,
           actions: tabs.map((tab) => ({
             value: tab.path,
             label: tab.label,${icon("            ")}
-            onClick: () => navigate(tab.path),
+            onClick: () => openPage(tab.path, api),
           })),
         })}
       </footer>`
@@ -263,13 +292,10 @@ export function tabLocals(app, { label, pages }) {
     if (page.icon) fields.push(`icon: ${page.icon.name}`)
     return `      { ${fields.join(", ")} },`
   })
-  const path = app.isTypeScript ? "path: string" : "path"
-  return `    // The same pages twice: a tab bar on phones, a drawer on wider screens.
+  return `    // The same pages twice: a tab bar on phones, a drawer on wider ones.
     const tabs = [
 ${tabs.join("\n")}
     ]
-    const navigate = (${path}) =>
-      api.notify("#router:navigate", { to: path, replace: true })
 
 `
 }
@@ -281,7 +307,7 @@ function plainShell(app, { label, pages, content }) {
           `          <a href="${page.path}">\${${label(page.key, page.text)}}</a>`,
       )
     : []
-  if (app.i18n) {
+  if (app.isLanguageInBar) {
     nav.push(`          <select
             aria-label=\${t("language")}
             @change=\${${selectChange(app, "            ")}}

@@ -2,6 +2,7 @@ import fs from "fs"
 import { EOL } from "os"
 import path from "path"
 
+import { selectChange } from "./app-lit.js"
 import { AUTH_TEXTS } from "./auth-texts.js"
 import { copyDir, stampMigration } from "./file.js"
 import { importBlock } from "./imports.js"
@@ -637,6 +638,9 @@ ${signInForm({
     if (app.hasPasskey) {
       imports.push('import { PasskeyList } from "@inglorious/ui/passkey-list"')
     }
+    if (app.isLanguageInProfile) {
+      imports.push('import { Select } from "@inglorious/ui/select"')
+    }
     imports.push(...logoImports(app))
   }
   const apiNames = ["authAdapter"]
@@ -728,8 +732,12 @@ ${Object.entries(english.errors)
     : english.signedInAs.replace("{{email}}", `\${${email}}`)
   const intro = isPage
     ? `
-    <h1>${text("profile")}</h1>
-    <p>${signedInAs}</p>`
+${
+  app.tabs
+    ? ""
+    : `    <h1>${text("profile")}</h1>
+`
+}    <p>${signedInAs}</p>${app.isLanguageInProfile ? "\n    ${languagePicker(api)}" : ""}`
     : ""
   const buttonLook = isPage
     ? `      variant: "outline",`
@@ -850,6 +858,7 @@ ${errorMessage}
 
 ${[
   hasOtherWays && otherWaysSource(app),
+  app.isLanguageInProfile && languagePickerSource(app),
   app.hasPasskey && passkeySources(app),
   hasLinking && waysInSource(app),
   app.ui && hasAccountRequests && accountErrorSource(app),
@@ -1014,6 +1023,40 @@ ${render}
 
 // The account's passkeys, each removable, and a button to add one from this
 // device: a device holds one passkey per account.
+function languagePickerSource(app) {
+  const ts = app.isTypeScript
+  const onChange = ts
+    ? selectChange(app, "      ")
+    : '(event) => api.notify("#i18n:localeChange", event.target.value)'
+  const picker = app.ui
+    ? `  return Select.render({
+    label: t("language"),
+    value: i18n.locale,
+    options: i18n.languages,
+    onChange: (locale${ts ? ": string" : ""}) => api.notify("#i18n:localeChange", locale),
+  })`
+    : `  return html\`<label>
+    \${t("language")}
+    <select
+      @change=\${${onChange}}
+    >
+      \${i18n.languages${ts ? "?." : "."}map(
+        (language) =>
+          html\`<option
+            value=\${language.value}
+            ?selected=\${language.value === i18n.locale}
+          >
+            \${language.label}
+          </option>\`,
+      )}
+    </select>
+  </label>\``
+  return `function languagePicker(${ts ? "api: AppApi" : "api"}) {
+  const i18n = api.getEntity("i18n")${ts ? "!" : ""}
+${picker}
+}`
+}
+
 function passkeySources(app) {
   return app.ui ? passkeyListSource(app) : passkeyHtmlSource(app)
 }
@@ -1280,7 +1323,7 @@ Once signed in, people connect the other providers to their account, beside **Si
   if (authMethods.includes("passkey")) {
     sections.push(`### Passkeys
 
-Once signed in, people add a passkey with **Add a passkey**, beside **Sign out**, which also lists the account's passkeys, each with **Remove**; from then on, **Sign in with a passkey** on the first screen signs them in with Face ID, a fingerprint or the device's PIN. Passkeys need a secure page: locally, open the app at \`http://localhost:5173\`, which \`supabase/config.toml\` names as the relying party, not at the computer's network address.
+Once signed in, people add a passkey with **Add a passkey**, beside **Sign out**, which also lists the account's passkeys, each with **Remove**; from then on, **Sign in with a passkey** on the first screen signs them in with Face ID, a fingerprint or the device's PIN. Passkeys need a secure page: locally, open the app on \`localhost\`, not at the computer's network address. \`supabase/config.toml\` lists the ports it may be on, 5173 to 5182: Supabase takes no wildcards there.
 
 For the hosted project, turn on passkeys in Supabase's Auth settings, with the site's domain as relying party ID and its address as origin.${
       mobile

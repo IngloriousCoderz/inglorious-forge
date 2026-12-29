@@ -187,6 +187,58 @@ export const LANGUAGES = {
   }),
 }
 
+// The labels of the drawer in an app shell.
+export const SHELL_TEXTS = {
+  en: {
+    toggle: "Toggle navigation",
+    close: "Close",
+    collapse: "Collapse sidebar",
+    expand: "Expand sidebar",
+  },
+  it: {
+    toggle: "Apri o chiudi la navigazione",
+    close: "Chiudi",
+    collapse: "Comprimi la barra laterale",
+    expand: "Espandi la barra laterale",
+  },
+  fr: {
+    toggle: "Ouvrir ou fermer la navigation",
+    close: "Fermer",
+    collapse: "Réduire la barre latérale",
+    expand: "Développer la barre latérale",
+  },
+  de: {
+    toggle: "Navigation öffnen oder schließen",
+    close: "Schließen",
+    collapse: "Seitenleiste einklappen",
+    expand: "Seitenleiste ausklappen",
+  },
+  es: {
+    toggle: "Abrir o cerrar la navegación",
+    close: "Cerrar",
+    collapse: "Contraer la barra lateral",
+    expand: "Expandir la barra lateral",
+  },
+  pt: {
+    toggle: "Abrir ou fechar a navegação",
+    close: "Fechar",
+    collapse: "Recolher a barra lateral",
+    expand: "Expandir a barra lateral",
+  },
+  ja: {
+    toggle: "ナビゲーションを切り替え",
+    close: "閉じる",
+    collapse: "サイドバーを折りたたむ",
+    expand: "サイドバーを展開",
+  },
+  ar: {
+    toggle: "تبديل القائمة",
+    close: "إغلاق",
+    collapse: "طي الشريط الجانبي",
+    expand: "توسيع الشريط الجانبي",
+  },
+}
+
 // `title` and `close` name the ConsentBanner of apps with Inglorious UI.
 export const PROMPT_TEXTS = {
   en: {

@@ -1,5 +1,16 @@
 # @inglorious/create-game
 
+## 1.46.0
+
+### Minor Changes
+
+- Give the mobile layout a full app shell on wider screens: a drawer with the app's name, which a menu button opens over the page or hides from beside it and which shrinks to its icons, and an app bar with the page's title
+- Put the language picker on the Profile page, rather than in the app bar, in apps with sign-in and routing
+
+### Patch Changes
+
+- Accept passkeys and sign-in redirects locally when Vite moves to another port because 5173 is taken
+
 ## 1.45.0
 
 ### Minor Changes

@@ -25,7 +25,7 @@ The screen asks for the email first, then for what comes next, with a button for
 
 Some methods need others: a passkey is added to an account already signed in, so `passkey` needs one of the rest. With `--mobile`, `google`, `microsoft`, `facebook`, `linkedin`, `github` and `discord` need `apple` (the App Store asks an app that signs in with another company's account to offer Sign in with Apple, rule 4.8), and an app needs a method besides `apple` and `passkey`, since the Android app offers no Apple.
 
-With routing, a **Profile** page (a link, or a tab on mobile) shows who is signed in, with **Sign out** and **Delete account**; without routing, the app bar has both.
+With routing, a **Profile** page (a link, or a tab on mobile) shows who is signed in, with **Sign out** and **Delete account**, and the language picker if the app is translated; without routing, the app bar has them.
 
 ## Setup
 
@@ -117,7 +117,7 @@ With any provider, people signed in connect the others to their account, beside 
 
 ## Passkeys
 
-People add a passkey once signed in, then sign in with it from the first screen, with Face ID, a fingerprint or the device's PIN. Supabase runs WebAuthn: `supabase/config.toml` turns passkeys on locally, with `localhost` as the relying party, so open the app at `http://localhost:5173`. For the hosted project, turn them on in the Auth settings, with the site's domain as relying party ID and its address as origin.
+People add a passkey once signed in, then sign in with it from the first screen, with Face ID, a fingerprint or the device's PIN. Supabase runs WebAuthn: `supabase/config.toml` turns passkeys on locally, with `localhost` as the relying party, so open the app on `localhost`, at any port from 5173 to 5182: Supabase takes no wildcards, so the file lists the ones Vite tries. For the hosted project, turn them on in the Auth settings, with the site's domain as relying party ID and its address as origin.
 
 The native app shares the site's passkeys through [`@capgo/capacitor-passkey`](https://github.com/Cap-go/capacitor-passkey), which gives it the browser's WebAuthn:
 
