@@ -1,5 +1,16 @@
 # @inglorious/ui
 
+## 10.2.0
+
+### Minor Changes
+
+- Add `isWrapping` to `DescriptionList`, which shows long values in full instead of cutting them to one line.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/web@6.44.0
+
 ## 10.1.1
 
 ### Patch Changes

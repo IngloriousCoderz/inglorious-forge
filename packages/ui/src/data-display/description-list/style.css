@@ -30,6 +30,12 @@
   white-space: nowrap;
 }
 
+.iw-description-list-wrapping .iw-description-list-value {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .iw-description-list-link {
   color: var(
     --iw-description-list-link-color,

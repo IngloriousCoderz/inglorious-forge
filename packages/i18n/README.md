@@ -134,7 +134,7 @@ html`<p>${t(entity.error)}</p>`
 
 ### `createI18n(options)`
 
-Returns `{ I18n, ready, languages, t, trans, localized, currentLocale, i18next }`.
+Returns `{ I18n, ready, languages, t, trans, localized, currentLocale, formatNumber, formatDate, i18next }`.
 
 - `catalogues`: the catalogues by file path, as `import.meta.glob("./locales/*.json")` returns them. A lazy glob loads each on demand; an eager one (`{ eager: true }`) bundles them all.
 - `resources`: catalogues bundled with the app, `{ [locale]: { translation: { … } } }`. The lower-level alternative to `catalogues`.
@@ -211,6 +211,34 @@ It is safe with user data:
 - Values are interpolated after the tags are parsed, as text: an email such as `<img src=x onerror=…>` shows as typed.
 - A tag without a component (`<script>`, a typo, a stray `</b>`) shows as written instead of becoming markup.
 - Plurals and formatters work as in `t`: `trans("events", { values: { count } })`.
+
+### `formatNumber(value, options)` and `formatDate(value, options)`
+
+Format a value that stands on its own in the active locale, with the options of `Intl.NumberFormat` and `Intl.DateTimeFormat`. Inside a sentence, format in the translation instead: `{{date, datetime}}`.
+
+```javascript
+formatNumber(12.5, { style: "currency", currency: "EUR" }) // "€12.50"
+formatDate(event.starts_at, { dateStyle: "medium" }) // "Mar 15, 2027"
+```
+
+`formatDate` takes a `Date`, a timestamp or an ISO string. A day with no time, such as `"2027-03-15"`, is that day in any time zone. Formatters are created once per locale and options.
+
+### `catalogueProblems(catalogues, { defaultLocale })`
+
+From `@inglorious/i18n/test`, for a test that keeps the catalogues in step:
+
+```javascript
+import { catalogueProblems } from "@inglorious/i18n/test"
+import { expect, it } from "vitest"
+
+const catalogues = import.meta.glob("./locales/*.json", { eager: true })
+
+it("has complete catalogues", () => {
+  expect(catalogueProblems(catalogues, { defaultLocale: "en" })).toEqual([])
+})
+```
+
+It returns a line per problem, such as `it: "event" lacks the plural "_many"`: keys missing or not in the default locale, placeholders that differ from its own, and plural forms the language needs. `defaultLocale` defaults to the first catalogue.
 
 ### `detectLocale({ locales, defaultLocale, storageKey, queryParam })`
 

@@ -80,6 +80,10 @@ const entities = { loginForm: { type: "Form", initialValues: { username: "", pas
 
 Events: `fieldChange` `{ path, value, validate? }`, `fieldBlur` `{ path, validate? }`, `fieldArrayAppend|Remove|Insert|Move`, `reset`, `validate`/`validateAsync` `{ validate }`, your own `submit`.
 
+## Clock
+
+`Clock` (`@inglorious/web/clock`): `{ type: "Clock", intervalMs: 15_000 }` keeps `now`, and broadcasts `clockTick` with the time (default every second). Render from `api.getEntity("clock").now`, not `Date.now()`; handle `clockTick(entity, now, api)` in any type to react. One per app, at the longest interval that is precise enough.
+
 ## Device
 
 `@inglorious/web/device/*`: what the phone or browser can sense or do. Each is an entity type: a plain object when it needs nothing (`Keyboard`, `Compass`), a `createX({ plugin, ... })` factory when it needs a Capacitor plugin or an adapter. It starts in `create`, stops in `destroy`, scopes its events (`#id:event`) and keeps handles (listeners, observers, timers) in the factory's closure, never in the entity, so the entity stays serializable.

@@ -52,6 +52,15 @@ What the phone or browser can sense or do, through web APIs, and Capacitor plugi
 
 **[Learn more →](./device.md)**
 
+### Clock
+
+The time in the store, for deadlines, countdowns and relative times.
+
+- A tick at the interval you choose
+- A broadcast any type can react to
+
+**[Learn more →](./clock.md)**
+
 ### Sign-in
 
 The type behind a sign-in screen, for any backend through an adapter.

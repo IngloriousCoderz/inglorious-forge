@@ -125,6 +125,19 @@ export interface I18n {
   languages: LanguageOption[]
   /** The active locale, for `Intl` formatters. */
   currentLocale: () => string
+  /** Formats a number in the active locale, with `Intl.NumberFormat`'s options. */
+  formatNumber: (
+    value: number | bigint,
+    options?: Intl.NumberFormatOptions,
+  ) => string
+  /**
+   * Formats a date in the active locale, with `Intl.DateTimeFormat`'s options.
+   * A day with no time, such as `"2027-03-15"`, is that day in any time zone.
+   */
+  formatDate: (
+    value: Date | number | string,
+    options?: Intl.DateTimeFormatOptions,
+  ) => string
   /**
    * Translates `key` in the active locale, as i18next's `t`. It also takes a
    * message kept in state as `{ key, values }`; text that is not a key comes

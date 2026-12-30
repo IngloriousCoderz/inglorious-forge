@@ -1,5 +1,7 @@
 import i18next from "i18next"
 
+import { createFormatters } from "./format.js"
+import { localeOfPath } from "./locale-of-path.js"
 import { parseTrans } from "./trans.js"
 
 /**
@@ -163,6 +165,10 @@ export function createI18n({
     return isChange
   }
 
+  function currentLocale() {
+    return instance.language
+  }
+
   function switchLocale(entity, locale) {
     instance.changeLanguage(locale)
     entity.locale = locale
@@ -219,7 +225,8 @@ export function createI18n({
     t,
     trans,
     localized,
-    currentLocale: () => instance.language,
+    currentLocale,
+    ...createFormatters(currentLocale),
     i18next: instance,
   }
 }
@@ -298,13 +305,6 @@ function fromCatalogues(catalogues, resources, loadLocale) {
     },
     cataloguedLocales: Object.keys(catalogues).map(localeOfPath),
   }
-}
-
-function localeOfPath(path) {
-  return path
-    .split("/")
-    .pop()
-    .replace(/\.[^.]+$/, "")
 }
 
 /**

@@ -55,6 +55,7 @@ A type handles events and renders its entity. Every change is an event, applied 
 - [Device](https://inglorious.dev/web/featured/device): sensors and features as entity types, with Capacitor plugins in a native app: compass, geolocation, element size, media queries, network status, page visibility, keyboard, share, haptics, local notifications, biometrics, storage.
 - [Native app and PWA](https://inglorious.dev/web/featured/overview): app links, back button, system bars, store updates, live updates, PWA updates.
 - [Sign-in](https://inglorious.dev/web/featured/sign-in), [analytics](https://inglorious.dev/web/featured/analytics) and [push](https://inglorious.dev/web/featured/push), each behind an adapter.
+- [Clock](https://inglorious.dev/web/featured/clock): the time in the store, with a tick any type can react to.
 - [Decorators](https://inglorious.dev/web/advanced/decorators): `withDebounce`, `withThrottle`, `withLiveReload`, `withErrorBoundary`.
 - Pixel sprites: `pixelSprite(rows, palette)` from `@inglorious/web/rendering/pixel-sprite` writes pixel art kept as text (one string per row, one character per palette colour) as a crisp inline SVG, sized with CSS, its colours free to be CSS variables.
 - [JSX](https://inglorious.dev/web/featured/jsx) and [Vue-like templates](https://inglorious.dev/web/featured/vue-templates), compiled to lit-html.

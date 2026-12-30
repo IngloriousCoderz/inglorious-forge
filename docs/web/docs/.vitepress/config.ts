@@ -62,6 +62,7 @@ export default defineConfig({
           items: [
             { text: "Overview", link: "/featured/overview" },
             { text: "Analytics", link: "/featured/analytics" },
+            { text: "Clock", link: "/featured/clock" },
             { text: "Form", link: "/featured/form" },
             { text: "Link Previews", link: "/featured/link-previews" },
             { text: "Place Search", link: "/featured/places" },

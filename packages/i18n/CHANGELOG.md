@@ -1,5 +1,13 @@
 # @inglorious/i18n
 
+## 2.2.0
+
+### Minor Changes
+
+- Add `formatNumber` and `formatDate` to what `createI18n` returns: they format in the active locale with `Intl`'s options, reuse their formatters, and keep a day with no time, such as `"2027-03-15"`, on that day in any time zone.
+
+  Add `catalogueProblems` in `@inglorious/i18n/test`, for a test that finds missing or unknown keys, placeholders that differ and plural forms a language lacks.
+
 ## 2.1.2
 
 ### Patch Changes

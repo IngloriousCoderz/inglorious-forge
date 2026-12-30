@@ -43,6 +43,7 @@ Only tags in `components` render; values are text.
 - Store keys or `{ key, values }` in state, never translated text. Module-level labels hold keys.
 - Sentences with markup stay one key, rendered with `trans`. Never `unsafeHTML` a `t()` result.
 - Add `_many` where the language has it.
-- Format with `Intl` in `currentLocale()`.
+- Format with `formatNumber(value, options)` and `formatDate(value, options)` from `createI18n` (`Intl`'s options, active locale; `"2027-03-15"` stays that day in any time zone), or `{{date, datetime}}` inside a sentence. Other `Intl` formatters take `currentLocale()`.
+- Test the catalogues: `expect(catalogueProblems(import.meta.glob("./locales/*.json", { eager: true }), { defaultLocale: "en" })).toEqual([])`, from `@inglorious/i18n/test` (keys, placeholders, plurals).
 - Vitest without DOM: stub `navigator` (and `localStorage` with `storageKey`).
 - SSX: sync with `api.notify("#i18n:localeChange", entity.locale)`.

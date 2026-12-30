@@ -18,6 +18,8 @@ export interface DescriptionListProps {
   items?: DescriptionListItem[]
   /** Shown for an empty value. Defaults to `"—"`. */
   emptyValue?: Renderable
+  /** Shows long values in full, over more lines, instead of cutting them to one. */
+  isWrapping?: boolean
   className?: string
   [key: string]: unknown
 }

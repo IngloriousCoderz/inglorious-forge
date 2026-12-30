@@ -11,12 +11,13 @@ export const DescriptionList = {
   /**
    * Renders labels and their values, such as a profile's details: a `<dl>`
    * with a row for each, the label at the start and the value at the end. A
-   * value with `href` is a link; an empty one shows `emptyValue`.
+   * value with `href` is a link; an empty one shows `emptyValue`. A long value
+   * is cut to one line, unless `isWrapping`.
    * @param {DescriptionListProps} props
    * @returns {TemplateResult}
    */
   render(props) {
-    const { items = [], className = "" } = props
+    const { items = [], isWrapping = false, className = "" } = props
     const extraClasses = Object.fromEntries(
       className
         .split(/\s+/)
@@ -25,7 +26,11 @@ export const DescriptionList = {
     )
 
     return html`<dl
-      class=${classMap({ "iw-description-list": true, ...extraClasses })}
+      class=${classMap({
+        "iw-description-list": true,
+        "iw-description-list-wrapping": isWrapping,
+        ...extraClasses,
+      })}
     >
       ${items.map((item) => this.renderItem(props, item))}
     </dl>`

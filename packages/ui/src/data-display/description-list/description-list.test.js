@@ -51,4 +51,19 @@ describe("description list", () => {
     expect(container.querySelector("a")).toBeNull()
     expect(container.querySelector("dd").textContent.trim()).toBe("Not set")
   })
+
+  it("wraps long values only when asked", () => {
+    const container = document.createElement("div")
+    const items = [{ label: "Notes", value: "A long text" }]
+    const isWrapping = () =>
+      container
+        .querySelector("dl")
+        .classList.contains("iw-description-list-wrapping")
+
+    render(DescriptionList.render({ items }), container)
+    expect(isWrapping()).toBe(false)
+
+    render(DescriptionList.render({ items, isWrapping: true }), container)
+    expect(isWrapping()).toBe(true)
+  })
 })

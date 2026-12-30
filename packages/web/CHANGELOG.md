@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.44.0
+
+### Minor Changes
+
+- Add the `Clock` type in `@inglorious/web/clock`: it keeps the time in the store and broadcasts `clockTick` at the interval you choose.
+
 ## 6.43.2
 
 ### Patch Changes

@@ -45,6 +45,7 @@ The root entry is small on purpose: everything else has its own subpath, so it c
 | `@inglorious/web/form`                       | [`Form`](/featured/form)                                                                                                                          |
 | `@inglorious/web/auth`                       | [`createAuth`](/featured/sign-in)                                                                                                                 |
 | `@inglorious/web/analytics`                  | [`createAnalytics`](/featured/analytics)                                                                                                          |
+| `@inglorious/web/clock`                      | [`Clock`](/featured/clock)                                                                                                                        |
 | `@inglorious/web/push`                       | [`createPushPrompt`](/featured/push)                                                                                                              |
 | `@inglorious/web/link-preview`               | [`isPreviewAgent`, `previewPage`](/featured/link-previews)                                                                                        |
 | `@inglorious/web/places`                     | [`createPlaceSearch`, `photonPlaces`](/featured/places)                                                                                           |
