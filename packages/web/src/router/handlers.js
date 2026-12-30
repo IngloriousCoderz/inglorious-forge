@@ -23,6 +23,18 @@ export function createHandlers(routeConfig) {
 
   return {
     /**
+     * Reads the route again when the entity is created after `init`, as on a
+     * store reset. The first time it waits for `init`, which `mount` sends once
+     * the page is hydrated.
+     * @param {RouterEntity} entity - The router entity.
+     * @param {void} payload - Unused payload.
+     * @param {Api} api - The application API.
+     */
+    create(entity, payload, api) {
+      if (areListenersInitialized) api.notify(`#${entity.id}:init`)
+    },
+
+    /**
      * Initializes the router entity.
      * Sets up the initial route and event listeners for navigation.
      * @param {RouterEntity} entity - The router entity.

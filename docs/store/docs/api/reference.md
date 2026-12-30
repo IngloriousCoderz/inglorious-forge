@@ -282,7 +282,7 @@ store.setState({ workTodos: { type: "TodoList", todos: [] } })
 
 ### `reset()`
 
-Puts back the entities the store was created with, and clears a [pause](#pause-and-resume).
+Starts the store over: every entity gets `destroy`, then the entities the store was created with are put back and get `create`. It also drops the queued events and clears a [pause](#pause-and-resume). In `manual` update mode, `create` waits for the next `update()`.
 
 ### `getType(typeName)` and `setType(typeName, type)`
 

@@ -33,17 +33,26 @@ export function createLocalNotifications({
   onTap = (url, api) => api.notify("#router:navigate", url),
 } = {}) {
   const device = plugin && isNative() ? fromPlugin(plugin) : fromBrowser()
+  const stops = new Map()
 
   return {
     create(entity, _, api) {
       const { id } = entity
       entity.permission ??= null
-      device.onTap((url) => api.notify(`#${id}:localNotificationTap`, url))
+      stops.set(
+        id,
+        device.onTap((url) => api.notify(`#${id}:localNotificationTap`, url)),
+      )
       device
         .permission()
         .then((permission) =>
           api.notify(`#${id}:localNotificationsPermission`, permission),
         )
+    },
+
+    destroy(entity) {
+      stops.get(entity.id)?.()
+      stops.delete(entity.id)
     },
 
     localNotificationsAsk(entity, _, api) {
@@ -82,11 +91,13 @@ function fromPlugin(plugin) {
         notifications: [{ id, title, body, schedule: { at }, extra: { url } }],
       }),
     cancel: (id) => plugin.cancel({ notifications: [{ id }] }),
-    onTap: (listener) =>
-      plugin.addListener(
+    onTap: (listener) => {
+      const listening = plugin.addListener(
         "localNotificationActionPerformed",
         ({ notification }) => listener(notification.extra?.url),
-      ),
+      )
+      return () => listening?.then((handle) => handle.remove())
+    },
   }
 }
 
@@ -122,6 +133,11 @@ function fromBrowser() {
     },
     onTap: (listener) => {
       tapListener = listener
+      return () => {
+        tapListener = () => {}
+        timers.forEach((timer) => clearTimeout(timer))
+        timers.clear()
+      }
     },
   }
 }

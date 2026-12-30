@@ -1,5 +1,13 @@
 # @inglorious/react-store
 
+## 6.44.1
+
+### Patch Changes
+
+- Follow a store reset, such as the one from Redux DevTools: `Router` reads the current route again, and `createLocalNotifications` answers each tap once. Its entity now lets go of the plugin when it is destroyed, and in a browser cancels its reminders
+- Updated dependencies
+  - @inglorious/store@12.11.2
+
 ## 6.44.0
 
 ### Minor Changes

@@ -82,4 +82,4 @@ const Clock = {
 }
 ```
 
-`mount` notifies `init` once the app is mounted, which the router and forms use to attach their document listeners.
+`mount` notifies `init` once the app is mounted, which the router and forms use to attach their document listeners. A router created after that, as on a store reset, sends itself `init` to read the route from the URL.

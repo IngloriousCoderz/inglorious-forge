@@ -80,8 +80,8 @@ export function createStore({
   const types = augmentTypes(originalTypes)
 
   let state, activeDraft, eventMap, incomingEvents, isProcessing, isNotifying
-  let isHalted
-  reset()
+  let isHalted = false
+  setState(originalEntities)
 
   const baseStore = {
     subscribe,
@@ -134,6 +134,24 @@ export function createStore({
       return []
     }
 
+    const processedEvents = applyEvents()
+
+    isNotifying = true
+    listeners.forEach((onUpdate) => onUpdate())
+    isNotifying = false
+
+    if (updateMode === "auto" && incomingEvents.length) {
+      update()
+    }
+
+    return processedEvents
+  }
+
+  /**
+   * Applies the queued events to the state, without telling the subscribers.
+   * @returns {Event[]} The events processed.
+   */
+  function applyEvents() {
     isProcessing = true
     const processedEvents = []
 
@@ -157,14 +175,6 @@ export function createStore({
     } finally {
       activeDraft = null
       isProcessing = false
-    }
-
-    isNotifying = true
-    listeners.forEach((onUpdate) => onUpdate())
-    isNotifying = false
-
-    if (updateMode === "auto" && incomingEvents.length) {
-      update()
     }
 
     return processedEvents
@@ -433,12 +443,20 @@ export function createStore({
   }
 
   /**
-   * Resets the store to its initial state.
+   * Starts the store over: every entity gets `destroy`, then the initial ones are
+   * put back and get `create`, as when the store was created.
    * @returns {void}
    */
   function reset() {
+    incomingEvents = []
+    Object.keys(state).forEach(removeEntity)
+    applyEvents()
+
     isHalted = false
+    state = {}
     setState(originalEntities)
+
+    if (updateMode === "auto") update()
   }
 
   /**

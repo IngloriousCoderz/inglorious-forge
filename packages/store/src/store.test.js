@@ -1,6 +1,6 @@
 import process from "node:process"
 
-import { expect, test, vi } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 
 import { createStore, defineType } from "./store.js"
 
@@ -262,6 +262,89 @@ const HALTED = {
     overlay: { type: "Overlay", frames: 0, updatesWhilePaused: true },
   },
 }
+
+describe.each(["structural-sharing", "copy-on-dispatch"])(
+  "reset with %s",
+  (updateStrategy) => {
+    function createResettable(config) {
+      const lifecycle = []
+      const Counter = {
+        create(entity) {
+          lifecycle.push(`create ${entity.id}`)
+          entity.count ??= 0
+        },
+        increment(entity) {
+          entity.count++
+        },
+        destroy(entity) {
+          lifecycle.push(`destroy ${entity.id} at ${entity.count}`)
+        },
+      }
+      const store = createStore({
+        types: { Counter },
+        entities: { counter: { type: "Counter" } },
+        updateStrategy,
+        ...config,
+      })
+      return { store, lifecycle }
+    }
+
+    test("it should destroy every entity, then create the initial ones", () => {
+      const { store, lifecycle } = createResettable()
+      store.notify("add", { id: "extra", type: "Counter" })
+      store.notify("increment")
+      lifecycle.length = 0
+
+      store.reset()
+
+      expect(lifecycle.slice(0, 2).sort()).toEqual([
+        "destroy counter at 1",
+        "destroy extra at 1",
+      ])
+      expect(lifecycle.slice(2)).toEqual(["create counter"])
+      expect(store.getState()).toEqual({
+        counter: { id: "counter", type: "Counter", count: 0 },
+      })
+
+      store.notify("increment")
+      expect(store.getEntity("counter").count).toBe(1)
+    })
+
+    test("it should tell the subscribers once, with the initial state", () => {
+      const { store } = createResettable()
+      store.notify("increment")
+      const seen = []
+      store.subscribe(() => seen.push(store.getEntity("counter")?.count))
+
+      store.reset()
+
+      expect(seen).toEqual([0])
+    })
+
+    test("it should put back an entity that was removed", () => {
+      const { store } = createResettable()
+      store.notify("remove", "counter")
+
+      store.reset()
+
+      expect(store.getEntity("counter").count).toBe(0)
+    })
+
+    test("it should drop what was queued, and create on the next manual update", () => {
+      const { store, lifecycle } = createResettable({ updateMode: "manual" })
+      store.update()
+      store.notify("increment")
+      lifecycle.length = 0
+
+      store.reset()
+      expect(lifecycle).toEqual(["destroy counter at 0"])
+
+      store.update()
+      expect(lifecycle).toEqual(["destroy counter at 0", "create counter"])
+      expect(store.getEntity("counter").count).toBe(0)
+    })
+  },
+)
 
 test("it should halt updates for every type", () => {
   const store = createStore(HALTED)

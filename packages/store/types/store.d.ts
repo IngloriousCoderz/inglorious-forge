@@ -289,6 +289,7 @@ export interface Store<
     (id: string): Stored<TEntity> | undefined
   }
   setState: (nextState: TState) => void
+  /** Sends `destroy` to every entity, then puts the initial ones back with their `create`. */
   reset: () => void
   _api?: Api<TEntity, TState, TEvents>
   extras?: Record<string, any>

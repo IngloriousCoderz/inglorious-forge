@@ -22,6 +22,37 @@ export function rendering(canvas) {
   let _onTouchEnd = null
 
   return {
+    create(entity, payload, api) {
+      const toGamePosition = createCoordinateConverter(canvas, api)
+
+      const { onMouseMove, onMouseDown, onMouseUp, onClick, onMouseWheel } =
+        trackMouse(canvas, api, toGamePosition)
+      _onMouseMove = onMouseMove
+      _onMouseDown = onMouseDown
+      _onMouseUp = onMouseUp
+      _onClick = onClick
+      _onMouseWheel = onMouseWheel
+
+      canvas.addEventListener("mousemove", _onMouseMove)
+      canvas.addEventListener("mousedown", _onMouseDown)
+      canvas.addEventListener("mouseup", _onMouseUp)
+      canvas.addEventListener("click", _onClick)
+      canvas.addEventListener("wheel", _onMouseWheel)
+
+      const { onTouchStart, onTouchMove, onTouchEnd } = trackTouch(
+        canvas,
+        api,
+        toGamePosition,
+      )
+      _onTouchStart = onTouchStart
+      _onTouchMove = onTouchMove
+      _onTouchEnd = onTouchEnd
+
+      canvas.addEventListener("touchstart", _onTouchStart)
+      canvas.addEventListener("touchmove", _onTouchMove)
+      canvas.addEventListener("touchend", _onTouchEnd)
+    },
+
     init(entity, event, api) {
       const game = api.getEntity("game")
       const [gameWidth, gameHeight] = game.size
@@ -53,35 +84,6 @@ export function rendering(canvas) {
         canvas.style.imageRendering = "pixelated"
         ctx.imageSmoothingEnabled = false
       }
-
-      const toGamePosition = createCoordinateConverter(canvas, api)
-
-      const { onMouseMove, onMouseDown, onMouseUp, onClick, onMouseWheel } =
-        trackMouse(canvas, api, toGamePosition)
-      _onMouseMove = onMouseMove
-      _onMouseDown = onMouseDown
-      _onMouseUp = onMouseUp
-      _onClick = onClick
-      _onMouseWheel = onMouseWheel
-
-      canvas.addEventListener("mousemove", _onMouseMove)
-      canvas.addEventListener("mousedown", _onMouseDown)
-      canvas.addEventListener("mouseup", _onMouseUp)
-      canvas.addEventListener("click", _onClick)
-      canvas.addEventListener("wheel", _onMouseWheel)
-
-      const { onTouchStart, onTouchMove, onTouchEnd } = trackTouch(
-        canvas,
-        api,
-        toGamePosition,
-      )
-      _onTouchStart = onTouchStart
-      _onTouchMove = onTouchMove
-      _onTouchEnd = onTouchEnd
-
-      canvas.addEventListener("touchstart", _onTouchStart)
-      canvas.addEventListener("touchmove", _onTouchMove)
-      canvas.addEventListener("touchend", _onTouchEnd)
     },
 
     // The engine stops without drawing the frame a game quits in, which would leave

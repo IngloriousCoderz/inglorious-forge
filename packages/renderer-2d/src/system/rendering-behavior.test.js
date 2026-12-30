@@ -5,6 +5,7 @@ import { rendering } from "./rendering-behavior.js"
 /** A canvas that records what was drawn on it, so the last thing drawn can be asked. */
 function createCanvas() {
   const operations = []
+  const listeners = new Map()
 
   const ctx = {
     fillStyle: undefined,
@@ -19,8 +20,11 @@ function createCanvas() {
     height: 240,
     operations,
     ctx,
-    addEventListener() {},
-    removeEventListener() {},
+    listeners,
+    addEventListener: (name, handler) => listeners.set(name, handler),
+    removeEventListener(name, handler) {
+      if (listeners.get(name) === handler) listeners.delete(name)
+    },
     getContext: () => ctx,
   }
 
@@ -52,4 +56,19 @@ test("it should paint the quit with the game's own background", () => {
   )
 
   expect(canvas.operations[0]).toBe("fillRect(rgb(1, 2, 3))")
+})
+
+test("it should listen to the canvas again when created after a destroy", () => {
+  const canvas = createCanvas()
+  const behaviour = rendering(canvas)
+  behaviour.create({}, undefined, api({ size: [320, 240] }))
+  const names = [...canvas.listeners.keys()]
+  expect(names).toContain("mousedown")
+  expect(names).toContain("touchstart")
+
+  behaviour.destroy()
+  expect(canvas.listeners.size).toBe(0)
+
+  behaviour.create({}, undefined, api({ size: [320, 240] }))
+  expect([...canvas.listeners.keys()]).toEqual(names)
 })

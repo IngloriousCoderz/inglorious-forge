@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import { createStore } from "@inglorious/store"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { getRoute, Router, setRoutes } from "."
@@ -68,6 +69,34 @@ describe("router", () => {
       })
       expect(windowSpy).toHaveBeenCalledWith("popstate", expect.any(Function))
       expect(documentSpy).toHaveBeenCalledWith("click", expect.any(Function))
+    })
+  })
+
+  describe("store reset", () => {
+    it("should keep the current route, without listening twice", async () => {
+      vi.resetModules()
+      const { Router, setRoutes } = await import(".")
+      setRoutes({ "/": "homePage", "/users/:id": "userPage" })
+      const store = createStore({
+        types: { Router },
+        entities: { router: { type: "Router" } },
+      })
+      expect(store.getEntity("router").route).toBeUndefined()
+      store.notify("init")
+      window.location.pathname = "/users/123"
+      store.notify("#router:popstate")
+      const windowSpy = vi.spyOn(window, "addEventListener")
+      const documentSpy = vi.spyOn(document, "addEventListener")
+
+      store.reset()
+
+      expect(store.getEntity("router")).toMatchObject({
+        route: "userPage",
+        params: { id: "123" },
+        path: "/users/123",
+      })
+      expect(windowSpy).not.toHaveBeenCalled()
+      expect(documentSpy).not.toHaveBeenCalled()
     })
   })
 

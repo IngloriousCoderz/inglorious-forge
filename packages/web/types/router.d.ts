@@ -103,6 +103,14 @@ export type { Api as StoreApi } from "@inglorious/store"
  */
 export type RouterType = {
   /**
+   * Sends the router its `init` when it is created again, as on a store reset.
+   * @param entity The router state entity.
+   * @param payload Unused.
+   * @param api The store API for interacting with the system.
+   */
+  create(entity: RouterEntity, payload: void, api: Api): void
+
+  /**
    * Initializes the router, sets up a popstate listener to handle browser navigation,
    * and intercepts clicks on local links.
    * @param entity The router state entity.

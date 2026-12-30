@@ -30,7 +30,7 @@ store.notify("Tasks:taskAdd", "Buy milk");
 
 `createStore({ types, entities, systems, autoCreateEntities, updateMode: "auto" | "manual", middlewares, devMode })`. Manual mode queues until `store.update()`. `devMode: import.meta.env.DEV` freezes the state, so writing to an entity read through the api throws a clear error. A throwing handler rolls back its whole update.
 
-Store: `notify`, `dispatch`, `getState`, `setState` (bypasses handlers), `update`. Handler `api`: `getEntities`, `getEntity`, `select`, `notify`, `dispatch`, `getTypes`, `getType`, `setType`.
+Store: `notify`, `dispatch`, `getState`, `setState` (bypasses handlers), `reset` (`destroy` to every entity, then the initial ones get `create`), `update`. Handler `api`: `getEntities`, `getEntity`, `select`, `notify`, `dispatch`, `getTypes`, `getType`, `setType`.
 
 ## Events
 

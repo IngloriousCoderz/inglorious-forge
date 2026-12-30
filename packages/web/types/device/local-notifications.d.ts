@@ -17,7 +17,7 @@ export interface LocalNotificationsPlugin {
   addListener(
     event: "localNotificationActionPerformed",
     listener: (action: { notification: { extra?: { url?: string } } }) => void,
-  ): unknown
+  ): Promise<{ remove(): Promise<void> }>
 }
 
 /** A reminder to show at a given time. */
@@ -43,6 +43,7 @@ export interface LocalNotificationsEntity {
 
 export type LocalNotificationsType = {
   create(entity: LocalNotificationsEntity, payload: unknown, api: Api): void
+  destroy(entity: LocalNotificationsEntity): void
   localNotificationsAsk(
     entity: LocalNotificationsEntity,
     payload: unknown,

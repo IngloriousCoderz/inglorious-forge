@@ -95,6 +95,20 @@ describe("createLocalNotifications", () => {
       expect(onTap).toHaveBeenCalledWith("/jobs/1", expect.anything())
     })
 
+    it("forgets its reminders when the store is reset", () => {
+      const store = storeWith(createLocalNotifications())
+      store.notify("#reminders:localNotificationSchedule", {
+        id: 1,
+        title: "Soon",
+        at: new Date(Date.now() + HOUR),
+      })
+
+      store.reset()
+
+      vi.advanceTimersByTime(HOUR)
+      expect(shown).toHaveLength(0)
+    })
+
     it("says when notifications are unsupported", async () => {
       delete globalThis.Notification
       const store = storeWith(createLocalNotifications())
@@ -107,17 +121,19 @@ describe("createLocalNotifications", () => {
 
   describe("in a native app", () => {
     let plugin
-    let tap
+    let taps
 
     beforeEach(() => {
       globalThis.Capacitor = { isNativePlatform: () => true }
+      taps = new Set()
       plugin = {
         checkPermissions: vi.fn(async () => ({ display: "prompt" })),
         requestPermissions: vi.fn(async () => ({ display: "granted" })),
         schedule: vi.fn(async () => {}),
         cancel: vi.fn(async () => {}),
-        addListener: vi.fn((name, listener) => {
-          tap = listener
+        addListener: vi.fn(async (name, listener) => {
+          taps.add(listener)
+          return { remove: async () => taps.delete(listener) }
         }),
       }
     })
@@ -161,9 +177,31 @@ describe("createLocalNotifications", () => {
       const store = storeWith(createLocalNotifications({ plugin }))
       const notify = vi.spyOn(store._api, "notify")
 
+      const [tap] = taps
       tap({ notification: { extra: { url: "/jobs/1" } } })
 
       expect(notify).toHaveBeenCalledWith("#router:navigate", "/jobs/1")
+    })
+
+    it("answers a tap once after the store is reset", async () => {
+      const onTap = vi.fn()
+      const store = storeWith(createLocalNotifications({ plugin, onTap }))
+
+      store.reset()
+      await vi.waitFor(() => expect(taps.size).toBe(1))
+
+      taps.forEach((tap) =>
+        tap({ notification: { extra: { url: "/jobs/1" } } }),
+      )
+      expect(onTap).toHaveBeenCalledTimes(1)
+    })
+
+    it("stops answering taps when its entity is removed", async () => {
+      const store = storeWith(createLocalNotifications({ plugin }))
+
+      store.notify("remove", "reminders")
+
+      await vi.waitFor(() => expect(taps.size).toBe(0))
     })
   })
 })

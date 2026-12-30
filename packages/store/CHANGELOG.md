@@ -1,5 +1,11 @@
 # @inglorious/store
 
+## 12.11.2
+
+### Patch Changes
+
+- Fix `store.reset()`, which the Redux DevTools reset calls, losing what entities set up in `create`: `modernControls()`, for one, threw at the next frame. Every entity now gets `destroy`, then the initial ones get `create`
+
 ## 12.11.1
 
 ### Patch Changes

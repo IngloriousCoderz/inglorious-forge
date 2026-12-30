@@ -28,4 +28,6 @@ api.notify("#reminders:localNotificationCancel", 1)
 
 The entity's `permission` is `"granted"`, `"denied"`, `"prompt"` or `"unsupported"`, and `null` until the device says. `localNotificationsAsk` brings up the system's dialog: send it from a tap, which a browser requires.
 
+Removing the entity stops it answering taps, and in a browser also cancels its reminders.
+
 An `id` is a whole number, which the app chooses so it can cancel the reminder later. A tap on a reminder with a `url` navigates there, through `onTap(url, api)` in the config, by default `#router:navigate`.

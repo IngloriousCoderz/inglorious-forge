@@ -1,5 +1,11 @@
 # @inglorious/renderer-2d
 
+## 22.11.1
+
+### Patch Changes
+
+- Listen to the mouse and touch from the renderer's `create` rather than its `init`, so that they still work after a store reset
+
 ## 22.11.0
 
 ### Minor Changes
