@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Utils/Physics/Spring" />
+
+# Spring
+
+`applySpring` advances a spring along one axis. Its `position` is the distance
+from rest, with a sign for direction. A positive `acceleration` pushes it
+towards positive positions. Set `acceleration` to zero to let it swing back.
+
+```js
+import { applySpring } from "@inglorious/utils/physics/spring.js"
+
+let state = { position: 0, velocity: 0 }
+
+function update(acceleration, dt) {
+  state = applySpring({ ...state, acceleration, stiffness: 100, damping: 10 }, dt)
+  return state.position
+}
+```
+
+Pass the elapsed time in seconds as `dt`. Keep both the returned `position`
+and `velocity` for the next step. Higher `stiffness` pulls the spring back
+towards zero more strongly. Higher `damping` resists motion. With no damping
+or external acceleration, the spring keeps swinging.

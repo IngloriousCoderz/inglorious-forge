@@ -160,7 +160,7 @@ Most modules are grouped by category:
 - **`@inglorious/utils/algorithms`**: Utilities for AI algorithms, like decision trees and A\*.
 - **`@inglorious/utils/data-structures`**: Utilities for arrays, boards, heaps, objects, sets, strings, text grids, and trees.
 - **`@inglorious/utils/math`**: Utilities for math operations.
-- **`@inglorious/utils/physics`**: Utilities for calculations on friction, acceleration, and gravity.
+- **`@inglorious/utils/physics`**: Utilities for friction, acceleration, gravity, and damped springs (`applySpring`).
 
 The four largest modules are also available as top-level subpaths, so you don't need to
 know whether a helper lives under `data-structures` or `math`:

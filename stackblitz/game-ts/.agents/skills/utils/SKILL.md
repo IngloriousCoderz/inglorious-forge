@@ -33,6 +33,7 @@ import { chooseByUtility } from "@inglorious/utils/algorithms/utility.js"; // ch
 import { applyVelocity } from "@inglorious/utils/physics/velocity.js";
 import { applyFriction } from "@inglorious/utils/physics/friction.js";
 import { applyGravity } from "@inglorious/utils/physics/gravity.js";
+import { applySpring } from "@inglorious/utils/physics/spring.js"; // applySpring({ position, velocity, acceleration, stiffness, damping }, dt) → { position, velocity }
 import { stepCurrent, pushCurrent, divergence } from "@inglorious/utils/physics/fluid.js";
 import { measureFlow, transport } from "@inglorious/utils/physics/transport.js";
 import { separateDiscs } from "@inglorious/utils/physics/disc.js";

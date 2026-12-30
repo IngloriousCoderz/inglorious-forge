@@ -4,6 +4,7 @@ import * as fluid from "./fluid.js"
 import * as friction from "./friction.js"
 import * as gravity from "./gravity.js"
 import * as jump from "./jump.js"
+import * as spring from "./spring.js"
 import * as transport from "./transport.js"
 import * as velocity from "./velocity.js"
 
@@ -14,6 +15,7 @@ export {
   friction,
   gravity,
   jump,
+  spring,
   transport,
   velocity,
 }
