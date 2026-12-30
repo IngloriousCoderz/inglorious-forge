@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.15.1
+
+### Patch Changes
+
+- Fix `median` sorting its numbers as strings, which gave wrong results when they had different numbers of digits: `median(9, 10, 100)` returned 100 instead of 10.
+
 ## 5.15.0
 
 ### Minor Changes

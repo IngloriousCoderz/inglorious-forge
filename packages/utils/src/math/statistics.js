@@ -9,7 +9,7 @@ export function mean(...numbers) {
 }
 
 export function median(...numbers) {
-  const sortedNumbers = numbers.toSorted()
+  const sortedNumbers = numbers.toSorted((a, b) => a - b)
   const middleIndex = numbers.length / HALF
 
   if (Number.isInteger(middleIndex)) {

@@ -23,6 +23,12 @@ test("it should return the median value from an even list of numbers", () => {
   expect(median(...numbers)).toBe(expectedResult)
 })
 
+test("it should sort numerically when finding the median", () => {
+  expect(median(9, 10, 100)).toBe(10)
+  expect(median(98.5, 101.2, 99.9)).toBe(99.9)
+  expect(median(2, 10, 9, 1)).toBe(5.5)
+})
+
 test("it should find the mode of a list of values", () => {
   const values = [
     "rarely",
