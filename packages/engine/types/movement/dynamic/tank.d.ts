@@ -1,6 +1,6 @@
 import type { Vector3 } from "@inglorious/utils/vector.js"
 
-/** Accelerates with the acceleration turned to the orientation, with friction. */
+/** Rotates local acceleration into world space, caps it and applies friction. */
 export function tankMove(
   entity: {
     position: Vector3
@@ -12,4 +12,9 @@ export function tankMove(
     orientation?: number
   },
   dt: number,
-): { velocity: Vector3; position: Vector3; orientation: number }
+): {
+  acceleration: Vector3
+  velocity: Vector3
+  position: Vector3
+  orientation: number
+}

@@ -33,5 +33,5 @@ export function tankMove(entity, dt) {
     multiply(acceleration, HALF_ACCELERATION * dt * dt),
   )
 
-  return { velocity, position, orientation }
+  return { acceleration, velocity, position, orientation }
 }

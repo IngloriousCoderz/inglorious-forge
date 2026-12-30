@@ -13,7 +13,9 @@ import doubleJump from './double-jump?raw'
 
 This section showcases different types of dynamic player controls. Dynamic
 controls directly affect the entity's acceleration and velocity, resulting in
-physics-based movement with inertia.
+physics-based movement with inertia. All three controls store
+`entity.acceleration` in world space. For example, when a tank faces left
+and accelerates forward, its acceleration along the x-axis is negative.
 
 ## Modern Controls
 

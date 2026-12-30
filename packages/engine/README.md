@@ -136,7 +136,7 @@ both at once, which is the difference between moving the thing and moving its ou
 
 ### Secondary motion
 
-For a part that trails behind, put `secondaryMotion()` from `@inglorious/engine/behaviors/secondary-motion.js` after the behavior that sets `entity.acceleration`: the dynamic controls do, the kinematic ones don't. A spring tips the part against horizontal acceleration and brings it back to rest. The renderer can call `ctx.rotate(entity.secondary.angle)` at the base of an antenna before drawing it. The angle is in radians.
+For a part that trails behind, put `secondaryMotion()` from `@inglorious/engine/behaviors/secondary-motion.js` after the behavior that sets `entity.acceleration` in world space. The dynamic controls do this, including `tankControls()` and `shooterControls()`. The kinematic controls don't set acceleration. A spring tips the part against horizontal acceleration and brings it back to rest. The renderer can call `ctx.rotate(entity.secondary.angle)` at the base of an antenna before drawing it. The angle is in radians.
 
 ### Pausing
 

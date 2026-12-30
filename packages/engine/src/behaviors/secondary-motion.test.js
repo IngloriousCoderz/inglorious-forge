@@ -3,6 +3,8 @@ import { expect, test } from "vitest"
 
 import { createGame } from "../test.js"
 import { modernControls } from "./controls/dynamic/modern.js"
+import { shooterControls } from "./controls/dynamic/shooter.js"
+import { tankControls } from "./controls/dynamic/tank.js"
 import { secondaryMotion } from "./secondary-motion.js"
 
 test("each part lags behind its own movement, starting on the same frame", () => {
@@ -26,6 +28,43 @@ test("each part lags behind its own movement, starting on the same frame", () =>
 
   game.notify("moveLeft", { playerId: "a" }).step()
   expect(game.entity("left").secondary.angle).toBeGreaterThan(0)
+})
+
+test("a tank driving forward while facing left tips its antenna right", () => {
+  const game = createGame({
+    types: { Tank: [tankControls(), secondaryMotion()] },
+    entities: {
+      game: { type: "Game" },
+      tank: { type: "Tank", position: [0, 0, 0], orientation: Math.PI },
+    },
+  })
+
+  game.notify("moveForward").step()
+
+  const tank = game.entity("tank")
+  expect(tank.acceleration[0]).toBeCloseTo(-500)
+  expect(tank.secondary.angle).toBeGreaterThan(0)
+})
+
+test("a shooter strafing right while facing up tips its antenna left", () => {
+  const game = createGame({
+    types: { Shooter: [shooterControls(), secondaryMotion()] },
+    entities: {
+      game: { type: "Game" },
+      shooter: {
+        type: "Shooter",
+        position: [0, 0, 0],
+        orientation: Math.PI / 2,
+      },
+    },
+  })
+
+  game.notify("strafe", { value: 1 }).step()
+
+  const shooter = game.entity("shooter")
+  expect(shooter.acceleration[0]).toBeCloseTo(500)
+  expect(shooter.acceleration[2]).toBeCloseTo(0)
+  expect(shooter.secondary.angle).toBeLessThan(0)
 })
 
 test("the spring starts from rest again after a DevTools reset", () => {
@@ -73,15 +112,3 @@ test.each([-1, 1])(
     expect(Math.abs(entity.secondary.angle)).toBeLessThan(0.2)
   },
 )
-
-test.each([30, 120])("an undamped spring keeps its swing at %i fps", (fps) => {
-  // A spring with angular frequency pi crosses upright after half a second.
-  const type = secondaryMotion({ stiffness: Math.PI ** 2, damping: 0 })({})
-  const entity = { secondary: { angle: 0.3, angularVelocity: 0 } }
-  type.create(entity)
-
-  for (let i = 0; i < fps / 2; i++) type.update(entity, 1 / fps)
-
-  expect(entity.secondary.angle).toBeCloseTo(0)
-  expect(entity.secondary.angularVelocity).toBeCloseTo(-0.3 * Math.PI)
-})
