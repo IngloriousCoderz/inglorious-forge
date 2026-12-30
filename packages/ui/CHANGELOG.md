@@ -1,5 +1,13 @@
 # @inglorious/ui
 
+## 10.2.1
+
+### Patch Changes
+
+- - `List` lets clicks bubble, so a router opens the links inside its items without reloading the page. A click on an action, the toggle or a nested item still doesn't trigger the row.
+  - `Stepper` marks the active step with `aria-current="step"`.
+  - A neutral `Alert` is a `note` instead of an `alert`, so screen readers don't announce it as urgent. Pass `role` to choose another.
+
 ## 10.2.0
 
 ### Minor Changes

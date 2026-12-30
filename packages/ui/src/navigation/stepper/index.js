@@ -4,7 +4,7 @@
  * @typedef {import('@inglorious/web').TemplateResult} TemplateResult
  */
 
-import { html } from "@inglorious/web"
+import { html, nothing } from "@inglorious/web"
 import { classMap } from "@inglorious/web/directives/class-map"
 import { when } from "@inglorious/web/directives/when"
 
@@ -64,6 +64,7 @@ export const Stepper = {
         "iw-stepper-step-active": active,
         "iw-stepper-step-completed": completed,
       })}
+      aria-current=${active ? "step" : nothing}
     >
       <span class="iw-stepper-indicator">${completed ? "✓" : index + 1}</span>
       <span class="iw-stepper-content">

@@ -12,7 +12,7 @@ export const Alert = {
   /**
    * Renders an alert message with optional title, description, icon, and actions.
    * Supports severity and variant styles for info, success, warning, error and
-   * neutral, a plain note.
+   * neutral, a plain note that screen readers don't announce as an alert.
    * @param {AlertProps} props
    * @returns {TemplateResult}
    */
@@ -23,6 +23,7 @@ export const Alert = {
       description,
       children,
       severity = "info",
+      role = severity === "neutral" ? "note" : "alert",
       variant = "filled",
       icon,
       action,
@@ -49,7 +50,7 @@ export const Alert = {
     const content = description ?? children
     const hasTrailing = !!action || !!onClose
 
-    return html`<div class=${classMap(classes)} role="alert" ${spread(rest)}>
+    return html`<div class=${classMap(classes)} role=${role} ${spread(rest)}>
       ${when(icon, () => html`<div class="iw-alert-icon">${icon}</div>`)}
       <div class="iw-alert-content">
         ${when(title, () => html`<div class="iw-alert-title">${title}</div>`)}

@@ -66,6 +66,19 @@ describe("alert", () => {
     expect(container.querySelector(".iw-alert-neutral")).not.toBeNull()
   })
 
+  it("is a note when neutral, an alert otherwise, unless given a role", () => {
+    const roleOf = (props) => {
+      const container = document.createElement("div")
+      render(Alert.render(props), container)
+      return container.querySelector(".iw-alert").getAttribute("role")
+    }
+
+    expect(roleOf({ severity: "neutral" })).toBe("note")
+    expect(roleOf({})).toBe("alert")
+    expect(roleOf({ severity: "error" })).toBe("alert")
+    expect(roleOf({ severity: "success", role: "status" })).toBe("status")
+  })
+
   it("names the dismiss button with dismissLabel", () => {
     const container = document.createElement("div")
 

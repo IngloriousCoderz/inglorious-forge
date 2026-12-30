@@ -248,6 +248,89 @@ describe("list", () => {
     })
   })
 
+  it("lets clicks bubble, so that a router can open the links inside", () => {
+    let bubbled = 0
+    const container = document.createElement("div")
+    container.addEventListener("click", () => (bubbled += 1))
+
+    render(
+      List.render({
+        items: [
+          {
+            primary: document.createElement("a"),
+            action: document.createElement("button"),
+          },
+        ],
+      }),
+      container,
+    )
+    container.querySelector("a").click()
+    container.querySelector("button").click()
+
+    expect(bubbled).toBe(2)
+  })
+
+  it("ignores clicks on the action", () => {
+    const clicked = []
+    const container = document.createElement("div")
+
+    render(
+      List.render({
+        items: [{ id: "a", action: document.createElement("button") }],
+        onItemClick: (item) => clicked.push(item.id),
+      }),
+      container,
+    )
+    container.querySelector("button").click()
+    expect(clicked).toEqual([])
+
+    container.querySelector(".iw-list-item-primary").click()
+    expect(clicked).toEqual(["a"])
+  })
+
+  it("handles a click on a nested item once, without its parent", () => {
+    const clicked = []
+    const toggled = []
+    const container = document.createElement("div")
+
+    render(
+      List.render({
+        items: [{ id: "a", isExpanded: true, children: [{ id: "a-1" }] }],
+        onItemClick: (item) => clicked.push(item.id),
+        onItemToggle: (item) => toggled.push(item.id),
+      }),
+      container,
+    )
+    container.querySelector(".iw-list-nested .iw-list-item").click()
+    expect(clicked).toEqual(["a-1"])
+    expect(toggled).toEqual([])
+
+    container.querySelector(".iw-list-item-toggle").click()
+    expect(toggled).toEqual(["a"])
+  })
+
+  it("handles clicks in a list that is inside an action", () => {
+    const clicked = []
+    const onItemClick = (item) => clicked.push(item.id)
+    const container = document.createElement("div")
+
+    render(
+      List.render({
+        items: [
+          {
+            id: "outer",
+            action: List.render({ items: [{ id: "inner" }], onItemClick }),
+          },
+        ],
+        onItemClick,
+      }),
+      container,
+    )
+    container.querySelector(".iw-list-item .iw-list-item").click()
+
+    expect(clicked).toEqual(["inner"])
+  })
+
   it("names the expand toggle with toggleLabel", () => {
     const container = document.createElement("div")
 

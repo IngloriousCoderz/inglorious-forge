@@ -170,8 +170,7 @@ export const template = {
       className: listItemClassName,
       "aria-disabled": isDisabled ? "true" : null,
       onClick: (event) => {
-        event.stopPropagation()
-        if (isDisabled) return
+        if (isDisabled || !isOwnClick(event)) return
 
         if (isExpandable) {
           onToggle?.(raw ?? item, path)
@@ -224,8 +223,7 @@ export const template = {
                       isDisabled,
                       ariaLabel: props.toggleLabel ?? "Toggle section",
                       "aria-expanded": isExpanded,
-                      onClick: (event) => {
-                        event.stopPropagation()
+                      onClick: () => {
                         if (isDisabled) return
                         onToggle?.(raw ?? item, path)
                         props.onItemToggle?.(raw ?? item, path)
@@ -241,12 +239,7 @@ export const template = {
                   ${when(
                     action,
                     () =>
-                      html`<span
-                        class="iw-list-item-action"
-                        @click=${(event) => event.stopPropagation()}
-                      >
-                        ${action}
-                      </span>`,
+                      html`<span class="iw-list-item-action">${action}</span>`,
                   )}
                 </span>`,
             ),
@@ -265,6 +258,17 @@ export const template = {
       ],
     })
   },
+}
+
+/**
+ * Whether a click belongs to the row itself, not to a nested item, the action or
+ * the toggle. The click still bubbles: a router needs it to open links.
+ */
+function isOwnClick({ target, currentTarget }) {
+  if (target.closest(".iw-list-item") !== currentTarget) return false
+
+  const control = target.closest(".iw-list-item-action, .iw-list-item-toggle")
+  return !currentTarget.contains(control)
 }
 
 function getItemMeta(item, index) {
