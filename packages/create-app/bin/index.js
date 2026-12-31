@@ -271,6 +271,8 @@ async function main() {
       addSupabaseConfig(targetDir, {
         auth: features.auth,
         authMethods: features.authMethods,
+        push: features.push,
+        mobile: features.mobile,
         appName,
         appId: features.appId,
       })

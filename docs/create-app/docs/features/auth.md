@@ -69,7 +69,7 @@ If sign-up asks for more than an email, such as a name or accepted terms, pass `
 
 A provider's button shows only once the provider is on in Supabase, and for Google and Apple once their client ID is in `.env.local`: `createAuth` asks the adapter's `enabledProviders`, which reads Supabase Auth's public settings when the app starts. Passkeys likewise show only while they are on in Supabase. So an app can be generated with every provider, and each shows up when it is set up, or goes away when it is turned off, with no new deploy and, in the native app, no store release.
 
-The generated `supabase/config.toml` lists them all turned off. Once a provider's keys are in `supabase/.env`, set `enabled = true` under its `[auth.external.*]` and restart Supabase. For the hosted project, turn it on under **Authentication → Sign In / Providers**. In the iOS app, the other providers show only along with Apple, as the App Store asks.
+The generated `supabase/config.toml` lists them all turned off. Once a provider's keys are in `supabase/.env`, copied from `supabase/.env.example`, set `enabled = true` under its `[auth.external.*]` and restart Supabase. For the hosted project, turn it on under **Authentication → Sign In / Providers**. In the iOS app, the other providers show only along with Apple, as the App Store asks.
 
 ## Google and Apple
 
@@ -93,7 +93,7 @@ With `--ui`, each button carries its provider's logo, in its colors, and Apple's
 
 Apple asks for an account's Sign in with Apple tokens to be revoked when the account is deleted. With `apple`, `src/api/auth` sets `appleTokenFunction: "apple-token"`: after each Apple sign-in, the generated `apple-token` Edge Function trades Apple's authorization code for a refresh token and keeps it in the `apple_tokens` table, which only the Edge Functions read, and `erase-account` revokes those tokens before deleting the account. Disconnecting Apple from the account revokes them too, through `apple-token`.
 
-Both functions sign their calls to Apple with a Sign in with Apple key: create one under **Keys** in the Apple Developer account, with Sign in with Apple configured for the app's App ID, and download its `.p8` file, which Apple gives only once. In `supabase/functions/.env`, and on the hosted project with `supabase secrets set --env-file supabase/functions/.env`:
+Both functions sign their calls to Apple with a Sign in with Apple key: create one under **Keys** in the Apple Developer account, with Sign in with Apple configured for the app's App ID, and download its `.p8` file, which Apple gives only once. In `supabase/functions/.env`, copied from the `.env.example` beside it, and on the hosted project with `supabase secrets set --env-file supabase/functions/.env`:
 
 | Variable            | Value                                                   |
 | ------------------- | ------------------------------------------------------- |

@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.47.0
+
+### Minor Changes
+
+- Apps with a sign-in provider get a `supabase/.env.example` with the keys that `supabase/config.toml` reads, and apps with push or Apple sign-in a `supabase/functions/.env.example` with their Edge Functions' secrets. The secrets are commented out, since setting them on the hosted project would send the empty ones too.
+
 ## 1.46.0
 
 ### Minor Changes
