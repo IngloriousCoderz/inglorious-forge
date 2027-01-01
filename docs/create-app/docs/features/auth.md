@@ -1,6 +1,6 @@
 ---
 title: Sign-in
-description: A sign-in screen on Supabase Auth, with Google, Apple, Microsoft, Facebook, LinkedIn, GitHub, Discord, passkeys and account deletion
+description: A sign-in screen and profile pages on Supabase Auth, with Google, Apple, Microsoft, Facebook, LinkedIn, GitHub, Discord, passkeys and account deletion
 ---
 
 # Sign-in
@@ -17,7 +17,7 @@ description: A sign-in screen on Supabase Auth, with Google, Apple, Microsoft, F
 - `google`: **Continue with Google**, in the browser and the native app; the first sign-in creates the account.
 - `apple`: **Continue with Apple**, on iOS and in the browser; the Android app doesn't show it.
 - `microsoft`, `facebook`, `linkedin`, `github`, `discord`: **Continue with Microsoft**, **Facebook**, **LinkedIn**, **GitHub** or **Discord**, through the provider's own page, in the browser and the native app; the first sign-in creates the account.
-- `passkey`: **Sign in with a passkey**, once the person has added one with **Add a passkey**, beside **Sign out**, where the account's passkeys are listed, each with **Remove**: with `--ui`, in Inglorious UI's `PasskeyList`.
+- `passkey`: **Sign in with a passkey**, once the person has added one with **Add a passkey**, in their [profile](#the-profile), where the account's passkeys are listed, each with **Remove**: with `--ui`, in Inglorious UI's `PasskeyList`.
 
 Asked, create-app offers email and password and every provider, and leaves the passkey to you.
 
@@ -25,7 +25,19 @@ The screen asks for the email first, then for what comes next, with a button for
 
 Some methods need others: a passkey is added to an account already signed in, so `passkey` needs one of the rest. With `--mobile`, `google`, `microsoft`, `facebook`, `linkedin`, `github` and `discord` need `apple` (the App Store asks an app that signs in with another company's account to offer Sign in with Apple, rule 4.8), and an app needs a method besides `apple` and `passkey`, since the Android app offers no Apple.
 
-With routing, a **Profile** page (a link, or a tab on mobile) shows who is signed in, with **Sign out** and **Delete account**, and the language picker if the app is translated; without routing, the app bar has them.
+## The profile
+
+With routing, signing in comes with pages of its own, under `src/views`:
+
+- **Profile** (`/profile`, a link, or a tab on mobile): the person's name and email, **Edit your profile**, **Sign out** and **Delete account**. With `--ui` they can add a photo too, cropped and shrunk on the device, which also drops the camera's data, such as where it was taken. Until they choose a name, it is the one their provider gave.
+- **Preferences** (`/preferences`), with `--i18n`, `--analytics` or `--push`: the language, sharing usage statistics, and whether push notifications reach this device, with a button to turn them on.
+- **Ways to sign in** (`/ways-in`), with a provider or `passkey`: the providers connected to the account and its passkeys.
+
+Without routing, the app bar has the account's actions, and there is no name or photo.
+
+`supabase/migrations` makes the `profiles` table, whose rows only their owner reads and edits, and with `--ui` the public `avatars` bucket: a photo's address is known only to who reads its owner's row. To show names and photos to other people, add a policy to `profiles`. `src/main` sends the `profile` entity `load` at sign-in and `clear` at sign-out, so any page can read `api.getEntity("profile").name`. Add a column to the table, `src/api/profile` and the page for whatever else the app asks.
+
+With `--mobile` and `--ui`, `native.ios.infoPlist` explains the camera, which iOS offers beside the photo library.
 
 ## Setup
 
@@ -113,7 +125,7 @@ A Facebook app signs in only its developers and testers until it is live, a Link
 
 ## Ways to sign in
 
-With any provider, people signed in connect the others to their account, beside **Sign out**, with a switch for each in Inglorious UI's `ConnectedAccounts` with `--ui`, and then sign in with any of them. They disconnect one as long as another way in is left, and a provider account that already signs in to another account can't be connected. Supabase links accounts only with manual linking on: `supabase/config.toml` turns it on locally; for the hosted project, turn on **Allow manual linking** under **Authentication → Sign In / Providers**.
+With any provider, people signed in connect the others to their account, on the page of that name in their profile (beside **Sign out** without routing), with a switch for each in Inglorious UI's `ConnectedAccounts` with `--ui`, and then sign in with any of them. They disconnect one as long as another way in is left, and a provider account that already signs in to another account can't be connected. Supabase links accounts only with manual linking on: `supabase/config.toml` turns it on locally; for the hosted project, turn on **Allow manual linking** under **Authentication → Sign In / Providers**.
 
 ## Passkeys
 

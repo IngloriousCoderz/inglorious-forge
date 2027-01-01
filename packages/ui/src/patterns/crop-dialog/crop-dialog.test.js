@@ -9,7 +9,10 @@ const rect = { x: 0, y: 0, w: 1, h: 1 }
 function renderDialog(cropper, props = {}) {
   const api = {
     getEntity: () => cropper,
-    render: () => html`<div class="cropper"></div>`,
+    getType: () => ({
+      render: ({ label }) =>
+        html`<div class="cropper" aria-label=${label}></div>`,
+    }),
   }
   const container = document.createElement("div")
   render(
@@ -35,6 +38,16 @@ describe("crop dialog", () => {
     apply.click()
 
     expect(onApply).toHaveBeenCalledWith(rect)
+  })
+
+  it("names the cropper after the dialog, unless it has a label", () => {
+    const labelOf = (cropper) =>
+      renderDialog(cropper, { title: "Crop your photo" })
+        .querySelector(".cropper")
+        .getAttribute("aria-label")
+
+    expect(labelOf({ rect })).toBe("Crop your photo")
+    expect(labelOf({ rect, label: "Photo" })).toBe("Photo")
   })
 
   it("keeps apply disabled until the image loads", () => {

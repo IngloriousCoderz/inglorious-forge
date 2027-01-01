@@ -113,6 +113,27 @@ describe("Chat / template", () => {
     ).toBe("Rent is most of it.")
   })
 
+  it("shows an avatar for each role, or the message's own", async () => {
+    await setup({
+      assistantAvatar: { initials: "AI" },
+      messages: [
+        { id: "m1", role: "user", content: "Hi" },
+        { id: "m2", role: "assistant", content: "Hello" },
+        {
+          id: "m3",
+          role: "assistant",
+          content: "Me too",
+          avatar: { name: "Ada Byron" },
+        },
+      ],
+    })
+
+    const avatars = [...container.querySelectorAll(".iw-chat-message")].map(
+      (message) => message.querySelector(".iw-avatar")?.textContent.trim(),
+    )
+    expect(avatars).toEqual([undefined, "AI", "AB"])
+  })
+
   it("sends on Enter, and starts a new line on Shift+Enter", async () => {
     await setup()
     typeDraft("Hello")

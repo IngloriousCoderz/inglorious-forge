@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.45.0
+
+### Minor Changes
+
+- The entity of `createPushPrompt` has a `permission`, what the device allows, for a preferences page to show; `pushCheck` reads it again.
+
 ## 6.44.1
 
 ### Patch Changes

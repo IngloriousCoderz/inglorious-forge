@@ -47,6 +47,27 @@ export declare function sessionUser(
   client: SupabaseClient,
 ): Promise<User | null>
 
+/** A public Storage bucket where each user has a folder named after their id. */
+export interface UserFiles {
+  /**
+   * Uploads a file for the signed-in user, under a name nobody can guess, and
+   * resolves to its path. Throws when no one is signed in.
+   */
+  upload(file: Blob): Promise<string>
+  remove(path: string): Promise<void>
+  /** The file's public address, or `null` without a path. */
+  url(path: string | null | undefined): string | null
+}
+
+/**
+ * The files of the signed-in user in a public Storage bucket, such as their
+ * photo.
+ */
+export declare function userFiles(
+  client: SupabaseClient,
+  bucket: string,
+): UserFiles
+
 /** The Turnstile widget failed, or its script could not load. */
 export declare class CaptchaError extends Error {
   /** Turnstile's error code, or what went wrong, such as `"timeout"`. */

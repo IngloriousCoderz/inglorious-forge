@@ -20,6 +20,11 @@ const tappedAdapters = new WeakSet()
  * otherwise opens the prompt; `pushStop` (at sign-out) closes it. Map them
  * onto the app's own events, such as `sessionStart: type.pushStart`.
  *
+ * The entity's `permission` is what the device allows, for a preferences page
+ * to show beside a button that sends `pushAsk`: `null` until it is known,
+ * `"unsupported"` where pushes can't arrive. `pushCheck` reads it again, such
+ * as when that page opens: it may have changed in the system's settings.
+ *
  * Everything vendor-specific is the `adapter`'s:
  *
  * - `isSupported()`: whether this device can receive pushes at all.
@@ -55,6 +60,7 @@ export function createPushPrompt({ adapter, onTap = navigate }) {
       entity.isDeclined ??= false
       entity.isOpen ??= false
       entity.isActive ??= false
+      entity.permission ??= null
       if (adapter.onTap && !tappedAdapters.has(adapter)) {
         tappedAdapters.add(adapter)
         adapter.onTap((url) => onTap(url, api))
@@ -77,6 +83,7 @@ export function createPushPrompt({ adapter, onTap = navigate }) {
         return adapter.permission()
       },
       success(entity, permission, api) {
+        entity.permission = permission ?? "unsupported"
         if (!entity.isActive) return
         if (permission === "granted") {
           api.notify(`#${entity.id}:pushRegister`)
@@ -95,6 +102,7 @@ export function createPushPrompt({ adapter, onTap = navigate }) {
         return adapter.request()
       },
       success(entity, permission, api) {
+        entity.permission = permission
         if (permission === "granted") api.notify(`#${entity.id}:pushRegister`)
       },
       error() {},

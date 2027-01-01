@@ -1,6 +1,6 @@
 ---
 name: supabase
-description: "@inglorious/supabase: supabaseAuth for createAuth (passwords, email codes, reset, Google and Apple ID tokens, OAuth redirects, passkeys, account erasure), realtimeSource for withLiveReload (entities reload when their tables change), createCaptcha for Auth's Turnstile, isNetworkError, sessionUser (the signed-in user without a request), supabaseNativeUpdate for mandatory native updates, publishLiveUpdate for signed live updates, and Edge Function helpers in /edge (CORS, errors, caller, IP, Resend, eraseUser, revoking Apple tokens)."
+description: "@inglorious/supabase: supabaseAuth for createAuth (passwords, email codes, reset, Google and Apple ID tokens, OAuth redirects, passkeys, account erasure), realtimeSource for withLiveReload (entities reload when their tables change), createCaptcha for Auth's Turnstile, isNetworkError, sessionUser (the signed-in user without a request), userFiles (a user's files in Storage, such as a photo), supabaseNativeUpdate for mandatory native updates, publishLiveUpdate for signed live updates, and Edge Function helpers in /edge (CORS, errors, caller, IP, Resend, eraseUser, revoking Apple tokens)."
 ---
 
 # @inglorious/supabase
@@ -45,6 +45,7 @@ const types = {
 - `alter publication supabase_realtime add table public.<table>;`
 - `isNetworkError(error)`: the call never reached the server (any client). Show "offline", not "Failed to fetch".
 - `sessionUser(client)` → the session's user or `null`, with no request to Auth. Use it on the client, never `auth.getUser()`: that is a round trip under the session lock, so concurrent loaders queue one after the other. RLS still checks the token.
+- `userFiles(client, bucket)` → `{ upload(blob) → path, remove(path), url(path) }`: the signed-in user's files in a public bucket, under `<user id>/<random>`. The bucket needs insert, select and delete policies on `(storage.foldername(name))[1] = auth.uid()::text`; list it in `eraseUser`'s `buckets`.
 
 ## Native updates
 

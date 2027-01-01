@@ -19,7 +19,7 @@ export function addMobileSupport(
   pkg,
   identity,
   templatesRoot,
-  { routing = false, authMethods = [] } = {},
+  { routing = false, photo = false, authMethods = [] } = {},
 ) {
   const hasPasskey = authMethods.includes("passkey")
   pkg.dependencies ??= {}
@@ -59,7 +59,7 @@ export function addMobileSupport(
     path.join(targetDir, "capacitor.config.ts"),
     createCapacitorConfigSource(identity, { authMethods }),
   )
-  pkg.native = nativeSettings(identity, { routing, authMethods })
+  pkg.native = nativeSettings(identity, { routing, photo, authMethods })
   if (routing || hasPasskey) serveWellKnownAsJson(targetDir)
   includeInNodeProject(targetDir, "capacitor.config.ts")
   includeInNodeProject(targetDir, "listing.config.js")
@@ -260,7 +260,7 @@ export default config
 
 // Links carrying a session token, from sign-up and password-reset emails,
 // stay in the browser, where the sign-in flow expects them.
-function nativeSettings({ appId }, { routing, authMethods }) {
+function nativeSettings({ appId }, { routing, photo, authMethods }) {
   return {
     ...(routing
       ? { appLinks: { domain: "", exclude: ["#*access_token*"] } }
@@ -268,7 +268,13 @@ function nativeSettings({ appId }, { routing, authMethods }) {
     ...(hasRedirects(authMethods) ? { urlSchemes: [appId] } : {}),
     ios: {
       teamId: "",
-      infoPlist: { ITSAppUsesNonExemptEncryption: false },
+      infoPlist: {
+        ITSAppUsesNonExemptEncryption: false,
+        // iOS offers the camera beside the photo library.
+        ...(photo && {
+          NSCameraUsageDescription: "Takes the photo for your profile.",
+        }),
+      },
       ...(authMethods.includes("apple")
         ? { entitlements: { "com.apple.developer.applesignin": ["Default"] } }
         : {}),

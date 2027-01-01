@@ -1,5 +1,6 @@
 @import "../../controls/button/style.css";
 @import "../../controls/textarea/style.css";
+@import "../../data-display/avatar/style.css";
 @import "../../feedback/alert/style.css";
 
 .iw-chat {
@@ -23,6 +24,7 @@
 
   .iw-chat-message {
     display: flex;
+    gap: var(--iw-space-2);
   }
 
   .iw-chat-message-user {

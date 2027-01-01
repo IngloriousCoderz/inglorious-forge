@@ -1,5 +1,5 @@
 import { importBlock } from "./imports.js"
-import { importPath, indent, LINE_WIDTH } from "./source.js"
+import { importPath, indent, LINE_WIDTH, prop } from "./source.js"
 
 const ARRAY_INDENT = 2
 const FIREBASE_CONFIG_KEYS = {
@@ -113,13 +113,6 @@ function promptImports(app, imports) {
     'import { html } from "@inglorious/web"',
     ...(app.isTypeScript ? ['import type { AppApi } from "#types"'] : []),
   ]
-}
-
-// Prettier moves a value to its own line when the property would not fit.
-function prop(name, value, indent) {
-  const line = `${indent}${name}: ${value},`
-  if (line.length <= LINE_WIDTH) return line
-  return `${indent}${name}:\n${indent}  ${value},`
 }
 
 function renderPromptsSource(app) {
@@ -271,12 +264,24 @@ function pushPromptSource(app) {
   const params = app.isTypeScript
     ? "entity: AppPushPromptEntity, api: AppApi"
     : "entity, api"
-  const isShown = app.analytics
-    ? `entity.isOpen && !api.getEntity("analytics")${app.isTypeScript ? "!" : ""}.isAsking`
-    : "entity.isOpen"
-  const open = app.analytics
-    ? "    // One question at a time, the consent first.\n"
-    : ""
+  const always = app.isTypeScript ? "!" : ""
+  const noConsent = `!api.getEntity("analytics")${always}.isAsking`
+  const consentFirst = "    // One question at a time, the consent first.\n"
+  let isShown = "entity.isOpen"
+  let open = ""
+  if (app.hasPreferences) {
+    isShown += " && isElsewhere"
+    open = `    // The preferences page has a button of its own.
+    const isElsewhere = api.getEntity("router")${always}.route !== "preferences"
+`
+    if (app.analytics) {
+      isShown += " && isFirst"
+      open += `${consentFirst}    const isFirst = ${noConsent}\n`
+    }
+  } else if (app.analytics) {
+    isShown += ` && ${noConsent}`
+    open = consentFirst
+  }
 
   const type = `{
   ...createPushPrompt({ adapter: push }),

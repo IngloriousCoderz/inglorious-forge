@@ -35,7 +35,7 @@ export default {
     messages: {
       control: "object",
       description:
-        "Messages: `{ id, role, content }`, or `{ id, role, entity }` to render another entity, such as a generated answer.",
+        "Messages: `{ id, role, content }`, or `{ id, role, entity }` to render another entity, such as a generated answer. In a chat of many people, each can carry its author's `avatar`, as `Avatar` props.",
     },
     draft: { control: "text", description: "What the user is typing." },
     isBusy: {
@@ -46,6 +46,14 @@ export default {
     suggestions: {
       control: "object",
       description: "Messages to start with, while the chat is empty.",
+    },
+    userAvatar: {
+      control: "object",
+      description: "`Avatar` props, beside the user's messages.",
+    },
+    assistantAvatar: {
+      control: "object",
+      description: "`Avatar` props, beside the assistant's messages.",
     },
     placeholder: { control: "text" },
     sendLabel: { control: "text" },
@@ -62,6 +70,16 @@ export default {
 
 export const Default = {
   args: { id: "chat", type: "Chat", messages: conversation },
+}
+
+export const Avatars = {
+  args: {
+    id: "chatAvatars",
+    type: "Chat",
+    messages: conversation,
+    userAvatar: { name: "Ada Byron" },
+    assistantAvatar: { initials: "AI", color: "primary" },
+  },
 }
 
 export const Suggestions = {

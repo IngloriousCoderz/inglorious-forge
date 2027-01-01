@@ -11,6 +11,7 @@ import { when } from "@inglorious/web/directives/when"
 
 import { Button } from "../../controls/button/index.js"
 import { Textarea } from "../../controls/textarea/index.js"
+import { Avatar } from "../../data-display/avatar/index.js"
 import { Alert } from "../../feedback/alert/index.js"
 
 /** How close to the bottom, in pixels, still counts as reading the latest. */
@@ -66,7 +67,7 @@ export const template = {
   },
 
   /**
-   * Renders one message: the user's in a bubble, the assistant's across the chat.
+   * Renders one message: the user's in a bubble, the assistant's across the chat, each beside its author's avatar if there is one.
    * Override to show who wrote it, or when.
    * @param {ChatProps} props The chat props.
    * @param {ChatMessage} message The message.
@@ -82,10 +83,26 @@ export const template = {
       class="iw-chat-message iw-chat-message-${isUser ? "user" : "assistant"}"
       aria-label=${author}
     >
+      ${when(!isUser, () => this.renderAvatar?.(props, message))}
       <div class="iw-chat-message-content">
         ${this.renderContent?.(props, message)}
       </div>
+      ${when(isUser, () => this.renderAvatar?.(props, message))}
     </article>`
+  },
+
+  /**
+   * Renders the avatar beside a message: its own, or the one its role has in the chat.
+   * @param {ChatProps} props The chat props.
+   * @param {ChatMessage} message The message.
+   * @returns {TemplateResult | undefined} The rendered avatar, if there is one.
+   */
+  renderAvatar(props, message) {
+    const avatar =
+      message.avatar ??
+      (message.role === "user" ? props.userAvatar : props.assistantAvatar)
+    // The message's label already says who wrote it.
+    return avatar && Avatar.render({ alt: "", ...avatar })
   },
 
   /**

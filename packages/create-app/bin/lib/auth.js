@@ -6,7 +6,17 @@ import { selectChange } from "./app-lit.js"
 import { AUTH_TEXTS } from "./auth-texts.js"
 import { copyDir, stampMigration } from "./file.js"
 import { importBlock } from "./imports.js"
-import { importPath, LINE_WIDTH } from "./source.js"
+import {
+  element,
+  ifReturn,
+  importPath,
+  indent,
+  LINE_WIDTH,
+  namedImport,
+  prop,
+  returnHtml,
+  voidElement,
+} from "./source.js"
 
 export const AUTH_METHODS = {
   password: {
@@ -52,6 +62,7 @@ export const AUTH_METHODS = {
 }
 
 const EMAIL_METHODS = ["password", "code"]
+const METHOD_INDENT = 2
 export const ID_TOKEN_PROVIDERS = ["google", "apple"]
 export const REDIRECT_PROVIDERS = [
   "microsoft",
@@ -96,8 +107,9 @@ export function authMethodsError(methods, { mobile }) {
 /**
  * The source files of sign-in: the adapter over Supabase Auth and the `Auth`
  * type with its screen. The screen is lit-html in every syntax, like the
- * prompts: src/main renders it instead of the app while nobody is signed in,
- * and the app bar renders its account actions.
+ * prompts: src/main renders it instead of the app while nobody is signed in.
+ * Without routing, the app bar renders its account actions; with it, they are
+ * on the pages of profile.js.
  */
 export function authFiles(app) {
   return {
@@ -117,18 +129,19 @@ export function addAuthSupport(
   targetDir,
   pkg,
   templatesRoot,
-  { mobile, ui, authMethods = [] },
+  { mobile, ui, routing, authMethods = [] },
 ) {
   pkg.scripts ??= {}
   pkg.scripts["emails:push"] = "inglorious-supabase email-templates"
   copyDir(path.join(templatesRoot, "features/auth"), targetDir)
   if (authMethods.includes("apple")) addAppleTokens(targetDir, templatesRoot)
+  if (routing) addProfileTables(targetDir, templatesRoot, { ui })
   const readmePath = path.join(targetDir, "README.md")
   if (!fs.existsSync(readmePath)) return
   const readme = fs.readFileSync(readmePath, "utf-8")
   fs.writeFileSync(
     readmePath,
-    `${readme.trimEnd()}${EOL}${EOL}${authSection({ mobile, ui, authMethods })}${EOL}`,
+    `${readme.trimEnd()}${EOL}${EOL}${authSection({ mobile, ui, routing, authMethods })}${EOL}`,
   )
 }
 
@@ -166,6 +179,26 @@ function addAppleTokens(targetDir, templatesRoot) {
         "{ buckets: USER_BUCKETS }",
         "{\n      buckets: USER_BUCKETS,\n      apple: appleKeyFromEnv(),\n    }",
       ),
+  )
+}
+
+function addProfileTables(targetDir, templatesRoot, { ui }) {
+  copyDir(path.join(templatesRoot, "features/profile"), targetDir)
+  stampMigration(targetDir, "profiles.sql")
+  if (!ui) return
+  copyDir(path.join(templatesRoot, "features/profile-photo"), targetDir)
+  stampMigration(targetDir, "avatars.sql")
+  const erasePath = path.join(
+    targetDir,
+    "supabase/functions/erase-account/index.ts",
+  )
+  const erase = fs.readFileSync(erasePath, "utf-8")
+  fs.writeFileSync(
+    erasePath,
+    erase.replace(
+      "const USER_BUCKETS: string[] = []",
+      'const USER_BUCKETS = ["avatars"]',
+    ),
   )
 }
 
@@ -256,6 +289,8 @@ function screenSource(app) {
   const hasEmail = hasPassword || hasCode
   const hasLinking = Boolean(linkable(app).length)
   const hasOtherWays = hasLinking || app.hasPasskey
+  // The profile pages hold what the app bar does without routing.
+  const isPage = app.hasProfile
   const hasLogos = app.ui && hasLinking
   const english = AUTH_TEXTS.en
 
@@ -269,9 +304,11 @@ function screenSource(app) {
     ? '${t("auth.codeSent", { email: entity.email })}'
     : english.codeSent.replace("{{email}}", "${entity.email}")
   const isBusy = 'entity.status === "loading"'
-  const describe = app.i18n
-    ? "t(`auth.errors.${entity.error}`)"
-    : "ERRORS[entity.error]"
+  const failure = isPage ? "error" : "entity.error"
+  const errorWords = app.i18n
+    ? `t(\`auth.errors.\${${failure}}\`)`
+    : `ERRORS[${failure}]`
+  const describe = app.hasPhoto ? "errorText(error)" : errorWords
 
   const input = (props) => {
     if (app.ui) {
@@ -611,8 +648,12 @@ ${signInForm({
   if (app.ui) {
     imports.push(
       'import { Alert } from "@inglorious/ui/alert"',
-      'import { Button } from "@inglorious/ui/button"',
-      'import { ConfirmDialog } from "@inglorious/ui/confirm-dialog"',
+      ...(isPage
+        ? []
+        : [
+            'import { Button } from "@inglorious/ui/button"',
+            'import { ConfirmDialog } from "@inglorious/ui/confirm-dialog"',
+          ]),
     )
     if (hasEmail) {
       imports.push(
@@ -630,16 +671,13 @@ ${signInForm({
         'import { SignInOptions } from "@inglorious/ui/sign-in-options"',
       )
     }
-    if (hasLinking) {
+    if (hasLinking && !isPage) {
       imports.push(
         'import { ConnectedAccounts } from "@inglorious/ui/connected-accounts"',
       )
     }
-    if (app.hasPasskey) {
+    if (app.hasPasskey && !isPage) {
       imports.push('import { PasskeyList } from "@inglorious/ui/passkey-list"')
-    }
-    if (app.isLanguageInProfile) {
-      imports.push('import { Select } from "@inglorious/ui/select"')
     }
     imports.push(...logoImports(app))
   }
@@ -663,11 +701,12 @@ ${signInForm({
     )
     const webAuthTypes = [
       ...((app.ui ? hasLinking : hasOtherWays) ? ["AuthMethod"] : []),
-      ...(app.hasPasskey && !app.ui ? ["AuthPasskey"] : []),
+      ...(isPage ? ["AuthError"] : []),
+      ...(app.hasPasskey && !app.ui && !isPage ? ["AuthPasskey"] : []),
     ]
     if (webAuthTypes.length) {
       imports.push(
-        `import type { ${webAuthTypes.join(", ")} } from "@inglorious/web/auth"`,
+        `import type { ${webAuthTypes.sort().join(", ")} } from "@inglorious/web/auth"`,
       )
     }
     if (hasLogos) {
@@ -700,6 +739,9 @@ ${Object.entries(english.errors)
 }
 `
 
+  const errorOf = isPage
+    ? "AuthAlert.render(entity.error)"
+    : "errorMessage(entity)"
   const errorMessage = app.ui
     ? `  return Alert.render({
     severity: "error",
@@ -723,27 +765,6 @@ ${Object.entries(english.errors)
         text("resend"),
       )
 
-  const isPage = app.routing
-  const tag = isPage ? "section" : "span"
-  const className = isPage ? "app-profile" : "app-account"
-  const email = ts ? "entity.user?.email" : "entity.user.email"
-  const signedInAs = app.i18n
-    ? `\${t("auth.signedInAs", { email: ${email} })}`
-    : english.signedInAs.replace("{{email}}", `\${${email}}`)
-  const intro = isPage
-    ? `
-${
-  app.tabs
-    ? ""
-    : `    <h1>${text("profile")}</h1>
-`
-}    <p>${signedInAs}</p>${app.isLanguageInProfile ? "\n    ${languagePicker(api)}" : ""}`
-    : ""
-  const buttonLook = isPage
-    ? `      variant: "outline",`
-    : `      variant: "ghost",
-      size: "sm",`
-
   const passkeyCall = app.hasPasskey
     ? "\n    ${passkeyAction(entity, api)}"
     : ""
@@ -751,18 +772,20 @@ ${
   const waysInCall = hasLinking
     ? `${app.hasPasskey ? " " : "\n    "}\${waysIn(entity, api)}`
     : ""
-  const hasAccountRequests = app.hasPasskey || hasLinking
+  const hasAccountRequests = (app.hasPasskey || hasLinking) && !isPage
 
   const account = app.ui
     ? `function account(${params}) {
-  return html\`<${tag} class="${className}">${intro}
+  return html\`<span class="app-account">
     \${Button.render({
-${buttonLook}
+      variant: "ghost",
+      size: "sm",
       onClick: () => ${notify("signOut")},
       children: ${value("signOut")},
     })}${passkeyCall}${waysInCall}
     \${Button.render({
-${buttonLook}
+      variant: "ghost",
+      size: "sm",
       color: "error",
       onClick: () => ${notify("accountEraseAsk")},
       children: ${value("erase")},
@@ -778,21 +801,21 @@ ${prop("message", value("eraseConfirm"), "      ")}
       onCancel: () => ${notify("accountEraseCancel")},
       children: errorMessage(entity),
     })}${hasAccountRequests ? "\n    ${accountError(entity)}" : ""}
-  </${tag}>\`
+  </span>\`
 }`
     : `function account(${params}) {
   if (entity.isEraseAsked) {
-    return html\`<${tag} class="${className}" role="alertdialog">
+    return html\`<span class="app-account" role="alertdialog">
       ${text("eraseConfirm")}
 ${element("      ", "button", [`?disabled=\${${isBusy}}`, `@click=\${() => ${notify("accountErase")}}`], text("eraseYes"))}
 ${element("      ", "button", [`@click=\${() => ${notify("accountEraseCancel")}}`], text("cancel"))}
       \${errorMessage(entity)}
-    </${tag}>\`
+    </span>\`
   }
-  return html\`<${tag} class="${className}">${intro}
+  return html\`<span class="app-account">
 ${element("    ", "button", [`@click=\${() => ${notify("signOut")}}`], text("signOut"))}${passkeyCall}${waysInCall}
 ${element("    ", "button", [`@click=\${() => ${notify("accountEraseAsk")}}`], text("erase"))}${hasAccountRequests ? "\n    ${errorMessage(entity)}" : ""}
-  </${tag}>\`
+  </span>\`
 }`
 
   const submitEvent = ts ? "event: SubmitEvent" : "event"
@@ -826,41 +849,62 @@ ${createAuthCall(app, methods)}
 
 ${
   isPage
-    ? `  // Signed in, the profile page at /profile; signed out, the sign-in
-  // screen, which src/main shows instead of the app.`
+    ? `  // The sign-in screen, which src/main shows instead of the app.
+  render(${params}) {
+    return screen(entity, api)
+  },`
     : `  // Signed in, the account's actions, which the app bar shows; signed out,
-  // the sign-in screen, which src/main shows instead of the app.`
-}
+  // the sign-in screen, which src/main shows instead of the app.
   render(${params}) {
     return entity.user ? account(entity, api) : screen(entity, api)
+  },`
+}
+}
+${
+  isPage
+    ? `
+/** What went wrong, here and on the profile's pages. */
+export const AuthAlert = {
+  render(error${ts ? "?: AuthError | null" : ""}) {
+    if (!error) return nothing
+${indent(errorMessage, METHOD_INDENT)}
   },
 }
-
+${
+  app.hasPhoto
+    ? `
+export function errorText(error${ts ? ": AuthError" : ""}) {
+  return ${errorWords}
+}
+`
+    : ""
+}${hasLogos ? `\nexport ${providerLogos(app)}\n` : ""}`
+    : ""
+}
 const steps${stepsType} = {
 ${stepNames.map((name) => `  ${name}: ${name}Step,`).join("\n")}
 }
 
 function screen(${params}) {
   return html\`<section class="app-auth">
-    \${steps[entity.step]?.(entity, api)} \${errorMessage(entity)}
+    \${steps[entity.step]?.(entity, api)} \${${errorOf}}
     <div id="captcha"></div>
   </section>\`
 }
 
 ${(app.ui ? uiSteps : steps).join("\n\n")}
 
-${account}
+${[
+  !isPage &&
+    `${account}
 
 function errorMessage(${entityOnly}) {
   if (!entity.error) return nothing
 ${errorMessage}
-}
-
-${[
+}`,
   hasOtherWays && otherWaysSource(app),
-  app.isLanguageInProfile && languagePickerSource(app),
-  app.hasPasskey && passkeySources(app),
-  hasLinking && waysInSource(app),
+  app.hasPasskey && !isPage && passkeySources(app),
+  hasLinking && !isPage && waysInSource(app),
   app.ui && hasAccountRequests && accountErrorSource(app),
   hasEmail && emailHelpers,
 ]
@@ -1021,9 +1065,7 @@ ${render}
 }`
 }
 
-// The account's passkeys, each removable, and a button to add one from this
-// device: a device holds one passkey per account.
-function languagePickerSource(app) {
+export function languagePickerSource(app) {
   const ts = app.isTypeScript
   const onChange = ts
     ? selectChange(app, "      ")
@@ -1057,7 +1099,9 @@ ${picker}
 }`
 }
 
-function passkeySources(app) {
+// The account's passkeys, each removable, and a button to add one from this
+// device: a device holds one passkey per account.
+export function passkeySources(app) {
   return app.ui ? passkeyListSource(app) : passkeyHtmlSource(app)
 }
 
@@ -1147,13 +1191,13 @@ function accountError(${app.isTypeScript ? "entity: AppAuthEntity" : "entity"}) 
 }`
 }
 
-function linkable(app) {
+export function linkable(app) {
   return [...app.providers, ...app.redirectProviders]
 }
 
 // Each provider this device offers, connected to the account or not: the last
 // way in can't be disconnected.
-function waysInSource(app) {
+export function waysInSource(app) {
   const ts = app.isTypeScript
   const params = ts ? "entity: AppAuthEntity, api: AppApi" : "entity, api"
   const providers = linkable(app)
@@ -1164,7 +1208,6 @@ function waysInSource(app) {
     app.i18n
       ? `t("auth.${key}", { provider: name })`
       : `\`${AUTH_TEXTS.en[key].replace("{{provider}}", "${name}")}\``
-  const heading = app.i18n ? '${t("auth.waysIn")}' : AUTH_TEXTS.en.waysIn
   // Laid out for a `return` indented by `indent`.
   const button = (indent, key, event, payload, isDisabled) => {
     const inner = `${indent}  `
@@ -1180,22 +1223,17 @@ function waysInSource(app) {
 ${names}
 }
 
-${app.ui ? connectedAccountsSource(app, params, heading) : htmlWaysInSource(app, params, heading, button)}`
+${app.ui ? connectedAccountsSource(app, params) : htmlWaysInSource(app, params, button)}`
 }
 
-function htmlWaysInSource(app, params, heading, button) {
+function htmlWaysInSource(app, params, button) {
   const ts = app.isTypeScript
   return `function waysIn(${params}) {
   const providers = Object.keys(PROVIDER_NAMES).filter((provider) =>
     entity.methods.includes(provider),
   )
   if (!providers.length) return nothing
-  return html\`<div class="app-auth-ways-in">${
-    app.routing
-      ? `
-    <h2>${heading}</h2>`
-      : ""
-  }
+  return html\`<div class="app-auth-ways-in">
     \${providers.map((provider) => wayIn(entity, api, provider))}
   </div>\`
 }
@@ -1212,25 +1250,26 @@ function wayIn(${params}, provider${ts ? ": string" : ""}) {
 }`
 }
 
-// On while the account signs in with the provider; the last way in stays on.
-function connectedAccountsSource(app, params, heading) {
-  const ts = app.isTypeScript
-  const entityOnly = ts ? "entity: AppAuthEntity" : "entity"
-  const providerParam = ts ? "provider: string" : "provider"
+function providerLogos(app) {
   const logos = linkable(app)
     .map((provider) => `  ${provider}: ${provider}Logo,`)
     .join("\n")
-  const title = app.i18n ? 't("auth.waysIn")' : JSON.stringify(heading)
-  return `const PROVIDER_LOGOS${ts ? ": Record<string, IconData>" : ""} = {
+  return `const PROVIDER_LOGOS${app.isTypeScript ? ": Record<string, IconData>" : ""} = {
 ${logos}
+}`
 }
 
-function waysIn(${params}) {
+// On while the account signs in with the provider; the last way in stays on.
+function connectedAccountsSource(app, params) {
+  const ts = app.isTypeScript
+  const entityOnly = ts ? "entity: AppAuthEntity" : "entity"
+  const providerParam = ts ? "provider: string" : "provider"
+  return `${app.hasProfile ? "" : `${providerLogos(app)}\n\n`}function waysIn(${params}) {
   const providers = Object.keys(PROVIDER_NAMES).filter((provider) =>
     entity.methods.includes(provider),
   )
   if (!providers.length) return nothing
-  return ConnectedAccounts.render({${app.routing ? `\n    title: ${title},` : ""}
+  return ConnectedAccounts.render({
     accounts: providers.map((provider) => wayIn(entity, provider)),
     isDisabled: entity.status === "loading",
     onConnect: (provider) => api.notify(\`#\${entity.id}:identityLink\`, provider),
@@ -1259,7 +1298,15 @@ function identityOf(${entityOnly}, ${providerParam}) {
 }`
 }
 
-function providersReadme({ mobile, ui, authMethods }) {
+function profileReadme(ui) {
+  return `### The profile
+
+\`/profile\` shows who is signed in, with their name${ui ? " and photo" : ""} and the way to edit ${ui ? "them" : "it"}, and leads to their preferences and ways to sign in, when the app has any. \`supabase/migrations\` makes the \`profiles\` table behind it, whose rows only their owner reads and edits${ui ? ", and the public `avatars` bucket, where photos have names nobody can guess. A photo is cropped and shrunk on the device, which also drops where it was taken" : ""}. Add what else your app knows about people there. \`supabase start\` applies the migrations locally, \`supabase db push\` to the linked project.
+
+`
+}
+
+function providersReadme({ mobile, ui, routing, authMethods }) {
   const sections = []
   const providers = [...ID_TOKEN_PROVIDERS, ...REDIRECT_PROVIDERS].filter(
     (method) => authMethods.includes(method),
@@ -1318,12 +1365,12 @@ After each Apple sign-in, the \`apple-token\` Edge Function trades Apple's autho
   ) {
     sections.push(`### Ways to sign in
 
-Once signed in, people connect the other providers to their account, beside **Sign out**${ui ? ", with a switch for each" : ""}, and then sign in with any of them; they disconnect one as long as another way in is left. Supabase links accounts only with manual linking on: \`supabase/config.toml\` turns it on locally, and for the hosted project it is **Allow manual linking** under Authentication → Sign In / Providers. A provider account that already signs in to another account here can't be connected.`)
+Once signed in, people connect the other providers to their account, ${routing ? "on the page of that name in their profile" : "beside **Sign out**"}${ui ? ", with a switch for each" : ""}, and then sign in with any of them; they disconnect one as long as another way in is left. Supabase links accounts only with manual linking on: \`supabase/config.toml\` turns it on locally, and for the hosted project it is **Allow manual linking** under Authentication → Sign In / Providers. A provider account that already signs in to another account here can't be connected.`)
   }
   if (authMethods.includes("passkey")) {
     sections.push(`### Passkeys
 
-Once signed in, people add a passkey with **Add a passkey**, beside **Sign out**, which also lists the account's passkeys, each with **Remove**; from then on, **Sign in with a passkey** on the first screen signs them in with Face ID, a fingerprint or the device's PIN. Passkeys need a secure page: locally, open the app on \`localhost\`, not at the computer's network address. \`supabase/config.toml\` lists the ports it may be on, 5173 to 5182: Supabase takes no wildcards there.
+Once signed in, people add a passkey with **Add a passkey**, ${routing ? "under **Ways to sign in** in their profile" : "beside **Sign out**"}, which also lists the account's passkeys, each with **Remove**; from then on, **Sign in with a passkey** on the first screen signs them in with Face ID, a fingerprint or the device's PIN. Passkeys need a secure page: locally, open the app on \`localhost\`, not at the computer's network address. \`supabase/config.toml\` lists the ports it may be on, 5173 to 5182: Supabase takes no wildcards there.
 
 For the hosted project, turn on passkeys in Supabase's Auth settings, with the site's domain as relying party ID and its address as origin.${
       mobile
@@ -1369,74 +1416,7 @@ ${methods.map((method) => REDIRECT_SETUP[method]).join("\n")}
 Under Authentication → URL Configuration, add the site's address with \`/**\`, such as \`https://app.example.com/**\`${mobile ? ", and the app's, `<app id>://**`," : ","} to the redirect URLs: \`supabase/config.toml\` lists them for the local stack. Locally, it reads the providers' keys from ${env} in \`supabase/.env\`.`
 }
 
-// `if (condition) return value`, the value on a line of its own if too long.
-function ifReturn(condition, value) {
-  const oneLine = `  if (${condition}) return ${value}`
-  if (oneLine.length <= LINE_WIDTH) return oneLine
-  return `  if (${condition})\n    return ${value}`
-}
-
-// `import { a, b } from "x"`, one name per line when it doesn't fit.
-function namedImport(names, from) {
-  const oneLine = `import { ${names.join(", ")} } from "${from}"`
-  if (oneLine.length <= LINE_WIDTH) return oneLine
-  return `import {
-${names.map((name) => `  ${name},`).join("\n")}
-} from "${from}"`
-}
-
-// An element as Prettier lays it out: on one line if it fits, then with its
-// content on lines of its own, then with one attribute per line.
-function element(indent, tag, attributes, content) {
-  const open = `<${tag} ${attributes.join(" ")}>`
-  const oneLine = `${indent}${open}${content}</${tag}>`
-  if (oneLine.length <= LINE_WIDTH) return oneLine
-  const tagLine = `${indent}${open}`
-  const head =
-    tagLine.length <= LINE_WIDTH
-      ? tagLine
-      : `${indent}<${tag}
-${attributes.map((attribute) => `${indent}  ${attribute}`).join("\n")}
-${indent}>`
-  return `${head}
-${indent}  ${content}
-${indent}</${tag}>`
-}
-
-function voidElement(indent, tag, attributes) {
-  const oneLine = `${indent}<${tag} ${attributes.join(" ")} />`
-  if (oneLine.length <= LINE_WIDTH) return oneLine
-  return `${indent}<${tag}
-${attributes.map((attribute) => `${indent}  ${attribute}`).join("\n")}
-${indent}/>`
-}
-
-// `return html\`<tag>...</tag>\`` in a function body, laid out as Prettier does.
-function returnHtml(tag, attributes, content) {
-  const prefix = "  return html`"
-  const open = `<${tag} ${attributes.join(" ")}>`
-  const oneLine = `${prefix}${open}${content}</${tag}>\``
-  if (oneLine.length <= LINE_WIDTH) return oneLine
-  const tagLine = `${prefix}${open}`
-  const head =
-    tagLine.length <= LINE_WIDTH
-      ? tagLine
-      : `${prefix}<${tag}
-${attributes.map((attribute) => `    ${attribute}`).join("\n")}
-  >`
-  return `${head}
-    ${content}
-  </${tag}>\``
-}
-
-// Prettier moves a value to its own line when the property would not fit.
-function prop(name, value, indent) {
-  const line = `${indent}${name}: ${value},`
-  if (line.length <= LINE_WIDTH) return line
-  return `${indent}${name}:\n${indent}  ${value},`
-}
-
-function authSection({ mobile, ui, authMethods }) {
+function authSection({ mobile, ui, routing, authMethods }) {
   const hasEmail = authMethods.some((method) => EMAIL_METHODS.includes(method))
   const intro = hasEmail
     ? "asks for the email, then a password, a new account or a code sent by email"
@@ -1457,9 +1437,9 @@ supabase functions deploy erase-account
 
 To stop bots from creating accounts, turn on CAPTCHA protection with Cloudflare Turnstile under Authentication → Attack Protection, and set \`VITE_TURNSTILE_SITE_KEY\`.
 
-### Deleting an account
+${routing ? profileReadme(ui) : ""}### Deleting an account
 
-Apple and Google require apps that create accounts to delete them from inside the app. **Delete account**, on the profile page (or in the app bar without routing), calls the \`erase-account\` Edge Function, which deletes the user with \`eraseUser\` from \`@inglorious/supabase/edge\`. Tables whose rows belong to a user should reference \`auth.users\` with \`on delete cascade\`, and files under a folder named after the user's id go too, in the buckets listed in \`USER_BUCKETS\`.${providersReadme({ mobile, ui, authMethods })}${
+Apple and Google require apps that create accounts to delete them from inside the app. **Delete account**, ${routing ? "on the profile page" : "in the app bar"}, calls the \`erase-account\` Edge Function, which deletes the user with \`eraseUser\` from \`@inglorious/supabase/edge\`. Tables whose rows belong to a user should reference \`auth.users\` with \`on delete cascade\`, and files under a folder named after the user's id go too, in the buckets listed in \`USER_BUCKETS\`.${providersReadme({ mobile, ui, routing, authMethods })}${
     mobile
       ? `
 

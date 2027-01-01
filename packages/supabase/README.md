@@ -99,6 +99,21 @@ const { data, error } = await supabase
   .single()
 ```
 
+## A user's files
+
+`userFiles(client, bucket)` keeps files such as a profile photo in a public Storage bucket, each user's in a folder named after their id, where `eraseUser` finds them. `upload(blob)` gives the file a name nobody can guess and resolves to its path, `remove(path)` deletes it, and `url(path)` is its public address, or `null` without a path.
+
+```js
+import { userFiles } from "@inglorious/supabase"
+
+const avatars = userFiles(supabase, "avatars")
+
+const path = await avatars.upload(photo)
+avatars.url(path)
+```
+
+The bucket needs policies that let people insert, select and delete only under their own id, `(storage.foldername(name))[1] = auth.uid()::text`. A public bucket serves a file to whoever has its address: keep private documents in a private one.
+
 ## Sign-in
 
 `supabaseAuth` is the adapter of `createAuth` from `@inglorious/web/auth`, over Supabase Auth: passwords, codes sent by email, password resets, Google and Apple, other providers through a redirect, passkeys, and erasing the account through an Edge Function.

@@ -34,6 +34,7 @@ import {
 } from "./features.js"
 import { importBlock } from "./imports.js"
 import { nativeUpdateFiles } from "./native-update.js"
+import { profileCatalogue, profileFiles } from "./profile.js"
 import { envExample, promptFiles, supabaseSource } from "./prompts.js"
 import { shellSource } from "./shell.js"
 import {
@@ -44,6 +45,8 @@ import {
   LINE_WIDTH,
   union,
 } from "./source.js"
+
+const LAST = -1
 
 const COMPONENTS = {
   "lit-html": litComponents,
@@ -81,10 +84,14 @@ const COMPONENTS = {
 export function addAppFeatures(targetDir, pkg, options) {
   const app = { ...options, ext: options.isTypeScript ? "ts" : "js" }
   app.i18n = Boolean(app.languages.length)
-  // The language is one of the person's settings: with a profile page, its
+  // With routing, the account has pages of its own; without, the app bar has
+  // its actions.
+  app.hasProfile = app.auth && app.routing
+  app.hasPhoto = app.hasProfile && app.ui
+  app.hasPreferences = app.hasProfile && (app.i18n || app.analytics || app.push)
+  // The language is one of the person's preferences: with a page for them, its
   // picker is there rather than in the bar.
-  app.isLanguageInProfile = app.i18n && app.auth && app.routing
-  app.isLanguageInBar = app.i18n && !app.isLanguageInProfile
+  app.isLanguageInBar = app.i18n && !app.hasPreferences
   app.tabs = app.ui && app.routing && app.mobile
   app.links = app.routing && !app.tabs
   app.isVue = app.renderer === "vue"
@@ -104,6 +111,11 @@ export function addAppFeatures(targetDir, pkg, options) {
     app.mobile && app.redirectProviders.length ? app.appId : null
   app.socialLogin = Boolean(app.providers.length || app.callbackScheme)
   app.hasPasskey = app.auth && app.authMethods.includes("passkey")
+  app.hasWaysIn =
+    app.hasProfile &&
+    Boolean(
+      app.providers.length || app.redirectProviders.length || app.hasPasskey,
+    )
   app.appLinks = app.mobile && app.routing
   app.backButton = app.mobile && app.routing
   app.layout = layout(app)
@@ -138,6 +150,7 @@ export function addAppFeatures(targetDir, pkg, options) {
   if (app.tabs) files[`${at.shell}/index.${app.ext}`] = shellSource(app)
   if (app.hasPrompts) Object.assign(files, promptFiles(app))
   if (app.auth) Object.assign(files, authFiles(app))
+  if (app.hasProfile) Object.assign(files, profileFiles(app))
   if (app.hasSupabase) {
     files[`src/api/supabase.${app.ext}`] = supabaseSource(app)
   }
@@ -228,6 +241,7 @@ function catalogue(app, language) {
     ...(app.push && { push }),
     ...(app.nativeUpdate && { nativeUpdate: NATIVE_UPDATE_TEXTS[language] }),
     ...(app.auth && { auth: authCatalogue(language) }),
+    ...(app.hasProfile && profileCatalogue(app, language)),
   }
 }
 
@@ -274,7 +288,9 @@ function mainSource(app) {
     'import { store } from "./store"',
   )
   if (app.i18n) imports.push('import { ready } from "./i18n"')
-  if (app.push) imports.push('import { supabase } from "./api/supabase"')
+  if (app.push || app.hasProfile) {
+    imports.push('import { supabase } from "./api/supabase"')
+  }
   if (app.hasPrompts) {
     imports.push('import { renderPrompts } from "./common/prompt"')
   }
@@ -306,11 +322,24 @@ function mainSource(app) {
 ${afterReady(args)}`
     : call("mount", args, "", "")
 
-  const session = app.push
+  const sessionEvents = [
+    ...(app.hasProfile
+      ? [
+          `  if (session) store.notify("#profile:load", session.user)
+  else store.notify("#profile:clear")`,
+        ]
+      : []),
+    ...(app.push
+      ? [
+          '  store.notify(session ? "#pushPrompt:pushStart" : "#pushPrompt:pushStop")',
+        ]
+      : []),
+  ]
+  const session = sessionEvents.length
     ? `
 
 supabase.auth.onAuthStateChange((_event, session) => {
-  store.notify(session ? "#pushPrompt:pushStart" : "#pushPrompt:pushStop")
+${sessionEvents.join("\n")}
 })`
     : ""
 
@@ -392,6 +421,8 @@ function uiComponents(app) {
     if (hasProviders || app.hasPasskey) names.push("sign-in-options")
     if (hasProviders) names.push("icon", "switch", "connected-accounts")
     if (app.hasPasskey) names.push("passkey-list")
+    if (app.hasPhoto) names.push("avatar", "image-cropper", "crop-dialog")
+    if (app.hasPreferences && app.analytics) names.push("switch")
   }
   names.push("toast")
   return [...new Set(names)]
@@ -545,18 +576,65 @@ const AUTH_SCREEN = `
   gap: 1rem;
 }
 
-.app-profile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-}
+`
 
-.app-account {
+const APP_BAR_ACCOUNT = `.app-account {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+`
+
+const PROFILE_PAGES = `.app-profile {
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.app-profile :is(h1, h2, p) {
+  margin: 0;
+}
+
+.app-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+  text-align: center;
+}
+
+.app-person p {
+  overflow-wrap: anywhere;
+}
+
+.app-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.app-back {
+  align-self: flex-start;
+  color: inherit;
+}
+
+.app-back::before {
+  content: "← " / "";
+}
+
+.app-back:dir(rtl)::before {
+  content: "→ " / "";
 }
 `
 
@@ -572,10 +650,22 @@ const PLAIN_AUTH = `
   color: #b00020;
 }
 
-.app-auth-passkey {
+.app-auth-passkey,
+.app-profile .app-check {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 0.5rem;
+}
+
+.app-auth-ways-in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.app-stack > a {
+  text-align: center;
 }
 `
 
@@ -606,7 +696,7 @@ function appStyles(app) {
   align-items: center;
   gap: 1rem;
 }
-${app.tabs && app.hasPrompts ? promptsAboveTabs(app) : ""}${app.nativeUpdate ? UPDATE_PAGE : ""}${app.auth ? AUTH_SCREEN : ""}`
+${app.tabs && app.hasPrompts ? promptsAboveTabs(app) : ""}${app.nativeUpdate ? UPDATE_PAGE : ""}${app.auth ? AUTH_SCREEN + (app.hasProfile ? PROFILE_PAGES : APP_BAR_ACCOUNT) : ""}`
   if (app.ui) {
     return app.isVue
       ? `${layout}
@@ -711,6 +801,24 @@ function storeSource(app) {
       `import { Auth } from "${importPath("src/store", app.layout.auth)}"`,
     )
   }
+  if (app.hasProfile) {
+    imports.push(
+      `import { Profile } from "${importPath("src/store", app.layout.profile)}"`,
+    )
+  }
+  if (app.hasPreferences) {
+    imports.push(
+      `import { Preferences } from "${importPath("src/store", app.layout.preferences)}"`,
+    )
+  }
+  if (app.hasWaysIn) {
+    imports.push(
+      `import { WaysIn } from "${importPath("src/store", app.layout.waysIn)}"`,
+    )
+  }
+  if (app.hasPhoto) {
+    imports.push('import { ImageCropper } from "@inglorious/ui/image-cropper"')
+  }
   if (app.tabs) {
     imports.push(
       `import { Shell } from "${importPath("src/store", app.layout.shell)}"`,
@@ -726,6 +834,10 @@ function storeSource(app) {
   if (app.push) types.push("PushPrompt")
   if (app.nativeUpdate) types.push("NativeUpdate")
   if (app.auth) types.push("Auth")
+  if (app.hasProfile) types.push("Profile")
+  if (app.hasPreferences) types.push("Preferences")
+  if (app.hasWaysIn) types.push("WaysIn")
+  if (app.hasPhoto) types.push("ImageCropper")
   if (app.ui) types.push("Toast")
   if (app.ui || app.mobile) types.push("Keyboard")
   if (app.mobile)
@@ -763,12 +875,26 @@ export const store = createStore${generics}({
 ${typesValue}
   entities,
   ${app.transitions ? "middlewares: [withTransitions(), ...middlewares]," : "middlewares,"}
-  // Creates an entity for each type that has none: ${singletons(app).join(", ")}.
+${singletonsComment(app)}
   autoCreateEntities: true,
   // Freezes the state in development, so a write outside a handler throws.
   devMode: import.meta.env.DEV,
 })
 `
+}
+
+function singletonsComment(app) {
+  const words =
+    `Creates an entity for each type that has none: ${singletons(app).join(", ")}.`.split(
+      " ",
+    )
+  const lines = ["  //"]
+  for (const word of words) {
+    const line = `${lines.at(LAST)} ${word}`
+    if (line.length <= LINE_WIDTH) lines[lines.length + LAST] = line
+    else lines.push(`  // ${word}`)
+  }
+  return lines.join("\n")
 }
 
 function singletons(app) {
@@ -780,6 +906,9 @@ function singletons(app) {
   if (app.push) ids.push("pushPrompt")
   if (app.nativeUpdate) ids.push("nativeUpdate", "liveUpdate")
   if (app.auth) ids.push("auth")
+  if (app.hasProfile) ids.push("profile")
+  if (app.hasPreferences) ids.push("preferences")
+  if (app.hasWaysIn) ids.push("waysIn")
   if (app.ui) ids.push("toast")
   if (app.ui || app.mobile) ids.push("keyboard")
   if (app.mobile) ids.push("systemBars")
@@ -800,17 +929,18 @@ export const entities: Partial<AppState> = {`
   // Back from a top-level page closes the app, as on other Android apps.
   backButton: { type: "BackButton", rootPaths: [${rootPaths}] },`
     : ""
+  const photoCropper = app.hasPhoto
+    ? `
+  // The square the profile photo is cut to, in its dialog.
+  photoCropper: { type: "ImageCropper", aspectRatio: 1 },`
+    : ""
   return `${head}
   message1: { type: "Message", who: "world" },
   message2: { type: "Message", who: "wide" },
-  message3: { type: "Message", who: "web" },${backButton}
+  message3: { type: "Message", who: "web" },${photoCropper}${backButton}
 }
 `
 }
-
-const PROFILE_ROUTE = `
-  // The signed-in account, which the Auth entity renders.
-  "/profile": "auth",`
 
 function routesSource(app) {
   const head = app.isTypeScript
@@ -822,9 +952,18 @@ export const routes: RoutesConfig = {`
 export const routes = {`
   return `${head}
   "/": "home",
-  "/about": "about",${app.auth ? PROFILE_ROUTE : ""}
+  "/about": "about",${accountRoutes(app)}
 }
 `
+}
+
+function accountRoutes(app) {
+  const routes = [
+    ...(app.hasProfile ? [["/profile", "profile"]] : []),
+    ...(app.hasPreferences ? [["/preferences", "preferences"]] : []),
+    ...(app.hasWaysIn ? [["/ways-in", "waysIn"]] : []),
+  ]
+  return routes.map(([url, id]) => `\n  "${url}": "${id}",`).join("")
 }
 
 function i18nSource(app) {
@@ -983,6 +1122,65 @@ function typesSource(app) {
     )
     state.push("  auth: AppAuthEntity")
   }
+  if (app.hasProfile) {
+    imports.push(
+      'import type { User } from "@supabase/supabase-js"',
+      'import type { AsyncEvents, RequestStatus } from "@inglorious/store/async"',
+      `import type { AuthError } from "@inglorious/web/auth"`,
+    )
+    eventTypes.push("ProfileType")
+    entities.push("ProfileEntity")
+    declarations.push(
+      `export interface ProfileData {
+  name: string${app.hasPhoto ? "\n  avatarPath: string | null" : ""}
+}`,
+      `export interface ProfileEntity${app.hasPhoto ? '\n  extends BaseEntity, ProfileData, CropFields<"photo", AuthError>' : " extends BaseEntity, ProfileData"} {
+  type: "Profile"
+  isEditing: boolean
+  loadStatus?: RequestStatus
+  loadError?: AuthError | null
+  saveStatus?: RequestStatus
+  saveError?: AuthError | null
+}`,
+    )
+    state.push("  profile: ProfileEntity")
+  }
+  if (app.hasPreferences) {
+    if (app.push) eventTypes.push("PreferencesType")
+    entities.push("PreferencesEntity")
+    declarations.push(
+      `export interface PreferencesEntity extends BaseEntity {
+  type: "Preferences"
+}`,
+    )
+    state.push("  preferences: PreferencesEntity")
+  }
+  if (app.hasWaysIn) {
+    entities.push("WaysInEntity")
+    declarations.push(
+      `export interface WaysInEntity extends BaseEntity {
+  type: "WaysIn"
+}`,
+    )
+    state.push("  waysIn: WaysInEntity")
+  }
+  if (app.hasPhoto) {
+    imports.push(
+      'import type { CropEvents, CropFields } from "@inglorious/ui/crop-dialog"',
+      `import type {
+  ImageCropperProps,
+  ImageCropperType,
+} from "@inglorious/ui/image-cropper"`,
+    )
+    eventTypes.push("ImageCropperType")
+    entities.push("PhotoCropperEntity")
+    declarations.push(
+      `export interface PhotoCropperEntity extends ImageCropperProps {
+  type: "ImageCropper"
+}`,
+    )
+    state.push("  photoCropper: PhotoCropperEntity")
+  }
 
   if (app.ui) {
     imports.push(
@@ -1078,8 +1276,39 @@ export type HomeType = {
 `
       : ""
   }
-// A shorthand for a type: \`{ ... } satisfies AppType<MessageEntity>\` infers
+${app.hasProfile ? profileTypeSource(app) : ""}// A shorthand for a type: \`{ ... } satisfies AppType<MessageEntity>\` infers
 // its handlers' parameters, but neither lists its events nor types payloads.
 export type AppType<TEntity extends AppEntity> = EntityType<TEntity, AppApi>
 `
+}
+
+function profileTypeSource(app) {
+  const photo = app.hasPhoto
+    ? ` &
+  CropEvents<"photo", ProfileEntity, string | null, AppApi> &
+  AsyncEvents<"photoRemove", ProfileEntity, null, string | null, AppApi>`
+    : ""
+  const preferences = app.push
+    ? `export type PreferencesType = {
+  routeChange: (
+    entity: PreferencesEntity,
+    payload: { route: string },
+    api: AppApi,
+  ) => void
+  render: (entity: PreferencesEntity, api: AppApi) => TemplateResult
+}
+
+`
+    : ""
+  return `export type ProfileType = {
+  create: (entity: ProfileEntity) => void
+  clear: (entity: ProfileEntity, payload: void, api: AppApi) => void
+  routeChange: (entity: ProfileEntity) => void
+  editStart: (entity: ProfileEntity) => void
+  editCancel: (entity: ProfileEntity) => void
+  render: (entity: ProfileEntity, api: AppApi) => TemplateResult
+} & AsyncEvents<"load", ProfileEntity, User, ProfileData, AppApi> &
+  AsyncEvents<"save", ProfileEntity, string, string, AppApi>${photo}
+
+${preferences}`
 }

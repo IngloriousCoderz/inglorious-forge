@@ -11,11 +11,13 @@ import { Button } from "../../controls/button/index.js"
 import { Alert } from "../../feedback/alert/index.js"
 import { Dialog } from "../../feedback/dialog/index.js"
 
+export { handleCrop } from "./handlers.js"
+
 export const CropDialog = {
   /**
    * Renders an ImageCropper entity in a dialog, with cancel and apply buttons.
    * Apply stays disabled until the image has loaded, and passes the cropper's
-   * `rect`.
+   * `rect`. A cropper without a `label` takes the dialog's title.
    * @param {CropDialogProps} props
    * @param {Api} api
    * @returns {TemplateResult}
@@ -52,7 +54,9 @@ export const CropDialog = {
       className: ["iw-crop-dialog", className].filter(Boolean).join(" "),
       onClose: onCancel,
       children: html`
-        <div class="iw-crop-dialog-viewport">${api.render(cropperId)}</div>
+        <div class="iw-crop-dialog-viewport">
+          ${when(cropper, () => renderCropper(cropper, title, api))}
+        </div>
         ${when(shownError, () =>
           Alert.render({
             severity: "error",
@@ -81,4 +85,9 @@ export const CropDialog = {
       </div>`,
     })
   },
+}
+
+function renderCropper(cropper, title, api) {
+  const label = cropper.label || (typeof title === "string" ? title : undefined)
+  return api.getType(cropper.type).render({ ...cropper, label }, api)
 }

@@ -35,6 +35,8 @@ export interface PushPromptEntity {
   isDeclined: boolean
   /** Between `pushStart` and `pushStop`: someone to register for. */
   isActive: boolean
+  /** What the device allows; `null` until it is known. `pushCheck` reads it again. */
+  permission: PushPermission | "unsupported" | null
 }
 
 export type PushPromptType = {

@@ -1,5 +1,11 @@
 # @inglorious/supabase
 
+## 0.24.0
+
+### Minor Changes
+
+- `userFiles(client, bucket)` uploads, removes and addresses the files a user keeps in a public Storage bucket, such as their photo.
+
 ## 0.23.0
 
 ### Minor Changes

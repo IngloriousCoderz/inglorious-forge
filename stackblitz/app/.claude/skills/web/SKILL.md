@@ -320,7 +320,7 @@ const prompt = createPushPrompt({ adapter, onTap });
 const types = { PushPrompt: [{ ...prompt, ...template, sessionStart: prompt.pushStart, sessionEnd: prompt.pushStop }, withStorage(["isDeclined"])] };
 ```
 
-Adapter: `isSupported()`, `permission()`/`request()` → `granted|denied|prompt` (browser `request` calls `Notification.requestPermission()` before any await), `register()`, optional `onTap(listener)`. App unregisters at sign-out. Entity `isOpen`, `isActive`, `isDeclined` (keep with `withStorage`); events `pushStart`, `pushStop`, `pushAsk` (from the tap), `pushDecline`. Taps navigate unless `onTap(url, api)`.
+Adapter: `isSupported()`, `permission()`/`request()` → `granted|denied|prompt` (browser `request` calls `Notification.requestPermission()` before any await), `register()`, optional `onTap(listener)`. App unregisters at sign-out. Entity `isOpen`, `isActive`, `isDeclined` (keep with `withStorage`), `permission` (`granted|denied|prompt|unsupported`, `null` until known, for a preferences page); events `pushStart`, `pushStop`, `pushAsk` (from the tap), `pushDecline`, `pushCheck` (reads `permission` again). Taps navigate unless `onTap(url, api)`.
 
 ## Testing
 

@@ -1,5 +1,7 @@
 import type { Api, TemplateResult } from "@inglorious/web"
 
+import type { AvatarProps } from "../data-display/avatar"
+
 /** One message of a chat: its text, or an entity that renders it. */
 export interface ChatMessage {
   id: string
@@ -8,6 +10,8 @@ export interface ChatMessage {
   content?: string
   /** The id of an entity to render as the message, such as a generated answer. */
   entity?: string
+  /** Its author's avatar, in a chat of many people. */
+  avatar?: AvatarProps
   [key: string]: unknown
 }
 
@@ -34,6 +38,10 @@ export interface ChatProps {
   userLabel?: string
   /** Who replies. Defaults to "Assistant". */
   assistantLabel?: string
+  /** The avatar beside the user's messages. */
+  userAvatar?: AvatarProps
+  /** The avatar beside the assistant's messages. */
+  assistantAvatar?: AvatarProps
   onDraftChange?: (draft: string) => void
   /** Sends `text`, such as a suggestion picked, or else the draft. */
   onSend?: (text?: string) => void
@@ -64,6 +72,10 @@ export type ChatType = {
   render(entity: ChatEntity, api: Api): TemplateResult
   renderChat(props: ChatProps): TemplateResult
   renderMessage(props: ChatProps, message: ChatMessage): TemplateResult
+  renderAvatar(
+    props: ChatProps,
+    message: ChatMessage,
+  ): TemplateResult | undefined
   renderContent(props: ChatProps, message: ChatMessage): unknown
   renderTyping(props: ChatProps): TemplateResult
   renderSuggestions(props: ChatProps): TemplateResult

@@ -1,5 +1,16 @@
 # @inglorious/ui
 
+## 10.3.0
+
+### Minor Changes
+
+- `handleCrop` from `@inglorious/ui/crop-dialog` gives an entity the handlers of a picture chosen, cropped and saved, and a cropper without a label takes its dialog's title. `Chat` shows avatars beside messages: `userAvatar`, `assistantAvatar`, or each message's `avatar`.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/web@6.45.0
+
 ## 10.2.1
 
 ### Patch Changes

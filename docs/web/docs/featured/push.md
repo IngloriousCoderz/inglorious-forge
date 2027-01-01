@@ -50,12 +50,14 @@ const entities = { pushPrompt: { type: "PushPrompt" } }
 - `pushStop`: closes the prompt. Send it at sign-out.
 - `pushAsk`: the prompt's yes. Notify it from the tap itself: a browser shows its dialog only within one.
 - `pushDecline`: the prompt's no: sets `isDeclined`.
+- `pushCheck`: reads the device's permission again. Send it when a preferences page opens, since it may have changed in the system's settings.
 
 ## Entity state
 
 - `isOpen`: the prompt is showing.
 - `isActive`: between `pushStart` and `pushStop`.
 - `isDeclined`: the prompt was declined, and never opens again.
+- `permission`: what the device allows, `"granted"`, `"denied"` or `"prompt"`, or `"unsupported"` where pushes can't arrive; `null` until it is known. A preferences page can show it, with a button that sends `pushAsk` while it is `"prompt"`.
 
 ## The adapter
 

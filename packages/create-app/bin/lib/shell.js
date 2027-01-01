@@ -100,7 +100,9 @@ export const MenuButton = {
  */
 export const Title = {
   render({ appName, page, isHome }${ts ? ": TitleProps" : ""}) {
-    if (!isHome) return html\`<h1>\${page ?? appName}</h1>\`
+    // Away from the tabs, a page has a heading of its own.
+    if (!isHome && !page) return html\`<span>\${appName}</span>\`
+    if (!isHome) return html\`<h1>\${page}</h1>\`
     return html\`<span class="app-brand">\${appName}</span
       ><span class="app-brand-alt">\${page}</span>\`
   },

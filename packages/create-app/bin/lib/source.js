@@ -55,6 +55,9 @@ export function layout(app) {
     pushPrompt: "src/app/push-prompt",
     nativeUpdate: "src/app/native-update",
     auth: "src/app/auth",
+    profile: "src/views/profile",
+    preferences: "src/views/preferences",
+    waysIn: "src/views/ways-in",
   }
 }
 
@@ -100,4 +103,93 @@ export function indent(block, spaces) {
     .split("\n")
     .map((line) => (line ? pad + line : line))
     .join("\n")
+}
+
+// `if (condition) return value`, the value on a line of its own if too long.
+export function ifReturn(condition, value) {
+  const oneLine = `  if (${condition}) return ${value}`
+  if (oneLine.length <= LINE_WIDTH) return oneLine
+  return `  if (${condition})\n    return ${value}`
+}
+
+// `import { a, b } from "x"`, one name per line when it doesn't fit.
+export function namedImport(names, from) {
+  const oneLine = `import { ${names.join(", ")} } from "${from}"`
+  if (oneLine.length <= LINE_WIDTH) return oneLine
+  return `import {
+${names.map((name) => `  ${name},`).join("\n")}
+} from "${from}"`
+}
+
+// An element as Prettier lays it out: on one line if it fits, then with its
+// content on lines of its own, then with one attribute per line.
+export function element(indent, tag, attributes, content) {
+  const open = `<${tag} ${attributes.join(" ")}>`
+  const oneLine = `${indent}${open}${content}</${tag}>`
+  if (oneLine.length <= LINE_WIDTH) return oneLine
+  const tagLine = `${indent}${open}`
+  const head =
+    tagLine.length <= LINE_WIDTH
+      ? tagLine
+      : `${indent}<${tag}
+${attributes.map((attribute) => `${indent}  ${attribute}`).join("\n")}
+${indent}>`
+  return `${head}
+${indent}  ${content}
+${indent}</${tag}>`
+}
+
+export function voidElement(indent, tag, attributes) {
+  const oneLine = `${indent}<${tag} ${attributes.join(" ")} />`
+  if (oneLine.length <= LINE_WIDTH) return oneLine
+  return `${indent}<${tag}
+${attributes.map((attribute) => `${indent}  ${attribute}`).join("\n")}
+${indent}/>`
+}
+
+// `return html\`<tag>...</tag>\`` in a function body, laid out as Prettier does.
+export function returnHtml(tag, attributes, content) {
+  const prefix = "  return html`"
+  const open = `<${tag} ${attributes.join(" ")}>`
+  const oneLine = `${prefix}${open}${content}</${tag}>\``
+  if (oneLine.length <= LINE_WIDTH) return oneLine
+  const tagLine = `${prefix}${open}`
+  const head =
+    tagLine.length <= LINE_WIDTH
+      ? tagLine
+      : `${prefix}<${tag}
+${attributes.map((attribute) => `    ${attribute}`).join("\n")}
+  >`
+  return `${head}
+    ${content}
+  </${tag}>\``
+}
+
+// Prettier moves a value to its own line when the property would not fit.
+export function prop(name, value, indent) {
+  const line = `${indent}${name}: ${value},`
+  if (line.length <= LINE_WIDTH) return line
+  return `${indent}${name}:\n${indent}  ${value},`
+}
+
+/**
+ * Template expressions in a row, as Prettier fills lines with them.
+ *
+ * @param {string[]} expressions - Such as `errorMessage(entity)`.
+ * @param {string} indent
+ */
+export function fill(expressions, indent) {
+  const [first, ...rest] = expressions.map((name) => `\${${name}}`)
+  const lines = []
+  let line = `${indent}${first}`
+  for (const expression of rest) {
+    const longer = `${line} ${expression}`
+    if (longer.length <= LINE_WIDTH) {
+      line = longer
+    } else {
+      lines.push(line)
+      line = `${indent}${expression}`
+    }
+  }
+  return [...lines, line].join("\n")
 }

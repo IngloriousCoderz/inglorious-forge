@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.48.0
+
+### Minor Changes
+
+- With sign-in and routing, a new app gets a profile page with a name, a photo (with Inglorious UI) and the way to edit them, a page of preferences (language, usage statistics, push notifications) and one of ways to sign in, on a `profiles` table and an `avatars` bucket. Apps already created are not affected.
+
 ## 1.47.0
 
 ### Minor Changes

@@ -52,6 +52,28 @@ function settle() {
 
 const isOpen = (store) => store.getState().pushPrompt.isOpen
 
+describe("permission", () => {
+  const permissionOf = (store) => store.getState().pushPrompt.permission
+
+  it("is what the device allows, once it is known", async () => {
+    const store = storeWith(createPushPrompt({ adapter }))
+    expect(permissionOf(store)).toBeNull()
+
+    store.notify("#pushPrompt:pushCheck")
+    await settle()
+    expect(permissionOf(store)).toBe("prompt")
+
+    store.notify("#pushPrompt:pushAsk")
+    await settle()
+    expect(permissionOf(store)).toBe("granted")
+  })
+
+  it("tells a device that can't receive pushes", async () => {
+    adapter.isSupported.mockResolvedValueOnce(false)
+    expect(permissionOf(await start())).toBe("unsupported")
+  })
+})
+
 describe("pushStart", () => {
   it("opens the prompt while the device has not been answered", async () => {
     expect(isOpen(await start())).toBe(true)

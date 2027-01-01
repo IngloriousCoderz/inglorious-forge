@@ -247,7 +247,11 @@ async function main() {
         pkg,
         { appId: features.appId, appName },
         templatesRoot,
-        { routing: features.routing, authMethods: features.authMethods },
+        {
+          routing: features.routing,
+          photo: features.auth && features.routing && features.ui,
+          authMethods: features.authMethods,
+        },
       )
       if (features.ci) addCiSupport(targetDir)
     }
@@ -262,6 +266,7 @@ async function main() {
       addAuthSupport(targetDir, pkg, templatesRoot, {
         mobile: features.mobile,
         ui: features.ui,
+        routing: features.routing,
         authMethods: features.authMethods,
       })
       keepSupabaseOutOfTypeScript(targetDir)

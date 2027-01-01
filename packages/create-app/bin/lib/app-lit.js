@@ -215,14 +215,19 @@ function uiShell(app, { label, pages, content }) {
   }
   if (app.auth && !app.routing) nav.push('api.render("auth")')
 
-  const trailing = nav.length
+  // Prettier keeps an account alone in the bar on one line.
+  const isAccountAlone = app.auth && !app.routing && !app.isLanguageInBar
+  const trailing = isAccountAlone
     ? `
+          trailing: html\`<nav class="app-nav">\${[api.render("auth")]}</nav>\`,`
+    : nav.length
+      ? `
           trailing: html\`<nav class="app-nav">
             \${[
               ${nav.join(",\n              ")},
             ]}
           </nav>\`,`
-    : ""
+      : ""
 
   const tabsBar = `          isElevated: false,
           leading: MenuButton.render(api),
@@ -324,12 +329,17 @@ function plainShell(app, { label, pages, content }) {
           </select>`)
   }
   if (app.auth && !app.routing) nav.push('          ${api.render("auth")}')
-  const navBlock = nav.length
+  // Prettier keeps an account alone in the bar on one line.
+  const isAccountAlone = app.auth && !app.routing && !app.isLanguageInBar
+  const navBlock = isAccountAlone
     ? `
+        <nav class="app-nav">\${api.render("auth")}</nav>`
+    : nav.length
+      ? `
         <nav class="app-nav">
 ${nav.join("\n")}
         </nav>`
-    : ""
+      : ""
 
   return `      <header>
         <strong>${app.appName}</strong>${navBlock}
