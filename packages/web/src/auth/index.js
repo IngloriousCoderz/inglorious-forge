@@ -137,7 +137,10 @@ export function createAuth({
   )
   const nativePasskey =
     isNative() && hasNativePlugin(PASSKEY_PLUGIN) ? passkey?.plugin : null
-  let socialLoginReady
+  const starts = new Map()
+  const started = new Set()
+  let lastStart = null
+  let nextNonce = null
   let passkeyReady
 
   return {
@@ -567,10 +570,13 @@ export function createAuth({
   }
 
   // The provider's ID token, with a nonce the token signs, or null when the
-  // person closes its prompt.
+  // person closes its prompt. Safari only lets a tap open the provider's popup
+  // at once: whatever can be ready before the tap is not awaited here.
   async function idToken(provider) {
-    await startSocialLogin()
-    const nonce = await createNonce()
+    if (!started.has(startOf(provider))) await startSocialLogin(provider)
+    const nonce = nextNonce ?? (await createNonce())
+    nextNonce = null
+    prepareNonce()
     let response
     try {
       response = await socialLogin.plugin.login({
@@ -646,7 +652,8 @@ export function createAuth({
   // A plugin that fails to start fails the sign-ins that need it, not the
   // entity's creation.
   function startPlugins() {
-    if (providers.length) startSocialLogin().catch(() => {})
+    if (providers.length) prepareNonce()
+    providers.forEach((provider) => startSocialLogin(provider).catch(() => {}))
     if (nativePasskey && methods.includes("passkey")) {
       passkeyReady ??= nativePasskey.autoShimWebAuthn()
       passkeyReady.catch(() => {})
@@ -660,19 +667,50 @@ export function createAuth({
     return { ...settings, redirectUrl: undefined }
   }
 
+  // A nonce signs one sign-in: each leaves the next one's ready.
+  function prepareNonce() {
+    createNonce().then(
+      (nonce) => {
+        nextNonce = nonce
+      },
+      () => {},
+    )
+  }
+
+  // In a browser each provider starts by itself, so that one whose script is
+  // blocked, as Apple's may be, leaves the others working. The apps' plugin
+  // takes them all at once.
+  function startOf(provider) {
+    return isNative() ? SOCIAL_LOGIN_PLUGIN : provider
+  }
+
   // A start that failed, such as offline, is tried again by the next sign-in.
-  function startSocialLogin() {
-    socialLoginReady ??= socialLogin.plugin
-      .initialize(
-        Object.fromEntries(
-          providers.map((provider) => [provider, pluginSettings(provider)]),
+  function startSocialLogin(provider) {
+    const key = startOf(provider)
+    if (!starts.has(key)) {
+      const names = isNative() ? providers : [provider]
+      const settings = Object.fromEntries(
+        names.map((name) => [name, pluginSettings(name)]),
+      )
+      // One at a time: called twice before its web code has loaded, a Capacitor
+      // plugin is created twice, and the settings of the first are lost.
+      const run = () => socialLogin.plugin.initialize(settings)
+      const start = lastStart ? lastStart.then(run) : run()
+      lastStart = start.catch(() => {})
+      starts.set(
+        key,
+        start.then(
+          () => {
+            started.add(key)
+          },
+          (error) => {
+            starts.delete(key)
+            throw error
+          },
         ),
       )
-      .catch((error) => {
-        socialLoginReady = null
-        throw error
-      })
-    return socialLoginReady
+    }
+    return starts.get(key)
   }
 }
 

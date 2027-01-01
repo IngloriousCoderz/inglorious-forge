@@ -425,6 +425,56 @@ describe("Google and Apple", () => {
     expect(auth(store).user).toEqual(USER)
   })
 
+  it("signs in with Google though Apple's script is blocked", async () => {
+    plugin.initialize = vi.fn(async ({ apple }) => {
+      if (apple) throw new Error("blocked")
+    })
+    const store = storeWith({
+      methods: ["google", "apple"],
+      socialLogin: socialLogin(),
+    })
+
+    await signInWith(store, "google")
+
+    expect(auth(store)).toMatchObject({ user: USER, error: null })
+  })
+
+  it("starts the providers one at a time in a browser", async () => {
+    let finish
+    plugin.initialize = vi.fn(
+      () => new Promise((resolve) => (finish = resolve)),
+    )
+    storeWith({ methods: ["google", "apple"], socialLogin: socialLogin() })
+    await Promise.resolve()
+
+    expect(plugin.initialize.mock.calls).toEqual([
+      [{ google: { webClientId: "web" } }],
+    ])
+
+    finish()
+    await vi.waitFor(() =>
+      expect(plugin.initialize).toHaveBeenLastCalledWith({
+        apple: { clientId: "service" },
+      }),
+    )
+  })
+
+  it("opens the prompt within the tap, as Safari asks, each with its nonce", async () => {
+    const store = storeWith({ methods: ["google"], socialLogin: socialLogin() })
+    const nonces = []
+    for (let count = 0; count < 2; count++) {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      plugin.login.mockClear()
+
+      store.notify("#auth:providerSignIn", "google")
+
+      expect(plugin.login).toHaveBeenCalledOnce()
+      nonces.push(plugin.login.mock.calls[0][0].options.nonce)
+      await vi.waitFor(() => expect(auth(store).status).not.toBe("loading"))
+    }
+    expect(nonces[0]).not.toBe(nonces[1])
+  })
+
   it("asks Apple for the email and name, without its access token", async () => {
     const store = storeWith({ methods: ["apple"], socialLogin: socialLogin() })
 

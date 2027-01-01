@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.45.1
+
+### Patch Changes
+
+- `createAuth` opens the prompt of Google or Apple within the tap, which Safari asks of a popup, and a provider whose script is blocked no longer stops the others in a browser
+
 ## 6.45.0
 
 ### Minor Changes
