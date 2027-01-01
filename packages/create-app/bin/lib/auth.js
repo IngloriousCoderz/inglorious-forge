@@ -687,6 +687,7 @@ ${signInForm({
   imports.push(
     'import { html, nothing } from "@inglorious/web"',
     'import { createAuth } from "@inglorious/web/auth"',
+    'import { repeat } from "@inglorious/web/directives/repeat"',
     namedImport(apiNames, importPath(app.layout.auth, "src/api/auth")),
   )
   if (app.i18n) {
@@ -885,9 +886,16 @@ const steps${stepsType} = {
 ${stepNames.map((name) => `  ${name}: ${name}Step,`).join("\n")}
 }
 
+// Keyed, so each step has fields of its own: reused, the code's would show the
+// password just typed.
 function screen(${params}) {
   return html\`<section class="app-auth">
-    \${steps[entity.step]?.(entity, api)} \${${errorOf}}
+    \${repeat(
+      [entity.step],
+      (step) => step,
+      (step) => steps[step]?.(entity, api),
+    )}
+    \${${errorOf}}
     <div id="captcha"></div>
   </section>\`
 }

@@ -20,7 +20,9 @@ const FETCH_FAILURE =
  */
 export function isNetworkError(error) {
   if (!error || typeof error !== "object") return false
-  if (NETWORK_ERROR_NAMES.has(error.name)) return true
+  // Auth gives a server's 5xx answer the same name as a failed fetch, whose
+  // status is 0.
+  if (NETWORK_ERROR_NAMES.has(error.name)) return !error.status
   if (error.originalError) return isNetworkError(error.originalError)
   return FETCH_FAILURE.test(String(error.message ?? ""))
 }

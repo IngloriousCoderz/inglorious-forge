@@ -28,6 +28,9 @@ describe("isNetworkError", () => {
       isNetworkError({ message: "new row violates row-level security policy" }),
     ).toBe(false)
     expect(isNetworkError(new TypeError("x is undefined"))).toBe(false)
+    expect(
+      isNetworkError({ name: "AuthRetryableFetchError", status: 500 }),
+    ).toBe(false)
     expect(isNetworkError(null)).toBe(false)
     expect(isNetworkError("Failed to fetch")).toBe(false)
   })

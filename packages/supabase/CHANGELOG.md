@@ -1,5 +1,11 @@
 # @inglorious/supabase
 
+## 0.24.1
+
+### Patch Changes
+
+- `isNetworkError`, and so the `errorCode` of `supabaseAuth`, no longer takes an error of the Auth server, such as an email it can't send, for a missing connection
+
 ## 0.24.0
 
 ### Minor Changes

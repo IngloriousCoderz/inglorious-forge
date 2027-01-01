@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.48.1
+
+### Patch Changes
+
+- The sign-in screen no longer shows the password just typed in the field of the code: each step has fields of its own
+
 ## 1.48.0
 
 ### Minor Changes
