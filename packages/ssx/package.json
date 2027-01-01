@@ -67,7 +67,7 @@
     "commander": "^15.1.0",
     "connect": "^3.7.0",
     "fast-xml-parser": "^5.12.1",
-    "glob": "^15.0.10",
+    "glob": "^15.0.14",
     "gray-matter": "^4.0.3",
     "highlight.js": "^11.13.0",
     "katex": "^0.19.1",
