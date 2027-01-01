@@ -20,14 +20,12 @@ export function secondaryMotion({
     create(entity, payload, api) {
       type.create?.(entity, payload, api)
 
-      initializeSpring(entity)
+      entity.secondary ??= { angle: AT_REST, angularVelocity: AT_REST }
     },
 
     update(entity, dt, api) {
       type.update?.(entity, dt, api)
 
-      // DevTools reset restores the configured entity without calling create.
-      initializeSpring(entity)
       const [ax = AT_REST] = entity.acceleration ?? []
       const { angle, angularVelocity } = entity.secondary
 
@@ -48,8 +46,4 @@ export function secondaryMotion({
         nextAngle === entity.secondary.angle ? nextAngularVelocity : AT_REST
     },
   })
-}
-
-function initializeSpring(entity) {
-  entity.secondary ??= { angle: AT_REST, angularVelocity: AT_REST }
 }

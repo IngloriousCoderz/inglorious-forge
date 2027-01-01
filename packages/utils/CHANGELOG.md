@@ -1,5 +1,11 @@
 # @inglorious/utils
 
+## 5.16.0
+
+### Minor Changes
+
+- 2bebfef: Add `applySpring` in `@inglorious/utils/physics/spring.js` to advance a damped spring and return its position and velocity.
+
 ## 5.15.1
 
 ### Patch Changes

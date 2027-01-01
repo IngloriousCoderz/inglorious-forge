@@ -1,5 +1,18 @@
 # @inglorious/engine
 
+## 24.21.0
+
+### Minor Changes
+
+- 8bdd49a: Add `secondaryMotion()` to let a sprite part lag behind horizontal acceleration. Its damped spring keeps the tilt in radians on `entity.secondary.angle`.
+
+### Patch Changes
+
+- 2bebfef: Dynamic `tankControls()` and `shooterControls()` now set `entity.acceleration` in world space so sprite parts lag behind movement in the correct direction.
+- Updated dependencies [2bebfef]
+  - @inglorious/utils@5.16.0
+  - @inglorious/store@12.11.2
+
 ## 24.20.0
 
 ### Minor Changes
