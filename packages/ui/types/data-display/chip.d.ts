@@ -7,7 +7,10 @@ export interface ChipProps {
   children?: Renderable
   /** Shown before the label, such as an `Icon.render(...)`. Decorative. */
   icon?: TemplateResult | string
+  /** Shows an × after the label, which calls `onClick`. */
   isRemovable?: boolean
+  /** Names the ×. Defaults to `"Remove"`. */
+  removeLabel?: string
   color?:
     | "default"
     | "primary"

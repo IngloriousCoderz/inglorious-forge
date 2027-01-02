@@ -29,6 +29,25 @@ describe("chip", () => {
     expect(isClicked).toBe(true)
   })
 
+  it("names the remove button", () => {
+    const container = document.createElement("div")
+    const getName = () =>
+      container.querySelector(".iw-chip-remove").getAttribute("aria-label")
+
+    render(Chip.render({ children: "Tag", isRemovable: true }), container)
+    expect(getName()).toBe("Remove")
+
+    render(
+      Chip.render({
+        children: "Tag",
+        isRemovable: true,
+        removeLabel: "Remove filter: Tag",
+      }),
+      container,
+    )
+    expect(getName()).toBe("Remove filter: Tag")
+  })
+
   it("shows an icon before the label", () => {
     const container = document.createElement("div")
 

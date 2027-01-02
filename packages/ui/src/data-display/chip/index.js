@@ -19,6 +19,7 @@ export const Chip = {
       children,
       icon,
       isRemovable = false,
+      removeLabel = "Remove",
       color = "default",
       size = "md",
       shape = "pill",
@@ -61,7 +62,12 @@ export const Chip = {
       ${when(
         isRemovable,
         () =>
-          html`<button type="button" class="iw-chip-remove" @click=${onClick}>
+          html`<button
+            type="button"
+            class="iw-chip-remove"
+            aria-label=${removeLabel}
+            @click=${onClick}
+          >
             ×
           </button>`,
       )}

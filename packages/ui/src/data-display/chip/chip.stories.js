@@ -20,7 +20,11 @@ export default {
     },
     isRemovable: {
       control: "boolean",
-      description: "Shows a remove affordance and emits `#id:remove`.",
+      description: "Shows an × after the label, which calls `onClick`.",
+    },
+    removeLabel: {
+      control: "text",
+      description: "Accessible name of the ×.",
     },
     color: {
       control: "select",

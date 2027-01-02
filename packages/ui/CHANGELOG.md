@@ -1,5 +1,11 @@
 # @inglorious/ui
 
+## 10.5.3
+
+### Patch Changes
+
+- The × of a removable `Chip` has an accessible name, "Remove" unless `removeLabel` gives another.
+
 ## 10.5.2
 
 ### Patch Changes
