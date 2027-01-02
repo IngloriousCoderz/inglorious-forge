@@ -8,7 +8,7 @@
   "private": true,
   "description": "A new SSX app created with @inglorious/create-app",
   "author": "",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint .",

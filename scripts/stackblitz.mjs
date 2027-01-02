@@ -38,6 +38,9 @@ const SKILLS_DIRS = [".agents/skills", ".claude/skills"]
 const STACKBLITZ =
   "https://stackblitz.com/github/IngloriousCoderz/inglorious-forge/tree/main/stackblitz"
 const INDENTATION = 2
+// The templates have no license, as the projects made from them belong to whoever
+// makes them. These examples are published, under the license of the forge.
+const LICENSE = "MIT"
 const EXIT_OUTDATED = 1
 
 const SKIPPED_FILES = new Set([
@@ -221,6 +224,7 @@ async function projectFiles(name, project) {
     project,
   )
   files["README.md"] = toReadme(files["README.md"].toString(), name, project)
+  files.LICENSE = readFileSync(join(ROOT, "LICENSE"))
   files[".gitignore"] = files[".gitignore"]
     .toString()
     .replace(/\n# Agent skills\n\/\.\*\/skills\/\n/, "")
@@ -269,7 +273,7 @@ function toPackageJson(pkg, name, project) {
     imports: pkg.imports,
     private: true,
     description: project.description,
-    license: pkg.license,
+    license: LICENSE,
     scripts: Object.fromEntries(
       Object.entries(pkg.scripts).filter(([key]) => !SKIPPED_SCRIPTS.has(key)),
     ),

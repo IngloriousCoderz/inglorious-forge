@@ -1,5 +1,18 @@
 # @inglorious/create-game
 
+## 1.7.0
+
+### Minor Changes
+
+- New projects no longer come with an MIT `LICENSE` in the name of Inglorious Coderz: they have no license file, and `"license": "UNLICENSED"` in `package.json`, until you choose one.
+
+  A project created before has that file too: replace it, and the `license` field, if its code isn't meant to be MIT.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/create-app@1.51.0
+
 ## 1.6.4
 
 ### Patch Changes

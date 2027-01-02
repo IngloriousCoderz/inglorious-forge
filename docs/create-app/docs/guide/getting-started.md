@@ -29,6 +29,8 @@ The CLI asks for:
 4. For the `js` and `ts` templates, the app's features: UI and theme, mobile, cloud builds, routing, page transitions, icons, languages, analytics, sign-in, push and PWA.
 5. Whether to install agent skills for coding agents.
 
+The project is yours: it comes with no `LICENSE`, and `"license": "UNLICENSED"` in `package.json`, which means all rights reserved. Add the license you want. The files `create-app` generates and the `@inglorious/*` packages are MIT.
+
 Then:
 
 ```bash
