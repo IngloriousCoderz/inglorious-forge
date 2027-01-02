@@ -85,6 +85,30 @@ export const ChannelMuted = {
   },
 }
 
+/** A kind that only some channels carry has no checkbox on the others. */
+export const KindsByChannel = {
+  args: {
+    groups: [
+      {
+        id: "kinds",
+        kinds: [
+          { id: "digest", label: "Weekly digest", channels: ["email"] },
+          { id: "message", label: "New message", channels: ["push"] },
+          { id: "mention", label: "Someone mentions you" },
+        ],
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("checkbox", { name: "Weekly digest: Email" }),
+    ).toBeVisible()
+    await expect(
+      canvas.queryByRole("checkbox", { name: "Weekly digest: Push" }),
+    ).toBeNull()
+  },
+}
+
 export const WithoutAllRow = {
   args: { hasAllRow: false },
 }

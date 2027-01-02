@@ -131,7 +131,8 @@ export const NotificationPreferences = {
 
   /**
    * Renders a kind's row, with a checkbox for each channel, on while it
-   * arrives there. A channel muted for all keeps its kinds off.
+   * arrives there, and none on the channels it never uses. A channel muted
+   * for all keeps its kinds off.
    * @param {NotificationPreferencesProps} props
    * @param {NotificationKind} kind
    * @returns {TemplateResult}
@@ -143,6 +144,9 @@ export const NotificationPreferences = {
         ${kind.label}
       </th>
       ${channels.map((channel) => {
+        if (kind.channels && !kind.channels.includes(channel.id)) {
+          return html`<td class="iw-notification-preferences-check"></td>`
+        }
         const mutedKinds = muted[channel.id] ?? []
         const isAllMuted = mutedKinds.includes(ALL)
         const isOn = !isAllMuted && !mutedKinds.includes(kind.id)

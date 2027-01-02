@@ -14,6 +14,9 @@ export interface NotificationKind {
   /** What `muted` lists and `onChange` receives. Never `"all"`. */
   id: string
   label: string
+  /** The ids of the channels it can arrive on, every channel by default. The
+   * others show no checkbox. */
+  channels?: string[]
 }
 
 /** Kinds shown together, under a label if they have one. */

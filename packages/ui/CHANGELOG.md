@@ -1,5 +1,11 @@
 # @inglorious/ui
 
+## 10.6.0
+
+### Minor Changes
+
+- `NotificationPreferences` takes `channels` on a kind, the channels it can arrive on. The others show no checkbox.
+
 ## 10.5.3
 
 ### Patch Changes

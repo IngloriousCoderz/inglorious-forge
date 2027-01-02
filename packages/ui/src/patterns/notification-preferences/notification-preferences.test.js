@@ -80,6 +80,24 @@ describe("notification preferences", () => {
     container.remove()
   })
 
+  it("has no checkbox where a kind never arrives", () => {
+    const container = show({
+      groups: [
+        {
+          id: "news",
+          kinds: [
+            { id: "digest", label: "Weekly digest", channels: ["email"] },
+          ],
+        },
+      ],
+    })
+
+    expect(checkbox(container, "Weekly digest: Email").checked).toBe(true)
+    expect(checkbox(container, "Weekly digest: Push")).toBeNull()
+    expect(container.querySelectorAll("tbody:last-child td")).toHaveLength(2)
+    container.remove()
+  })
+
   it("leaves the row for all out on request", () => {
     const container = show({ hasAllRow: false })
 

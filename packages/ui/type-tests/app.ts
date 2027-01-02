@@ -308,7 +308,12 @@ UpdateRequired.render({ titleElement: "h3" })
 
 export const preferences = NotificationPreferences.render({
   channels: [{ id: "email", label: "Email" }],
-  groups: [{ id: "a", kinds: [{ id: "message", label: "Message" }] }],
+  groups: [
+    {
+      id: "a",
+      kinds: [{ id: "message", label: "Message", channels: ["email"] }],
+    },
+  ],
   muted: { email: ["all"] },
   onChange: ({ channel, kind, isOn }) => [channel, kind, isOn],
 })
