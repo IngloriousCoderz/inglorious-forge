@@ -52,6 +52,19 @@ describe("dialog", () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
+  it("stays open when it opens again before its close is reported", async () => {
+    const onClose = vi.fn()
+    const container = mount(Dialog.render({ isOpen: true, onClose }))
+    await settle()
+
+    render(Dialog.render({ isOpen: false, onClose }), container)
+    render(Dialog.render({ isOpen: true, onClose }), container)
+    container.querySelector("dialog").dispatchEvent(new Event("close"))
+
+    expect(onClose).not.toHaveBeenCalled()
+    expect(container.querySelector("dialog").open).toBe(true)
+  })
+
   it("reports a close the browser makes on its own", async () => {
     const onClose = vi.fn()
     const container = mount(Dialog.render({ isOpen: true, onClose }))

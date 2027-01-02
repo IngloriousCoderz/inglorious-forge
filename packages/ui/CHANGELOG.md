@@ -1,5 +1,12 @@
 # @inglorious/ui
 
+## 10.5.1
+
+### Patch Changes
+
+- Fix a `Dialog` opened again right after closing: the late `close` event of the first time no longer closes it.
+- Fix the rows of a `List` with `hasWideLinks` inside a `Card` with `hasWideLink`: each row opens its own link again.
+
 ## 10.5.0
 
 ### Minor Changes

@@ -147,3 +147,8 @@
     }
   }
 }
+
+/* Inside a card whose own link is wide, a row's link still covers its row. */
+.iw-list-wide-links .iw-list-item .iw-list-item-primary a {
+  position: static;
+}

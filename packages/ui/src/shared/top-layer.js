@@ -25,7 +25,9 @@ const latestProps = new WeakMap()
  */
 export function syncDialog(element, props) {
   if (!element) return
-  track(element, props, "close", () => false)
+  // A dialog opened again before the event of its closing arrives is open: that
+  // event is old news, and reporting it would close the dialog once more.
+  track(element, props, "close", () => element.open)
   whenConnected(element, () => {
     const { isOpen, isModal = true } = latestProps.get(element)
     if (isOpen && !element.open) {
