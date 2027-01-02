@@ -555,6 +555,7 @@ ${fields.map((field) => `      ${uiInput(field, "      ")},`).join("\n")}
         : []),
       children,
       `    submitLabel: ${value(submitKey)},`,
+      `    busyLabel: ${value("wait")},`,
       `    isBusy: ${isBusy},`,
       ...(actions.length
         ? [`    actions: [\n${actions.join("\n")}\n    ],`]

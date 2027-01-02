@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.51.1
+
+### Patch Changes
+
+- The app shell no longer grows taller than the screen when a page holds absolutely positioned content, such as text for screen readers alone, and the sign-in button says "Please wait…" while a request is under way.
+
 ## 1.51.0
 
 ### Minor Changes

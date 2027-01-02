@@ -468,7 +468,9 @@ ${offsets.join("\n")}
 }
 
 const APP_SHELL = `/* An app shell: the bars stay put and only the page scrolls. The root
-   scrolls the screens without bars, such as sign-in. */
+   scrolls the screens without bars, such as sign-in. Both scrollers are
+   positioned, or what is absolute inside them, such as text for screen readers
+   alone, would make the document taller than the screen. */
 body {
   height: 100dvh;
   display: flex;
@@ -476,6 +478,7 @@ body {
 }
 
 #root {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -489,6 +492,7 @@ footer {
 }
 
 main {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
