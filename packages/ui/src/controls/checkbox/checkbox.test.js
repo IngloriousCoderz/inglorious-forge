@@ -67,6 +67,29 @@ describe("checkbox", () => {
   })
 })
 
+describe("the mark of a required checkbox", () => {
+  const mark = (props) => {
+    const container = document.createElement("div")
+    render(Checkbox.render(props), container)
+    return container.querySelector(".iw-checkbox-label .iw-checkbox-required")
+  }
+
+  it("follows the label, unread by assistive tech", () => {
+    const shown = mark({ label: "I agree", isRequired: true })
+
+    expect(shown.textContent).toBe("*")
+    expect(shown.getAttribute("aria-hidden")).toBe("true")
+    expect(
+      mark({ label: "News", description: "Monthly", isRequired: true }),
+    ).not.toBeNull()
+  })
+
+  it("is not there without a label or when optional", () => {
+    expect(mark({ isRequired: true })).toBeNull()
+    expect(mark({ label: "News" })).toBeNull()
+  })
+})
+
 describe("checkbox without an id", () => {
   it("toggles from its label", () => {
     let newValue = null

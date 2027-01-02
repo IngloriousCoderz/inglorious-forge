@@ -36,6 +36,13 @@ export const Checkbox = {
     } = props
 
     const inputId = id || name
+    const text = html`<span class="iw-checkbox-label"
+      >${label}${when(
+        label && isRequired,
+        () =>
+          html`<span class="iw-checkbox-required" aria-hidden="true">*</span>`,
+      )}</span
+    >`
 
     const classes = {
       "iw-checkbox": true,
@@ -67,7 +74,7 @@ export const Checkbox = {
                 media,
                 () => html`<span class="iw-checkbox-media">${media}</span>`,
               )}
-              <span class="iw-checkbox-label">${label}</span>
+              ${text}
               ${when(
                 description,
                 () =>
@@ -76,7 +83,7 @@ export const Checkbox = {
                   >`,
               )}
             </span>`,
-          () => html`<span class="iw-checkbox-label">${label}</span>`,
+          () => text,
         )}
       </label>
     `

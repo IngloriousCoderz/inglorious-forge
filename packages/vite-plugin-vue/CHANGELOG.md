@@ -1,5 +1,11 @@
 # @inglorious/vite-plugin-vue
 
+## 1.0.10
+
+### Patch Changes
+
+- A template made only of components with children, such as `<Flex><Typography>Hello</Typography></Flex>`, no longer fails with "html is not defined".
+
 ## 1.0.9
 
 ### Patch Changes

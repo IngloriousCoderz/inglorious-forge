@@ -125,7 +125,7 @@ ${names.map((name) => `  ${name},`).join("\n")}
 // An element as Prettier lays it out: on one line if it fits, then with its
 // content on lines of its own, then with one attribute per line.
 export function element(indent, tag, attributes, content) {
-  const open = `<${tag} ${attributes.join(" ")}>`
+  const open = `<${[tag, ...attributes].join(" ")}>`
   const oneLine = `${indent}${open}${content}</${tag}>`
   if (oneLine.length <= LINE_WIDTH) return oneLine
   const tagLine = `${indent}${open}`
@@ -164,6 +164,39 @@ ${attributes.map((attribute) => `    ${attribute}`).join("\n")}
   return `${head}
     ${content}
   </${tag}>\``
+}
+
+/**
+ * A component's render call, on one line if it fits with the comma after it.
+ *
+ * @param {string} name
+ * @param {string[]} props - Such as `variant: "h1"`.
+ * @param {string} indent - Of the line it is on.
+ * @param {string} [lead] - What comes before it on the line.
+ */
+export function renderCall(name, props, indent, lead = "") {
+  const oneLine = `${name}.render({ ${props.join(", ")} })`
+  if (
+    !oneLine.includes("\n") &&
+    `${indent}${lead}${oneLine}`.length < LINE_WIDTH
+  ) {
+    return oneLine
+  }
+  return `${name}.render({
+${props.map((line) => `${indent}  ${line},`).join("\n")}
+${indent}})`
+}
+
+/** A page's column, which the components with Inglorious UI make up. */
+export function uiColumn(children) {
+  return `Flex.render({
+      direction: "column",
+      align: "start",
+      gap: "md",
+      children: [
+${children.map((child) => `        ${child},`).join("\n")}
+      ],
+    })`
 }
 
 // Prettier moves a value to its own line when the property would not fit.

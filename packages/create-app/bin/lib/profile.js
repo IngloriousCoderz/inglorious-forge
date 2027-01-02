@@ -7,9 +7,11 @@ import {
   element,
   fill,
   importPath,
+  indent,
   LINE_WIDTH,
   namedImport,
   prop,
+  renderCall,
 } from "./source.js"
 
 /**
@@ -146,8 +148,11 @@ function profileSource(app) {
       'import { Avatar } from "@inglorious/ui/avatar"',
       'import { Button } from "@inglorious/ui/button"',
       'import { ConfirmDialog } from "@inglorious/ui/confirm-dialog"',
+      'import { Container } from "@inglorious/ui/container"',
       'import { CropDialog, handleCrop } from "@inglorious/ui/crop-dialog"',
+      'import { Flex } from "@inglorious/ui/flex"',
       'import { Input } from "@inglorious/ui/input"',
+      'import { Typography } from "@inglorious/ui/typography"',
     )
   }
   if (app.i18n) imports.push('import { t } from "@/i18n"')
@@ -210,22 +215,50 @@ function profileSource(app) {
   ),`
     : ""
 
-  const heading = app.tabs ? "" : `\n      <h1>${text("auth.profile")}</h1>`
+  const title = `<h1>${text("auth.profile")}</h1>`
   const email = `<p>\${auth.user?.email}</p>`
-  const person = app.ui
-    ? `
-        \${Avatar.render({
-          name: entity.name || auth.user?.email,
-          src: avatars.url(entity.avatarPath)${ts ? " ?? undefined" : ""},
-          alt: "",
-          size: "2xl",
-          onRemove: () => ${notify("photoRemove", "null")},
-          removeLabel: ${value("photo.remove")},
-          isRemoveDisabled: entity.photoStatus === "loading",
-        })}
-        \${photoActions(entity, api)}`
-    : ""
-  const photoDialog = app.ui ? "\n      ${photoDialog(entity, api)}" : ""
+  const page = app.ui
+    ? accountPage([
+        ...(app.tabs ? [] : [heading(value("auth.profile"))]),
+        indent(
+          `
+        Flex.render({
+          direction: "column",
+          align: "center",
+          gap: "sm",
+          className: "app-person",
+          children: [
+            Avatar.render({
+              name: entity.name || auth.user?.email,
+              src: avatars.url(entity.avatarPath)${ts ? " ?? undefined" : ""},
+              alt: "",
+              size: "2xl",
+              onRemove: () => ${notify("photoRemove", "null")},
+              removeLabel: ${value("photo.remove")},
+              isRemoveDisabled: entity.photoStatus === "loading",
+            }),
+            photoButton(entity, api),
+            entity.photoUrl ? nothing : AuthAlert.render(entity.photoError),
+            when(entity.name, () =>
+              Typography.render({ variant: "h2", children: entity.name }),
+            ),
+            Typography.render({ children: auth.user?.email }),
+          ],
+        })`,
+          CHILD_INDENT,
+        ),
+        "AuthAlert.render(entity.loadError)",
+        "entity.isEditing ? editForm(entity, api) : actions(entity, api)",
+        "photoDialog(entity, api)",
+      ])
+    : `    return html\`<section class="app-profile">${app.tabs ? "" : `\n      ${title}`}
+      <div class="app-person">
+        \${when(entity.name, () => html\`<h2>\${entity.name}</h2>\`)}
+        ${email}
+      </div>
+      \${AuthAlert.render(entity.loadError)}
+      \${entity.isEditing ? editForm(entity, api) : actions(entity, api)}
+    </section>\``
 
   return `${importBlock(imports)}
 
@@ -282,14 +315,7 @@ ${clear}
 
   render(entity, api) {
     const auth = api.getEntity("auth")${always}
-    return html\`<section class="app-profile">${heading}
-      <div class="app-person">${person}
-        \${when(entity.name, () => html\`<h2>\${entity.name}</h2>\`)}
-        ${email}
-      </div>
-      \${AuthAlert.render(entity.loadError)}
-      \${entity.isEditing ? editForm(entity, api) : actions(entity, api)}${photoDialog}
-    </section>\`
+${page}
   },
 }
 
@@ -318,19 +344,15 @@ function photoChange(entity${ts ? ": ProfileEntity" : ""}, path${ts ? ": string 
   if (previous) avatars.remove(previous).catch(() => {})
 }
 
-function photoActions(${params}) {
-  const label = entity.avatarPath ? ${value("photo.change")} : ${value("photo.add")}
-  return html\`<div class="app-actions">
-      \${Button.render({
-        variant: "outline",
-        size: "sm",
-        isDisabled: ${loading},
-        accept: "image/*",
-        onFileSelect: ([file]) => ${notify("photoSelect", "file")},
-        children: label,
-      })}
-    </div>
-    \${entity.photoUrl ? nothing : AuthAlert.render(entity.photoError)}\`
+function photoButton(${params}) {
+  return Button.render({
+    variant: "outline",
+    size: "sm",
+    isDisabled: ${loading},
+    accept: "image/*",
+    onFileSelect: ([file]) => ${notify("photoSelect", "file")},
+${choice("children", "entity.avatarPath", value("photo.change"), value("photo.add"), "    ")}
+  })
 }
 
 function photoDialog(${params}) {
@@ -369,31 +391,35 @@ function uiActionsSource(app, { params, value, always }) {
   const ts = app.isTypeScript
   const pages = subPages(app).map(([condition, key, href]) => {
     const link = `action(${value(key)}, { href: "${href}" })`
-    if (!condition) return `\n    \${${link}}`
-    const oneLine = `    \${when(${condition}, () => ${link})}`
+    if (!condition) return `\n      ${link},`
+    const oneLine = `      when(${condition}, () => ${link}),`
     return oneLine.length <= LINE_WIDTH
       ? `\n${oneLine}`
-      : `\n    \${when(${condition}, () =>\n      ${link},\n    )}`
+      : `\n      when(${condition}, () =>\n        ${link},\n      ),`
   })
   return `function actions(${params}) {
   const auth = api.getEntity("auth")${always}
-  return html\`<div class="app-stack">
-    \${action(${value("profile.edit")}, {
-      onClick: () => api.notify(\`#\${entity.id}:editStart\`),
-    })}${pages.join("")}
-    \${action(${value("auth.signOut")}, {
-      variant: "ghost",
-      color: "secondary",
-      onClick: () => api.notify("#auth:signOut"),
-    })}
-    \${action(${value("auth.erase")}, {
-      variant: "ghost",
-      color: "error",
-      onClick: () => api.notify("#auth:accountEraseAsk"),
-    })}
-    \${eraseDialog(auth, api)}
-    \${auth.isEraseAsked ? nothing : AuthAlert.render(auth.error)}
-  </div>\`
+  return Flex.render({
+    direction: "column",
+    gap: "sm",
+    children: [
+      action(${value("profile.edit")}, {
+        onClick: () => api.notify(\`#\${entity.id}:editStart\`),
+      }),${pages.join("")}
+      action(${value("auth.signOut")}, {
+        variant: "ghost",
+        color: "secondary",
+        onClick: () => api.notify("#auth:signOut"),
+      }),
+      action(${value("auth.erase")}, {
+        variant: "ghost",
+        color: "error",
+        onClick: () => api.notify("#auth:accountEraseAsk"),
+      }),
+      eraseDialog(auth, api),
+      auth.isEraseAsked ? nothing : AuthAlert.render(auth.error),
+    ],
+  })
 }
 
 function action(children${ts ? ": string" : ""}, props${ts ? ": ButtonProps" : ""}) {
@@ -468,28 +494,34 @@ function editFormSource(app, { params, text, value, notify }) {
   const target = ts ? "event.target as HTMLFormElement" : "event.target"
   const busy = 'entity.saveStatus === "loading"'
   const fields = app.ui
-    ? `    \${Input.render({
-      name: "name",
-      label: ${value("profile.name")},
-      value: entity.name,
-      autocomplete: "name",
-      maxlength: NAME_LENGTH,
-      isRequired: true,
-      isFullWidth: true,
-    })}
-    \${AuthAlert.render(entity.saveError)}
-    \${Button.render({
-      buttonType: "submit",
-      color: "primary",
-      isFullWidth: true,
-      isDisabled: ${busy},
-${choice("children", busy, value("profile.saving"), value("profile.save"), "      ")}
-    })}
-    \${Button.render({
-      variant: "ghost",
-      isFullWidth: true,
-      onClick: () => ${notify("editCancel")},
-      children: ${value("auth.cancel")},
+    ? `    \${Flex.render({
+      direction: "column",
+      gap: "md",
+      children: [
+        Input.render({
+          name: "name",
+          label: ${value("profile.name")},
+          value: entity.name,
+          autocomplete: "name",
+          maxlength: NAME_LENGTH,
+          isRequired: true,
+          isFullWidth: true,
+        }),
+        AuthAlert.render(entity.saveError),
+        Button.render({
+          buttonType: "submit",
+          color: "primary",
+          isFullWidth: true,
+          isDisabled: ${busy},
+${choice("children", busy, value("profile.saving"), value("profile.save"), "          ")}
+        }),
+        Button.render({
+          variant: "ghost",
+          isFullWidth: true,
+          onClick: () => ${notify("editCancel")},
+          children: ${value("auth.cancel")},
+        }),
+      ],
     })}`
     : `    <label>
       ${text("profile.name")}
@@ -505,8 +537,7 @@ ${choice("children", busy, value("profile.saving"), value("profile.save"), "    
 ${element("    ", "button", [`?disabled=\${${busy}}`], `\${${busy} ? ${value("profile.saving")} : ${value("profile.save")}}`)}
 ${element("    ", "button", ['type="button"', `@click=\${() => ${notify("editCancel")}}`], text("auth.cancel"))}`
   return `function editForm(${params}) {
-  return html\`<form
-    class="app-stack"
+  return html\`<form${app.ui ? "" : '\n    class="app-stack"'}
     @submit=\${${event} => {
       event.preventDefault()
       const data = new FormData(${target})
@@ -521,7 +552,7 @@ ${fields}
 function preferencesSource(app) {
   const ts = app.isTypeScript
   const { value, text, always } = helpers(app)
-  const imports = ['import { html } from "@inglorious/web"']
+  const imports = app.ui ? [] : ['import { html } from "@inglorious/web"']
   if (app.i18n) {
     imports.push(
       'import { LanguagePicker } from "@/common/language-picker"',
@@ -532,6 +563,7 @@ function preferencesSource(app) {
     imports.push('import { when } from "@inglorious/web/directives/when"')
   }
   if (app.ui) {
+    imports.push(...PAGE_IMPORTS)
     if (app.push) {
       imports.push('import { Button } from "@inglorious/ui/button"')
     }
@@ -583,14 +615,14 @@ ${["granted", "denied", "prompt", "unsupported"].map((key) => prop(key, JSON.str
 
 `
   const ask = app.ui
-    ? `    \${when(permission === "prompt", () =>
-      Button.render({
-        variant: "outline",
-        size: "sm",
-        onClick: () => api.notify("#pushPrompt:pushAsk"),
-        children: ${value("preferences.push.ask")},
-      }),
-    )}`
+    ? `      when(permission === "prompt", () =>
+        Button.render({
+          variant: "outline",
+          size: "sm",
+          onClick: () => api.notify("#pushPrompt:pushAsk"),
+          children: ${value("preferences.push.ask")},
+        }),
+      ),`
     : `    \${when(
       permission === "prompt",
       () =>
@@ -598,14 +630,27 @@ ${["granted", "denied", "prompt", "unsupported"].map((key) => prop(key, JSON.str
           ${text("preferences.push.ask")}
         </button>\`,
     )}`
+  const state = `<p>\${${app.i18n ? "t(`preferences.push.${permission}`)" : "DEVICE[permission]"}}</p>`
+  const pushBlock = app.ui
+    ? `  return Flex.render({
+    direction: "column",
+    gap: "sm",
+    children: [
+      Typography.render({
+        children: ${app.i18n ? "t(`preferences.push.${permission}`)" : "DEVICE[permission]"},
+      }),
+${ask}
+    ],
+  })`
+    : `  return html\`<div class="app-stack">
+    ${state}
+${ask}
+  </div>\``
   const push = `// Whether pushes reach this device, and the way to let them.
 function pushNotifications(${api}) {
   const { permission } = api.getEntity("pushPrompt")${always}
   if (!permission) return ""
-  return html\`<div class="app-stack">
-    <p>\${${app.i18n ? "t(`preferences.push.${permission}`)" : "DEVICE[permission]"}}</p>
-${ask}
-  </div>\``
+${pushBlock}`
 
   const routeChange = app.push
     ? `
@@ -622,11 +667,7 @@ ${ask}
 ${app.push ? device : ""}/** How the app treats this person: each change saves itself. */
 export const Preferences${ts && app.push ? ": PreferencesType" : ""} = {${routeChange}
   render(${renderParams}) {
-    return html\`<section class="app-profile">
-      ${backLink(text)}
-      <h1>${text("preferences.title")}</h1>
-${fill(calls, "      ")}
-    </section>\`
+${subPage(app, text, "preferences.title", calls)}
   },
 }
 ${[app.analytics && analytics, app.push && `${push}\n}`]
@@ -645,7 +686,7 @@ function waysInPageSource(app) {
   const ways = [...providers, ...(app.hasPasskey ? ["passkey"] : [])]
 
   const imports = [
-    `import { html, nothing } from "@inglorious/web"`,
+    `import { ${app.ui ? "" : "html, "}nothing } from "@inglorious/web"`,
     `import { AuthAlert${hasLogos ? ", PROVIDER_LOGOS" : ""} } from "${importPath(at, app.layout.auth)}"`,
   ]
   if (app.i18n) imports.push('import { t } from "@/i18n"')
@@ -663,6 +704,7 @@ function waysInPageSource(app) {
       imports.push('import type { AuthPasskey } from "@inglorious/web/auth"')
     }
   }
+  if (app.ui) imports.push(...PAGE_IMPORTS)
   const calls = [
     "AuthAlert.render(auth.error)",
     ...(hasLinking ? ["waysIn(auth, api)"] : []),
@@ -679,11 +721,7 @@ ${oneLine.length <= LINE_WIDTH ? oneLine : `const WAYS_IN = [\n${list.map((way) 
 export const WaysIn = {
   render(${ts ? "_: unknown, api: AppApi" : "_, api"}) {
     const auth = api.getEntity("auth")${always}
-    return html\`<section class="app-profile">
-      ${backLink(text)}
-      <h1>${text("auth.waysIn")}</h1>
-${fill(calls, "      ")}
-    </section>\`
+${subPage(app, text, "auth.waysIn", calls)}
   },
 }
 
@@ -698,8 +736,58 @@ ${[hasLinking && waysInSource(app), app.hasPasskey && passkeySources(app)]
 `
 }
 
-const backLink = (text) =>
-  `<a class="app-back" href="/profile">${text("auth.profile")}</a>`
+// What a page that opens from the profile returns: the way back, a title, parts.
+function subPage(app, text, titleKey, calls) {
+  if (!app.ui) {
+    return `    return html\`<section class="app-profile">
+      <a class="app-back" href="/profile">${text("auth.profile")}</a>
+      <h1>${text(titleKey)}</h1>
+${fill(calls, "      ")}
+    </section>\``
+  }
+  const { value } = helpers(app)
+  const back = `Link.render({
+            href: "/profile",
+            color: "inherit",
+            underline: "always",
+            className: "app-back",
+            children: ${value("auth.profile")},
+          })`
+  return accountPage([back, heading(value(titleKey)), ...calls])
+}
+
+// How much further in an account page's parts are than its own code.
+const CHILD_INDENT = 2
+
+const PAGE_IMPORTS = [
+  'import { Container } from "@inglorious/ui/container"',
+  'import { Flex } from "@inglorious/ui/flex"',
+  'import { Link } from "@inglorious/ui/link"',
+  'import { Typography } from "@inglorious/ui/typography"',
+]
+
+const heading = (children) =>
+  renderCall(
+    "Typography",
+    ['variant: "h1"', `children: ${children}`],
+    "          ",
+  )
+
+// The column of an account's page, with Inglorious UI.
+function accountPage(children) {
+  return `    return Container.render({
+      element: "section",
+      maxWidth: "30rem",
+      padding: "none",
+      children: Flex.render({
+        direction: "column",
+        gap: "md",
+        children: [
+${children.map((child) => `          ${child.trim()},`).join("\n")}
+        ],
+      }),
+    })`
+}
 
 function helpers(app) {
   const english = (key) =>

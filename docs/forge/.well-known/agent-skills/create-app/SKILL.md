@@ -50,7 +50,7 @@ Never hand-edit `android/` or `ios/` for something `native` in `package.json` co
 
 ## Generated layout
 
-- `src/app/`: shell (`index`, `style.css`) and its pieces (analytics, push prompts). With `--ui --mobile --routing`, `src/app/shell/` has the `Shell` type (drawer open, hidden or collapsed) and the app bar's `MenuButton` and `Title`: tabs under 48rem, a drawer over the page up to 64rem, beside it from there.
+- `src/app/`: shell (`index`, `style.css`) and its pieces (analytics, push prompts). With `--ui`, `Flex` lays out the app bar's links and the account pages; without, `style.css` does. With `--ui --mobile --routing`, `src/app/shell/` has the `Shell` type (drawer open, hidden or collapsed) and the app bar's `MenuButton` and `Title`: tabs under 48rem, a drawer over the page up to 64rem, beside it from there.
 - `src/views/<screen>/` with routing; otherwise `src/app/home/`.
 - `src/common/`, `src/api/`, `src/store/`, `src/i18n/`: shared code.
 - `types/`: type definitions only (`index.d.ts`, `vite-env.d.ts`), imported as `#types` (`imports` in `package.json`).

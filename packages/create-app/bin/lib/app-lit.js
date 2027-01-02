@@ -1,7 +1,7 @@
 import { LANGUAGES } from "./features.js"
 import { importBlock } from "./imports.js"
 import { shellLabel } from "./shell.js"
-import { importPath } from "./source.js"
+import { importPath, renderCall, uiColumn } from "./source.js"
 
 export const extension = (app) => (app.isTypeScript ? "ts" : "js")
 
@@ -25,6 +25,9 @@ export function appSource(app, { pages, navIcons }) {
         'import { Drawer } from "@inglorious/ui/drawer"',
         'import { List } from "@inglorious/ui/list"',
       )
+    }
+    if (app.hasBarNav) {
+      imports.push('import { Flex } from "@inglorious/ui/flex"')
     }
     if (app.links) imports.push('import { Link } from "@inglorious/ui/link"')
     if (app.isLanguageInBar) {
@@ -94,6 +97,12 @@ export function homeSource(app, { showcase }) {
   for (const icon of showcase) {
     imports.push(`import ${icon.name} from "${icon.from}"`)
   }
+  if (app.ui) {
+    imports.push(
+      'import { Flex } from "@inglorious/ui/flex"',
+      'import { Typography } from "@inglorious/ui/typography"',
+    )
+  }
   if (showcase.length) {
     imports.push('import { Icon } from "@inglorious/ui/icon"')
   }
@@ -106,54 +115,98 @@ export function homeSource(app, { showcase }) {
     )
 
   const text = (key, fallback) => (app.i18n ? `\${t("${key}")}` : fallback)
-  const icons = showcase.length
-    ? `
-      <p class="app-icons">
-${showcase
-  .map(
-    (icon) => `        \${Icon.render({
-          icon: ${icon.name},
-          size: "lg",
-          label: "${icon.label}",
-        })}`,
-  )
-  .join("\n")}
-      </p>`
-    : ""
-
+  const value = (key, fallback) =>
+    app.i18n ? `t("${key}")` : JSON.stringify(fallback)
   const annotation = app.isTypeScript ? ": HomeType" : ""
+  const title = ["home.title", "Welcome"]
+  const hint = ["home.hint", "Click a greeting to shout it."]
+
+  const page = app.ui
+    ? uiColumn([
+        heading(value(...title)),
+        `Typography.render({
+          children: html\`
+            \${api.render("message1")}, \${api.render("message2")},
+            \${api.render("message3")}!
+          \`,
+        })`,
+        paragraph(value(...hint)),
+        ...(showcase.length ? [showcaseIcons(showcase)] : []),
+      ])
+    : `html\`
+      <h1>${text(...title)}</h1>
+      <p>
+        \${api.render("message1")}, \${api.render("message2")},
+        \${api.render("message3")}!
+      </p>
+      <p>${text(...hint)}</p>
+    \``
 
   return `${importBlock(imports)}
 
 export const Home${annotation} = {
   render(entity, api) {
-    return html\`
-      <h1>${text("home.title", "Welcome")}</h1>
-      <p>
-        \${api.render("message1")}, \${api.render("message2")},
-        \${api.render("message3")}!
-      </p>
-      <p>${text("home.hint", "Click a greeting to shout it.")}</p>${icons}
-    \`
+    return ${page}
   },
 }
 `
 }
 
+// Inglorious UI's texts, in a page's column.
+const PAGE_INDENT = "        "
+
+const heading = (children) =>
+  renderCall(
+    "Typography",
+    ['variant: "h1"', `children: ${children}`],
+    PAGE_INDENT,
+  )
+
+const paragraph = (children) =>
+  renderCall("Typography", [`children: ${children}`], PAGE_INDENT)
+
+const showcaseIcons = (showcase) => `Flex.render({
+          gap: "sm",
+          children: [
+${showcase
+  .map(
+    ({ name, label }) =>
+      `            ${renderCall("Icon", [`icon: ${name}`, 'size: "lg"', `label: "${label}"`], "            ")},`,
+  )
+  .join("\n")}
+          ],
+        })`
+
 export function aboutSource(app) {
-  const imports = ['import { html } from "@inglorious/web"']
+  const imports = app.ui
+    ? [
+        'import { Typography } from "@inglorious/ui/typography"',
+        ...(app.tabs ? [] : ['import { Flex } from "@inglorious/ui/flex"']),
+      ]
+    : ['import { html } from "@inglorious/web"']
   if (app.i18n)
     imports.push(
       `import { t } from "${importPath(app.layout.about, "src/i18n")}"`,
     )
   const text = (key, fallback) => (app.i18n ? `\${t("${key}")}` : fallback)
-  const body = `<p>${text("about.body", "A page of its own, at its own address.")}</p>`
+  const value = (key, fallback) =>
+    app.i18n ? `t("${key}")` : JSON.stringify(fallback)
+  const title = ["about.title", "About"]
+  const body = ["about.body", "A page of its own, at its own address."]
   // With tabs, the app bar has the page's title.
-  const template = app.tabs
-    ? `html\`${body}\``
-    : `html\`
-      <h1>${text("about.title", "About")}</h1>
-      ${body}
+  const template =
+    app.tabs && app.ui
+      ? renderCall(
+          "Typography",
+          [`children: ${value(...body)}`],
+          "    ",
+          "return ",
+        )
+      : app.ui
+        ? uiColumn([heading(value(...title)), paragraph(value(...body))])
+        : `html\`
+      <h1>${text(...title)}</h1>
+      <p>${text(...body)}</p>
     \``
 
   return `${importBlock(imports)}
@@ -167,23 +220,44 @@ export const About = {
 }
 
 export function notFoundSource(app) {
-  const imports = ['import { html } from "@inglorious/web"']
+  const imports = app.ui
+    ? [
+        'import { Flex } from "@inglorious/ui/flex"',
+        'import { Link } from "@inglorious/ui/link"',
+        'import { Typography } from "@inglorious/ui/typography"',
+      ]
+    : ['import { html } from "@inglorious/web"']
   if (app.i18n)
     imports.push(
       `import { t } from "${importPath(app.layout.notFound, "src/i18n")}"`,
     )
   const text = (key) =>
     app.i18n ? `\${t("notFound.${key}")}` : LANGUAGES.en.texts.notFound[key]
+  const value = (key) =>
+    app.i18n
+      ? `t("notFound.${key}")`
+      : JSON.stringify(LANGUAGES.en.texts.notFound[key])
+  const page = app.ui
+    ? uiColumn([
+        heading(value("title")),
+        paragraph(value("body")),
+        renderCall(
+          "Link",
+          ['href: "/"', `children: ${value("home")}`],
+          PAGE_INDENT,
+        ),
+      ])
+    : `html\`
+      <h1>${text("title")}</h1>
+      <p>${text("body")}</p>
+      <p><a href="/">${text("home")}</a></p>
+    \``
 
   return `${importBlock(imports)}
 
 export const NotFound = {
   render() {
-    return html\`
-      <h1>${text("title")}</h1>
-      <p>${text("body")}</p>
-      <p><a href="/">${text("home")}</a></p>
-    \`
+    return ${page}
   },
 }
 `
@@ -241,17 +315,20 @@ function uiShell(app, { label, pages, content }) {
 
   // Prettier keeps an account alone in the bar on one line.
   const isAccountAlone = app.auth && !app.routing && !app.isLanguageInBar
-  const trailing = isAccountAlone
-    ? `
-          trailing: html\`<nav class="app-nav">\${[api.render("auth")]}</nav>\`,`
-    : nav.length
-      ? `
-          trailing: html\`<nav class="app-nav">
-            \${[
+  const children = isAccountAlone
+    ? `[${nav}]`
+    : `[
               ${nav.join(",\n              ")},
-            ]}
-          </nav>\`,`
-      : ""
+            ]`
+  const trailing = nav.length
+    ? `
+          trailing: Flex.render({
+            element: "nav",
+            align: "center",
+            gap: "md",
+            children: ${children},
+          }),`
+    : ""
 
   const tabsBar = `          isElevated: false,
           leading: MenuButton.render(api),

@@ -1,5 +1,11 @@
 # @inglorious/ui
 
+## 10.5.2
+
+### Patch Changes
+
+- A required `Checkbox` shows the same mark after its label as the other fields: an app that added its own can drop it. In the Inglorious theme, `Typography` headings have the theme's heading font.
+
 ## 10.5.1
 
 ### Patch Changes

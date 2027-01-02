@@ -269,6 +269,48 @@ describe("the splash", () => {
   })
 })
 
+describe("the layout", () => {
+  const style = "src/app/style.css"
+  const flex = "@inglorious/ui/flex"
+
+  it.each(["lit-html", "jsx", "vue"])(
+    "is Flex's with Inglorious UI: %s",
+    (renderer) => {
+      for (const app of [NOTHING, ROUTED, EVERYTHING]) {
+        const files = scaffold({ ...app, renderer, ui: true })
+        const sources = Object.values(files).join("\n")
+        expect(files["src/main.js"]).toContain(`${flex}.css`)
+        expect(sources).toContain(`{ Flex } from "${flex}"`)
+        expect(sources).not.toMatch(
+          /app-(stack|actions|account|auth-ways|update)\b/,
+        )
+        expect(files[style]).not.toMatch(/\.app-[^{}]*\{[^}]*display: flex/)
+      }
+    },
+  )
+
+  it.each(["lit-html", "jsx", "vue"])(
+    "leaves no text or link by hand in the pages: %s",
+    (renderer) => {
+      const files = scaffold({ ...EVERYTHING, renderer })
+      for (const [file, source] of Object.entries(files)) {
+        if (!file.startsWith("src/views/") || file.includes("message")) continue
+        expect(source).not.toMatch(/<(h1|h2|p|a|section)\b/)
+        if (/import \{ html\b/.test(source)) expect(source).toContain("html`")
+      }
+      expect(files["src/main.js"]).toContain("@inglorious/ui/typography.css")
+      expect(files["src/main.js"]).toContain("@inglorious/ui/link.css")
+    },
+  )
+
+  it("is the app's own CSS without it", () => {
+    const files = scaffold(ROUTED)
+    expect(Object.values(files).join("\n")).not.toContain(flex)
+    expect(files[style]).toMatch(/\.app-stack \{\s+display: flex/)
+    expect(files[style]).toMatch(/\.app-nav \{\s+display: flex/)
+  })
+})
+
 describe("the source of an app with sign-in", () => {
   const flags = [false, true]
   const some = { authMethods: ["code", "google", "passkey"] }

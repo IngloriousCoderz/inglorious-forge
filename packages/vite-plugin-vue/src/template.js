@@ -71,6 +71,7 @@ export function transformTemplate(
   )
 
   if (!parts.length) {
+    imports.add("html")
     return { code: "html``", imports }
   }
 
@@ -80,12 +81,12 @@ export function transformTemplate(
   }
 
   const [singlePart, secondPart] = parts
-  const code =
-    secondPart === undefined
-      ? unwrapTemplateExpression(singlePart)
-      : `html\`${parts.join("")}\``
+  if (secondPart === undefined) {
+    return { code: unwrapTemplateExpression(singlePart), imports }
+  }
 
-  return { code, imports }
+  imports.add("html")
+  return { code: `html\`${parts.join("")}\``, imports }
 }
 
 /**
@@ -687,6 +688,7 @@ function renderChildren(
     )
   }
 
+  imports.add("html")
   return `html\`${parts.join("")}\``
 }
 

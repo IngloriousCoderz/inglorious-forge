@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.52.1
+
+### Patch Changes
+
+- With `--ui`, the generated pages are made of Inglorious UI's components: `Flex` for the layout, `Typography` for titles and texts, `Link` for links and `Container` for the width of the account pages, rather than bare tags and classes in `src/app/style.css`. Without `--ui`, the markup and the CSS stay.
+
 ## 1.52.0
 
 ### Minor Changes

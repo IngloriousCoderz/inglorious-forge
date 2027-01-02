@@ -1,7 +1,7 @@
 import { LANGUAGES } from "./features.js"
 import { importBlock } from "./imports.js"
 import { shellLabel } from "./shell.js"
-import { importPath, LINE_WIDTH } from "./source.js"
+import { element, importPath, indent, LINE_WIDTH } from "./source.js"
 
 export const extension = () => "vue"
 
@@ -25,6 +25,9 @@ export function appSource(app, { pages, navIcons }) {
         'import { Drawer } from "@inglorious/ui/drawer"',
         'import { List } from "@inglorious/ui/list"',
       )
+    }
+    if (app.hasBarNav) {
+      imports.push('import { Flex } from "@inglorious/ui/flex"')
     }
     if (app.links) imports.push('import { Link } from "@inglorious/ui/link"')
     if (app.isLanguageInBar) {
@@ -64,6 +67,12 @@ export function homeSource(app, { showcase }) {
   for (const icon of showcase) {
     imports.push(`import ${icon.name} from "${icon.from}"`)
   }
+  if (app.ui) {
+    imports.push(
+      'import { Flex } from "@inglorious/ui/flex"',
+      'import { Typography } from "@inglorious/ui/typography"',
+    )
+  }
   if (showcase.length) {
     imports.push('import { Icon } from "@inglorious/ui/icon"')
   }
@@ -74,56 +83,107 @@ export function homeSource(app, { showcase }) {
 
   const text = (key, fallback) => (app.i18n ? `{{ t("${key}") }}` : fallback)
   const icons = showcase.length
-    ? `
-  <p class="app-icons">
+    ? [
+        `  <Flex gap="sm">
 ${showcase
   .map(
     (icon) =>
       `    <Icon :icon="${icon.name}" size="lg" label="${icon.label}" />`,
   )
   .join("\n")}
-  </p>`
-    : ""
+  </Flex>`,
+      ]
+    : []
+  const paragraph = app.ui ? "Typography" : "p"
 
   return `${script(imports, [])}<template>
-  <h1>${text("home.title", "Welcome")}</h1>
-  <p>
+${column(app, [
+  title(app, text("home.title", "Welcome")),
+  `  <${paragraph}>
     <Message v-bind="message1" />, <Message v-bind="message2" />,
     <Message v-bind="message3" />!
-  </p>
-  <p>${text("home.hint", "Click a greeting to shout it.")}</p>${icons}
+  </${paragraph}>`,
+  body(app, text("home.hint", "Click a greeting to shout it.")),
+  ...icons,
+])}
 </template>
 `
 }
 
+// A page's parts, in a column with Inglorious UI.
+function column(app, parts) {
+  const content = parts.join("\n")
+  if (!app.ui) return content
+  return `  <Flex direction="column" align="start" gap="md">
+${indent(content, INNER)}
+  </Flex>`
+}
+
+const INNER = 2
+// In the column, two spaces further in.
+const OUTER = "    "
+
+const title = (app, text) =>
+  app.ui
+    ? element(OUTER, "Typography", ['variant="h1"'], text).replace(
+        /^ {2}/gm,
+        "",
+      )
+    : `  <h1>${text}</h1>`
+
+const body = (app, text) =>
+  app.ui
+    ? element(OUTER, "Typography", [], text).replace(/^ {2}/gm, "")
+    : `  <p>${text}</p>`
+
 export function aboutSource(app) {
-  const imports = app.i18n
-    ? [`import { t } from "${importPath(app.layout.about, "src/i18n")}"`]
+  const imports = app.ui
+    ? [
+        'import { Flex } from "@inglorious/ui/flex"',
+        'import { Typography } from "@inglorious/ui/typography"',
+      ]
     : []
+  if (app.i18n) {
+    imports.push(
+      `import { t } from "${importPath(app.layout.about, "src/i18n")}"`,
+    )
+  }
   const text = (key, fallback) => (app.i18n ? `{{ t("${key}") }}` : fallback)
   return `${script(imports, [])}<template>
-${
-  app.tabs
-    ? ""
-    : `  <h1>${text("about.title", "About")}</h1>
-`
-}  <p>${text("about.body", "A page of its own, at its own address.")}</p>
+${column(app, [
+  // With tabs, the app bar has the page's title.
+  ...(app.tabs ? [] : [title(app, text("about.title", "About"))]),
+  body(app, text("about.body", "A page of its own, at its own address.")),
+])}
 </template>
 `
 }
 
 export function notFoundSource(app) {
-  const imports = app.i18n
-    ? [`import { t } from "${importPath(app.layout.notFound, "src/i18n")}"`]
+  const imports = app.ui
+    ? [
+        'import { Flex } from "@inglorious/ui/flex"',
+        'import { Link } from "@inglorious/ui/link"',
+        'import { Typography } from "@inglorious/ui/typography"',
+      ]
     : []
+  if (app.i18n) {
+    imports.push(
+      `import { t } from "${importPath(app.layout.notFound, "src/i18n")}"`,
+    )
+  }
   const text = (key) =>
     app.i18n ? `{{ t("notFound.${key}") }}` : LANGUAGES.en.texts.notFound[key]
   return `${script(imports, [])}<template>
-  <h1>${text("title")}</h1>
-  <p>${text("body")}</p>
-  <p>
+${column(app, [
+  title(app, text("title")),
+  body(app, text("body")),
+  app.ui
+    ? `  <Link href="/">${text("home")}</Link>`
+    : `  <p>
     <a href="/">${text("home")}</a>
-  </p>
+  </p>`,
+])}
 </template>
 `
 }
@@ -191,9 +251,9 @@ function uiShell(app, { label, quotedLabel, pages, content }) {
   if (app.auth && !app.routing) nav.push('        {{ api.render("auth") }}')
   const navBlock = nav.length
     ? `
-      <nav class="app-nav">
+      <Flex element="nav" align="center" gap="md" className="app-nav">
 ${nav.join("\n")}
-      </nav>
+      </Flex>
     `
     : ""
   // Each page's label by its path, for the bar's title.

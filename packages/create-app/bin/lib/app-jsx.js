@@ -2,7 +2,7 @@ import { renderLocals, selectChange, tabLocals } from "./app-lit.js"
 import { LANGUAGES } from "./features.js"
 import { importBlock } from "./imports.js"
 import { shellLabel } from "./shell.js"
-import { importPath } from "./source.js"
+import { element, importPath } from "./source.js"
 
 export const extension = (app) => (app.isTypeScript ? "tsx" : "jsx")
 
@@ -29,6 +29,9 @@ export function appSource(app, { pages, navIcons }) {
         'import { Drawer } from "@inglorious/ui/drawer"',
         'import { List } from "@inglorious/ui/list"',
       )
+    }
+    if (app.hasBarNav) {
+      imports.push('import { Flex } from "@inglorious/ui/flex"')
     }
     if (app.links) imports.push('import { Link } from "@inglorious/ui/link"')
     if (app.isLanguageInBar) {
@@ -71,6 +74,12 @@ export function homeSource(app, { showcase }) {
   for (const icon of showcase) {
     imports.push(`import ${icon.name} from "${icon.from}"`)
   }
+  if (app.ui) {
+    imports.push(
+      'import { Flex } from "@inglorious/ui/flex"',
+      'import { Typography } from "@inglorious/ui/typography"',
+    )
+  }
   if (showcase.length) {
     imports.push('import { Icon } from "@inglorious/ui/icon"')
   }
@@ -81,53 +90,87 @@ export function homeSource(app, { showcase }) {
 
   const text = (key, fallback) => (app.i18n ? `{t("${key}")}` : fallback)
   const icons = showcase.length
-    ? `
-        <p className="app-icons">
+    ? [
+        `${expectError(app, PAGE_INDENT)}        <Flex gap="sm">
 ${showcase
   .map(
     (icon) =>
       `${expectError(app, "          ")}          <Icon icon={${icon.name}} size="lg" label="${icon.label}" />`,
   )
   .join("\n")}
-        </p>`
-    : ""
+        </Flex>`,
+      ]
+    : []
+  const greetings = `${expectError(app, "          ")}          <Message entityId="message1" />, <Message entityId="message2" />,{" "}
+${expectError(app, "          ")}          <Message entityId="message3" />!`
+  const paragraph = app.ui ? "Typography" : "p"
 
   return `${importBlock(imports)}
 
 export const Home = {
   render() {
     return (
-      <>
-        <h1>${text("home.title", "Welcome")}</h1>
-        <p>
-${expectError(app, "          ")}          <Message entityId="message1" />, <Message entityId="message2" />,{" "}
-${expectError(app, "          ")}          <Message entityId="message3" />!
-        </p>
-        <p>${text("home.hint", "Click a greeting to shout it.")}</p>${icons}
-      </>
+${column(app, [
+  title(app, text("home.title", "Welcome")),
+  `${app.ui ? expectError(app, PAGE_INDENT) : ""}        <${paragraph}>
+${greetings}
+        </${paragraph}>`,
+  body(app, text("home.hint", "Click a greeting to shout it.")),
+  ...icons,
+])}
     )
   },
 }
 `
 }
 
+const PAGE_INDENT = "        "
+
+// A page's parts, in a column with Inglorious UI.
+function column(app, parts) {
+  const content = parts.join("\n")
+  if (!app.ui) return `      <>\n${content}\n      </>`
+  return `${expectError(app, "      ", false)}      <Flex direction="column" align="start" gap="md">
+${content}
+      </Flex>`
+}
+
+const title = (app, text) =>
+  app.ui
+    ? expectError(app, PAGE_INDENT) +
+      element(PAGE_INDENT, "Typography", ['variant="h1"'], text)
+    : `        <h1>${text}</h1>`
+
+const body = (app, text) =>
+  app.ui
+    ? expectError(app, PAGE_INDENT) +
+      element(PAGE_INDENT, "Typography", [], text)
+    : `        <p>${text}</p>`
+
+const head = (imports) => (imports.length ? `${importBlock(imports)}\n\n` : "")
+
 export function aboutSource(app) {
-  const head = app.i18n
-    ? `import { t } from "${importPath(app.layout.about, "src/i18n")}"\n\n`
-    : ""
+  const imports = app.ui
+    ? [
+        'import { Flex } from "@inglorious/ui/flex"',
+        'import { Typography } from "@inglorious/ui/typography"',
+      ]
+    : []
+  if (app.i18n) {
+    imports.push(
+      `import { t } from "${importPath(app.layout.about, "src/i18n")}"`,
+    )
+  }
   const text = (key, fallback) => (app.i18n ? `{t("${key}")}` : fallback)
 
-  return `${head}export const About = {
+  return `${head(imports)}export const About = {
   render() {
     return (
-      <>
-${
-  app.tabs
-    ? ""
-    : `        <h1>${text("about.title", "About")}</h1>
-`
-}        <p>${text("about.body", "A page of its own, at its own address.")}</p>
-      </>
+${column(app, [
+  // With tabs, the app bar has the page's title.
+  ...(app.tabs ? [] : [title(app, text("about.title", "About"))]),
+  body(app, text("about.body", "A page of its own, at its own address.")),
+])}
     )
   },
 }
@@ -135,22 +178,32 @@ ${
 }
 
 export function notFoundSource(app) {
-  const head = app.i18n
-    ? `import { t } from "${importPath(app.layout.notFound, "src/i18n")}"\n\n`
-    : ""
+  const imports = app.ui
+    ? [
+        'import { Flex } from "@inglorious/ui/flex"',
+        'import { Link } from "@inglorious/ui/link"',
+        'import { Typography } from "@inglorious/ui/typography"',
+      ]
+    : []
+  if (app.i18n) {
+    imports.push(
+      `import { t } from "${importPath(app.layout.notFound, "src/i18n")}"`,
+    )
+  }
   const text = (key) =>
     app.i18n ? `{t("notFound.${key}")}` : LANGUAGES.en.texts.notFound[key]
 
-  return `${head}export const NotFound = {
+  const link = app.ui
+    ? expectError(app, PAGE_INDENT) +
+      element(PAGE_INDENT, "Link", ['href="/"'], text("home"))
+    : `        <p>
+          <a href="/">${text("home")}</a>
+        </p>`
+
+  return `${head(imports)}export const NotFound = {
   render() {
     return (
-      <>
-        <h1>${text("title")}</h1>
-        <p>${text("body")}</p>
-        <p>
-          <a href="/">${text("home")}</a>
-        </p>
-      </>
+${column(app, [title(app, text("title")), body(app, text("body")), link])}
     )
   },
 }
@@ -175,9 +228,7 @@ export function messageSource(app) {
       </span>`
     : `      <span onClick={() => api.notify(\`#\${entity.id}:click\`)}>${greeting}</span>`
 
-  const head = imports.length ? `${importBlock(imports)}\n\n` : ""
-
-  return `${head}export const Message${annotation} = {
+  return `${head(imports)}export const Message${annotation} = {
   click(entity) {
     entity.isUpperCase = !entity.isUpperCase
   },
@@ -247,9 +298,9 @@ function uiShell(app, { pages, content }) {
     ? `${expectError(app, "          ")}          <AppBar
 ${barProps}
             trailing={
-              <nav className="app-nav">
+${expectError(app, "              ", false)}              <Flex element="nav" align="center" gap="md">
 ${nav.join("\n")}
-              </nav>
+              </Flex>
             }
           />`
     : app.tabs

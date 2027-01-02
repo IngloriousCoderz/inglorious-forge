@@ -29,6 +29,11 @@
     line-height: var(--iw-line-height-normal);
   }
 
+  .iw-checkbox-required {
+    color: var(--iw-color-error-emphasis);
+    margin-inline-start: var(--iw-space-1);
+  }
+
   &.iw-checkbox-sm .iw-checkbox-label {
     font-size: var(--iw-font-size-sm);
   }

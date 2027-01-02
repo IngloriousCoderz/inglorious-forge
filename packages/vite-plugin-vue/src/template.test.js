@@ -105,6 +105,17 @@ describe("template helpers", () => {
     expect(result.code).toContain('api.render("message1", "Message", Message)')
   })
 
+  it("asks for html when only components hold the children", () => {
+    const { code, imports } = transformTemplate(
+      parseTemplate('<Flex gap="md"><Typography>Hello</Typography></Flex>'),
+      [],
+      new Set(["Flex", "Typography"]),
+    )
+
+    expect(code).toContain("html`Hello`")
+    expect(imports.has("html")).toBe(true)
+  })
+
   it("preserves render-scope locals in bindings and conditionals", () => {
     const dom = parseTemplate(`
 <Flex :class="dashboardClassName" v-if="isDashboardRoot">

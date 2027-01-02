@@ -17,6 +17,8 @@ description: Inglorious UI, its themes and the icon packs
 api.notify("#toast:show", { message: "Saved", color: "success" })
 ```
 
+The generated screens are laid out with its `Flex`, so `src/app/style.css` holds only what its props don't cover, such as widths and the app shell. Without `--ui`, that layout is plain CSS in the same file.
+
 It also calls `watchKeyboard`, which keeps the focused input above the on-screen keyboard.
 
 ## Themes

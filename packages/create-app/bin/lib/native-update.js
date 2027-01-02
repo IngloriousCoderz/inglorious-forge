@@ -52,15 +52,18 @@ function nativeUpdateSource(app) {
   const imports = [
     'import { App } from "@capacitor/app"',
     'import { supabaseNativeUpdate } from "@inglorious/supabase"',
-    'import { html } from "@inglorious/web"',
     ...(app.ui
       ? []
-      : ['import { when } from "@inglorious/web/directives/when"']),
+      : [
+          'import { html } from "@inglorious/web"',
+          'import { when } from "@inglorious/web/directives/when"',
+        ]),
     'import { createNativeUpdate } from "@inglorious/web/app/update"',
     `import { supabase } from "${importPath(at, "src/api/supabase")}"`,
   ]
   if (app.ui) {
     imports.push(
+      'import { Flex } from "@inglorious/ui/flex"',
       'import { UpdateRequired } from "@inglorious/ui/update-required"',
     )
   }
@@ -96,14 +99,20 @@ function nativeUpdateSource(app) {
         title: t("nativeUpdate.title"),
         updateLabel: t("nativeUpdate.update"),`
     : ""
-  const uiPage = `    return html\`<main class="app-update">
-      \${UpdateRequired.render({${uiTexts}
+  const uiPage = `    return Flex.render({
+      element: "main",
+      direction: "column",
+      justify: "center",
+      align: "center",
+      padding: "lg",
+      overflow: "auto",
+      children: UpdateRequired.render({${uiTexts}
         message: body,
         onUpdate: entity.storeUrl
           ? () => api.notify(\`#\${entity.id}:nativeUpdateApply\`)
           : undefined,
-      })}
-    </main>\``
+      }),
+    })`
 
   return `${importBlock(imports)}
 

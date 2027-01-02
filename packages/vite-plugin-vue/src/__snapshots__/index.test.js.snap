@@ -187,7 +187,9 @@ export const TestComponent = {
 `;
 
 exports[`@inglorious/vite-plugin-vue > component references > renders nested PascalCase components 1`] = `
-"export const TestComponent = {
+"import { html } from "@inglorious/web";
+
+export const TestComponent = {
   render(entity, api) {
     return api.render("section", { children: html\`
     \${api.render("message1")}

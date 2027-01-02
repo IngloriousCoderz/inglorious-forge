@@ -613,9 +613,13 @@ ${signInForm({
   })}${hasOtherWays ? "\n  ${otherWays(entity, api)}" : ""}\`
 }`
       : `function emailStep(${params}) {
-  return html\`<div class="app-auth-ways">
-    <h1>${text("title")}</h1>${otherWaysCall}
-  </div>\`
+  return Flex.render({
+    direction: "column",
+    gap: "md",
+    children: [
+      Typography.render({ variant: "h1", children: ${value("title")} }),${hasOtherWays ? "\n      otherWays(entity, api)," : ""}
+    ],
+  })
 }`,
   ]
   if (hasPassword) {
@@ -677,6 +681,12 @@ ${signInForm({
             'import { ConfirmDialog } from "@inglorious/ui/confirm-dialog"',
           ]),
     )
+    if (!hasEmail || !isPage) {
+      imports.push('import { Flex } from "@inglorious/ui/flex"')
+    }
+    if (!hasEmail) {
+      imports.push('import { Typography } from "@inglorious/ui/typography"')
+    }
     if (hasEmail) {
       imports.push(
         'import { Input } from "@inglorious/ui/input"',
@@ -801,33 +811,40 @@ ${Object.entries(english.errors)
 
   const account = app.ui
     ? `function account(${params}) {
-  return html\`<span class="app-account">
-    \${Button.render({
-      variant: "ghost",
-      size: "sm",
-      onClick: () => ${notify("signOut")},
-      children: ${value("signOut")},
-    })}${passkeyCall}${waysInCall}
-    \${Button.render({
-      variant: "ghost",
-      size: "sm",
-      color: "error",
-      onClick: () => ${notify("accountEraseAsk")},
-      children: ${value("erase")},
-    })}
-    \${ConfirmDialog.render({
-      isOpen: entity.isEraseAsked,
-${prop("message", value("eraseConfirm"), "      ")}
-      confirmLabel: ${value("eraseYes")},
-      busyLabel: ${value("wait")},
-      cancelLabel: ${value("cancel")},
-      tone: "danger",
-      isBusy: ${isBusy},
-      onConfirm: () => ${notify("accountErase")},
-      onCancel: () => ${notify("accountEraseCancel")},
-      children: errorMessage(entity),
-    })}${hasAccountRequests ? "\n    ${accountError(entity)}" : ""}
-  </span>\`
+  return Flex.render({
+    element: "span",
+    isInline: true,
+    wrap: "wrap",
+    align: "center",
+    gap: "sm",
+    children: [
+      Button.render({
+        variant: "ghost",
+        size: "sm",
+        onClick: () => ${notify("signOut")},
+        children: ${value("signOut")},
+      }),${app.hasPasskey ? "\n      passkeyAction(entity, api)," : ""}${hasLinking ? "\n      waysIn(entity, api)," : ""}
+      Button.render({
+        variant: "ghost",
+        size: "sm",
+        color: "error",
+        onClick: () => ${notify("accountEraseAsk")},
+        children: ${value("erase")},
+      }),
+      ConfirmDialog.render({
+        isOpen: entity.isEraseAsked,
+${prop("message", value("eraseConfirm"), "        ")}
+        confirmLabel: ${value("eraseYes")},
+        busyLabel: ${value("wait")},
+        cancelLabel: ${value("cancel")},
+        tone: "danger",
+        isBusy: ${isBusy},
+        onConfirm: () => ${notify("accountErase")},
+        onCancel: () => ${notify("accountEraseCancel")},
+        children: errorMessage(entity),
+      }),${hasAccountRequests ? "\n      accountError(entity)," : ""}
+    ],
+  })
 }`
     : `function account(${params}) {
   if (entity.isEraseAsked) {

@@ -104,6 +104,7 @@ export function addAppFeatures(targetDir, pkg, options) {
   app.isLanguageInBar = app.i18n && !app.hasPreferences
   app.tabs = app.ui && app.routing && app.mobile
   app.links = app.routing && !app.tabs
+  app.hasBarNav = app.links || app.isLanguageInBar || (app.auth && !app.routing)
   app.isVue = app.renderer === "vue"
   app.hasPrompts = app.analytics || app.push
   app.nativeUpdate = app.mobile && app.push
@@ -431,8 +432,10 @@ ${call("mount", args, "  ", ",")}
 }
 
 function uiComponents(app) {
-  const names = ["app-bar", "container"]
-  if (app.links) names.push("link")
+  const names = ["app-bar", "container", "typography"]
+  names.push("flex")
+  // The page an unknown address gets has one too.
+  if (app.routing) names.push("link")
   if (app.tabs) {
     names.push("bottom-navigation", "drawer", "list", "flex")
     names.push("button", "icon", "icon-button")
@@ -608,29 +611,10 @@ const TABS_OR_DRAWER = `
 }
 `
 
-const UPDATE_PAGE = `
-.app-update {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  padding: 1.5rem;
-  text-align: center;
-}
-`
-
 const AUTH_SCREEN = `
 .app-auth {
   width: min(100% - 3rem, 24rem);
   margin: 3rem auto;
-}
-
-.app-auth form,
-.app-auth-ways {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
 }
 
 `
@@ -653,50 +637,13 @@ const AUTH_LANGUAGE = `.app-auth-language {
 
 `
 
-const APP_BAR_ACCOUNT = `.app-account {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-`
-
-const PROFILE_PAGES = `.app-profile {
-  width: min(100%, 30rem);
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.app-profile :is(h1, h2, p) {
-  margin: 0;
-}
-
-.app-person {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
+const PROFILE_PAGES = `.app-person {
   margin-block-end: 1rem;
   text-align: center;
 }
 
 .app-person p {
   overflow-wrap: anywhere;
-}
-
-.app-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.app-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
 }
 
 .app-back {
@@ -713,7 +660,94 @@ const PROFILE_PAGES = `.app-profile {
 }
 `
 
+const VUE_NAV = `
+.iw-app-bar .app-nav {
+  margin-inline-start: auto;
+}
+`
+
+// From here on, only for the apps without Inglorious UI: in the others, Flex
+// lays these out.
+const PLAIN_BARS = `
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-block-end: 1px solid #ddd;
+}
+
+main {
+  padding-inline: 1.5rem;
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+`
+
+const PLAIN_UPDATE = `
+.app-update {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+`
+
+const PLAIN_ACCOUNT = `
+.app-account {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+`
+
+const PLAIN_PROFILE = `
+.app-profile {
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.app-profile :is(h1, h2, p) {
+  margin: 0;
+}
+
+.app-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.app-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.app-stack > a {
+  text-align: center;
+}
+`
+
 const PLAIN_AUTH = `
+.app-auth form,
+.app-auth-ways {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .app-auth label,
 .app-profile label {
   display: flex;
@@ -738,10 +772,6 @@ const PLAIN_AUTH = `
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-
-.app-stack > a {
-  text-align: center;
-}
 `
 
 const PLAIN_PROMPT = `
@@ -765,35 +795,32 @@ const PLAIN_PROMPT = `
 `
 
 function appStyles(app) {
-  const layout = `${app.mobile ? APP_SHELL : PAGE_LAYOUT}${app.tabs ? TABS_OR_DRAWER : ""}${app.tabs && app.transitions ? STILL_BARS : ""}
-.app-nav {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-${app.tabs && app.hasBars ? promptsAboveTabs(app) : ""}${app.nativeUpdate ? UPDATE_PAGE : ""}${app.auth ? AUTH_SCREEN + (app.authMethods.includes("password") ? HIDDEN : "") + (app.i18n ? AUTH_LANGUAGE : "") + (app.hasProfile ? PROFILE_PAGES : APP_BAR_ACCOUNT) : ""}`
-  if (app.ui) {
-    return app.isVue
-      ? `${layout}
-.iw-app-bar .app-nav {
-  margin-inline-start: auto;
-}
-`
-      : layout
-  }
-  return `${layout}${app.hasBars ? PLAIN_PROMPT : ""}${app.auth ? PLAIN_AUTH : ""}
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.5rem;
-  border-block-end: 1px solid #ddd;
-}
-
-main {
-  padding-inline: 1.5rem;
-}
-`
+  const hasAccount = app.auth && !app.hasProfile
+  const sections = [
+    app.mobile ? APP_SHELL : PAGE_LAYOUT,
+    app.tabs && TABS_OR_DRAWER,
+    app.tabs && app.transitions && STILL_BARS,
+    app.tabs && app.hasBars && promptsAboveTabs(app),
+    app.auth && AUTH_SCREEN,
+    app.auth && app.authMethods.includes("password") && HIDDEN,
+    app.auth && app.i18n && AUTH_LANGUAGE,
+    app.hasProfile && PROFILE_PAGES,
+    app.ui && app.isVue && app.hasBarNav && VUE_NAV,
+    ...(app.ui
+      ? []
+      : [
+          PLAIN_BARS,
+          app.nativeUpdate && PLAIN_UPDATE,
+          app.hasBars && PLAIN_PROMPT,
+          app.auth && PLAIN_AUTH,
+          hasAccount && PLAIN_ACCOUNT,
+          app.hasProfile && PLAIN_PROFILE,
+        ]),
+  ]
+  return `${sections
+    .filter(Boolean)
+    .map((section) => section.trim())
+    .join("\n\n")}\n`
 }
 
 function storeSource(app) {
