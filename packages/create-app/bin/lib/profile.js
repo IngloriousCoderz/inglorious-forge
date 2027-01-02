@@ -29,6 +29,9 @@ export function profileFiles(app) {
     ...(app.hasPreferences && {
       [`${at.preferences}/index.${app.ext}`]: preferencesSource(app),
     }),
+    ...(app.hasPushKinds && {
+      [`src/common/notification-kinds.${app.ext}`]: kindsSource(app),
+    }),
     ...(app.hasWaysIn && {
       [`${at.waysIn}/index.${app.ext}`]: waysInPageSource(app),
     }),
@@ -38,7 +41,7 @@ export function profileFiles(app) {
 /** The texts of the pages an app has, by language. */
 export function profileCatalogue(app, language) {
   const { profile, photo, preferences } = PROFILE_TEXTS[language]
-  const { title, analytics, push } = preferences
+  const { title, analytics, notifications, kinds, push } = preferences
   return {
     profile,
     ...(app.ui && { photo }),
@@ -46,6 +49,7 @@ export function profileCatalogue(app, language) {
       preferences: {
         title,
         ...(app.analytics && { analytics }),
+        ...(app.hasPushKinds && { notifications, kinds }),
         ...(app.push && { push }),
       },
     }),
@@ -54,7 +58,11 @@ export function profileCatalogue(app, language) {
 
 function apiSource(app) {
   const ts = app.isTypeScript
-  const columns = app.ui ? "name, avatar_path" : "name"
+  const columns = [
+    "name",
+    ...(app.ui ? ["avatar_path"] : []),
+    ...(app.hasPushKinds ? ["muted_push"] : []),
+  ].join(", ")
   const names = app.ui ? "sessionUser, userFiles" : "sessionUser"
   const avatars = app.ui
     ? `
@@ -63,6 +71,17 @@ export const avatars = userFiles(supabase, "avatars")
     : ""
   const avatarPath = app.ui
     ? "\n    avatarPath: data?.avatar_path ?? null,"
+    : ""
+  const mutedPush = app.hasPushKinds
+    ? "\n    mutedPush: data?.muted_push ?? [],"
+    : ""
+  const saveMuted = app.hasPushKinds
+    ? `
+/** Saves the kinds of push that are off, "all" for every one. */
+export async function saveMutedPush(kinds${ts ? ": string[]" : ""}) {
+  await save({ muted_push: kinds })
+}
+`
     : ""
   const photo = app.ui
     ? `
@@ -100,7 +119,7 @@ export async function loadProfile(user${ts ? ": User): Promise<ProfileData>" : "
   if (error) throw error
   return {
     // Until they choose one, the name a provider gave.
-    name: data?.name ?? user.user_metadata.full_name ?? "",${avatarPath}
+    name: data?.name ?? user.user_metadata.full_name ?? "",${avatarPath}${mutedPush}
   }
 }
 
@@ -108,7 +127,7 @@ export async function saveName(name${ts ? ": string" : ""}) {
   await save({ name: name || null })
   return name
 }
-${photo}
+${photo}${saveMuted}
 async function save(changes${ts ? ": Record<string, unknown>" : ""}) {
   const user = await signedInUser()
   const { error } = await supabase
@@ -132,12 +151,21 @@ function profileSource(app) {
 
   const imports = [
     `import { handleRequest } from "@inglorious/store/async"`,
+    ...(app.hasPushKinds
+      ? ['import { optimistic } from "@inglorious/store/optimistic"']
+      : []),
     `import { html${app.ui ? ", nothing" : ""} } from "@inglorious/web"`,
     `import { when } from "@inglorious/web/directives/when"`,
     `import { authAdapter } from "@/api/auth"`,
     namedImport(
       app.ui
-        ? ["avatars", "loadProfile", "saveName", "savePhoto"]
+        ? [
+            "avatars",
+            "loadProfile",
+            ...(app.hasPushKinds ? ["saveMutedPush"] : []),
+            "saveName",
+            "savePhoto",
+          ]
         : ["loadProfile", "saveName"],
       "@/api/profile",
     ),
@@ -177,7 +205,7 @@ function profileSource(app) {
   const reset = app.ui
     ? `function reset(entity${ts ? ": ProfileEntity" : ""}) {
   entity.name = ""
-  entity.avatarPath = null
+  entity.avatarPath = null${app.hasPushKinds ? "\n  entity.mutedPush = []" : ""}
   entity.isEditing = false
 }`
     : `function reset(entity${ts ? ": ProfileEntity" : ""}) {
@@ -212,6 +240,30 @@ function profileSource(app) {
     "photoRemove",
     { run: savePhoto, success: photoChange },
     { status: "photoStatus", error: "photoError", toError },
+  ),`
+    : ""
+
+  const mutedHandlers = app.hasPushKinds
+    ? `
+
+  mutedChange(entity, { kind, isOn }, api) {
+    const others = entity.mutedPush.filter((muted) => muted !== kind)
+    ${notify("mutedSave", "isOn ? others : [...others, kind]")}
+  },
+
+  // The choice shows at once, and goes back should saving it fail.
+  ...optimistic(
+    handleRequest(
+      "mutedSave",
+      { run: saveMutedPush },
+      {
+        status: "mutedStatus",
+        error: "mutedError",
+        toError,
+        isLatestOnly: false,
+      },
+    ),
+    (${ts ? "_: ProfileEntity, mutedPush: string[]" : "_, mutedPush"}) => ({ mutedPush }),
   ),`
     : ""
 
@@ -311,7 +363,7 @@ ${clear}
       },
     },
     { status: "saveStatus", error: "saveError", toError },
-  ),${photoHandlers}
+  ),${photoHandlers}${mutedHandlers}
 
   render(entity, api) {
     const auth = api.getEntity("auth")${always}
@@ -549,6 +601,23 @@ ${fields}
 }`
 }
 
+// The list a new kind is added to, with its label unless that is translated.
+function kindsSource(app) {
+  const ids = Object.keys(PROFILE_TEXTS.en.preferences.kinds)
+  const kinds = ids.map((id) => {
+    if (app.i18n) return JSON.stringify(id)
+    const label = PROFILE_TEXTS.en.preferences.kinds[id]
+    return `{ id: ${JSON.stringify(id)}, label: ${JSON.stringify(label)} }`
+  })
+  return `/**
+ * The kinds of push one can turn off on the preferences page. A new kind goes
+ * here${app.i18n ? ", its label under `preferences.kinds` in every locale" : ""}.
+ * Its id is the \`kind\` of its rows in \`notifications\`.
+ */
+export const NOTIFICATION_KINDS = [${kinds.join(", ")}]
+`
+}
+
 function preferencesSource(app) {
   const ts = app.isTypeScript
   const { value, text, always } = helpers(app)
@@ -567,6 +636,13 @@ function preferencesSource(app) {
     if (app.push) {
       imports.push('import { Button } from "@inglorious/ui/button"')
     }
+    if (app.hasPushKinds) {
+      imports.push(
+        'import { NotificationPreferences } from "@inglorious/ui/notification-preferences"',
+        'import { NOTIFICATION_KINDS } from "@/common/notification-kinds"',
+        `import { AuthAlert } from "${importPath(app.layout.preferences, app.layout.auth)}"`,
+      )
+    }
     if (app.analytics) {
       imports.push('import { Switch } from "@inglorious/ui/switch"')
     }
@@ -579,6 +655,7 @@ function preferencesSource(app) {
   const calls = [
     ...(app.i18n ? ["LanguagePicker.render(api)"] : []),
     ...(app.analytics ? ["usageStatistics(api)"] : []),
+    ...(app.hasPushKinds ? ["notifications(api)"] : []),
     ...(app.push ? ["pushNotifications(api)"] : []),
   ]
   const api = ts ? "api: AppApi" : "api"
@@ -604,6 +681,46 @@ function preferencesSource(app) {
     />
     ${text("preferences.analytics")}
   </label>\`
+}`
+
+  const channel = `{ id: "push", label: ${value("preferences.notifications.channel")} }`
+  const channels = app.i18n
+    ? `[
+          ${channel},
+        ]`
+    : `[${channel}]`
+  const groups = app.i18n
+    ? `[
+          {
+            id: "kinds",
+            kinds: NOTIFICATION_KINDS.map((id) => ({
+              id,
+              label: t(\`preferences.kinds.\${id}\`),
+            })),
+          },
+        ]`
+    : '[{ id: "kinds", kinds: NOTIFICATION_KINDS }]'
+  const notifications = `// Which pushes arrive. Should the app send emails too, they are another channel.
+function notifications(${api}) {
+  const profile = api.getEntity("profile")${always}
+  return Flex.render({
+    direction: "column",
+    gap: "sm",
+    children: [
+      NotificationPreferences.render({
+        title: ${value("preferences.notifications.title")},
+        channels: ${channels},
+        groups: ${groups},
+        muted: { push: profile.mutedPush },
+        allLabel: ${value("preferences.notifications.all")},
+        kindsLabel: ${value("preferences.notifications.kind")},
+        // Until the choices are here, changing one would lose the others.
+        isDisabled: profile.loadStatus !== "success",
+        onChange: (change) => api.notify("#profile:mutedChange", change),
+      }),
+      AuthAlert.render(profile.mutedError),
+    ],
+  })
 }`
 
   const states = PROFILE_TEXTS.en.preferences.push
@@ -670,7 +787,11 @@ export const Preferences${ts && app.push ? ": PreferencesType" : ""} = {${routeC
 ${subPage(app, text, "preferences.title", calls)}
   },
 }
-${[app.analytics && analytics, app.push && `${push}\n}`]
+${[
+  app.analytics && analytics,
+  app.hasPushKinds && notifications,
+  app.push && `${push}\n}`,
+]
   .filter(Boolean)
   .map((source) => `\n${source}\n`)
   .join("")}`

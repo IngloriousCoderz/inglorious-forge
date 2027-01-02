@@ -20,6 +20,22 @@ It generates a Supabase migration, the `push-notify` Edge Function, a service wo
 
 The permission prompt appears once someone is signed in, since a token belongs to a user: use it with [`--auth`](./auth.md). With `--ui`, it is Inglorious UI's `PromptBar`. Declining is remembered on the `pushPrompt` entity. To sign out, call `signOut` from `src/api/push`, which deletes the device's token first.
 
+## Choosing what arrives
+
+With `--ui`, [`--auth`](./auth.md) and `--routing`, people choose which pushes reach them on their [Preferences](./auth.md#the-profile) page, in Inglorious UI's `NotificationPreferences`: a row for each kind, and one for all of them. The app starts with one kind, `message`. To add another:
+
+1. Add its id to `NOTIFICATION_KINDS` in `src/common/notification-kinds`, with its label there or, with `--i18n`, under `preferences.kinds` in every locale.
+2. Give the id as the row's `kind`:
+
+```sql
+insert into public.notifications (user_id, kind, title, body, url)
+values ('<user id>', 'message', 'Hello', 'You have a new message', '/');
+```
+
+The database needs no migration. It keeps what each person turned off in `profiles.muted_push`, so a new kind starts on, and sends nothing to who turned that kind off. A row without a `kind` is stopped only by turning all of them off.
+
+Email isn't a column of the table, since the app sends no notification by email. Should yours, add a channel to the table and a list of what is off beside `muted_push`.
+
 ## Setup
 
 With a Firebase project as in [Analytics](./analytics.md) and the [Supabase CLI](https://supabase.com/docs/guides/cli):

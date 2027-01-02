@@ -267,6 +267,7 @@ async function main() {
         mobile: features.mobile,
         ui: features.ui,
         routing: features.routing,
+        push: features.push,
         authMethods: features.authMethods,
       })
       keepSupabaseOutOfTypeScript(targetDir)

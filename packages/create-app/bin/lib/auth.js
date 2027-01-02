@@ -137,19 +137,19 @@ export function addAuthSupport(
   targetDir,
   pkg,
   templatesRoot,
-  { mobile, ui, routing, authMethods = [] },
+  { mobile, ui, routing, push, authMethods = [] },
 ) {
   pkg.scripts ??= {}
   pkg.scripts["emails:push"] = "inglorious-supabase email-templates"
   copyDir(path.join(templatesRoot, "features/auth"), targetDir)
   if (authMethods.includes("apple")) addAppleTokens(targetDir, templatesRoot)
-  if (routing) addProfileTables(targetDir, templatesRoot, { ui })
+  if (routing) addProfileTables(targetDir, templatesRoot, { ui, push })
   const readmePath = path.join(targetDir, "README.md")
   if (!fs.existsSync(readmePath)) return
   const readme = fs.readFileSync(readmePath, "utf-8")
   fs.writeFileSync(
     readmePath,
-    `${readme.trimEnd()}${EOL}${EOL}${authSection({ mobile, ui, routing, authMethods })}${EOL}`,
+    `${readme.trimEnd()}${EOL}${EOL}${authSection({ mobile, ui, routing, push, authMethods })}${EOL}`,
   )
 }
 
@@ -190,12 +190,17 @@ function addAppleTokens(targetDir, templatesRoot) {
   )
 }
 
-function addProfileTables(targetDir, templatesRoot, { ui }) {
+function addProfileTables(targetDir, templatesRoot, { ui, push }) {
   copyDir(path.join(templatesRoot, "features/profile"), targetDir)
   stampMigration(targetDir, "profiles.sql")
   if (!ui) return
   copyDir(path.join(templatesRoot, "features/profile-photo"), targetDir)
   stampMigration(targetDir, "avatars.sql")
+  // After push.sql, whose trigger it makes ask first.
+  if (push) {
+    copyDir(path.join(templatesRoot, "features/push-kinds"), targetDir)
+    stampMigration(targetDir, "push_kinds.sql")
+  }
   const erasePath = path.join(
     targetDir,
     "supabase/functions/erase-account/index.ts",
@@ -1331,12 +1336,18 @@ function identityOf(${entityOnly}, ${providerParam}) {
 }`
 }
 
-function profileReadme(ui) {
+function profileReadme({ ui, push }) {
   return `### The profile
 
 \`/profile\` shows who is signed in, with their name${ui ? " and photo" : ""} and the way to edit ${ui ? "them" : "it"}, and leads to their preferences and ways to sign in, when the app has any. \`supabase/migrations\` makes the \`profiles\` table behind it, whose rows only their owner reads and edits${ui ? ", and the public `avatars` bucket, where photos have names nobody can guess. A photo is cropped and shrunk on the device, which also drops where it was taken" : ""}. Add what else your app knows about people there. \`supabase start\` applies the migrations locally, \`supabase db push\` to the linked project.
 
+${
+  ui && push
+    ? `In their preferences people choose which pushes reach them. To add a kind, add its id to \`NOTIFICATION_KINDS\` in \`src/common/notification-kinds\`, with its label there or, in an app with translations, under \`preferences.kinds\` in every locale. Then give the id as the \`kind\` of its rows in \`notifications\`: the database needs no migration, and sends nothing to who turned that kind off.
+
 `
+    : ""
+}`
 }
 
 function providersReadme({ mobile, ui, routing, authMethods }) {
@@ -1449,7 +1460,7 @@ ${methods.map((method) => REDIRECT_SETUP[method]).join("\n")}
 Under Authentication → URL Configuration, add the site's address with \`/**\`, such as \`https://app.example.com/**\`${mobile ? ", and the app's, `<app id>://**`," : ","} to the redirect URLs: \`supabase/config.toml\` lists them for the local stack. Locally, it reads the providers' keys from ${env} in \`supabase/.env\`.`
 }
 
-function authSection({ mobile, ui, routing, authMethods }) {
+function authSection({ mobile, ui, routing, push, authMethods }) {
   const hasEmail = authMethods.some((method) => EMAIL_METHODS.includes(method))
   const intro = hasEmail
     ? "asks for the email, then a password, a new account or a code sent by email"
@@ -1470,7 +1481,7 @@ supabase functions deploy erase-account
 
 To stop bots from creating accounts, turn on CAPTCHA protection with Cloudflare Turnstile under Authentication → Attack Protection, and set \`VITE_TURNSTILE_SITE_KEY\`.
 
-${routing ? profileReadme(ui) : ""}### Deleting an account
+${routing ? profileReadme({ ui, push }) : ""}### Deleting an account
 
 Apple and Google require apps that create accounts to delete them from inside the app. **Delete account**, ${routing ? "on the profile page" : "in the app bar"}, calls the \`erase-account\` Edge Function, which deletes the user with \`eraseUser\` from \`@inglorious/supabase/edge\`. Tables whose rows belong to a user should reference \`auth.users\` with \`on delete cascade\`, and files under a folder named after the user's id go too, in the buckets listed in \`USER_BUCKETS\`.${providersReadme({ mobile, ui, routing, authMethods })}${
     mobile

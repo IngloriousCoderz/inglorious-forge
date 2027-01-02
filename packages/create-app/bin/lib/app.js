@@ -99,6 +99,8 @@ export function addAppFeatures(targetDir, pkg, options) {
   app.hasProfile = app.auth && app.routing
   app.hasPhoto = app.hasProfile && app.ui
   app.hasPreferences = app.hasProfile && (app.i18n || app.analytics || app.push)
+  // The table to choose which pushes arrive is Inglorious UI's.
+  app.hasPushKinds = app.hasProfile && app.push && app.ui
   // The language is one of the person's preferences: with a page for them, its
   // picker is there rather than in the bar.
   app.isLanguageInBar = app.i18n && !app.hasPreferences
@@ -461,6 +463,7 @@ function uiComponents(app) {
     if (app.hasPasskey) names.push("passkey-list")
     if (app.hasPhoto) names.push("avatar", "image-cropper", "crop-dialog")
     if (app.hasPreferences && app.analytics) names.push("switch")
+    if (app.hasPushKinds) names.push("notification-preferences")
   }
   names.push("toast")
   return [...new Set(names)]
@@ -1277,7 +1280,7 @@ function typesSource(app) {
     entities.push("ProfileEntity")
     declarations.push(
       `export interface ProfileData {
-  name: string${app.hasPhoto ? "\n  avatarPath: string | null" : ""}
+  name: string${app.hasPhoto ? "\n  avatarPath: string | null" : ""}${app.hasPushKinds ? "\n  mutedPush: string[]" : ""}
 }`,
       `export interface ProfileEntity${app.hasPhoto ? '\n  extends BaseEntity, ProfileData, CropFields<"photo", AuthError>' : " extends BaseEntity, ProfileData"} {
   type: "Profile"
@@ -1285,7 +1288,7 @@ function typesSource(app) {
   loadStatus?: RequestStatus
   loadError?: AuthError | null
   saveStatus?: RequestStatus
-  saveError?: AuthError | null
+  saveError?: AuthError | null${app.hasPushKinds ? "\n  mutedStatus?: RequestStatus\n  mutedError?: AuthError | null" : ""}
 }`,
     )
     state.push("  profile: ProfileEntity")
@@ -1440,6 +1443,18 @@ function profileTypeSource(app) {
   CropEvents<"photo", ProfileEntity, string | null, AppApi> &
   AsyncEvents<"photoRemove", ProfileEntity, null, string | null, AppApi>`
     : ""
+  const mutedChange = app.hasPushKinds
+    ? `  mutedChange: (
+    entity: ProfileEntity,
+    change: { kind: string; isOn: boolean },
+    api: AppApi,
+  ) => void
+`
+    : ""
+  const mutedSave = app.hasPushKinds
+    ? ` &
+  AsyncEvents<"mutedSave", ProfileEntity, string[], void, AppApi>`
+    : ""
   const preferences = app.push
     ? `export type PreferencesType = {
   routeChange: (
@@ -1458,9 +1473,9 @@ function profileTypeSource(app) {
   routeChange: (entity: ProfileEntity) => void
   editStart: (entity: ProfileEntity) => void
   editCancel: (entity: ProfileEntity) => void
-  render: (entity: ProfileEntity, api: AppApi) => TemplateResult
+${mutedChange}  render: (entity: ProfileEntity, api: AppApi) => TemplateResult
 } & AsyncEvents<"load", ProfileEntity, User, ProfileData, AppApi> &
-  AsyncEvents<"save", ProfileEntity, string, string, AppApi>${photo}
+  AsyncEvents<"save", ProfileEntity, string, string, AppApi>${photo}${mutedSave}
 
 ${preferences}`
 }

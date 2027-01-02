@@ -30,7 +30,7 @@ Some methods need others: a passkey is added to an account already signed in, so
 With routing, signing in comes with pages of its own, under `src/views`:
 
 - **Profile** (`/profile`, a link, or a tab on mobile): the person's name and email, **Edit your profile**, **Sign out** and **Delete account**. With `--ui` they can add a photo too, cropped and shrunk on the device, which also drops the camera's data, such as where it was taken. Until they choose a name, it is the one their provider gave.
-- **Preferences** (`/preferences`), with `--i18n`, `--analytics` or `--push`: the language, sharing usage statistics, and whether push notifications reach this device, with a button to turn them on.
+- **Preferences** (`/preferences`), with `--i18n`, `--analytics` or `--push`: the language, sharing usage statistics, and whether push notifications reach this device, with a button to turn them on. With `--ui` and `--push`, also [which kinds of push](./push.md#choosing-what-arrives) arrive.
 - **Ways to sign in** (`/ways-in`), with a provider or `passkey`: the providers connected to the account and its passkeys.
 
 Without routing, the app bar has the account's actions, and there is no name or photo.

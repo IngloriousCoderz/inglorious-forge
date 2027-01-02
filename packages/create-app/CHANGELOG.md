@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.53.0
+
+### Minor Changes
+
+- An app with push, sign-in, routing and Inglorious UI lets people choose which pushes reach them, on the preferences page. A new kind is a line in `src/common/notification-kinds` and its label, without a migration.
+
 ## 1.52.2
 
 ### Patch Changes

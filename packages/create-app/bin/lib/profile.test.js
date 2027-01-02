@@ -5,11 +5,14 @@ import { check } from "prettier"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { addAppFeatures } from "./app.js"
+import { addAuthSupport } from "./auth.js"
 import { AUTH_TEXTS } from "./auth-texts.js"
 import { LANGUAGES, OFFLINE_TEXTS, UPDATE_TEXTS } from "./features.js"
+import { addFirebaseSupport } from "./firebase.js"
 import { PROFILE_TEXTS } from "./profile-texts.js"
 
 const TEMPLATES = path.join(import.meta.dirname, "../../templates")
+const LAST = -1
 const STYLE = { semi: false }
 const ALL_WAYS = [
   "password",
@@ -118,6 +121,55 @@ describe("the account's pages", () => {
       expect(keysOf(PROFILE_TEXTS[language])).toEqual(keysOf(PROFILE_TEXTS.en))
     }
   })
+})
+
+describe("the choice of pushes", () => {
+  const kinds = "src/common/notification-kinds.js"
+  const preferences = "src/views/preferences/index.js"
+
+  it("lists its kinds in one file, and saves the ones turned off", () => {
+    const files = scaffold(EVERYTHING)
+    expect(files[kinds]).toContain('NOTIFICATION_KINDS = ["message"]')
+    expect(files[preferences]).toContain("NotificationPreferences.render")
+    expect(files["src/api/profile.js"]).toContain("muted_push: kinds")
+    expect(files["src/views/profile/index.js"]).toContain("mutedChange(")
+    expect(files["src/main.js"]).toContain("notification-preferences.css")
+
+    const untranslated = scaffold({ ...EVERYTHING, languages: [] })
+    expect(untranslated[kinds]).toContain('label: "New messages"')
+  })
+
+  it("is there only with push and Inglorious UI", () => {
+    for (const option of ["push", "ui"]) {
+      const files = scaffold({ ...EVERYTHING, [option]: false })
+      expect(files).not.toHaveProperty([kinds])
+      expect(Object.values(files).join("\n")).not.toMatch(
+        /muted_?push|NotificationPreferences/i,
+      )
+    }
+  })
+
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+  ])(
+    "reaches the database after the push trigger: ui %s, push %s",
+    (ui, push) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "create-app-"))
+      targets.push(dir)
+      const options = { ...EVERYTHING, ui, push, templatesRoot: TEMPLATES }
+      addFirebaseSupport(dir, {}, options)
+      addAuthSupport(dir, {}, TEMPLATES, options)
+
+      const names = fs
+        .readdirSync(path.join(dir, "supabase/migrations"))
+        .sort()
+        .map((file) => file.replace(/^\d+_/, ""))
+      expect(names.includes("push_kinds.sql")).toBe(ui && push)
+      if (ui && push) expect(names.at(LAST)).toBe("push_kinds.sql")
+    },
+  )
 })
 
 describe("page transitions", () => {

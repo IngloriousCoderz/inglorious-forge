@@ -1,5 +1,6 @@
 // `photo` goes only with Inglorious UI, whose cropper it needs, and
-// `preferences` only in an app with something to prefer.
+// `preferences` only in an app with something to prefer. Its `kinds` are those
+// of NOTIFICATION_KINDS, in an app that has the table to choose among them.
 export const PROFILE_TEXTS = {
   en: {
     profile: {
@@ -20,6 +21,15 @@ export const PROFILE_TEXTS = {
     preferences: {
       title: "Preferences",
       analytics: "Share usage statistics",
+      notifications: {
+        title: "Notifications",
+        channel: "Push",
+        all: "All",
+        kind: "Notification",
+      },
+      kinds: {
+        message: "New messages",
+      },
       push: {
         granted: "Push notifications are on for this device.",
         denied:
@@ -49,6 +59,15 @@ export const PROFILE_TEXTS = {
     preferences: {
       title: "Preferenze",
       analytics: "Condividi le statistiche d'uso",
+      notifications: {
+        title: "Notifiche",
+        channel: "Push",
+        all: "Tutte",
+        kind: "Notifica",
+      },
+      kinds: {
+        message: "Nuovi messaggi",
+      },
       push: {
         granted: "Le notifiche push sono attive su questo dispositivo.",
         denied:
@@ -79,6 +98,15 @@ export const PROFILE_TEXTS = {
     preferences: {
       title: "Préférences",
       analytics: "Partager les statistiques d'utilisation",
+      notifications: {
+        title: "Notifications",
+        channel: "Push",
+        all: "Toutes",
+        kind: "Notification",
+      },
+      kinds: {
+        message: "Nouveaux messages",
+      },
       push: {
         granted: "Les notifications push sont activées sur cet appareil.",
         denied:
@@ -110,6 +138,15 @@ export const PROFILE_TEXTS = {
     preferences: {
       title: "Einstellungen",
       analytics: "Nutzungsstatistiken teilen",
+      notifications: {
+        title: "Mitteilungen",
+        channel: "Push",
+        all: "Alle",
+        kind: "Mitteilung",
+      },
+      kinds: {
+        message: "Neue Nachrichten",
+      },
       push: {
         granted: "Push-Mitteilungen sind auf diesem Gerät eingeschaltet.",
         denied:
@@ -140,6 +177,15 @@ export const PROFILE_TEXTS = {
     preferences: {
       title: "Preferencias",
       analytics: "Compartir estadísticas de uso",
+      notifications: {
+        title: "Notificaciones",
+        channel: "Push",
+        all: "Todas",
+        kind: "Notificación",
+      },
+      kinds: {
+        message: "Mensajes nuevos",
+      },
       push: {
         granted: "Las notificaciones push están activadas en este dispositivo.",
         denied:
@@ -170,6 +216,15 @@ export const PROFILE_TEXTS = {
     preferences: {
       title: "Preferências",
       analytics: "Partilhar estatísticas de utilização",
+      notifications: {
+        title: "Notificações",
+        channel: "Push",
+        all: "Todas",
+        kind: "Notificação",
+      },
+      kinds: {
+        message: "Mensagens novas",
+      },
       push: {
         granted: "As notificações push estão ativas neste dispositivo.",
         denied:
@@ -199,6 +254,15 @@ export const PROFILE_TEXTS = {
     preferences: {
       title: "設定",
       analytics: "利用統計を共有する",
+      notifications: {
+        title: "通知",
+        channel: "プッシュ",
+        all: "すべて",
+        kind: "通知",
+      },
+      kinds: {
+        message: "新しいメッセージ",
+      },
       push: {
         granted: "このデバイスではプッシュ通知がオンです。",
         denied: "プッシュ通知はオフです。デバイスの設定でオンにしてください。",
@@ -227,6 +291,15 @@ export const PROFILE_TEXTS = {
     preferences: {
       title: "التفضيلات",
       analytics: "مشاركة إحصاءات الاستخدام",
+      notifications: {
+        title: "الإشعارات",
+        channel: "الجهاز",
+        all: "الكل",
+        kind: "الإشعار",
+      },
+      kinds: {
+        message: "الرسائل الجديدة",
+      },
       push: {
         granted: "الإشعارات مفعّلة على هذا الجهاز.",
         denied: "الإشعارات متوقفة: فعّلها من إعدادات الجهاز.",
