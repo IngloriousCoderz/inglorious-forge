@@ -1,19 +1,10 @@
 import { createDevtools } from "@inglorious/store/client/devtools.js"
-import { withTransitions } from "@inglorious/ui/view-transitions"
+import { towardsTab, withTransitions } from "@inglorious/ui/view-transitions"
 
-import { NO_TAB, tabOf } from "@/tabs.js"
+import { tabs } from "@/tabs.js"
 
 export const middlewares = [
-  withTransitions({
-    direction: ({ type, from, to }) => {
-      const fromTab = tabOf(from.route)
-      const toTab = tabOf(to.route)
-      if (fromTab === NO_TAB || toTab === NO_TAB || fromTab === toTab) {
-        return type
-      }
-      return toTab > fromTab ? "forward" : "back"
-    },
-  }),
+  withTransitions({ direction: towardsTab(tabs.map(({ routes }) => routes)) }),
 ]
 
 if (import.meta.env.DEV) {

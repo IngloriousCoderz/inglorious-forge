@@ -55,7 +55,10 @@ import {
 } from "../types/data-display/virtual-list"
 import { Toast, type ToastEntity } from "../types/feedback/toast"
 import { Tabs } from "../types/navigation/tabs"
-import { withTransitions } from "../types/navigation/view-transitions"
+import {
+  towardsTab,
+  withTransitions,
+} from "../types/navigation/view-transitions"
 
 interface GridEntity extends DataGridProps<{ name: string }> {
   type: "DataGrid"
@@ -130,6 +133,9 @@ withTransitions({
 })
 // @ts-expect-error: a direction is forward, back or replace
 withTransitions({ direction: () => "sideways" })
+withTransitions({ direction: towardsTab([["inbox", "message"], "settings"]) })
+// @ts-expect-error: tabs are routes, or lists of them
+towardsTab([1, 2])
 
 declare const api: AppApi
 declare const grid: GridEntity

@@ -115,6 +115,21 @@ describe("the account's pages", () => {
   })
 })
 
+describe("page transitions", () => {
+  it("slide towards the tapped tab, in the order of the tab bar", () => {
+    const withTabs = { ...EVERYTHING, transitions: true }
+    const store = (app) => scaffold(app)["src/store/index.js"]
+
+    expect(store(withTabs)).toContain(
+      'towardsTab(["home", "about", "profile"])',
+    )
+    expect(store({ ...withTabs, auth: false })).toContain(
+      'towardsTab(["home", "about"])',
+    )
+    expect(store({ ...withTabs, mobile: false })).toContain("withTransitions()")
+  })
+})
+
 describe("the source of an app with sign-in", () => {
   const flags = [false, true]
   const some = { authMethods: ["code", "google", "passkey"] }
@@ -134,6 +149,9 @@ describe("the source of an app with sign-in", () => {
       },
       { ...EVERYTHING, languages: [], isTypeScript, ui },
       { ...EVERYTHING, isTypeScript, ui },
+      { ...EVERYTHING, transitions: ui, isTypeScript, ui },
+      { ...EVERYTHING, auth: false, transitions: ui, isTypeScript, ui },
+      { ...EVERYTHING, mobile: false, transitions: ui, isTypeScript, ui },
     ]),
   )
 

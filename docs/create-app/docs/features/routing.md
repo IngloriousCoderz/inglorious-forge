@@ -14,7 +14,7 @@ description: Pages, navigation and animated page transitions
 
 A new page is a folder under `src/views/` with its type, a route, and a link or tab in `src/app`.
 
-`--transitions` animates the change of page with view transitions, through `withTransitions` from Inglorious UI. It needs routing and `--ui`.
+`--transitions` animates the change of page with view transitions, through `withTransitions` from Inglorious UI. It needs routing and `--ui`. With the tab bar of a mobile app, switching tabs on a phone slides towards the tab that was tapped, and the bars hold still; add a new tab's route to `towardsTab` in `src/store`.
 
 ## In the native apps
 

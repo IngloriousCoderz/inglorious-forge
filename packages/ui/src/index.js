@@ -57,7 +57,10 @@ export { Pagination } from "./navigation/pagination/index.js"
 export { SpeedDial } from "./navigation/speed-dial/index.js"
 export { Stepper } from "./navigation/stepper/index.js"
 export { Tabs } from "./navigation/tabs/index.js"
-export { withTransitions } from "./navigation/view-transitions/index.js"
+export {
+  towardsTab,
+  withTransitions,
+} from "./navigation/view-transitions/index.js"
 export { Chat } from "./patterns/chat/index.js"
 export { ConnectedAccounts } from "./patterns/connected-accounts/index.js"
 export { ConsentBanner } from "./patterns/consent-banner/index.js"

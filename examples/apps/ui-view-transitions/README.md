@@ -12,7 +12,7 @@ lets you watch each navigation slide in the direction it travelled:
 - **Replace** — replacing the current entry keeps the index, so there is no
   direction to slide towards and the page cross-fades instead.
 - **Tabs** — every tap on the bottom navigation is a push, but the page slides
-  towards the tab that was tapped, thanks to the `direction` option.
+  towards the tab that was tapped, thanks to `towardsTab`.
 - **Reduced motion** — every animation sits behind
   `prefers-reduced-motion: no-preference`, so switching the preference on makes
   the same navigations instant.
@@ -65,17 +65,15 @@ withTransitions({
 To choose which way a navigation slides, pass `direction`. It receives the same
 navigation and returns `forward`, `back` or `replace`. Switching tabs, for
 instance, reads better sliding towards the tab that was tapped than following
-the history, where every tap is a push and so always slides forward:
+the history, where a tap is always a push or a replacement. `towardsTab` makes
+that direction from the route of each tab, or its routes, in the order of the
+bar; any other navigation keeps the history's direction:
 
 ```js
-const tabs = ["home", "search", "profile"]
+import { towardsTab, withTransitions } from "@inglorious/ui/view-transitions"
 
 withTransitions({
-  direction: ({ type, from, to }) => {
-    const [a, b] = [tabs.indexOf(from.route), tabs.indexOf(to.route)]
-    if (a < 0 || b < 0) return type
-    return b > a ? "forward" : "back"
-  },
+  direction: towardsTab(["home", ["articleList", "articleDetail"], "about"]),
 })
 ```
 

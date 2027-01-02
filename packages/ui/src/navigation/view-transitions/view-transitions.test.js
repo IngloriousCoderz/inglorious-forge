@@ -2,7 +2,7 @@ import { createStore } from "@inglorious/store"
 import { Router, setRoutes } from "@inglorious/web/router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { withTransitions } from "."
+import { towardsTab, withTransitions } from "."
 
 describe("view-transitions", () => {
   let startViewTransition
@@ -435,6 +435,36 @@ describe("view-transitions", () => {
 
       expect(direction).not.toHaveBeenCalled()
       expect(startViewTransition).not.toHaveBeenCalled()
+    })
+
+    it("slides towards the tapped tab when the tab bar replaces the entry", () => {
+      const store = createTabbedStore()
+
+      withTransitions({ direction: towardsTab(tabs) })(store).subscribe(vi.fn())
+      store.notify("init")
+      store.notify("#router:navigate", { to: "/profile", replace: true })
+      expect(lastType()).toEqual(["forward"])
+
+      store.notify("#router:navigate", { to: "/search", replace: true })
+      expect(lastType()).toEqual(["back"])
+    })
+  })
+
+  describe("towardsTab", () => {
+    const direction = towardsTab([["inbox", "message"], "settings"])
+    const go = (from, to, type) =>
+      direction({ type, from: { route: from }, to: { route: to } })
+
+    it("follows the order of the tabs, whatever the history did", () => {
+      expect(go("message", "settings", "back")).toBe("forward")
+      expect(go("settings", "inbox", "forward")).toBe("back")
+    })
+
+    it("keeps the history's direction within a tab and away from the tabs", () => {
+      expect(go("inbox", "message", "forward")).toBe("forward")
+      expect(go("message", "inbox", "back")).toBe("back")
+      expect(go("settings", "detail", "forward")).toBe("forward")
+      expect(go(undefined, "inbox", "replace")).toBe("replace")
     })
   })
 })

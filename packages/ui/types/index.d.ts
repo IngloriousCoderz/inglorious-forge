@@ -183,7 +183,7 @@ export type {
   ViewTransitionType,
   WithTransitions,
 } from "./navigation/view-transitions"
-export { withTransitions } from "./navigation/view-transitions"
+export { towardsTab, withTransitions } from "./navigation/view-transitions"
 export { Chat } from "./patterns/chat"
 export type {
   ConnectedAccount,

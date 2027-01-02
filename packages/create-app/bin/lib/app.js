@@ -489,6 +489,22 @@ main {
 }
 `
 
+const STILL_BARS = `
+/* The bars hold still while the page between them slides. Each name must be
+   unique on the page, or the browser skips the transition. */
+#root > header {
+  view-transition-name: app-bar;
+}
+
+#root > footer {
+  view-transition-name: tab-bar;
+}
+
+#root > .app-drawer {
+  view-transition-name: drawer;
+}
+`
+
 const TABS_OR_DRAWER = `
 /* Tabs on phones; on wider screens a drawer, which the menu button opens over
    the page and, from 64rem, hides from beside it. */
@@ -690,7 +706,7 @@ const PLAIN_PROMPT = `
 `
 
 function appStyles(app) {
-  const layout = `${app.mobile ? APP_SHELL : PAGE_LAYOUT}${app.tabs ? TABS_OR_DRAWER : ""}
+  const layout = `${app.mobile ? APP_SHELL : PAGE_LAYOUT}${app.tabs ? TABS_OR_DRAWER : ""}${app.tabs && app.transitions ? STILL_BARS : ""}
 .app-nav {
   display: flex;
   align-items: center;
@@ -735,7 +751,7 @@ function storeSource(app) {
   ]
   if (app.transitions) {
     imports.push(
-      'import { withTransitions } from "@inglorious/ui/view-transitions"',
+      `import { ${app.tabs ? "towardsTab, " : ""}withTransitions } from "@inglorious/ui/view-transitions"`,
     )
   }
   if (app.routing) {
@@ -870,17 +886,42 @@ const LiveUpdateType = createLiveUpdate({
     : ""
 
   return `${importBlock(imports)}
-${app.routing ? "\nsetRoutes(routes)\n" : ""}${liveUpdate}
+${app.transitions && app.tabs ? tabSlideSource(app) : ""}${app.routing ? "\nsetRoutes(routes)\n" : ""}${liveUpdate}
 export const store = createStore${generics}({
 ${typesValue}
   entities,
-  ${app.transitions ? "middlewares: [withTransitions(), ...middlewares]," : "middlewares,"}
+  ${middlewaresSource(app)}
 ${singletonsComment(app)}
   autoCreateEntities: true,
   // Freezes the state in development, so a write outside a handler throws.
   devMode: import.meta.env.DEV,
 })
 `
+}
+
+function tabSlideSource(app) {
+  const routes = ["home", "about", ...(app.hasProfile ? ["profile"] : [])]
+  return `
+// Where the tab bar shows, as in src/app/style.css.
+const TABS_QUERY = "(max-width: 47.99rem)"
+
+// The pages of the tab bar, in its order.
+const slideToTab = towardsTab([${routes.map((route) => `"${route}"`).join(", ")}])
+`
+}
+
+function middlewaresSource(app) {
+  if (!app.transitions) return "middlewares,"
+  if (!app.tabs) return "middlewares: [withTransitions(), ...middlewares],"
+  return `middlewares: [
+    withTransitions({
+      direction: (navigation) =>
+        matchMedia(TABS_QUERY).matches
+          ? slideToTab(navigation)
+          : navigation.type,
+    }),
+    ...middlewares,
+  ],`
 }
 
 function singletonsComment(app) {

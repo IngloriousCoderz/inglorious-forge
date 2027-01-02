@@ -2,6 +2,7 @@
  * @typedef {import("../../../types/navigation/view-transitions").TransitionsStore} Store
  * @typedef {import("../../../types/navigation/view-transitions").ViewTransitionType} ViewTransitionType
  * @typedef {import("../../../types/navigation/view-transitions").TransitionsOptions} TransitionsOptions
+ * @typedef {import("../../../types/navigation/view-transitions").Navigation} Navigation
  * @typedef {(store: Store) => Store} Middleware
  */
 
@@ -41,18 +42,8 @@
  *
  * Pass `direction` to choose which way a navigation slides. It receives the
  * same `{ type, from, to }` and returns `forward`, `back` or `replace`; without
- * it the direction is the one read from the history.
- *
- * @example
- * // Switching tabs slides towards the tab that was tapped, as on a phone.
- * const tabs = ["home", "search", "profile"]
- * withTransitions({
- *   direction: ({ type, from, to }) => {
- *     const [a, b] = [tabs.indexOf(from.route), tabs.indexOf(to.route)]
- *     if (a < 0 || b < 0) return type
- *     return b > a ? "forward" : "back"
- *   },
- * })
+ * it the direction is the one read from the history. `towardsTab` makes one for
+ * the pages of a tab bar.
  *
  * @param {TransitionsOptions} [options]
  * @returns {Middleware} The middleware, which returns the store it is given with a
@@ -60,6 +51,37 @@
  */
 export function withTransitions({ routes, direction } = {}) {
   return (store) => wrapStore(store, routes, direction)
+}
+
+/**
+ * A `direction` for `withTransitions`: switching tabs slides towards the tab
+ * that was tapped, as on a phone, whether the tab bar pushes or replaces. Any
+ * other navigation keeps the direction read from the history.
+ *
+ * @example
+ * withTransitions({ direction: towardsTab(["home", "search", "profile"]) })
+ *
+ * @example
+ * // A tab with several pages: moving between them is not a switch.
+ * towardsTab([["inbox", "message"], "settings"])
+ *
+ * @param {(string | string[])[]} tabs The route of each tab, or its routes, in
+ *   the order of the bar.
+ * @returns {(navigation: Navigation) => ViewTransitionType}
+ */
+export function towardsTab(tabs) {
+  const positions = new Map(
+    tabs.flatMap((routes, position) =>
+      [routes].flat().map((route) => [route, position]),
+    ),
+  )
+
+  return ({ type, from, to }) => {
+    const fromTab = positions.get(from.route)
+    const toTab = positions.get(to.route)
+    if (fromTab == null || toTab == null || fromTab === toTab) return type
+    return toTab > fromTab ? "forward" : "back"
+  }
 }
 
 function wrapStore(store, routes, direction = ({ type }) => type) {

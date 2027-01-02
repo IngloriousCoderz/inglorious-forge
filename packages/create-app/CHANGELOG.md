@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.49.0
+
+### Minor Changes
+
+- In a mobile app with page transitions, switching tabs on a phone slides towards the tab that was tapped, while the app bar, the tab bar and the drawer hold still.
+
 ## 1.48.1
 
 ### Patch Changes

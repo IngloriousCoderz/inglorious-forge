@@ -43,3 +43,9 @@ export interface WithTransitions {
 }
 
 export declare const withTransitions: WithTransitions
+
+/** A `direction` that slides towards the tab that was tapped. Each tab is its
+ * route, or its routes, in the order of the bar. */
+export declare function towardsTab(
+  tabs: (string | string[])[],
+): (navigation: Navigation) => ViewTransitionType

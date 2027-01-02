@@ -1,5 +1,3 @@
-export const NO_TAB = -1
-
 export const tabs = [
   {
     value: "inbox",

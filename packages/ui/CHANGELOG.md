@@ -1,5 +1,11 @@
 # @inglorious/ui
 
+## 10.4.0
+
+### Minor Changes
+
+- Add `towardsTab` to `@inglorious/ui/view-transitions`, a `direction` for `withTransitions` that slides towards the tab that was tapped.
+
 ## 10.3.0
 
 ### Minor Changes

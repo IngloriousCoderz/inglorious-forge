@@ -85,12 +85,12 @@ Any Iconify set, inline SVG. `size` `sm|md|lg|xl|2xl`. Material Symbols: plain n
 ## Page transitions
 
 ```javascript
-import { withTransitions } from "@inglorious/ui/view-transitions";
+import { towardsTab, withTransitions } from "@inglorious/ui/view-transitions";
 
-middlewares: [withTransitions({ routes: ["jobDetail", ...tabs], direction: ({ type, from, to }) => type })];
+middlewares: [withTransitions({ routes: ["jobDetail", ...tabs], direction: towardsTab(tabs) })];
 ```
 
-Needs the web `Router`; skipped under reduced motion. `from`/`to` have `path`, `index`, `route`. Give fixed bars unique `view-transition-name`s; a duplicate name aborts every transition.
+Needs the web `Router`; skipped under reduced motion. `direction` is any `({ type, from, to }) => "forward" | "back" | "replace"`, where `from`/`to` have `path`, `index`, `route`; `towardsTab([["inbox", "message"], "settings"])` slides towards the tapped tab (each tab a route or its routes, in bar order), else keeps the history's `type`. Give fixed bars unique `view-transition-name`s; a duplicate name aborts every transition.
 
 ## Theming
 
