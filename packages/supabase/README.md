@@ -420,7 +420,7 @@ inglorious-supabase backup ~/Backups/my-app --keep 14 --bucket avatars
 
 `inglorious-supabase restore <backup> --yes` proves that a backup works. It replaces **all the data and files of the local stack**, never those of a hosted project, then checks every table's rows and every file's fingerprint, and adds the date and outcome to `restore-log.md`, next to the backup. The local stack must have the backup's migrations; when the restore fails halfway through the data, the database stays as it was.
 
-The restored copy has real people in it, so it can't reach them by itself: the restore turns off the cron jobs and deletes `project_url` from Vault, which the database calls Edge Functions with. Your app's own calls to Edge Functions still work, and an Edge Function with real keys still sends. Run `supabase db reset` when done: it deletes the data and brings both back.
+The restored copy has real people in it, so it can't reach them by itself: the restore turns off the cron jobs and deletes `project_url` from Vault, which the database calls Edge Functions with. Your app's own calls to Edge Functions still work, and an Edge Function with real keys still sends. Run `supabase stop --no-backup` and then `supabase start` when done: they delete the data, files included, and bring both back. `supabase db reset` can leave the files behind.
 
 A backup has no Vault secrets, cron jobs, Edge Functions or Auth settings: the migrations, `inglorious-supabase vault`, `secrets` and `email-templates`, and a deploy bring them back to a new project.
 

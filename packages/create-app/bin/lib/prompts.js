@@ -111,6 +111,7 @@ function promptImports(app, imports) {
   return [
     ...imports,
     'import { html } from "@inglorious/web"',
+    ...(app.hasUpdates ? ['import { UpdateBar } from "./update-bar"'] : []),
     ...(app.isTypeScript ? ['import type { AppApi } from "#types"'] : []),
   ]
 }
@@ -121,9 +122,30 @@ function renderPromptsSource(app) {
     ...(app.analytics ? ['${api.render("analytics")}'] : []),
     ...(app.push ? ['${api.render("pushPrompt")}'] : []),
   ]
+  if (app.hasUpdates) return promptsWithUpdates(app, annotation)
   return `
 export function renderPrompts(api${annotation}) {
   return html\`${prompts.join(" ")}\`
+}
+`
+}
+
+// The prompts and the offer of a new version share the bottom of the screen.
+function promptsWithUpdates(app, annotation) {
+  const always = app.isTypeScript ? "!" : ""
+  const consent = app.analytics
+    ? `  if (api.getEntity("analytics")${always}.isAsking) {
+    return html\`\${api.render("analytics")}\`
+  }
+`
+    : ""
+  const rest = app.push
+    ? 'UpdateBar.render(api) ?? api.render("pushPrompt")'
+    : "UpdateBar.render(api)"
+  return `
+// One at a time, the most pressing first.
+export function renderPrompts(api${annotation}) {
+${consent}  return html\`\${${rest}}\`
 }
 `
 }

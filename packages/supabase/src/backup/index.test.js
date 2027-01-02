@@ -190,7 +190,7 @@ describe("backup", () => {
 
     const [input] = sql.mock.calls[0]
     expect(input).toContain(
-      'truncate "auth"."users", "public"."notes", "storage"."objects";',
+      'truncate "auth"."users", "public"."notes", "storage"."objects" cascade;',
     )
     expect(input).toContain(DUMP)
     expect(stored).toEqual({

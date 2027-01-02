@@ -1,5 +1,11 @@
 # @inglorious/supabase
 
+## 0.25.1
+
+### Patch Changes
+
+- Fix `inglorious-supabase restore` when the local Supabase has internal tables that the hosted project lacks, and log what Postgres refused when a restore fails.
+
 ## 0.25.0
 
 ### Minor Changes

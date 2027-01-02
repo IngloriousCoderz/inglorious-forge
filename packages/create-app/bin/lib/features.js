@@ -425,3 +425,15 @@ export const NATIVE_UPDATE_TEXTS = {
     update: "تحديث",
   },
 }
+
+/** The bar that offers a new version, by language. */
+export const UPDATE_TEXTS = {
+  en: { ready: "New version available", apply: "Update now" },
+  it: { ready: "Nuova versione disponibile", apply: "Aggiorna ora" },
+  fr: { ready: "Nouvelle version disponible", apply: "Mettre à jour" },
+  de: { ready: "Neue Version verfügbar", apply: "Jetzt aktualisieren" },
+  es: { ready: "Nueva versión disponible", apply: "Actualizar ahora" },
+  pt: { ready: "Nova versão disponível", apply: "Atualizar agora" },
+  ja: { ready: "新しいバージョンがあります", apply: "今すぐ更新" },
+  ar: { ready: "يتوفر إصدار جديد", apply: "تحديث الآن" },
+}

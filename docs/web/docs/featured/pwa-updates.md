@@ -37,4 +37,4 @@ const renderUpdate = (api) =>
   )
 ```
 
-Inglorious UI's `Snackbar` is the usual place for it.
+Inglorious UI's `Snackbar` is the usual place for it, and apps made with `@inglorious/create-app --pwa` have one in `src/common/update-bar`.

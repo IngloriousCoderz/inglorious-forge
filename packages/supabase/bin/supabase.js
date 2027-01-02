@@ -99,7 +99,8 @@ try {
     const { rows, files } = await restore({ backup })
     console.log(`Restored and checked ${rows} rows and ${files} files.
 The local stack now holds real people's data, with its cron jobs off and its
-database unable to call Edge Functions. Run supabase db reset when done.`)
+database unable to call Edge Functions. When done, delete
+it all with supabase stop --no-backup, then supabase start.`)
   } else {
     console.log(USAGE)
     process.exitCode = command ? FAILURE : SUCCESS

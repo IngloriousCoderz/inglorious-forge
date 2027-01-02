@@ -18,6 +18,7 @@ const LOG_FILE = "restore-log.md"
 const OWNER_ONLY = 0o600
 const CONFIG = path.join("supabase", "config.toml")
 const PROJECT_ID = /^project_id\s*=\s*"([^"]+)"/m
+const SQL_ERROR = /ERROR: .*/
 const COUNTED = "restored"
 const SEPARATOR = "|"
 const NONE = 0
@@ -29,8 +30,8 @@ const NONE = 0
  *
  * The local stack is then a copy with real people in it, so it can no longer
  * reach them by itself: its cron jobs are off, and its database doesn't know
- * the address of the Edge Functions. `supabase db reset` brings both back, and
- * deletes the data.
+ * the address of the Edge Functions. `supabase stop --no-backup` and then
+ * `supabase start` bring both back, and delete the data and files.
  *
  * @param {{
  *   backup: string,
@@ -101,7 +102,7 @@ export function localSql(input, cwd) {
   const [, projectId] =
     readFileSync(path.join(cwd, CONFIG), "utf8").match(PROJECT_ID) ?? []
   if (!projectId) throw new Error(`No project_id in ${CONFIG}`)
-  return execFileSync(
+  return runSql(
     "docker",
     [
       "exec",
@@ -111,8 +112,18 @@ export function localSql(input, cwd) {
       ...["-U", "supabase_admin", "-d", "postgres"],
       ...["-v", "ON_ERROR_STOP=1", "-X", "-q", "-A", "-t", "-F", SEPARATOR],
     ],
-    { input, encoding: "utf8", stdio: ["pipe", "pipe", "inherit"] },
+    { input, encoding: "utf8", stdio: "pipe" },
   )
+}
+
+// Postgres says what went wrong on one line; those after it may quote a row.
+function runSql(...command) {
+  try {
+    return execFileSync(...command)
+  } catch (error) {
+    const [reason] = String(error.stderr ?? "").match(SQL_ERROR) ?? []
+    throw reason ? new Error(reason, { cause: error }) : error
+  }
 }
 
 function checkDump(dump, info) {
@@ -134,7 +145,9 @@ function checkMigration({ migration }, local) {
 }
 
 // One transaction: a restore that fails leaves the local data as it was. The
-// tables are emptied with triggers off, as the dump itself loads.
+// tables are emptied with triggers off, as the dump itself loads. CASCADE also
+// empties those that refer to them and the backup lacks: the local Supabase may
+// have internal tables that the hosted one doesn't.
 function restoreSql(dump, rows) {
   const tables = Object.keys(rows)
   const quoted = tables.map((table) =>
@@ -145,7 +158,8 @@ function restoreSql(dump, rows) {
   )
   return `begin;
 set session_replication_role = replica;
-truncate ${quoted.join(", ")};
+set client_min_messages = warning;
+truncate ${quoted.join(", ")} cascade;
 ${dump}
 do $$
 begin

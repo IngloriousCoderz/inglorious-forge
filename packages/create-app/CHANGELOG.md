@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.50.0
+
+### Minor Changes
+
+- Apps with PWA support or live updates offer a version that lands while the app is in use, with an "Update now" bar in `src/common/update-bar`.
+
 ## 1.49.1
 
 ### Patch Changes

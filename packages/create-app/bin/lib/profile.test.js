@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import { addAppFeatures } from "./app.js"
 import { AUTH_TEXTS } from "./auth-texts.js"
+import { LANGUAGES, UPDATE_TEXTS } from "./features.js"
 import { PROFILE_TEXTS } from "./profile-texts.js"
 
 const STYLE = { semi: false }
@@ -130,6 +131,49 @@ describe("page transitions", () => {
   })
 })
 
+describe("the offer of a new version", () => {
+  const main = "src/main.js"
+  const prompt = "src/common/prompt.js"
+  const bar = "src/common/update-bar.js"
+
+  it("comes with a PWA, alone beside the app", () => {
+    const files = scaffold({ ...NOTHING, auth: false, pwa: true })
+
+    expect(files[main]).toContain("${UpdateBar.render(api)}")
+    expect(files[bar]).toContain("#pwaUpdate:pwaUpdateApply")
+    expect(files[bar]).not.toContain("liveUpdate")
+    expect(files["src/app/style.css"]).toContain(".app-prompt")
+  })
+
+  it("covers the live updates of the native apps", () => {
+    const files = scaffold(EVERYTHING)
+
+    expect(files[bar]).toContain("#pwaUpdate:pwaUpdateApply")
+    expect(files[bar]).toContain("#liveUpdate:liveUpdateApply")
+    expect(files[main]).toContain("@inglorious/ui/snackbar.css")
+  })
+
+  it("waits for the consent and comes before the push prompt", () => {
+    const source = scaffold(EVERYTHING)[prompt]
+
+    expect(source).toContain('api.getEntity("analytics").isAsking')
+    expect(source).toContain(
+      'UpdateBar.render(api) ?? api.render("pushPrompt")',
+    )
+  })
+
+  it("is not there without updates", () => {
+    const files = scaffold({ ...NOTHING, analytics: true })
+
+    expect(files).not.toHaveProperty([bar])
+    expect(files[prompt]).not.toContain("UpdateBar")
+  })
+
+  it("speaks every language", () => {
+    expect(Object.keys(UPDATE_TEXTS)).toEqual(Object.keys(LANGUAGES))
+  })
+})
+
 describe("the source of an app with sign-in", () => {
   const flags = [false, true]
   const some = { authMethods: ["code", "google", "passkey"] }
@@ -152,6 +196,18 @@ describe("the source of an app with sign-in", () => {
       { ...EVERYTHING, transitions: ui, isTypeScript, ui },
       { ...EVERYTHING, auth: false, transitions: ui, isTypeScript, ui },
       { ...EVERYTHING, mobile: false, transitions: ui, isTypeScript, ui },
+      { ...NOTHING, auth: false, pwa: true, isTypeScript, ui },
+      {
+        ...NOTHING,
+        auth: false,
+        languages: ["it"],
+        pwa: true,
+        isTypeScript,
+        ui,
+      },
+      { ...EVERYTHING, auth: false, push: false, isTypeScript, ui },
+      { ...ROUTED, languages: ["it"], pwa: true, isTypeScript, ui },
+      { ...ROUTED, analytics: true, pwa: true, isTypeScript, ui },
     ]),
   )
 

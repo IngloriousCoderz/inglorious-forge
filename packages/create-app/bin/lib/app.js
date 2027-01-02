@@ -31,6 +31,7 @@ import {
   PROMPT_TEXTS,
   SHELL_TEXTS,
   THEMES,
+  UPDATE_TEXTS,
 } from "./features.js"
 import { importBlock } from "./imports.js"
 import { nativeUpdateFiles } from "./native-update.js"
@@ -45,8 +46,13 @@ import {
   LINE_WIDTH,
   union,
 } from "./source.js"
+import { updateBarFiles } from "./update-bar.js"
 
 const LAST = -1
+const BODY_INDENT = 2
+// Where the arguments of `mount` have their bodies, alone or in `ready.then`.
+const MOUNT_INDENT = 4
+const AFTER_READY_INDENT = 6
 
 const COMPONENTS = {
   "lit-html": litComponents,
@@ -97,6 +103,7 @@ export function addAppFeatures(targetDir, pkg, options) {
   app.isVue = app.renderer === "vue"
   app.hasPrompts = app.analytics || app.push
   app.nativeUpdate = app.mobile && app.push
+  app.hasUpdates = app.pwa || app.nativeUpdate
   app.hasSupabase = app.push || app.auth
   // The OS can clear a WebView's localStorage: the session goes in the
   // Keychain or Keystore instead.
@@ -149,6 +156,7 @@ export function addAppFeatures(targetDir, pkg, options) {
   }
   if (app.tabs) files[`${at.shell}/index.${app.ext}`] = shellSource(app)
   if (app.hasPrompts) Object.assign(files, promptFiles(app))
+  if (app.hasUpdates) Object.assign(files, updateBarFiles(app))
   if (app.auth) Object.assign(files, authFiles(app))
   if (app.hasProfile) Object.assign(files, profileFiles(app))
   if (app.hasSupabase) {
@@ -239,6 +247,7 @@ function catalogue(app, language) {
     ...(app.tabs && { shell: SHELL_TEXTS[language] }),
     ...(app.analytics && { analytics }),
     ...(app.push && { push }),
+    ...(app.hasUpdates && { update: UPDATE_TEXTS[language] }),
     ...(app.nativeUpdate && { nativeUpdate: NATIVE_UPDATE_TEXTS[language] }),
     ...(app.auth && { auth: authCatalogue(language) }),
     ...(app.hasProfile && profileCatalogue(app, language)),
@@ -267,6 +276,7 @@ function componentImport(app, names, from) {
 }
 
 function mainSource(app) {
+  const hasParts = app.hasPrompts || app.hasUpdates || app.ui
   const imports = []
   if (app.ui) {
     imports.push(
@@ -283,7 +293,7 @@ function mainSource(app) {
   }
   imports.push(`import "${importPath("src", app.layout.app)}/style.css"`)
   imports.push(
-    `import { ${app.hasPrompts || app.ui || app.gate ? "html, mount" : "mount"} } from "@inglorious/web"`,
+    `import { ${hasParts || app.gate ? "html, mount" : "mount"} } from "@inglorious/web"`,
     componentImport(app, "App", importPath("src", app.layout.app)),
     'import { store } from "./store"',
   )
@@ -293,6 +303,8 @@ function mainSource(app) {
   }
   if (app.hasPrompts) {
     imports.push('import { renderPrompts } from "./common/prompt"')
+  } else if (app.hasUpdates) {
+    imports.push('import { UpdateBar } from "./common/update-bar"')
   }
   if (app.mobile) {
     imports.push(
@@ -308,8 +320,8 @@ function mainSource(app) {
     "store",
     app.gate
       ? "renderApp"
-      : app.hasPrompts || app.ui
-        ? `(api) => html\`${appParts(app)}\``
+      : hasParts
+        ? `(api) => html\`${appParts(app, { indent: app.i18n ? AFTER_READY_INDENT : MOUNT_INDENT })}\``
         : "(api) => App.render(null, api)",
     app.isTypeScript
       ? 'document.getElementById("root")!'
@@ -376,17 +388,27 @@ function renderAppSource(app) {
   return `
 
 function renderApp(api${app.isTypeScript ? ": AppApi" : ""}) {${update}${page}
-  return html\`${appParts(app, "${page}")}\`
+  return html\`${appParts(app, { main: "${page}" })}\`
 }`
 }
 
-// What renders beside the app: the consent and permission prompts, and the
-// toast stack.
-function appParts(app, main = "${App.render(null, api)}") {
+// What renders beside the app: the consent and permission prompts, the offer of
+// a new version, and the toast stack.
+function appParts(
+  app,
+  { main = "${App.render(null, api)}", indent = BODY_INDENT } = {},
+) {
   const parts = [main]
   if (app.hasPrompts) parts.push("${renderPrompts(api)}")
-  if (app.ui) parts.push('${api.render("toast")}')
-  return parts.join(" ")
+  else if (app.hasUpdates) parts.push("${UpdateBar.render(api)}")
+  const beside = parts.join(" ")
+  if (!app.ui) return beside
+  const toast = '${api.render("toast")}'
+  // Prettier measures a template without what closes it.
+  const line = `${" ".repeat(indent)}html\`${beside} ${toast}`
+  return line.length <= LINE_WIDTH
+    ? `${beside} ${toast}`
+    : `${beside}\n${" ".repeat(indent)}${toast}`
 }
 
 function afterReady(args) {
@@ -408,6 +430,7 @@ function uiComponents(app) {
   if (app.i18n) names.push("select")
   if (app.analytics) names.push("consent-banner", "button")
   if (app.push) names.push("prompt-bar", "button")
+  if (app.hasUpdates) names.push("snackbar", "button")
   if (app.nativeUpdate) names.push("update-required")
   if (app.auth) {
     names.push("input", "button", "alert", "dialog", "confirm-dialog")
@@ -431,7 +454,9 @@ function uiComponents(app) {
 function promptsAboveTabs(app) {
   const offsets = [
     ...(app.analytics ? ["    --iw-consent-banner-offset-bottom: 5rem;"] : []),
-    ...(app.push ? ["    --iw-snackbar-offset-bottom: 5rem;"] : []),
+    ...(app.push || app.hasUpdates
+      ? ["    --iw-snackbar-offset-bottom: 5rem;"]
+      : []),
   ]
   return `
 @media (max-width: 47.99rem) {
@@ -712,7 +737,7 @@ function appStyles(app) {
   align-items: center;
   gap: 1rem;
 }
-${app.tabs && app.hasPrompts ? promptsAboveTabs(app) : ""}${app.nativeUpdate ? UPDATE_PAGE : ""}${app.auth ? AUTH_SCREEN + (app.hasProfile ? PROFILE_PAGES : APP_BAR_ACCOUNT) : ""}`
+${app.tabs && (app.hasPrompts || app.hasUpdates) ? promptsAboveTabs(app) : ""}${app.nativeUpdate ? UPDATE_PAGE : ""}${app.auth ? AUTH_SCREEN + (app.hasProfile ? PROFILE_PAGES : APP_BAR_ACCOUNT) : ""}`
   if (app.ui) {
     return app.isVue
       ? `${layout}
@@ -722,7 +747,7 @@ ${app.tabs && app.hasPrompts ? promptsAboveTabs(app) : ""}${app.nativeUpdate ? U
 `
       : layout
   }
-  return `${layout}${app.hasPrompts ? PLAIN_PROMPT : ""}${app.auth ? PLAIN_AUTH : ""}
+  return `${layout}${app.hasPrompts || app.hasUpdates ? PLAIN_PROMPT : ""}${app.auth ? PLAIN_AUTH : ""}
 header {
   display: flex;
   align-items: center;
