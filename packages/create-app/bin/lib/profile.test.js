@@ -6,9 +6,10 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import { addAppFeatures } from "./app.js"
 import { AUTH_TEXTS } from "./auth-texts.js"
-import { LANGUAGES, UPDATE_TEXTS } from "./features.js"
+import { LANGUAGES, OFFLINE_TEXTS, UPDATE_TEXTS } from "./features.js"
 import { PROFILE_TEXTS } from "./profile-texts.js"
 
+const TEMPLATES = path.join(import.meta.dirname, "../../templates")
 const STYLE = { semi: false }
 const ALL_WAYS = [
   "password",
@@ -63,9 +64,12 @@ afterEach(() => {
   }
 })
 
-function scaffold(options) {
+function scaffold(options, { template } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "create-app-"))
   targets.push(dir)
+  if (template) {
+    fs.cpSync(path.join(TEMPLATES, template), dir, { recursive: true })
+  }
   addAppFeatures(dir, {}, options)
   return Object.fromEntries(
     fs
@@ -139,7 +143,9 @@ describe("the offer of a new version", () => {
   it("comes with a PWA, alone beside the app", () => {
     const files = scaffold({ ...NOTHING, auth: false, pwa: true })
 
-    expect(files[main]).toContain("${UpdateBar.render(api)}")
+    expect(files[main]).toContain("${renderPrompts(api)}")
+    expect(files[prompt]).toContain("UpdateBar.render(api)")
+    expect(files).not.toHaveProperty(["src/api/firebase.js"])
     expect(files[bar]).toContain("#pwaUpdate:pwaUpdateApply")
     expect(files[bar]).not.toContain("liveUpdate")
     expect(files["src/app/style.css"]).toContain(".app-prompt")
@@ -171,6 +177,95 @@ describe("the offer of a new version", () => {
 
   it("speaks every language", () => {
     expect(Object.keys(UPDATE_TEXTS)).toEqual(Object.keys(LANGUAGES))
+  })
+})
+
+describe("the sign-in screen", () => {
+  const auth = "src/app/auth/index.js"
+  const picker = "src/common/language-picker.js"
+
+  it("tells password managers whose password it is", () => {
+    for (const ui of [false, true]) {
+      const source = scaffold({ ...NOTHING, ui })[auth]
+      // The password, sign-up and reset steps.
+      expect(source.match(/usernameHint\(entity\)[},]/g)).toHaveLength(3)
+      expect(source).toContain('autocomplete="username"')
+    }
+    expect(scaffold({ ...NOTHING, authMethods: ["code"] })[auth]).not.toContain(
+      "usernameHint",
+    )
+  })
+
+  it("lets who can't read it change its language", () => {
+    for (const routing of [false, true]) {
+      const files = scaffold({ ...NOTHING, routing, languages: ["en", "it"] })
+      expect(files[auth]).toContain("LanguagePicker.render(api)")
+      expect(files[picker]).toContain("#i18n:localeChange")
+    }
+    expect(scaffold(NOTHING)).not.toHaveProperty([picker])
+  })
+
+  it("says it is busy while a request is under way", () => {
+    for (const ui of [false, true]) {
+      const files = scaffold({ ...ROUTED, ui })
+      expect(files[auth]).toContain("Please wait…")
+      expect(files["src/views/profile/index.js"]).toContain("Please wait…")
+      expect(files["src/views/profile/index.js"]).toContain("Saving…")
+    }
+  })
+})
+
+describe("an address no page has", () => {
+  it.each(["lit-html", "jsx", "vue"])(
+    "gets a page of its own: %s",
+    (renderer) => {
+      const files = scaffold({ ...ROUTED, renderer })
+      const page = Object.keys(files).find((file) => /not-found/.test(file))
+
+      expect(files["src/store/routes.js"]).toContain('"*": "notFound"')
+      expect(files["src/store/index.js"]).toContain("NotFound")
+      expect(files[page]).toContain("Page not found")
+      expect(files[page]).toContain('<a href="/">')
+    },
+  )
+})
+
+describe("the offline bar", () => {
+  const bar = "src/common/offline-bar.js"
+
+  it("comes with the apps that open without a connection", () => {
+    for (const option of ["pwa", "mobile"]) {
+      const files = scaffold({ ...NOTHING, [option]: true })
+      expect(files[bar]).toContain("isOnline")
+      expect(files["src/store/index.js"]).toContain("NetworkStatus")
+      expect(files["src/common/prompt.js"]).toContain("OfflineBar.render(api)")
+    }
+    expect(scaffold(NOTHING)).not.toHaveProperty([bar])
+  })
+
+  it("speaks every language", () => {
+    expect(Object.keys(OFFLINE_TEXTS)).toEqual(Object.keys(LANGUAGES))
+  })
+})
+
+describe("the splash", () => {
+  const isShown = (files) => files["index.html"].includes("app-splash")
+  const template = "js"
+
+  it("covers the start of the apps that have one", () => {
+    const files = scaffold(NOTHING, { template })
+    expect(isShown(files)).toBe(true)
+    expect(files["public/style.css"]).toContain("#root:empty + .app-splash")
+    expect(isShown(scaffold({ ...ROUTED, auth: false }, { template }))).toBe(
+      false,
+    )
+  })
+
+  it("comes out formatted", async () => {
+    const files = scaffold(EVERYTHING, { template })
+    for (const file of ["index.html", "public/style.css"]) {
+      expect(await check(files[file], { ...STYLE, filepath: file })).toBe(true)
+    }
   })
 })
 

@@ -2,7 +2,6 @@ import fs from "fs"
 import { EOL } from "os"
 import path from "path"
 
-import { selectChange } from "./app-lit.js"
 import { AUTH_TEXTS } from "./auth-texts.js"
 import { copyDir, stampMigration } from "./file.js"
 import { importBlock } from "./imports.js"
@@ -63,6 +62,15 @@ export const AUTH_METHODS = {
 
 const EMAIL_METHODS = ["password", "code"]
 const METHOD_INDENT = 2
+// The app's own picker is behind the sign-in.
+const LANGUAGE_AT_SIGN_IN = `
+    \${when(
+      entity.step === "email",
+      () =>
+        html\`<div class="app-auth-language">
+          \${LanguagePicker.render(api)}
+        </div>\`,
+    )}`
 export const ID_TOKEN_PROVIDERS = ["google", "apple"]
 export const REDIRECT_PROVIDERS = [
   "microsoft",
@@ -342,7 +350,12 @@ ${voidElement("      ", "input", attributes)}
       isDisabled: ${isBusy},
       children: ${value(key)},
     })}`
-      : element("    ", "button", [`?disabled=\${${isBusy}}`], text(key))
+      : element(
+          "    ",
+          "button",
+          [`?disabled=\${${isBusy}}`],
+          `\${${isBusy} ? ${value("wait")} : ${value(key)}}`,
+        )
 
   const action = (key, name) =>
     app.ui
@@ -392,6 +405,8 @@ ${payload.map((field) => `        ${field},`).join("\n")}
       isFullWidth: "true",
     })
 
+  const hint = "    ${usernameHint(entity)}"
+
   const codeInput = input({
     name: '"code"',
     inputType: '"text"',
@@ -437,6 +452,7 @@ ${submit("continue")}${otherWaysCall}`,
         send("signInSubmit", 'field(data, "password")'),
         `    <h1>${text("title")}</h1>
     <p>\${entity.email}</p>
+${hint}
 ${passwordInput("current-password")}
 ${submit("signIn")}
 ${action("forgot", "resetRequest")}
@@ -448,6 +464,7 @@ ${changeEmail}`,
         send("signUpSubmit", ['password: field(data, "password")']),
         `    <h1>${text("signUpTitle")}</h1>
     <p>\${entity.email}</p>
+${hint}
 ${passwordInput("new-password")}
 ${submit("signUp")}
 ${action("signInOffer", "signInShow")}
@@ -461,6 +478,7 @@ ${changeEmail}`,
         ]),
         `    <h1>${text("resetTitle")}</h1>
     <p>${sentTo}</p>
+${hint}
 ${codeInput}
 ${passwordInput("new-password")}
 ${submit("reset")}
@@ -487,7 +505,9 @@ ${changeEmail}`,
   }
 
   // With --ui, each step is a SignInForm.
-  const uiInput = ({ component = "Input", ...props }, indent) => {
+  const uiInput = (field, indent) => {
+    if (typeof field === "string") return field
+    const { component = "Input", ...props } = field
     const lines = Object.entries(props).map(([name, propValue]) => {
       const text =
         typeof propValue === "function" ? propValue(indent) : propValue
@@ -508,6 +528,7 @@ ${changeEmail}`,
     onVisibilityToggle: (indent) => `(isVisible) =>
 ${indent}    api.notify(\`#\${entity.id}:passwordVisibilityChange\`, isVisible)`,
   })
+  const uiHint = "usernameHint(entity)"
   const uiCodeInput = {
     name: '"code"',
     inputType: '"text"',
@@ -602,7 +623,7 @@ ${signInForm({
       uiStep("password", {
         title: "title",
         message: "entity.email",
-        fields: [uiPasswordInput("current-password")],
+        fields: [uiHint, uiPasswordInput("current-password")],
         submitKey: "signIn",
         submitted: send("signInSubmit", 'field(data, "password")'),
         actions: [
@@ -614,7 +635,7 @@ ${signInForm({
       uiStep("signUp", {
         title: "signUpTitle",
         message: "entity.email",
-        fields: [uiPasswordInput("new-password")],
+        fields: [uiHint, uiPasswordInput("new-password")],
         submitKey: "signUp",
         submitted: send("signUpSubmit", ['password: field(data, "password")']),
         actions: [uiAction("signInOffer", "signInShow")],
@@ -622,7 +643,7 @@ ${signInForm({
       uiStep("reset", {
         title: "resetTitle",
         message: sentToValue,
-        fields: [uiCodeInput, uiPasswordInput("new-password")],
+        fields: [uiHint, uiCodeInput, uiPasswordInput("new-password")],
         submitKey: "reset",
         submitted: send("resetSubmit", [
           'code: field(data, "code")',
@@ -693,6 +714,8 @@ ${signInForm({
   )
   if (app.i18n) {
     imports.push(
+      'import { when } from "@inglorious/web/directives/when"',
+      `import { LanguagePicker } from "${importPath(app.layout.auth, "src/common/language-picker")}"`,
       `import { t } from "${importPath(app.layout.auth, "src/i18n")}"`,
     )
   }
@@ -796,6 +819,7 @@ ${Object.entries(english.errors)
       isOpen: entity.isEraseAsked,
 ${prop("message", value("eraseConfirm"), "      ")}
       confirmLabel: ${value("eraseYes")},
+      busyLabel: ${value("wait")},
       cancelLabel: ${value("cancel")},
       tone: "danger",
       isBusy: ${isBusy},
@@ -809,7 +833,7 @@ ${prop("message", value("eraseConfirm"), "      ")}
   if (entity.isEraseAsked) {
     return html\`<span class="app-account" role="alertdialog">
       ${text("eraseConfirm")}
-${element("      ", "button", [`?disabled=\${${isBusy}}`, `@click=\${() => ${notify("accountErase")}}`], text("eraseYes"))}
+${element("      ", "button", [`?disabled=\${${isBusy}}`, `@click=\${() => ${notify("accountErase")}}`], `\${${isBusy} ? ${value("wait")} : ${value("eraseYes")}}`)}
 ${element("      ", "button", [`@click=\${() => ${notify("accountEraseCancel")}}`], text("cancel"))}
       \${errorMessage(entity)}
     </span>\`
@@ -897,7 +921,7 @@ function screen(${params}) {
       (step) => steps[step]?.(entity, api),
     )}
     \${${errorOf}}
-    <div id="captcha"></div>
+    <div id="captcha"></div>${app.i18n ? LANGUAGE_AT_SIGN_IN : ""}
   </section>\`
 }
 
@@ -915,11 +939,28 @@ ${errorMessage}
   app.hasPasskey && !isPage && passkeySources(app),
   hasLinking && !isPage && waysInSource(app),
   app.ui && hasAccountRequests && accountErrorSource(app),
+  hasPassword && usernameHintSource(ts),
   hasEmail && emailHelpers,
 ]
   .filter(Boolean)
   .join("\n\n")}
 `
+}
+
+function usernameHintSource(ts) {
+  return `// Tells password managers whose password it is: the email is on another step.
+function usernameHint(entity${ts ? ": AppAuthEntity" : ""}) {
+  return html\`<input
+    class="app-hidden"
+    type="email"
+    name="username"
+    autocomplete="username"
+    .value=\${entity.email}
+    readonly
+    tabindex="-1"
+    aria-hidden="true"
+  />\`
+}`
 }
 
 function createAuthCall(app, methods) {
@@ -1071,40 +1112,6 @@ ${ways.join("\n")}
   return ways
     .filter((way) => entity.methods.includes(way.method))
 ${render}
-}`
-}
-
-export function languagePickerSource(app) {
-  const ts = app.isTypeScript
-  const onChange = ts
-    ? selectChange(app, "      ")
-    : '(event) => api.notify("#i18n:localeChange", event.target.value)'
-  const picker = app.ui
-    ? `  return Select.render({
-    label: t("language"),
-    value: i18n.locale,
-    options: i18n.languages,
-    onChange: (locale${ts ? ": string" : ""}) => api.notify("#i18n:localeChange", locale),
-  })`
-    : `  return html\`<label>
-    \${t("language")}
-    <select
-      @change=\${${onChange}}
-    >
-      \${i18n.languages${ts ? "?." : "."}map(
-        (language) =>
-          html\`<option
-            value=\${language.value}
-            ?selected=\${language.value === i18n.locale}
-          >
-            \${language.label}
-          </option>\`,
-      )}
-    </select>
-  </label>\``
-  return `function languagePicker(${ts ? "api: AppApi" : "api"}) {
-  const i18n = api.getEntity("i18n")${ts ? "!" : ""}
-${picker}
 }`
 }
 

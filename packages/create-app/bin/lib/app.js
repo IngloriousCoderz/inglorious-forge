@@ -28,13 +28,16 @@ import {
   ICON_PACKS,
   LANGUAGES,
   NATIVE_UPDATE_TEXTS,
+  OFFLINE_TEXTS,
   PROMPT_TEXTS,
   SHELL_TEXTS,
   THEMES,
   UPDATE_TEXTS,
 } from "./features.js"
 import { importBlock } from "./imports.js"
+import { languagePickerFiles } from "./language-picker.js"
 import { nativeUpdateFiles } from "./native-update.js"
+import { offlineBarFiles } from "./offline-bar.js"
 import { profileCatalogue, profileFiles } from "./profile.js"
 import { envExample, promptFiles, supabaseSource } from "./prompts.js"
 import { shellSource } from "./shell.js"
@@ -46,6 +49,7 @@ import {
   LINE_WIDTH,
   union,
 } from "./source.js"
+import { addSplash } from "./splash.js"
 import { updateBarFiles } from "./update-bar.js"
 
 const LAST = -1
@@ -104,6 +108,10 @@ export function addAppFeatures(targetDir, pkg, options) {
   app.hasPrompts = app.analytics || app.push
   app.nativeUpdate = app.mobile && app.push
   app.hasUpdates = app.pwa || app.nativeUpdate
+  // These open without a connection.
+  app.hasOffline = app.pwa || app.mobile
+  app.hasBars = app.hasPrompts || app.hasUpdates || app.hasOffline
+  app.hasSplash = app.auth || app.pwa || app.mobile
   app.hasSupabase = app.push || app.auth
   // The OS can clear a WebView's localStorage: the session goes in the
   // Keychain or Keystore instead.
@@ -145,6 +153,8 @@ export function addAppFeatures(targetDir, pkg, options) {
   }
   if (app.routing) {
     files[`${at.about}/index.${componentExt}`] = components.aboutSource(app)
+    files[`${at.notFound}/index.${componentExt}`] =
+      components.notFoundSource(app)
     files[`src/store/routes.${app.ext}`] = routesSource(app)
   }
   if (app.i18n) {
@@ -155,7 +165,9 @@ export function addAppFeatures(targetDir, pkg, options) {
     }
   }
   if (app.tabs) files[`${at.shell}/index.${app.ext}`] = shellSource(app)
-  if (app.hasPrompts) Object.assign(files, promptFiles(app))
+  if (app.hasBars) Object.assign(files, promptFiles(app))
+  if (app.hasOffline) Object.assign(files, offlineBarFiles(app))
+  if (app.auth && app.i18n) Object.assign(files, languagePickerFiles(app))
   if (app.hasUpdates) Object.assign(files, updateBarFiles(app))
   if (app.auth) Object.assign(files, authFiles(app))
   if (app.hasProfile) Object.assign(files, profileFiles(app))
@@ -179,6 +191,7 @@ export function addAppFeatures(targetDir, pkg, options) {
   }
 
   if (app.ui) applyTheme(targetDir, app)
+  if (app.hasSplash) addSplash(targetDir)
 }
 
 function removeTemplateMessages(targetDir, app) {
@@ -247,6 +260,7 @@ function catalogue(app, language) {
     ...(app.tabs && { shell: SHELL_TEXTS[language] }),
     ...(app.analytics && { analytics }),
     ...(app.push && { push }),
+    ...(app.hasOffline && { offline: OFFLINE_TEXTS[language] }),
     ...(app.hasUpdates && { update: UPDATE_TEXTS[language] }),
     ...(app.nativeUpdate && { nativeUpdate: NATIVE_UPDATE_TEXTS[language] }),
     ...(app.auth && { auth: authCatalogue(language) }),
@@ -276,7 +290,7 @@ function componentImport(app, names, from) {
 }
 
 function mainSource(app) {
-  const hasParts = app.hasPrompts || app.hasUpdates || app.ui
+  const hasParts = app.hasBars || app.ui
   const imports = []
   if (app.ui) {
     imports.push(
@@ -301,10 +315,8 @@ function mainSource(app) {
   if (app.push || app.hasProfile) {
     imports.push('import { supabase } from "./api/supabase"')
   }
-  if (app.hasPrompts) {
+  if (app.hasBars) {
     imports.push('import { renderPrompts } from "./common/prompt"')
-  } else if (app.hasUpdates) {
-    imports.push('import { UpdateBar } from "./common/update-bar"')
   }
   if (app.mobile) {
     imports.push(
@@ -378,8 +390,8 @@ function renderAppSource(app) {
     : ""
   const page = app.auth
     ? `
-  // Nothing until the saved session is read, then the sign-in screen until
-  // someone signs in.
+  // Nothing, which leaves the splash of index.html on screen, until the saved
+  // session is read, then the sign-in screen until someone signs in.
   const auth = api.getEntity("auth")${always}
   if (!auth.isReady) return html\`\`
   const page = auth.user ? App.render(null, api) : api.render("auth")`
@@ -392,15 +404,14 @@ function renderApp(api${app.isTypeScript ? ": AppApi" : ""}) {${update}${page}
 }`
 }
 
-// What renders beside the app: the consent and permission prompts, the offer of
-// a new version, and the toast stack.
+// What renders beside the app: the consent and permission prompts, which take
+// turns with the bars, and the toast stack.
 function appParts(
   app,
   { main = "${App.render(null, api)}", indent = BODY_INDENT } = {},
 ) {
   const parts = [main]
-  if (app.hasPrompts) parts.push("${renderPrompts(api)}")
-  else if (app.hasUpdates) parts.push("${UpdateBar.render(api)}")
+  if (app.hasBars) parts.push("${renderPrompts(api)}")
   const beside = parts.join(" ")
   if (!app.ui) return beside
   const toast = '${api.render("toast")}'
@@ -430,6 +441,7 @@ function uiComponents(app) {
   if (app.i18n) names.push("select")
   if (app.analytics) names.push("consent-banner", "button")
   if (app.push) names.push("prompt-bar", "button")
+  if (app.hasOffline) names.push("snackbar")
   if (app.hasUpdates) names.push("snackbar", "button")
   if (app.nativeUpdate) names.push("update-required")
   if (app.auth) {
@@ -454,7 +466,7 @@ function uiComponents(app) {
 function promptsAboveTabs(app) {
   const offsets = [
     ...(app.analytics ? ["    --iw-consent-banner-offset-bottom: 5rem;"] : []),
-    ...(app.push || app.hasUpdates
+    ...(app.push || app.hasUpdates || app.hasOffline
       ? ["    --iw-snackbar-offset-bottom: 5rem;"]
       : []),
   ]
@@ -623,6 +635,24 @@ const AUTH_SCREEN = `
 
 `
 
+const HIDDEN = `.app-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+`
+
+const AUTH_LANGUAGE = `.app-auth-language {
+  margin-block-start: 2rem;
+}
+
+`
+
 const APP_BAR_ACCOUNT = `.app-account {
   display: inline-flex;
   flex-wrap: wrap;
@@ -741,7 +771,7 @@ function appStyles(app) {
   align-items: center;
   gap: 1rem;
 }
-${app.tabs && (app.hasPrompts || app.hasUpdates) ? promptsAboveTabs(app) : ""}${app.nativeUpdate ? UPDATE_PAGE : ""}${app.auth ? AUTH_SCREEN + (app.hasProfile ? PROFILE_PAGES : APP_BAR_ACCOUNT) : ""}`
+${app.tabs && app.hasBars ? promptsAboveTabs(app) : ""}${app.nativeUpdate ? UPDATE_PAGE : ""}${app.auth ? AUTH_SCREEN + (app.authMethods.includes("password") ? HIDDEN : "") + (app.i18n ? AUTH_LANGUAGE : "") + (app.hasProfile ? PROFILE_PAGES : APP_BAR_ACCOUNT) : ""}`
   if (app.ui) {
     return app.isVue
       ? `${layout}
@@ -751,7 +781,7 @@ ${app.tabs && (app.hasPrompts || app.hasUpdates) ? promptsAboveTabs(app) : ""}${
 `
       : layout
   }
-  return `${layout}${app.hasPrompts || app.hasUpdates ? PLAIN_PROMPT : ""}${app.auth ? PLAIN_AUTH : ""}
+  return `${layout}${app.hasBars ? PLAIN_PROMPT : ""}${app.auth ? PLAIN_AUTH : ""}
 header {
   display: flex;
   align-items: center;
@@ -787,6 +817,11 @@ function storeSource(app) {
     imports.push(
       'import { Router, setRoutes } from "@inglorious/web/router"',
       componentImport(app, "About", importPath("src/store", app.layout.about)),
+      componentImport(
+        app,
+        "NotFound",
+        importPath("src/store", app.layout.notFound),
+      ),
       'import { routes } from "./routes"',
     )
   }
@@ -796,6 +831,11 @@ function storeSource(app) {
   if (app.i18n) imports.push('import { I18n } from "@/i18n"')
   if (app.ui || app.mobile) {
     imports.push('import { Keyboard } from "@inglorious/web/device/keyboard"')
+  }
+  if (app.hasOffline) {
+    imports.push(
+      'import { NetworkStatus } from "@inglorious/web/device/network-status"',
+    )
   }
   if (app.mobile) {
     imports.push(
@@ -872,7 +912,7 @@ function storeSource(app) {
   if (app.ui) imports.push('import { Toast } from "@inglorious/ui/toast"')
 
   const types = ["Message", "Home"]
-  if (app.routing) types.push("About", "Router")
+  if (app.routing) types.push("About", "NotFound", "Router")
   if (app.tabs) types.push("Shell")
   if (app.i18n) types.push("I18n")
   if (app.analytics) types.push("Analytics")
@@ -885,6 +925,7 @@ function storeSource(app) {
   if (app.hasPhoto) types.push("ImageCropper")
   if (app.ui) types.push("Toast")
   if (app.ui || app.mobile) types.push("Keyboard")
+  if (app.hasOffline) types.push("NetworkStatus")
   if (app.mobile)
     types.push("SystemBars: createSystemBars({ plugin: SystemBars })")
   if (app.appLinks)
@@ -969,7 +1010,7 @@ function singletonsComment(app) {
 
 function singletons(app) {
   const ids = ["home"]
-  if (app.routing) ids.push("about", "router")
+  if (app.routing) ids.push("about", "notFound", "router")
   if (app.tabs) ids.push("shell")
   if (app.i18n) ids.push("i18n")
   if (app.analytics) ids.push("analytics")
@@ -981,6 +1022,7 @@ function singletons(app) {
   if (app.hasWaysIn) ids.push("waysIn")
   if (app.ui) ids.push("toast")
   if (app.ui || app.mobile) ids.push("keyboard")
+  if (app.hasOffline) ids.push("networkStatus")
   if (app.mobile) ids.push("systemBars")
   if (app.appLinks) ids.push("appLinks")
   if (app.pwa) ids.push("pwaUpdate")
@@ -1023,6 +1065,7 @@ export const routes = {`
   return `${head}
   "/": "home",
   "/about": "about",${accountRoutes(app)}
+  "*": "notFound",
 }
 `
 }
@@ -1101,17 +1144,20 @@ function typesSource(app) {
       'import type { RouterEntity, RouterType } from "@inglorious/web/router"',
     )
     eventTypes.push("RouterType")
-    entities.push("AboutEntity", "AppRouterEntity")
+    entities.push("AboutEntity", "NotFoundEntity", "AppRouterEntity")
     declarations.push(
       `export interface AboutEntity extends BaseEntity {
   type: "About"
+}`,
+      `export interface NotFoundEntity extends BaseEntity {
+  type: "NotFound"
 }`,
       `export interface AppRouterEntity extends RouterEntity {
   type: "Router"
 }`,
     )
     state.unshift("  router: AppRouterEntity")
-    state.push("  about: AboutEntity")
+    state.push("  about: AboutEntity", "  notFound: NotFoundEntity")
   }
   if (app.tabs) {
     eventTypes.push("ShellType")
@@ -1268,6 +1314,13 @@ function typesSource(app) {
   const libraryTypes = [
     app.ui || app.mobile
       ? ["Keyboard", "@inglorious/web/device/keyboard", "keyboard"]
+      : null,
+    app.hasOffline
+      ? [
+          "NetworkStatus",
+          "@inglorious/web/device/network-status",
+          "networkStatus",
+        ]
       : null,
     app.mobile
       ? ["SystemBars", "@inglorious/web/app/system-bars", "systemBars"]

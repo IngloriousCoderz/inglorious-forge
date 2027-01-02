@@ -10,17 +10,18 @@ const FIREBASE_CONFIG_KEYS = {
 }
 
 /**
- * The source files of the analytics and push prompts. They are lit-html in
- * every syntax: src/main renders them next to the app, whatever it is written
- * in.
+ * The source files of the analytics and push prompts, and of what takes turns
+ * with them at the bottom of the screen: the bars of a missing connection and
+ * of a new version. They are lit-html in every syntax: src/main renders them
+ * next to the app, whatever it is written in.
  *
  * @param {{ analytics: boolean, push: boolean, ui: boolean, i18n: boolean, ext: string, isTypeScript: boolean, projectName: string }} app
  * @returns {Record<string, string>} Sources by file path.
  */
 export function promptFiles(app) {
-  const files = {
-    [`src/api/firebase.${app.ext}`]: firebaseSource(app),
-    [`src/common/prompt.${app.ext}`]: promptSource(app),
+  const files = { [`src/common/prompt.${app.ext}`]: promptSource(app) }
+  if (app.hasPrompts) {
+    files[`src/api/firebase.${app.ext}`] = firebaseSource(app)
   }
   if (app.analytics) {
     files[`${app.layout.analytics}/index.${app.ext}`] = analyticsSource(app)
@@ -88,7 +89,7 @@ function promptSource(app) {
 
   // With Inglorious UI, analytics asks with a ConsentBanner and push with a
   // PromptBar.
-  if (app.ui) {
+  if (app.ui || !app.hasPrompts) {
     return `${importBlock(promptImports(app, []))}
 ${renderPromptsSource(app)}`
   }
@@ -111,6 +112,7 @@ function promptImports(app, imports) {
   return [
     ...imports,
     'import { html } from "@inglorious/web"',
+    ...(app.hasOffline ? ['import { OfflineBar } from "./offline-bar"'] : []),
     ...(app.hasUpdates ? ['import { UpdateBar } from "./update-bar"'] : []),
     ...(app.isTypeScript ? ['import type { AppApi } from "#types"'] : []),
   ]
@@ -122,7 +124,7 @@ function renderPromptsSource(app) {
     ...(app.analytics ? ['${api.render("analytics")}'] : []),
     ...(app.push ? ['${api.render("pushPrompt")}'] : []),
   ]
-  if (app.hasUpdates) return promptsWithUpdates(app, annotation)
+  if (app.hasOffline || app.hasUpdates) return promptsInTurn(app, annotation)
   return `
 export function renderPrompts(api${annotation}) {
   return html\`${prompts.join(" ")}\`
@@ -130,8 +132,8 @@ export function renderPrompts(api${annotation}) {
 `
 }
 
-// The prompts and the offer of a new version share the bottom of the screen.
-function promptsWithUpdates(app, annotation) {
+// The prompts and the bars share the bottom of the screen.
+function promptsInTurn(app, annotation) {
   const always = app.isTypeScript ? "!" : ""
   const consent = app.analytics
     ? `  if (api.getEntity("analytics")${always}.isAsking) {
@@ -139,13 +141,19 @@ function promptsWithUpdates(app, annotation) {
   }
 `
     : ""
-  const rest = app.push
-    ? 'UpdateBar.render(api) ?? api.render("pushPrompt")'
-    : "UpdateBar.render(api)"
+  const offline = app.hasOffline
+    ? `  const offline = OfflineBar.render(api)
+  if (offline) return html\`\${offline}\`
+`
+    : ""
+  const rest = [
+    ...(app.hasUpdates ? ["UpdateBar.render(api)"] : []),
+    ...(app.push ? ['api.render("pushPrompt")'] : []),
+  ].join(" ?? ")
   return `
 // One at a time, the most pressing first.
 export function renderPrompts(api${annotation}) {
-${consent}  return html\`\${${rest}}\`
+${offline}${consent}  return html\`${rest && `\${${rest}}`}\`
 }
 `
 }

@@ -1,5 +1,17 @@
 # @inglorious/create-game
 
+## 1.52.0
+
+### Minor Changes
+
+- New apps cover more of the moments in between:
+
+  - With `--routing`, an address no page has gets a page that says so, in `src/views/not-found`.
+  - With `--pwa` or `--mobile`, a bar says when there is no connection, in `src/common/offline-bar`.
+  - With `--auth`, `--pwa` or `--mobile`, the logo shows while the app starts, instead of a blank screen.
+  - With `--auth`, the steps that ask for a password give password managers the email, and in an app with several languages the sign-in screen has a language picker.
+  - Saving the profile and deleting the account say so on their button while they are under way.
+
 ## 1.51.1
 
 ### Patch Changes

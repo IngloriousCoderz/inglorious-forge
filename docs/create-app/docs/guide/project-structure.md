@@ -31,9 +31,10 @@ my-app/
 │   │   └── native-update/   # the page an outdated build shows
 │   ├── views/               # one folder per page, with routing
 │   │   ├── home/            # message/index.test.ts: the first test
-│   │   └── about/
+│   │   ├── about/
+│   │   └── not-found/       # any other address
 │   ├── api/                 # Supabase, Firebase, auth and push clients
-│   ├── common/              # shared code
+│   ├── common/              # shared code, such as the bars at the bottom of the screen
 │   ├── i18n/                # translations, one JSON file per language
 │   └── store/               # types, entities, routes, middlewares
 ├── supabase/
@@ -72,6 +73,8 @@ Every template has `.vscode/extensions.json`, which recommends [lit-plugin](http
 ## How the app starts
 
 `src/main` mounts the store and decides what to render: the update page if the native build is too old, nothing until the saved session is read, the sign-in screen until someone signs in, then the app. It also starts the watchers each feature needs: the keyboard, the system bars, App Links, the back button, live updates.
+
+With `--auth`, `--pwa` or `--mobile`, `index.html` has a splash, the logo, which `public/style.css` shows for as long as the app renders nothing: while its code loads and the saved session is read.
 
 `src/store` registers every type and creates an entity for each type that has none (`autoCreateEntities`), so a page, the router or the sign-in screen each have their entity without listing it.
 

@@ -50,6 +50,7 @@ export function layout(app) {
     shell: "src/app/shell",
     home: `${screens}/home`,
     about: "src/views/about",
+    notFound: "src/views/not-found",
     message: `${screens}/home/message`,
     analytics: "src/app/analytics",
     pushPrompt: "src/app/push-prompt",
@@ -170,6 +171,16 @@ export function prop(name, value, indent) {
   const line = `${indent}${name}: ${value},`
   if (line.length <= LINE_WIDTH) return line
   return `${indent}${name}:\n${indent}  ${value},`
+}
+
+// A property whose value depends on a condition, laid out as Prettier does.
+export function choice(name, condition, yes, no, indent) {
+  const line = `${indent}${name}: ${condition} ? ${yes} : ${no},`
+  if (line.length <= LINE_WIDTH) return line
+  return `${indent}${name}:
+${indent}  ${condition}
+${indent}    ? ${yes}
+${indent}    : ${no},`
 }
 
 /**

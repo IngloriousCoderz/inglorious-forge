@@ -1,13 +1,9 @@
-import {
-  languagePickerSource,
-  linkable,
-  passkeySources,
-  waysInSource,
-} from "./auth.js"
+import { linkable, passkeySources, waysInSource } from "./auth.js"
 import { AUTH_TEXTS } from "./auth-texts.js"
 import { importBlock } from "./imports.js"
 import { PROFILE_TEXTS } from "./profile-texts.js"
 import {
+  choice,
   element,
   fill,
   importPath,
@@ -303,7 +299,7 @@ ${[
   app.ui && photoSource(app, { params, notify, value }),
   app.ui
     ? uiActionsSource(app, { params, value, always })
-    : plainActionsSource(app, { params, text, always }),
+    : plainActionsSource(app, { params, text, value, always }),
   app.ui && eraseDialogSource(app, { value }),
   editFormSource(app, { params, text, value, notify }),
 ]
@@ -346,7 +342,7 @@ function photoDialog(${params}) {
 ${prop("title", value("photo.crop"), "      ")}
 ${prop("description", value("photo.cropHint"), "      ")}
       applyLabel: ${value("profile.save")},
-      savingLabel: ${value("photo.saving")},
+      savingLabel: ${value("profile.saving")},
       cancelLabel: ${value("auth.cancel")},
       closeLabel: ${value("photo.close")},
 ${prop("loadErrorText", value("photo.unreadable"), "      ")}
@@ -419,6 +415,7 @@ function eraseDialogSource(app, { value }) {
     isOpen: auth.isEraseAsked,
 ${prop("message", value("auth.eraseConfirm"), "    ")}
     confirmLabel: ${value("auth.eraseYes")},
+    busyLabel: ${value("auth.wait")},
     cancelLabel: ${value("auth.cancel")},
     tone: "danger",
     isBusy: auth.status === "loading",
@@ -429,13 +426,13 @@ ${prop("message", value("auth.eraseConfirm"), "    ")}
 }`
 }
 
-function plainActionsSource(app, { params, text, always }) {
-  const button = (indent, event, key, attributes = []) =>
+function plainActionsSource(app, { params, text, value, always }) {
+  const button = (indent, event, key, attributes = [], content = text(key)) =>
     element(
       indent,
       "button",
       [...attributes, `@click=\${() => api.notify(${event})}`],
-      text(key),
+      content,
     )
   const pages = subPages(app).map(([condition, key, href]) => {
     const link = `<a href="${href}">${text(key)}</a>`
@@ -451,7 +448,7 @@ function plainActionsSource(app, { params, text, always }) {
   if (auth.isEraseAsked) {
     return html\`<div class="app-stack" role="alertdialog">
       <p>${text("auth.eraseConfirm")}</p>
-${button("      ", '"#auth:accountErase"', "auth.eraseYes", [busy])}
+${button("      ", '"#auth:accountErase"', "auth.eraseYes", [busy], `\${auth.status === "loading" ? ${value("auth.wait")} : ${value("auth.eraseYes")}}`)}
 ${button("      ", '"#auth:accountEraseCancel"', "auth.cancel")}
       \${AuthAlert.render(auth.error)}
     </div>\`
@@ -486,7 +483,7 @@ function editFormSource(app, { params, text, value, notify }) {
       color: "primary",
       isFullWidth: true,
       isDisabled: ${busy},
-      children: ${value("profile.save")},
+${choice("children", busy, value("profile.saving"), value("profile.save"), "      ")}
     })}
     \${Button.render({
       variant: "ghost",
@@ -505,7 +502,7 @@ function editFormSource(app, { params, text, value, notify }) {
       />
     </label>
     \${AuthAlert.render(entity.saveError)}
-${element("    ", "button", [`?disabled=\${${busy}}`], text("profile.save"))}
+${element("    ", "button", [`?disabled=\${${busy}}`], `\${${busy} ? ${value("profile.saving")} : ${value("profile.save")}}`)}
 ${element("    ", "button", ['type="button"', `@click=\${() => ${notify("editCancel")}}`], text("auth.cancel"))}`
   return `function editForm(${params}) {
   return html\`<form
@@ -525,16 +522,18 @@ function preferencesSource(app) {
   const ts = app.isTypeScript
   const { value, text, always } = helpers(app)
   const imports = ['import { html } from "@inglorious/web"']
-  if (app.i18n) imports.push('import { t } from "@/i18n"')
+  if (app.i18n) {
+    imports.push(
+      'import { LanguagePicker } from "@/common/language-picker"',
+      'import { t } from "@/i18n"',
+    )
+  }
   if (app.push) {
     imports.push('import { when } from "@inglorious/web/directives/when"')
   }
   if (app.ui) {
     if (app.push) {
       imports.push('import { Button } from "@inglorious/ui/button"')
-    }
-    if (app.i18n) {
-      imports.push('import { Select } from "@inglorious/ui/select"')
     }
     if (app.analytics) {
       imports.push('import { Switch } from "@inglorious/ui/switch"')
@@ -546,7 +545,7 @@ function preferencesSource(app) {
   }
 
   const calls = [
-    ...(app.i18n ? ["languagePicker(api)"] : []),
+    ...(app.i18n ? ["LanguagePicker.render(api)"] : []),
     ...(app.analytics ? ["usageStatistics(api)"] : []),
     ...(app.push ? ["pushNotifications(api)"] : []),
   ]
@@ -630,15 +629,10 @@ ${fill(calls, "      ")}
     </section>\`
   },
 }
-
-${[
-  app.i18n && languagePickerSource(app),
-  app.analytics && analytics,
-  app.push && `${push}\n}`,
-]
+${[app.analytics && analytics, app.push && `${push}\n}`]
   .filter(Boolean)
-  .join("\n\n")}
-`
+  .map((source) => `\n${source}\n`)
+  .join("")}`
 }
 
 function waysInPageSource(app) {

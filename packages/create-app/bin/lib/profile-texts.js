@@ -2,14 +2,18 @@
 // `preferences` only in an app with something to prefer.
 export const PROFILE_TEXTS = {
   en: {
-    profile: { edit: "Edit your profile", name: "Name", save: "Save" },
+    profile: {
+      edit: "Edit your profile",
+      name: "Name",
+      save: "Save",
+      saving: "Saving…",
+    },
     photo: {
       add: "Add a photo",
       change: "Change photo",
       remove: "Remove photo",
       crop: "Crop your photo",
       cropHint: "Move the frame, and drag its corners to resize it.",
-      saving: "Saving…",
       unreadable: "This picture can't be read. Try another one.",
       close: "Close",
     },
@@ -27,14 +31,18 @@ export const PROFILE_TEXTS = {
     },
   },
   it: {
-    profile: { edit: "Modifica il profilo", name: "Nome", save: "Salva" },
+    profile: {
+      edit: "Modifica il profilo",
+      name: "Nome",
+      save: "Salva",
+      saving: "Salvataggio…",
+    },
     photo: {
       add: "Aggiungi una foto",
       change: "Cambia foto",
       remove: "Togli la foto",
       crop: "Ritaglia la foto",
       cropHint: "Sposta il riquadro e trascina gli angoli per ridimensionarlo.",
-      saving: "Salvataggio…",
       unreadable: "Questa immagine non si legge. Provane un'altra.",
       close: "Chiudi",
     },
@@ -52,7 +60,12 @@ export const PROFILE_TEXTS = {
     },
   },
   fr: {
-    profile: { edit: "Modifier le profil", name: "Nom", save: "Enregistrer" },
+    profile: {
+      edit: "Modifier le profil",
+      name: "Nom",
+      save: "Enregistrer",
+      saving: "Enregistrement…",
+    },
     photo: {
       add: "Ajouter une photo",
       change: "Changer la photo",
@@ -60,7 +73,6 @@ export const PROFILE_TEXTS = {
       crop: "Recadrer la photo",
       cropHint:
         "Déplacez le cadre et faites glisser ses coins pour le redimensionner.",
-      saving: "Enregistrement…",
       unreadable: "Cette image est illisible. Essayez-en une autre.",
       close: "Fermer",
     },
@@ -78,7 +90,12 @@ export const PROFILE_TEXTS = {
     },
   },
   de: {
-    profile: { edit: "Profil bearbeiten", name: "Name", save: "Speichern" },
+    profile: {
+      edit: "Profil bearbeiten",
+      name: "Name",
+      save: "Speichern",
+      saving: "Wird gespeichert…",
+    },
     photo: {
       add: "Foto hinzufügen",
       change: "Foto ändern",
@@ -86,7 +103,6 @@ export const PROFILE_TEXTS = {
       crop: "Foto zuschneiden",
       cropHint:
         "Verschiebe den Rahmen und ziehe an den Ecken, um die Größe zu ändern.",
-      saving: "Wird gespeichert…",
       unreadable:
         "Dieses Bild kann nicht gelesen werden. Versuche ein anderes.",
       close: "Schließen",
@@ -105,7 +121,12 @@ export const PROFILE_TEXTS = {
     },
   },
   es: {
-    profile: { edit: "Editar el perfil", name: "Nombre", save: "Guardar" },
+    profile: {
+      edit: "Editar el perfil",
+      name: "Nombre",
+      save: "Guardar",
+      saving: "Guardando…",
+    },
     photo: {
       add: "Añadir una foto",
       change: "Cambiar la foto",
@@ -113,7 +134,6 @@ export const PROFILE_TEXTS = {
       crop: "Recortar la foto",
       cropHint:
         "Mueve el marco y arrastra sus esquinas para cambiar su tamaño.",
-      saving: "Guardando…",
       unreadable: "No se puede leer esta imagen. Prueba con otra.",
       close: "Cerrar",
     },
@@ -132,14 +152,18 @@ export const PROFILE_TEXTS = {
     },
   },
   pt: {
-    profile: { edit: "Editar o perfil", name: "Nome", save: "Guardar" },
+    profile: {
+      edit: "Editar o perfil",
+      name: "Nome",
+      save: "Guardar",
+      saving: "A guardar…",
+    },
     photo: {
       add: "Adicionar uma foto",
       change: "Mudar a foto",
       remove: "Remover a foto",
       crop: "Recortar a foto",
       cropHint: "Mova a moldura e arraste os cantos para a redimensionar.",
-      saving: "A guardar…",
       unreadable: "Não é possível ler esta imagem. Experimente outra.",
       close: "Fechar",
     },
@@ -157,14 +181,18 @@ export const PROFILE_TEXTS = {
     },
   },
   ja: {
-    profile: { edit: "プロフィールを編集", name: "名前", save: "保存" },
+    profile: {
+      edit: "プロフィールを編集",
+      name: "名前",
+      save: "保存",
+      saving: "保存中…",
+    },
     photo: {
       add: "写真を追加",
       change: "写真を変更",
       remove: "写真を削除",
       crop: "写真を切り抜く",
       cropHint: "枠を動かし、角をドラッグして大きさを変えてください。",
-      saving: "保存中…",
       unreadable: "この画像は読み込めません。別の画像をお試しください。",
       close: "閉じる",
     },
@@ -181,14 +209,18 @@ export const PROFILE_TEXTS = {
     },
   },
   ar: {
-    profile: { edit: "تعديل الملف الشخصي", name: "الاسم", save: "حفظ" },
+    profile: {
+      edit: "تعديل الملف الشخصي",
+      name: "الاسم",
+      save: "حفظ",
+      saving: "جارٍ الحفظ…",
+    },
     photo: {
       add: "إضافة صورة",
       change: "تغيير الصورة",
       remove: "إزالة الصورة",
       crop: "قص الصورة",
       cropHint: "حرّك الإطار واسحب زواياه لتغيير حجمه.",
-      saving: "جارٍ الحفظ…",
       unreadable: "تعذّرت قراءة هذه الصورة. جرّب صورة أخرى.",
       close: "إغلاق",
     },

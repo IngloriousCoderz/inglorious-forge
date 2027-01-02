@@ -119,6 +119,11 @@ export const LANGUAGES = {
     language: "Language",
     home: { title: "Welcome", hint: "Click a greeting to shout it." },
     about: { title: "About", body: "A page of its own, at its own address." },
+    notFound: {
+      title: "Page not found",
+      body: "There is nothing at this address.",
+      home: "Go to the home page",
+    },
     message: { hello: "Hello {{who}}" },
   }),
   it: language("Italiano", {
@@ -126,6 +131,11 @@ export const LANGUAGES = {
     language: "Lingua",
     home: { title: "Benvenuto", hint: "Clicca un saluto per urlarlo." },
     about: { title: "Info", body: "Una pagina tutta sua, al suo indirizzo." },
+    notFound: {
+      title: "Pagina non trovata",
+      body: "Non c'è niente a questo indirizzo.",
+      home: "Vai alla pagina iniziale",
+    },
     message: { hello: "Ciao {{who}}" },
   }),
   fr: language("Français", {
@@ -135,6 +145,11 @@ export const LANGUAGES = {
     about: {
       title: "À propos",
       body: "Une page à part entière, à sa propre adresse.",
+    },
+    notFound: {
+      title: "Page introuvable",
+      body: "Il n'y a rien à cette adresse.",
+      home: "Aller à l'accueil",
     },
     message: { hello: "Bonjour {{who}}" },
   }),
@@ -146,6 +161,11 @@ export const LANGUAGES = {
       hint: "Klicke auf einen Gruß, um ihn zu rufen.",
     },
     about: { title: "Über", body: "Eine eigene Seite unter eigener Adresse." },
+    notFound: {
+      title: "Seite nicht gefunden",
+      body: "Unter dieser Adresse gibt es nichts.",
+      home: "Zur Startseite",
+    },
     message: { hello: "Hallo {{who}}" },
   }),
   es: language("Español", {
@@ -155,6 +175,11 @@ export const LANGUAGES = {
     about: {
       title: "Acerca de",
       body: "Una página propia, en su propia dirección.",
+    },
+    notFound: {
+      title: "Página no encontrada",
+      body: "No hay nada en esta dirección.",
+      home: "Ir a la página de inicio",
     },
     message: { hello: "Hola {{who}}" },
   }),
@@ -166,6 +191,11 @@ export const LANGUAGES = {
       title: "Sobre",
       body: "Uma página própria, no seu próprio endereço.",
     },
+    notFound: {
+      title: "Página não encontrada",
+      body: "Não há nada neste endereço.",
+      home: "Ir para a página inicial",
+    },
     message: { hello: "Olá {{who}}" },
   }),
   ja: language("日本語", {
@@ -176,6 +206,11 @@ export const LANGUAGES = {
       hint: "あいさつをクリックすると大きくなります。",
     },
     about: { title: "概要", body: "専用のアドレスを持つ独立したページです。" },
+    notFound: {
+      title: "ページが見つかりません",
+      body: "このアドレスには何もありません。",
+      home: "ホームに戻る",
+    },
     message: { hello: "こんにちは、{{who}}" },
   }),
   ar: language("العربية", {
@@ -183,6 +218,11 @@ export const LANGUAGES = {
     language: "اللغة",
     home: { title: "مرحبًا", hint: "انقر على تحية لتكبيرها." },
     about: { title: "حول", body: "صفحة مستقلة بعنوانها الخاص." },
+    notFound: {
+      title: "الصفحة غير موجودة",
+      body: "لا يوجد شيء في هذا العنوان.",
+      home: "الانتقال إلى الصفحة الرئيسية",
+    },
     message: { hello: "مرحبًا {{who}}" },
   }),
 }
@@ -436,4 +476,15 @@ export const UPDATE_TEXTS = {
   pt: { ready: "Nova versão disponível", apply: "Atualizar agora" },
   ja: { ready: "新しいバージョンがあります", apply: "今すぐ更新" },
   ar: { ready: "يتوفر إصدار جديد", apply: "تحديث الآن" },
+}
+
+export const OFFLINE_TEXTS = {
+  en: "You're offline",
+  it: "Sei offline",
+  fr: "Vous êtes hors ligne",
+  de: "Du bist offline",
+  es: "Estás sin conexión",
+  pt: "Estás offline",
+  ja: "オフラインです",
+  ar: "أنت غير متصل بالإنترنت",
 }

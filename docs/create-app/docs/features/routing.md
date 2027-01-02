@@ -10,7 +10,7 @@ description: Pages, navigation and animated page transitions
 | Add routing?              | `--routing` / `--no-routing`         |
 | Animate page transitions? | `--transitions` / `--no-transitions` |
 
-`--routing` adds the [Router](https://inglorious.dev/web/featured/router), a home and an about page under `src/views/`, routes in `src/store/routes`, and navigation between them. With [sign-in](./auth.md), a profile page joins them.
+`--routing` adds the [Router](https://inglorious.dev/web/featured/router), a home and an about page under `src/views/`, routes in `src/store/routes`, and navigation between them. With [sign-in](./auth.md), a profile page joins them. Any other address gets the page in `src/views/not-found`, through the `"*"` route.
 
 A new page is a folder under `src/views/` with its type, a route, and a link or tab in `src/app`.
 

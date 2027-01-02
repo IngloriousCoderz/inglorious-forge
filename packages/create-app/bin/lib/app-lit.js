@@ -1,3 +1,4 @@
+import { LANGUAGES } from "./features.js"
 import { importBlock } from "./imports.js"
 import { shellLabel } from "./shell.js"
 import { importPath } from "./source.js"
@@ -160,6 +161,29 @@ export function aboutSource(app) {
 export const About = {
   render() {
     return ${template}
+  },
+}
+`
+}
+
+export function notFoundSource(app) {
+  const imports = ['import { html } from "@inglorious/web"']
+  if (app.i18n)
+    imports.push(
+      `import { t } from "${importPath(app.layout.notFound, "src/i18n")}"`,
+    )
+  const text = (key) =>
+    app.i18n ? `\${t("notFound.${key}")}` : LANGUAGES.en.texts.notFound[key]
+
+  return `${importBlock(imports)}
+
+export const NotFound = {
+  render() {
+    return html\`
+      <h1>${text("title")}</h1>
+      <p>${text("body")}</p>
+      <p><a href="/">${text("home")}</a></p>
+    \`
   },
 }
 `

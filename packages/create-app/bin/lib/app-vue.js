@@ -1,3 +1,4 @@
+import { LANGUAGES } from "./features.js"
 import { importBlock } from "./imports.js"
 import { shellLabel } from "./shell.js"
 import { importPath, LINE_WIDTH } from "./source.js"
@@ -107,6 +108,22 @@ ${
     : `  <h1>${text("about.title", "About")}</h1>
 `
 }  <p>${text("about.body", "A page of its own, at its own address.")}</p>
+</template>
+`
+}
+
+export function notFoundSource(app) {
+  const imports = app.i18n
+    ? [`import { t } from "${importPath(app.layout.notFound, "src/i18n")}"`]
+    : []
+  const text = (key) =>
+    app.i18n ? `{{ t("notFound.${key}") }}` : LANGUAGES.en.texts.notFound[key]
+  return `${script(imports, [])}<template>
+  <h1>${text("title")}</h1>
+  <p>${text("body")}</p>
+  <p>
+    <a href="/">${text("home")}</a>
+  </p>
 </template>
 `
 }
