@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.52.2
+
+### Patch Changes
+
+- Size the app shell with `100svh` instead of `100dvh`: after a refresh of the installed app, Chrome on Android may give `dvh` the height of an address bar that isn't there, and the whole screen scrolls.
+
 ## 1.52.1
 
 ### Patch Changes

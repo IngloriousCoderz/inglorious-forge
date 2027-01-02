@@ -485,9 +485,11 @@ ${offsets.join("\n")}
 const APP_SHELL = `/* An app shell: the bars stay put and only the page scrolls. The root
    scrolls the screens without bars, such as sign-in. Both scrollers are
    positioned, or what is absolute inside them, such as text for screen readers
-   alone, would make the document taller than the screen. */
+   alone, would make the document taller than the screen.
+   Not dvh: after a refresh of the installed app, Chrome on Android may count in
+   it an address bar that isn't there. */
 body {
-  height: 100dvh;
+  height: 100svh;
   display: flex;
   flex-direction: column;
 }
