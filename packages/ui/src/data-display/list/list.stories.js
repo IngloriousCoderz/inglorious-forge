@@ -1,3 +1,5 @@
+import { html } from "@inglorious/web"
+
 import { createRender } from "../../stories/notify-story.js"
 import { List } from "."
 
@@ -191,5 +193,16 @@ export const Localized = {
   args: {
     ...Nested.args,
     toggleLabel: "Espandi o comprimi",
+  },
+}
+
+export const WideLinks = {
+  args: {
+    isDivided: true,
+    hasWideLinks: true,
+    items: [
+      { id: 1, primary: html`<a href="#one">First</a>`, secondary: "Anywhere" },
+      { id: 2, primary: html`<a href="#two">Second</a>`, secondary: "On it" },
+    ],
   },
 }

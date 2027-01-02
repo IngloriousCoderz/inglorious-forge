@@ -24,6 +24,11 @@ export interface AvatarProps {
   textColor?: string
   children?: TemplateResult | string | number
   onClick?: (event: MouseEvent) => void
+  /** Removes the picture, from an × in its corner. Without `src` there is no ×. */
+  onRemove?: (event: MouseEvent) => void
+  /** Names the ×. Defaults to `"Remove"`. */
+  removeLabel?: string
+  isRemoveDisabled?: boolean
   [key: string]: unknown
 }
 

@@ -81,6 +81,18 @@ describe("card", () => {
     expect(clicked).toBe(true)
   })
 
+  it("widens the title's link to the whole card, off by default", () => {
+    const container = document.createElement("div")
+
+    render(Card.render({ title: "Title", hasWideLink: true }), container)
+    const card = container.querySelector(".iw-card")
+    expect(card.classList.contains("iw-card-wide-link")).toBe(true)
+    expect(card.hasAttribute("hasWideLink")).toBe(false)
+
+    render(Card.render({ title: "Title" }), container)
+    expect(container.querySelector(".iw-card-wide-link")).toBeNull()
+  })
+
   it("takes a sunk or clear surface", () => {
     const container = document.createElement("div")
 

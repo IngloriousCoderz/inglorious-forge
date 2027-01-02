@@ -1,4 +1,4 @@
-import { expect } from "storybook/test"
+import { expect, fn } from "storybook/test"
 
 import { createRender } from "../../stories/notify-story.js"
 import { Avatar } from "."
@@ -114,5 +114,20 @@ export const FromName = {
     await expect(
       canvas.getByRole("img", { name: "Ada King Lovelace" }),
     ).toHaveTextContent("AL")
+  },
+}
+
+/** With `onRemove`, a picture can be removed from an × in its corner. */
+export const Removable = {
+  args: {
+    src: "https://i.pravatar.cc/150?img=5",
+    alt: "",
+    size: "2xl",
+    removeLabel: "Remove photo",
+    onRemove: fn(),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Remove photo" }))
+    await expect(args.onRemove).toHaveBeenCalled()
   },
 }

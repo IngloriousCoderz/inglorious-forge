@@ -117,3 +117,20 @@
 .iw-card-footer-padding-xl {
   padding: var(--iw-space-8);
 }
+
+/* The title's link covers the card, and the other controls stay above it. */
+.iw-card-wide-link {
+  position: relative;
+
+  .iw-card-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  :is(.iw-card-body, .iw-card-footer)
+    :is(a, button, input, select, textarea, label, summary) {
+    position: relative;
+    z-index: 1;
+  }
+}

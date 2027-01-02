@@ -214,6 +214,26 @@ serve(async (req) => {
 
 `revokeAppleTokens(db, user.id, key)` revokes the user's tokens and forgets them, and `eraseUser(db, user.id, { apple: appleKeyFromEnv() })` calls it before deleting the user; a token Apple no longer knows counts as revoked, and any other refusal stops the erasure. `appleKeyFromEnv()` reads a Sign in with Apple key, created under Keys in the Apple Developer account, from `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (its `.p8` file's contents, with real or `\n` line breaks), and is `null` without them. `appleClientSecret(key, clientId)` is the five-minute client secret both calls to Apple sign with.
 
+### Second factor
+
+`supabaseSecondFactor(supabase, { issuer })` is the adapter of `createSecondFactor` from `@inglorious/web/auth`, over authenticator apps; `issuer` is the name they show. Turn them on in Authentication > Multi-Factor, and in `supabase/config.toml` for the local stack:
+
+```toml
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+```
+
+A verified code raises the session to `aal2`. The screen protects nothing by itself: have the database refuse a session without it, in the policies and functions behind it:
+
+```sql
+if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then
+  raise exception 'second_factor_required';
+end if;
+```
+
+Someone who loses their phone can't sign in to those parts until an administrator deletes the factor from the project's dashboard.
+
 ## Native app updates
 
 `supabaseNativeUpdate(client)` is the adapter of `createNativeUpdate` from `@inglorious/web/app/update`: it reads each platform's minimum build from a table, so a release becomes mandatory with one update in the SQL editor, without a deploy.
@@ -383,6 +403,26 @@ Deno reads the version of `@inglorious/supabase/edge` from each import, not from
   }
 }
 ```
+
+## Backups
+
+`inglorious-supabase backup <folder>` saves a copy of the linked project (after `supabase link`) in a new folder of `<folder>`, named after the project and the time. It needs Docker, which the Supabase CLI dumps the database with:
+
+- `data.sql`: the rows of every table, accounts included, from `supabase db dump --data-only`.
+- `files/<bucket>/`: the files in Storage, which a database dump leaves out.
+- `backup.json`: the date, the last migration, the rows of each table and the fingerprint of each file.
+
+```bash
+inglorious-supabase backup ~/Backups/my-app --keep 14 --bucket avatars
+```
+
+`--keep <n>` then deletes this project's older copies and nothing else in the folder; `--bucket <name>`, repeatable, saves only the files of those buckets; `--local` copies the local stack. A copy gets its name only once complete, so one that fails leaves nothing behind and deletes nothing. A backup holds people's data: its files are readable by their owner only, and a folder inside a git repository is refused.
+
+`inglorious-supabase restore <backup> --yes` proves that a backup works. It replaces **all the data and files of the local stack**, never those of a hosted project, then checks every table's rows and every file's fingerprint, and adds the date and outcome to `restore-log.md`, next to the backup. The local stack must have the backup's migrations; when the restore fails halfway through the data, the database stays as it was.
+
+The restored copy has real people in it, so it can't reach them by itself: the restore turns off the cron jobs and deletes `project_url` from Vault, which the database calls Edge Functions with. Your app's own calls to Edge Functions still work, and an Edge Function with real keys still sends. Run `supabase db reset` when done: it deletes the data and brings both back.
+
+A backup has no Vault secrets, cron jobs, Edge Functions or Auth settings: the migrations, `inglorious-supabase vault`, `secrets` and `email-templates`, and a deploy bring them back to a new project.
 
 ## Edge Functions
 

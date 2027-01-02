@@ -1,5 +1,11 @@
 # @inglorious/create-game
 
+## 1.49.1
+
+### Patch Changes
+
+- Add `onRemove` to `Avatar`: an × in the corner of a picture removes it. The profile page of `create-app` uses it in place of a button.
+
 ## 1.49.0
 
 ### Minor Changes

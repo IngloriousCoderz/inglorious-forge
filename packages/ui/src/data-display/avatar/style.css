@@ -79,3 +79,55 @@
     color: var(--iw-color-info-text);
   }
 }
+
+.iw-avatar-removable {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 auto;
+}
+
+.iw-avatar-remove {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--iw-color-border);
+  border-radius: 999px;
+  background: var(--iw-color-bg);
+  color: var(--iw-color-text);
+  cursor: pointer;
+
+  /* A finger needs more room than the circle shows. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.625rem;
+  }
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  &:hover {
+    background: var(--iw-color-bg-secondary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--iw-color-primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

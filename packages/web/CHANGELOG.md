@@ -1,5 +1,11 @@
 # @inglorious/react-store
 
+## 6.46.0
+
+### Minor Changes
+
+- Add `isCodeFirst` to `createAuth`, which leads from the email to a code rather than a password, and `createSecondFactor`, the type behind a screen that asks for the code of an authenticator app. Add `totpCode` to `@inglorious/web/test`, which plays the authenticator app in a test.
+
 ## 6.45.1
 
 ### Patch Changes

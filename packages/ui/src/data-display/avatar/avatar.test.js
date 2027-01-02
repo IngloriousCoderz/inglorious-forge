@@ -1,5 +1,5 @@
 import { render } from "@inglorious/web/test"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { Avatar } from "."
 
@@ -16,6 +16,21 @@ describe("avatar", () => {
         .querySelector(".iw-avatar")
         .classList.contains("iw-avatar-color-primary"),
     ).toBe(true)
+  })
+
+  it("removes its picture from an ×, which initials don't have", () => {
+    const onRemove = vi.fn()
+    const container = document.createElement("div")
+    const props = { name: "Ada", onRemove, removeLabel: "Remove photo" }
+
+    render(Avatar.render(props), container)
+    expect(container.querySelector("button")).toBeNull()
+
+    render(Avatar.render({ ...props, src: "/avatar.png" }), container)
+    const button = container.querySelector("button")
+    expect(button.getAttribute("aria-label")).toBe("Remove photo")
+    button.click()
+    expect(onRemove).toHaveBeenCalledOnce()
   })
 
   it("names the initials with alt, and hides them with an empty alt", () => {

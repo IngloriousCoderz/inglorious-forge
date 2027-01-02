@@ -14,6 +14,7 @@ export const Avatar = {
    * Supports size, shape, and automatic background color generation.
    * Without `initials`, they come from `name`: the first letters of its
    * first and last words.
+   * With `onRemove`, a picture has an × in its corner that removes it.
    * @param {AvatarProps} props
    * @returns {TemplateResult}
    */
@@ -30,6 +31,9 @@ export const Avatar = {
       textColor,
       children,
       onClick,
+      onRemove,
+      removeLabel = "Remove",
+      isRemoveDisabled = false,
     } = props
 
     const hasCustomBackground = Boolean(backgroundColor)
@@ -61,7 +65,7 @@ export const Avatar = {
     const isHidden = !isImage && props.alt === ""
     const label = !isImage && (props.alt ?? name) ? (props.alt ?? name) : null
 
-    return html`<span
+    const avatar = html`<span
       class=${classMap(classes)}
       style=${styleMap(styles)}
       role=${label ? "img" : nothing}
@@ -75,6 +79,21 @@ export const Avatar = {
         () => children ?? initials ?? "?",
       )}
     </span>`
+    if (!isImage || !onRemove) return avatar
+
+    return html`<span class="iw-avatar-removable"
+      >${avatar}<button
+        type="button"
+        class="iw-avatar-remove"
+        aria-label=${removeLabel}
+        title=${removeLabel}
+        ?disabled=${isRemoveDisabled}
+        @click=${onRemove}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg></button
+    ></span>`
   },
 }
 

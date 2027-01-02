@@ -57,6 +57,7 @@ export const template = {
       isDense = false,
       isDivided = false,
       isInset = false,
+      hasWideLinks = false,
       padding = "none",
       path = [],
       className = "",
@@ -79,6 +80,7 @@ export const template = {
       "iw-list-dense": isDense,
       "iw-list-divided": isDivided,
       "iw-list-inset": isInset,
+      "iw-list-wide-links": hasWideLinks,
       [`iw-list-padding-${padding}`]: padding !== "none",
       ...extraClasses,
     }

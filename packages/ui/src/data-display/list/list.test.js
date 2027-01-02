@@ -54,6 +54,18 @@ describe("list", () => {
     expect(root.classList.contains("iw-list-divided")).toBe(true)
   })
 
+  it("widens the items' links to their rows, off by default", () => {
+    const container = document.createElement("div")
+
+    render(List.render({ items: ["One"], hasWideLinks: true }), container)
+    const list = container.querySelector(".iw-list")
+    expect(list.classList.contains("iw-list-wide-links")).toBe(true)
+    expect(list.hasAttribute("hasWideLinks")).toBe(false)
+
+    render(List.render({ items: ["One"] }), container)
+    expect(container.querySelector(".iw-list-wide-links")).toBeNull()
+  })
+
   it("dispatches item click with payload", () => {
     let clicked = null
     const props = {

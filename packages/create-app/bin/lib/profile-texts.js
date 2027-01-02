@@ -6,7 +6,7 @@ export const PROFILE_TEXTS = {
     photo: {
       add: "Add a photo",
       change: "Change photo",
-      remove: "Remove",
+      remove: "Remove photo",
       crop: "Crop your photo",
       cropHint: "Move the frame, and drag its corners to resize it.",
       saving: "Saving…",
@@ -31,7 +31,7 @@ export const PROFILE_TEXTS = {
     photo: {
       add: "Aggiungi una foto",
       change: "Cambia foto",
-      remove: "Togli",
+      remove: "Togli la foto",
       crop: "Ritaglia la foto",
       cropHint: "Sposta il riquadro e trascina gli angoli per ridimensionarlo.",
       saving: "Salvataggio…",
@@ -56,7 +56,7 @@ export const PROFILE_TEXTS = {
     photo: {
       add: "Ajouter une photo",
       change: "Changer la photo",
-      remove: "Retirer",
+      remove: "Retirer la photo",
       crop: "Recadrer la photo",
       cropHint:
         "Déplacez le cadre et faites glisser ses coins pour le redimensionner.",
@@ -82,7 +82,7 @@ export const PROFILE_TEXTS = {
     photo: {
       add: "Foto hinzufügen",
       change: "Foto ändern",
-      remove: "Entfernen",
+      remove: "Foto entfernen",
       crop: "Foto zuschneiden",
       cropHint:
         "Verschiebe den Rahmen und ziehe an den Ecken, um die Größe zu ändern.",
@@ -109,7 +109,7 @@ export const PROFILE_TEXTS = {
     photo: {
       add: "Añadir una foto",
       change: "Cambiar la foto",
-      remove: "Quitar",
+      remove: "Quitar la foto",
       crop: "Recortar la foto",
       cropHint:
         "Mueve el marco y arrastra sus esquinas para cambiar su tamaño.",
@@ -136,7 +136,7 @@ export const PROFILE_TEXTS = {
     photo: {
       add: "Adicionar uma foto",
       change: "Mudar a foto",
-      remove: "Remover",
+      remove: "Remover a foto",
       crop: "Recortar a foto",
       cropHint: "Mova a moldura e arraste os cantos para a redimensionar.",
       saving: "A guardar…",
@@ -161,7 +161,7 @@ export const PROFILE_TEXTS = {
     photo: {
       add: "写真を追加",
       change: "写真を変更",
-      remove: "削除",
+      remove: "写真を削除",
       crop: "写真を切り抜く",
       cropHint: "枠を動かし、角をドラッグして大きさを変えてください。",
       saving: "保存中…",
@@ -185,7 +185,7 @@ export const PROFILE_TEXTS = {
     photo: {
       add: "إضافة صورة",
       change: "تغيير الصورة",
-      remove: "إزالة",
+      remove: "إزالة الصورة",
       crop: "قص الصورة",
       cropHint: "حرّك الإطار واسحب زواياه لتغيير حجمه.",
       saving: "جارٍ الحفظ…",

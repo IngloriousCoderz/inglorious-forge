@@ -1,5 +1,17 @@
 # @inglorious/ui
 
+## 10.5.0
+
+### Minor Changes
+
+- Add `onRemove` to `Avatar`: an × in the corner of a picture removes it. The profile page of `create-app` uses it in place of a button.
+- Add `hasWideLink` to `Card` and `hasWideLinks` to `List`: the link in a card's title, or in an item's primary text, answers everywhere on the card or row, except on its other controls.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inglorious/web@6.46.0
+
 ## 10.4.0
 
 ### Minor Changes

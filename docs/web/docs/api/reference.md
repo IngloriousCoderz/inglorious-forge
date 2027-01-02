@@ -43,7 +43,7 @@ The root entry is small on purpose: everything else has its own subpath, so it c
 | `@inglorious/web`                            | `mount`, `html`, `svg`, `nothing`                                                                                                                 |
 | `@inglorious/web/router`                     | [`Router`, `setRoutes`, `pageRouteChange`, `safePath`](/featured/router)                                                                          |
 | `@inglorious/web/form`                       | [`Form`](/featured/form)                                                                                                                          |
-| `@inglorious/web/auth`                       | [`createAuth`](/featured/sign-in)                                                                                                                 |
+| `@inglorious/web/auth`                       | [`createAuth`, `createSecondFactor`](/featured/sign-in)                                                                                           |
 | `@inglorious/web/analytics`                  | [`createAnalytics`](/featured/analytics)                                                                                                          |
 | `@inglorious/web/clock`                      | [`Clock`](/featured/clock)                                                                                                                        |
 | `@inglorious/web/push`                       | [`createPushPrompt`](/featured/push)                                                                                                              |

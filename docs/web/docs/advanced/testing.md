@@ -64,6 +64,17 @@ container.querySelector("button").click()
 expect(api.getEvents()).toEqual([{ type: "#user:signOut", payload: undefined }])
 ```
 
+## Second factors
+
+`totpCode(secret)` is the code an authenticator app shows now for a secret, for a test that signs in with a [second factor](/featured/sign-in#second-factor) against a real backend:
+
+```javascript
+import { totpCode } from "@inglorious/web/test"
+
+const { id, secret } = await adapter.loadFactor()
+await adapter.verifyFactor(id, await totpCode(secret))
+```
+
 ## Apps
 
 For how handlers work together, create a store with the types and notify it. Events are applied at once, so the state is ready to assert:

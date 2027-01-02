@@ -223,6 +223,9 @@ function profileSource(app) {
           src: avatars.url(entity.avatarPath)${ts ? " ?? undefined" : ""},
           alt: "",
           size: "2xl",
+          onRemove: () => ${notify("photoRemove", "null")},
+          removeLabel: ${value("photo.remove")},
+          isRemoveDisabled: entity.photoStatus === "loading",
         })}
         \${photoActions(entity, api)}`
     : ""
@@ -320,26 +323,16 @@ function photoChange(entity${ts ? ": ProfileEntity" : ""}, path${ts ? ": string 
 }
 
 function photoActions(${params}) {
-  const isDisabled = ${loading}
   const label = entity.avatarPath ? ${value("photo.change")} : ${value("photo.add")}
   return html\`<div class="app-actions">
       \${Button.render({
         variant: "outline",
         size: "sm",
-        isDisabled,
+        isDisabled: ${loading},
         accept: "image/*",
         onFileSelect: ([file]) => ${notify("photoSelect", "file")},
         children: label,
       })}
-      \${when(entity.avatarPath, () =>
-        Button.render({
-          variant: "ghost",
-          size: "sm",
-          isDisabled,
-          onClick: () => ${notify("photoRemove", "null")},
-          children: ${value("photo.remove")},
-        }),
-      )}
     </div>
     \${entity.photoUrl ? nothing : AuthAlert.render(entity.photoError)}\`
 }

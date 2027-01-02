@@ -2,6 +2,8 @@ import { handleRequest } from "@inglorious/store/async"
 
 import { isNative } from "../app/index.js"
 
+export { createSecondFactor } from "./second-factor.js"
+
 const DEFAULT_METHODS = ["password"]
 const DEFAULT_MIN_PASSWORD_LENGTH = 8
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -62,6 +64,10 @@ const USER_CANCELLED = "USER_CANCELLED"
  * `passkey` is `{ plugin }`: `CapacitorPasskey` from `@capgo/capacitor-passkey`,
  * which gives a native app the browser's WebAuthn.
  *
+ * With `isCodeFirst`, and both `"password"` and `"code"`, the email leads to a
+ * code rather than a password, for people who may have no password yet, such as
+ * those an invite brings. `signInShow` moves on to the password.
+ *
  * The entity's `step` says what to ask for: `"email"`, `"password"`,
  * `"signUp"`, `"code"` or `"reset"`. `status` is `"loading"` while waiting,
  * then `"success"` or `"error"`, and `error` is a key: `"invalidEmail"`,
@@ -108,6 +114,7 @@ const USER_CANCELLED = "USER_CANCELLED"
  * @param {Object} config
  * @param {Object} config.adapter
  * @param {string[]} [config.methods]
+ * @param {boolean} [config.isCodeFirst] Defaults to `false`.
  * @param {number} [config.minPasswordLength] Defaults to 8.
  * @param {{ plugin: Object, google?: Object, apple?: Object, callbackScheme?: string }} [config.socialLogin]
  * @param {{ plugin: Object }} [config.passkey]
@@ -118,6 +125,7 @@ const USER_CANCELLED = "USER_CANCELLED"
 export function createAuth({
   adapter,
   methods = DEFAULT_METHODS,
+  isCodeFirst = false,
   minPasswordLength = DEFAULT_MIN_PASSWORD_LENGTH,
   socialLogin,
   passkey,
@@ -196,7 +204,7 @@ export function createAuth({
         return
       }
       entity.error = null
-      if (hasPassword) {
+      if (hasPassword && !(isCodeFirst && hasCode)) {
         api.notify(`#${entity.id}:emailCheck`, clean)
         return
       }

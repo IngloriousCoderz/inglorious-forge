@@ -33,6 +33,7 @@ export const Card = {
       isHoverable = false,
       isClickable = false,
       isFullWidth = false,
+      hasWideLink = false,
       className = "",
       onClick,
       ...rest
@@ -51,6 +52,7 @@ export const Card = {
       "iw-card-hoverable": isHoverable || isClickable,
       "iw-card-clickable": isClickable,
       "iw-card-full-width": isFullWidth,
+      "iw-card-wide-link": hasWideLink,
       ...extraClasses,
     }
 

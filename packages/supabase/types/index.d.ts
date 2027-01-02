@@ -258,3 +258,28 @@ export declare function supabaseAuth(
   /** Starts the CAPTCHA of the next step, so its token is ready on submit. */
   prepare(action: "signIn" | "signUp"): void
 }
+
+export interface SupabaseSecondFactorOptions {
+  /** The name the authenticator app shows. Defaults to the project's Site URL. */
+  issuer?: string
+}
+
+/**
+ * The adapter of `createSecondFactor` from `@inglorious/web/auth`, over
+ * Supabase Auth's authenticator apps. Verifying a code raises the session to
+ * `aal2`, which a policy or a function reads from `auth.jwt() ->> 'aal'`.
+ */
+export declare function supabaseSecondFactor(
+  client: SupabaseClient,
+  options?: SupabaseSecondFactorOptions,
+): {
+  /** The authenticator app set up, or a new one with what sets it up. */
+  loadFactor(): Promise<{
+    id: string
+    qrCode?: string
+    secret?: string
+    uri?: string
+  }>
+  verifyFactor(id: string, code: string): Promise<void>
+  errorCode(error: unknown): AuthError
+}

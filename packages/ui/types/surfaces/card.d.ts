@@ -31,6 +31,11 @@ export interface CardProps {
   isHoverable?: boolean
   isClickable?: boolean
   isFullWidth?: boolean
+  /**
+   * The link in the title answers everywhere on the card, except on the other
+   * controls in it.
+   */
+  hasWideLink?: boolean
   className?: string
   onClick?: (event: MouseEvent) => void
   [key: string]: unknown

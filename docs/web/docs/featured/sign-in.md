@@ -20,6 +20,8 @@ const types = {
 
 `methods` lists what the screen offers: `"password"` (sign in, create an account confirmed with a code, reset a forgotten password with a code), `"code"` (sign in with a code alone, creating the account on first use), `"google"` and `"apple"` (creating the account on first use), `"passkey"` (sign in with a passkey added once signed in), and any other provider the backend signs in with a redirect, such as `"microsoft"`, `"facebook"`, `"linkedin"`, `"github"` or `"discord"`. The entity's `methods` keeps only those this device can use: Apple's sign-in isn't offered in an Android app, where the plugin isn't started with it, Google and Apple need a client ID in their `socialLogin` options, passkeys need WebAuthn in a browser and the passkey plugin in a native app, and a redirect in a native app needs `socialLogin.callbackScheme`. In a native app, a plugin counts only when the app was built with it, so a build from before it was added, running newer code from a live update, doesn't offer what needs it. With the adapter's `enabledProviders()`, resolving to the names of the providers the backend has on, the providers show only once it answers, so turning one off on the backend hides its button. `passkeysEnabled()`, resolving to whether the backend has passkeys on, does the same for passkeys. In an iOS app that offers Apple, the other providers show only along with it, as the App Store asks.
 
+With `isCodeFirst`, and both `"password"` and `"code"`, the email leads to a code rather than a password, for people who may have no password yet, such as those an invite brings. `signInShow` moves on to the password: offer it on the code's step, and on the email's when `error` is `"rateLimited"`, since a password needs no email.
+
 The entity's `step` says what to ask for: `"email"`, `"password"`, `"signUp"`, `"code"` or `"reset"`. Its events take what the person typed: `emailSubmit(email)`, `signInSubmit(password)`, `signUpSubmit({ password, data })`, `codeSubmit(code)`, `resetSubmit({ code, password })`, and move between steps: `signUpShow`, `signInShow`, `codeRequest`, `codeResend`, `resetRequest`, `back`. `passwordVisibilityChange(isVisible)` sets `isPasswordVisible`, which shows the step's passwords as text, as Inglorious UI's `PasswordInput` does, until the screen goes back to the email. Signed in, `signOut` and `accountEraseAsk`, then `accountErase` or `accountEraseCancel`. From the moment the entity is created, `user` follows the backend's session, signed in or out, from this tab or another. `isReady` turns true once the saved session is read: until then, render nothing rather than the sign-in screen.
 
 Whoever signs in, by password, code, link, password reset, provider or passkey, the entity gets `signedIn` with `{ user, isNew }`, `isNew` for an account just created. Add a handler to move on:
@@ -75,3 +77,30 @@ Any other provider, such as `providerSignIn("microsoft")`, signs in with a redir
 Once signed in, `identities` lists the providers the account signs in with, as `{ id, provider, email }`. `identityLink(provider)` connects another one, the same way it signs in: Google and Apple with an ID token, the others with a redirect, which comes back to the address it left from without a new `signedIn`. `identityUnlink(id)` disconnects one. `error` is `"identityExists"` when the provider's account already signs in to another account, and `"lastIdentity"` when the backend refuses to remove the only way left in.
 
 `create-app --auth` generates the screen, the account actions in the app bar, the Edge Function that erases accounts and the email templates; `--auth-methods=google,apple,microsoft,facebook,linkedin,github,discord,passkey` adds the buttons and the plugins.
+
+## Second factor
+
+`createSecondFactor` is the type behind a screen that asks for the code of an authenticator app, for the parts of an app that a sign-in alone shouldn't open, such as its administration:
+
+```javascript
+import { supabaseSecondFactor } from "@inglorious/supabase"
+import { createSecondFactor } from "@inglorious/web/auth"
+
+const types = {
+  SecondFactor: [
+    createSecondFactor({
+      adapter: supabaseSecondFactor(supabase, { issuer: "My app" }),
+    }),
+    {
+      verified(entity, _, api) {
+        api.notify("#router:navigate", "/admin")
+      },
+      render,
+    },
+  ],
+}
+```
+
+The backend refuses what the second factor protects, and the app then notifies `load`. `factor` is the person's authenticator app, `{ id }`, along with `qrCode` (an image's address), `secret` (the same as a text) and `uri` (a link that opens the app on the same phone) until its first code. `codeSubmit(code)` verifies a code, and `verified` follows once the session has its second factor. `error` is `"invalidCode"`, `"rateLimited"`, `"network"` or `"unknown"`. `reset` forgets the factor: notify it on sign-out.
+
+Another backend needs an adapter with `loadFactor()`, `verifyFactor(id, code)` and `errorCode(error)`.

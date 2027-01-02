@@ -189,6 +189,11 @@ export interface AuthConfig {
   adapter: AuthAdapter
   /** Defaults to `["password"]`. */
   methods?: AuthMethod[]
+  /**
+   * With both `"password"` and `"code"`, the email leads to a code rather than
+   * a password, which `signInShow` moves on to. Defaults to `false`.
+   */
+  isCodeFirst?: boolean
   /** Defaults to 8. */
   minPasswordLength?: number
   /**
@@ -332,3 +337,53 @@ export type AuthType = {
 
 /** The type behind a sign-in screen, holding the signed-in `user`. */
 export declare function createAuth(config: AuthConfig): AuthType
+
+/** An authenticator app, with what sets it up until its first code. */
+export interface SecondFactor {
+  id: string
+  /** The address of an image the authenticator app scans. */
+  qrCode?: string
+  /** The same as a text, to type into the app. */
+  secret?: string
+  /** Opens the authenticator app on the same phone. */
+  uri?: string
+}
+
+/** Where second factors live. Each call rejects on failure. */
+export interface SecondFactorAdapter {
+  /** The person's authenticator app, or a new one to set up. */
+  loadFactor(): Promise<SecondFactor>
+  /** Gives the session its second factor. */
+  verifyFactor(id: string, code: string): Promise<void>
+  errorCode?(error: unknown): AuthError
+}
+
+export interface SecondFactorEntity {
+  id: string
+  type: string
+  factor: SecondFactor | null
+  status: "idle" | "loading" | "success" | "error"
+  error: AuthError | null
+  [key: string]: unknown
+}
+
+export type SecondFactorType = {
+  create(entity: SecondFactorEntity): void
+  /** Forgets the factor, such as when someone else signs in. */
+  reset(entity: SecondFactorEntity): void
+  codeSubmit(entity: SecondFactorEntity, code: string, api: Api): void
+} & AsyncEvents<"load", SecondFactorEntity, void, SecondFactor> &
+  AsyncEvents<
+    "codeVerify",
+    SecondFactorEntity,
+    { id: string; code: string },
+    void
+  >
+
+/**
+ * The type behind the screen that asks for the code of an authenticator app.
+ * Its entity gets `verified` once the session has its second factor.
+ */
+export declare function createSecondFactor(config: {
+  adapter: SecondFactorAdapter
+}): SecondFactorType

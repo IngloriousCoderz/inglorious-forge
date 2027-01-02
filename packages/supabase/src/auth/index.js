@@ -30,6 +30,8 @@ const ERROR_CODES = {
   weak_password: "weakPassword",
   otp_expired: "invalidCode",
   otp_disabled: "invalidCode",
+  mfa_verification_failed: "invalidCode",
+  mfa_challenge_expired: "invalidCode",
   user_already_exists: "accountExists",
   identity_already_exists: "identityExists",
   single_identity_not_deletable: "lastIdentity",
@@ -431,14 +433,17 @@ export function supabaseAuth(
       await auth.signOut({ scope: "local" })
     },
 
-    errorCode(error) {
-      if (isNetworkError(error)) return "network"
-      if (isCaptchaError(error)) return "captcha"
-      if (error?.code === PASSKEY_EXISTS) return "passkeyExists"
-      if (error?.cause?.name === NOT_ALLOWED) return "cancelled"
-      return ERROR_CODES[error?.code] ?? "unknown"
-    },
+    errorCode,
   }
+}
+
+/** What went wrong, as the key `createAuth` knows it by. */
+export function errorCode(error) {
+  if (isNetworkError(error)) return "network"
+  if (isCaptchaError(error)) return "captcha"
+  if (error?.code === PASSKEY_EXISTS) return "passkeyExists"
+  if (error?.cause?.name === NOT_ALLOWED) return "cancelled"
+  return ERROR_CODES[error?.code] ?? "unknown"
 }
 
 async function sessionFromUrl(auth, url) {

@@ -29,6 +29,11 @@ export interface ListProps {
   isDense?: boolean
   isDivided?: boolean
   isInset?: boolean
+  /**
+   * The link in an item's primary text answers everywhere on its row, except on
+   * the controls in its action.
+   */
+  hasWideLinks?: boolean
   padding?: "none" | "sm" | "md" | "lg" | "xl"
   path?: number[]
   className?: string

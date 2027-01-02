@@ -126,3 +126,24 @@
     filter: brightness(96%);
   }
 }
+
+/* The link in an item's primary text covers its row, below the action. */
+.iw-list-wide-links .iw-list-item {
+  position: relative;
+
+  .iw-list-item-primary a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .iw-list-item-trailing {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+
+    :is(a, button, input, select, textarea, label) {
+      pointer-events: auto;
+    }
+  }
+}

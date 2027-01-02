@@ -71,6 +71,11 @@ export default {
       control: "boolean",
       description: "Expand to fill parent width.",
     },
+    hasWideLink: {
+      control: "boolean",
+      description:
+        "The link in the title answers everywhere on the card, except on its other controls.",
+    },
     onClick: { action: "onClick" },
   },
   parameters: {
@@ -128,5 +133,13 @@ export const Interactive = {
     children: "Clickable body",
     isHoverable: true,
     isClickable: true,
+  },
+}
+
+export const WideLink = {
+  args: {
+    title: html`<a href="#group">Sunday investors</a>`,
+    children: "A tap anywhere on the card opens its link.",
+    hasWideLink: true,
   },
 }

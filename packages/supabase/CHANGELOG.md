@@ -1,5 +1,11 @@
 # @inglorious/supabase
 
+## 0.25.0
+
+### Minor Changes
+
+- Add `inglorious-supabase backup`, which saves a project's data and files, and `inglorious-supabase restore`, which loads a backup into the local stack, checks it and logs the outcome. Add `supabaseSecondFactor`, the adapter of `createSecondFactor`.
+
 ## 0.24.1
 
 ### Patch Changes

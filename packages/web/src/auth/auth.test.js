@@ -264,6 +264,39 @@ describe("createAuth", () => {
   })
 })
 
+describe("createAuth with the code first", () => {
+  const options = { methods: ["password", "code"], isCodeFirst: true }
+
+  it("sends a code to any email, without asking whether it has an account", async () => {
+    adapter.accountExists = vi.fn(async () => false)
+    const store = storeWith(options)
+
+    await send(store, "emailSubmit", EMAIL)
+
+    expect(adapter.accountExists).not.toHaveBeenCalled()
+    expect(adapter.sendCode).toHaveBeenCalledWith(EMAIL)
+    expect(auth(store)).toMatchObject({ step: "code", codeFor: "signIn" })
+  })
+
+  it("moves on to the password, with the same email", async () => {
+    const store = storeWith(options)
+    await send(store, "emailSubmit", EMAIL)
+
+    await send(store, "signInShow")
+    await send(store, "signInSubmit", PASSWORD)
+
+    expect(adapter.signIn).toHaveBeenCalledWith(EMAIL, PASSWORD)
+  })
+
+  it("asks for the password when codes aren't offered", async () => {
+    const store = storeWith({ isCodeFirst: true })
+
+    await send(store, "emailSubmit", EMAIL)
+
+    expect(auth(store).step).toBe("password")
+  })
+})
+
 describe("createAuth signing in", () => {
   it("tells the app who signed in, and whether the account is new", async () => {
     const store = storeWith({ methods: ["password", "code"] })
