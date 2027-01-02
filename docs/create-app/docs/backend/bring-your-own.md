@@ -33,7 +33,7 @@ const adapter = {
   async eraseAccount() {},
   errorCode(error) {}, // "invalidEmail", "invalidCode", "weakPassword", "invalidCredentials",
   // "emailNotConfirmed", "accountExists", "passkeyExists", "identityExists",
-  // "lastIdentity", "rateLimited", "captcha", "network", "cancelled" (a closed prompt, never shown) or "unknown"
+  // "lastIdentity", "secondFactorRequired", "rateLimited", "captcha", "network", "cancelled" (a closed prompt, never shown) or "unknown"
   async accountExists(email) {}, // optional: skips straight to the password or the new account
   prepare(action) {}, // optional: "signIn" | "signUp", e.g. to start a CAPTCHA early
   async signInWithIdToken(provider, { token, nonce, accessToken, name }) {}, // for Google and Apple: { user, isNew }

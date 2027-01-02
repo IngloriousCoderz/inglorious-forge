@@ -23,6 +23,7 @@ const NONCE_BYTES = 32
 const HEX = 16
 const BYTE_HEX_LENGTH = 2
 const CANCELLED = "cancelled"
+const SECOND_FACTOR_REQUIRED = "secondFactorRequired"
 const USER_CANCELLED = "USER_CANCELLED"
 
 /**
@@ -73,7 +74,9 @@ const USER_CANCELLED = "USER_CANCELLED"
  * then `"success"` or `"error"`, and `error` is a key: `"invalidEmail"`,
  * `"invalidCode"`, `"weakPassword"`, `"invalidCredentials"`,
  * `"accountExists"`, `"passkeyExists"`, `"identityExists"` (the provider's
- * account is another one's way in), `"lastIdentity"`, `"rateLimited"`,
+ * account is another one's way in), `"lastIdentity"`,
+ * `"secondFactorRequired"` (the account has a second factor, which this session
+ * must pass first, as for its passkeys), `"rateLimited"`,
  * `"captcha"`, `"network"` or `"unknown"`. Closing Google's,
  * Apple's or the passkey's prompt is no error.
  *
@@ -81,6 +84,11 @@ const USER_CANCELLED = "USER_CANCELLED"
  * passkey, the entity gets `#id:signedIn` with `{ user, isNew }`, `isNew` for
  * an account just created. Give the type a `signedIn` handler to move on, such
  * as to an onboarding for new accounts.
+ *
+ * When the backend wants the account's second factor first, the entity gets
+ * `#id:secondFactorRequired` along with the error of that name: give the type a
+ * handler that loads the screen of `createSecondFactor`. The session it renews
+ * clears the error, and the person tries again.
  *
  * Once someone is signed in, the entity's `identities` lists the account's
  * ways in, as `{ id, provider, email }`, and its `passkeys` the account's
@@ -521,9 +529,20 @@ export function createAuth({
   }
 
   function request(name, handlers) {
-    return handleRequest(name, handlers, {
-      toError: (error) => adapter.errorCode?.(error) ?? "unknown",
-    })
+    return handleRequest(
+      name,
+      {
+        ...handlers,
+        error(entity, code, api) {
+          handlers.error?.(entity, code, api)
+          // Unless the request keeps its error to itself.
+          if (entity.error === SECOND_FACTOR_REQUIRED) {
+            api.notify(`#${entity.id}:${SECOND_FACTOR_REQUIRED}`)
+          }
+        },
+      },
+      { toError: (error) => adapter.errorCode?.(error) ?? "unknown" },
+    )
   }
 
   // What this device can use, with only the providers and passkeys in

@@ -1,5 +1,14 @@
 # @inglorious/supabase
 
+## 0.26.0
+
+### Minor Changes
+
+- An account with a second factor can be asked for it when it adds or removes a passkey, which Supabase refuses until the session has passed it.
+
+  - `@inglorious/supabase`: `supabaseAuth` names that error `"secondFactorRequired"`, rather than `"unknown"`.
+  - `@inglorious/web`: the `createAuth` entity gets `#id:secondFactorRequired` along with the error. Handle it by loading the screen of `createSecondFactor`, and show that screen while the error lasts: the renewed session clears it, and the person tries again. An app that shows every error should put the new key into words.
+
 ## 0.25.2
 
 ### Patch Changes

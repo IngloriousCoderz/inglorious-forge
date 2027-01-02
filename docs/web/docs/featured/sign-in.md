@@ -41,7 +41,7 @@ const types = {
 
 For a page that a confirmation email's link opens, `linkSubmit({ tokenHash })` signs in with the link instead of the code. Ask for a tap first: mail scanners open links too.
 
-`status` is `"loading"` while waiting, and `error` is a key to put into words: `"invalidEmail"`, `"invalidCode"`, `"weakPassword"`, `"invalidCredentials"`, `"accountExists"`, `"passkeyExists"`, `"identityExists"`, `"lastIdentity"`, `"rateLimited"`, `"captcha"`, `"network"` or `"unknown"`. An account not confirmed yet goes straight to the code.
+`status` is `"loading"` while waiting, and `error` is a key to put into words: `"invalidEmail"`, `"invalidCode"`, `"weakPassword"`, `"invalidCredentials"`, `"accountExists"`, `"passkeyExists"`, `"identityExists"`, `"lastIdentity"`, `"secondFactorRequired"`, `"rateLimited"`, `"captcha"`, `"network"` or `"unknown"`. An account not confirmed yet goes straight to the code. `"secondFactorRequired"` comes when an account with a [second factor](#second-factor) adds or removes a passkey before this session has passed it, and the entity gets an event of the same name.
 
 The adapter talks to the backend. `supabaseAuth` from `@inglorious/supabase` is one (with `codeCreatesAccount: false`, a code signs in existing accounts only, leaving new ones to sign-up); another backend needs `onSessionChange`, `signIn`, `signUp`, `sendCode`, `verifyCode`, `verifyLink`, `resendCode`, `sendResetCode`, `updatePassword`, `signOut`, `eraseAccount` and `errorCode`, plus `accountExists` to skip straight to the password or the new account, and `prepare(action)`, called once the next step is known (`"signIn"` or `"signUp"`), such as to solve a CAPTCHA before the person submits. Google and Apple need `signInWithIdToken(provider, { token, nonce, accessToken, name, code, redirectUri })`, resolving to `{ user, isNew }`, where Apple's `code` is its authorization code, which a backend can trade for a refresh token to revoke when the account is deleted, and `redirectUri` the address it was issued for in the browser; the other providers need `startRedirect(provider, redirectTo, { link })`, resolving to the provider's address, and `finishRedirect(callbackUrl)`, resolving to `{ user, isNew }` or `null` when the person said no; passkeys need `signInWithPasskey()` and `addPasskey()`, and listing them `listPasskeys()`, resolving to `[{ id, name, createdAt, lastUsedAt }]`, and `removePasskey(id)`; connecting providers to the account needs `listIdentities()`, `linkIdToken(provider, { token, nonce, accessToken, code, redirectUri })` and `unlinkIdentity(id)`. `errorCode` names a closed passkey prompt `"cancelled"`.
 
@@ -102,5 +102,23 @@ const types = {
 ```
 
 The backend refuses what the second factor protects, and the app then notifies `load`. `factor` is the person's authenticator app, `{ id }`, along with `qrCode` (an image's address), `secret` (the same as a text) and `uri` (a link that opens the app on the same phone) until its first code. `codeSubmit(code)` verifies a code, and `verified` follows once the session has its second factor. `error` is `"invalidCode"`, `"rateLimited"`, `"network"` or `"unknown"`. `reset` forgets the factor: notify it on sign-out.
+
+The account's own changes can want it too: Supabase refuses to add or remove a passkey until the session has passed the second factor of an account that has one. The `Auth` entity then gets `secondFactorRequired`, along with the error of that name. Load the screen there, and show it in place of the page while `error` is `"secondFactorRequired"`:
+
+```javascript
+const types = {
+  Auth: [
+    createAuth({ adapter, methods: ["password", "passkey"] }),
+    {
+      secondFactorRequired(entity, _, api) {
+        api.notify("#secondFactor:load")
+      },
+      render,
+    },
+  ],
+}
+```
+
+With `supabaseAuth`, the code renews the session, which clears the error: the page is back, and the person tries again.
 
 Another backend needs an adapter with `loadFactor()`, `verifyFactor(id, code)` and `errorCode(error)`.

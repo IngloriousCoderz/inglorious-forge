@@ -358,6 +358,14 @@ describe("supabaseAuth", () => {
     expect(auth.errorCode({ code: "mystery" })).toBe("unknown")
   })
 
+  it("names a change that wants the second factor first", () => {
+    const auth = supabaseAuth(fakeClient())
+
+    expect(auth.errorCode({ code: "insufficient_aal" })).toBe(
+      "secondFactorRequired",
+    )
+  })
+
   it("names the passkey's errors, and a closed prompt", () => {
     const auth = supabaseAuth(fakeClient())
 

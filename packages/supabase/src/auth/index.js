@@ -37,6 +37,7 @@ const ERROR_CODES = {
   single_identity_not_deletable: "lastIdentity",
   email_exists: "accountExists",
   email_address_invalid: "invalidEmail",
+  insufficient_aal: "secondFactorRequired",
   over_email_send_rate_limit: "rateLimited",
   over_request_rate_limit: "rateLimited",
 }

@@ -756,6 +756,35 @@ describe("passkeys", () => {
     })
   })
 
+  it.each([
+    ["passkeyAdd", "addPasskey"],
+    ["passkeyRemove", "removePasskey"],
+  ])("tells when %s wants the second factor first", async (event, method) => {
+    adapter[method] = rejecting("secondFactorRequired")
+    const secondFactorRequired = vi.fn()
+    const store = createStore({
+      types: {
+        Auth: [
+          createAuth({ adapter, methods: ["password", "passkey"] }),
+          { secondFactorRequired },
+        ],
+      },
+      entities: { auth: { type: "Auth" } },
+    })
+
+    await send(store, event, "p1")
+
+    expect(secondFactorRequired).toHaveBeenCalledOnce()
+    expect(auth(store)).toMatchObject({
+      status: "error",
+      error: "secondFactorRequired",
+    })
+
+    adapter[method] = rejecting("network")
+    await send(store, event, "p1")
+    expect(secondFactorRequired).toHaveBeenCalledOnce()
+  })
+
   it("is offered where WebAuthn is, or with the plugin in a native app", async () => {
     const methods = ["password", "passkey"]
     expect(auth(storeWith({ methods })).methods).toEqual(["password"])

@@ -162,6 +162,7 @@ type AuthError =
   | "passkeyExists"
   | "identityExists"
   | "lastIdentity"
+  | "secondFactorRequired"
   | "rateLimited"
   | "captcha"
   | "network"
