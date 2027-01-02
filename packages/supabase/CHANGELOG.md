@@ -1,5 +1,11 @@
 # @inglorious/supabase
 
+## 0.25.2
+
+### Patch Changes
+
+- `inglorious-supabase restore` says which tables the local Supabase lacks, and how to update it, when it is older than the hosted one.
+
 ## 0.25.1
 
 ### Patch Changes

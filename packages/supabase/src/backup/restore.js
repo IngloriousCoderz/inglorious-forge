@@ -156,7 +156,8 @@ function restoreSql(dump, rows) {
       .map((name) => `"${name}"`)
       .join("."),
   )
-  return `begin;
+  return `${missingTablesCheck(quoted)}
+begin;
 set session_replication_role = replica;
 set client_min_messages = warning;
 truncate ${quoted.join(", ")} cascade;
@@ -179,6 +180,23 @@ ${tables
   .join("\n")}
 commit;
 `
+}
+
+// Supabase's own tables come with its version, not with the migrations.
+function missingTablesCheck(tables) {
+  const names = tables.map((table) => `'${table}'`).join(", ")
+  return `do $$
+declare
+  missing text;
+begin
+  select string_agg(name, ', ') into missing
+  from unnest(array[${names}]) as name
+  where to_regclass(name) is null;
+  if missing is not null then
+    raise exception 'The local Supabase has no %. If it is older than the hosted one, run supabase link, supabase stop and supabase start', missing;
+  end if;
+end;
+$$;`
 }
 
 function parseCounts(output) {

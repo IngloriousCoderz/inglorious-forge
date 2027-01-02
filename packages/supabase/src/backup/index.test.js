@@ -216,6 +216,17 @@ describe("backup", () => {
     expect(input).toContain("delete from vault.secrets")
   })
 
+  it("looks for the tables the local stack lacks before it empties any", async () => {
+    await save()
+    const sql = sqlOf(`${allRows()}restored|storage.objects|3\n`)
+    await load({ sql })
+
+    const [input] = sql.mock.calls[0]
+    const [check] = input.split("truncate")
+    expect(check).toContain("to_regclass(name) is null")
+    expect(check).toContain(`'"public"."notes"'`)
+  })
+
   it("fails, and logs it, when rows are missing", async () => {
     await save()
 
